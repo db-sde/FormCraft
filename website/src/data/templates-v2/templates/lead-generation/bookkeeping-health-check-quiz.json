@@ -1,0 +1,309 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "bookkeeping-health-check-quiz",
+  "title": "Bookkeeping health check",
+  "kind": "quiz",
+  "category": "lead-generation",
+  "subcategory": "Self-assessments",
+  "description": "Eight quick questions that show a small business how healthy its bookkeeping habits are, with friendly tips. General guidance only.",
+  "tags": [
+    "bookkeeping",
+    "small business",
+    "health check",
+    "accounting",
+    "lead magnet",
+    "self-assessment"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring",
+    "recall"
+  ],
+  "seo": {
+    "title": "Bookkeeping health check quiz template | Haikuform",
+    "meta_description": "A friendly self-check for small business owners on records, receipts, invoicing and deadlines, with simple tips. A lead magnet for bookkeepers.",
+    "h1": "Bookkeeping health check quiz template",
+    "intro": "Use this quiz as a lead magnet for a bookkeeping or accounting practice. Owners answer eight questions about how often they update records, keep receipts, invoice and track dates, and get one of three results with simple habits to try. It gives general guidance only, not financial or tax advice."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "attention",
+        "name": "Needs attention"
+      },
+      {
+        "id": "track",
+        "name": "Mostly on track"
+      },
+      {
+        "id": "great",
+        "name": "In good shape"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "How healthy are your books?",
+    "description": "8 questions, about 3 minutes. Get a quick result and a few simple tips.",
+    "button": "Check my books"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How often are your books updated?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Only at year end",
+          "outcome": "attention"
+        },
+        {
+          "id": "b",
+          "label": "Every few months",
+          "outcome": "attention"
+        },
+        {
+          "id": "c",
+          "label": "Monthly",
+          "outcome": "track"
+        },
+        {
+          "id": "d",
+          "label": "Weekly or more often",
+          "outcome": "great"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Do you keep business and personal spending apart?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Everything goes through one account",
+          "outcome": "attention"
+        },
+        {
+          "id": "b",
+          "label": "Mostly apart, with some mixing",
+          "outcome": "track"
+        },
+        {
+          "id": "c",
+          "label": "Always kept fully separate",
+          "outcome": "great"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "When did you last check your records against your bank statements?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm not sure I ever have",
+          "outcome": "attention"
+        },
+        {
+          "id": "b",
+          "label": "More than three months ago",
+          "outcome": "attention"
+        },
+        {
+          "id": "c",
+          "label": "Within the last month or two",
+          "outcome": "track"
+        },
+        {
+          "id": "d",
+          "label": "Every month, as a routine",
+          "outcome": "great"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you keep receipts and bills?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mostly lost, to be honest",
+          "outcome": "attention"
+        },
+        {
+          "id": "b",
+          "label": "In a drawer or a bag",
+          "outcome": "attention"
+        },
+        {
+          "id": "c",
+          "label": "Photos on my phone, unsorted",
+          "outcome": "track"
+        },
+        {
+          "id": "d",
+          "label": "Filed by month in a folder or app",
+          "outcome": "great"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Do you know who owes you money right now, and how much?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not without digging",
+          "outcome": "attention"
+        },
+        {
+          "id": "b",
+          "label": "Roughly",
+          "outcome": "track"
+        },
+        {
+          "id": "c",
+          "label": "Yes, from an up-to-date list",
+          "outcome": "great"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you invoice customers?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "When I remember",
+          "outcome": "attention"
+        },
+        {
+          "id": "b",
+          "label": "I take payment upfront, so rarely",
+          "outcome": "track"
+        },
+        {
+          "id": "c",
+          "label": "Soon after the work, from a template",
+          "outcome": "track"
+        },
+        {
+          "id": "d",
+          "label": "Straight away, with automatic reminders",
+          "outcome": "great"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How confident are you about upcoming filing and payment dates?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I often find out late",
+          "outcome": "attention"
+        },
+        {
+          "id": "b",
+          "label": "My accountant reminds me",
+          "outcome": "track"
+        },
+        {
+          "id": "c",
+          "label": "They're in a calendar with time set aside",
+          "outcome": "great"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How long would it take to show a lender this year's figures?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weeks",
+          "outcome": "attention"
+        },
+        {
+          "id": "b",
+          "label": "A few days",
+          "outcome": "track"
+        },
+        {
+          "id": "c",
+          "label": "The same day",
+          "outcome": "great"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "Your first name"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Where should we send your tips, {{q9}}?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_attention",
+      "title": "Your books need some attention",
+      "description": "You're not alone: most owners are busy running the business. Start with two habits: a separate business account and ten minutes each week to file receipts. This is general guidance, not financial or tax advice. We're happy to help you catch up.",
+      "button": {
+        "label": "Get help catching up",
+        "url": null
+      },
+      "outcome": "attention"
+    },
+    {
+      "id": "end_track",
+      "title": "Your books are mostly on track",
+      "description": "The basics are in place. A monthly routine to match your records with the bank and chase unpaid invoices would make year end much easier. This is general guidance, not financial or tax advice.",
+      "button": {
+        "label": "Book a free review",
+        "url": null
+      },
+      "outcome": "track"
+    },
+    {
+      "id": "end_great",
+      "title": "Your books are in good shape",
+      "description": "Your records are up to date and easy to find, which saves time and stress. Keep the routine going and review your figures each month to spot trends early. This is general guidance, not financial or tax advice.",
+      "button": {
+        "label": "See how we can help",
+        "url": null
+      },
+      "outcome": "great"
+    }
+  ]
+}

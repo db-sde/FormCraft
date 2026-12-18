@@ -1,0 +1,221 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "interview-evaluation-form",
+  "title": "Structured interview evaluation form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Interviews",
+  "description": "Score a candidate against criteria agreed before the interview, on the evidence you heard, with notes per criterion and a firm hire decision.",
+  "tags": [
+    "interview evaluation",
+    "structured interview",
+    "competency interview",
+    "hiring panel",
+    "candidate assessment",
+    "fair hiring"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Structured interview evaluation form template | Haikuform",
+    "meta_description": "Score candidates on pre-agreed criteria using evidence, not gut feel. Notes per criterion, an optional exercise score and a clear decision.",
+    "h1": "Structured interview evaluation form template",
+    "intro": "A structured interview asks every candidate for the same role the same questions and scores them on the same criteria. This template keeps interviewers to that: each criterion is scored on how much evidence the candidate gave, with room for the examples behind the score. It adds an exercise score only when there was one, and asks for a decision without a 'maybe'."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Interview evaluation",
+    "description": "Fill this in straight after the interview, before you talk to other panel members. Takes about 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which role is this interview for?",
+      "required": true,
+      "placeholder": "[Job title], [Team]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which interview was this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone or video screen"
+        },
+        {
+          "id": "b",
+          "label": "Competency interview"
+        },
+        {
+          "id": "c",
+          "label": "Technical or case interview"
+        },
+        {
+          "id": "d",
+          "label": "Panel interview"
+        },
+        {
+          "id": "e",
+          "label": "Final interview"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Candidate's name or reference",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "statement",
+      "title": "Score on evidence",
+      "description": "For each criterion, score what the candidate showed you with real examples, not how much you liked them. 1 means no evidence; 5 means strong, specific evidence more than once.",
+      "button": "Start scoring",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "[Criterion 1: core skill for the role]",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "No evidence",
+        "max": "Strong evidence"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Problem solving and judgement",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "No evidence",
+        "max": "Strong evidence"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "Working with others",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "No evidence",
+        "max": "Strong evidence"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "Communication",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "No evidence",
+        "max": "Strong evidence"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What evidence supports your scores?",
+      "required": true,
+      "placeholder": "Specific examples or answers, criterion by criterion"
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Did the candidate complete a work sample or exercise?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "opinion_scale",
+      "title": "How good was the work sample?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Well below the bar",
+        "max": "Well above the bar"
+      }
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "What's your decision?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Strong hire"
+        },
+        {
+          "id": "b",
+          "label": "Hire"
+        },
+        {
+          "id": "c",
+          "label": "No hire"
+        },
+        {
+          "id": "d",
+          "label": "Strong no hire"
+        }
+      ],
+      "description": "Pick a side. If you're unsure, say why below."
+    },
+    {
+      "id": "q13",
+      "type": "long_text",
+      "title": "What should the next interviewer probe further?",
+      "required": false
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "Interviewer's name",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your evaluation is saved.",
+      "description": "Please don't share your scores with other panel members until everyone has submitted. [Recruiter] will set up the debrief.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

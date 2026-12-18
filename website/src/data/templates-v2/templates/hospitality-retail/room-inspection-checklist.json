@@ -1,0 +1,254 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "room-inspection-checklist",
+  "title": "Hotel room inspection checklist",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Housekeeping",
+  "description": "Supervisors check a cleaned room before it's released: bedroom, bathroom and amenities, an overall score, fixes needed and photos.",
+  "tags": [
+    "room inspection",
+    "housekeeping",
+    "hotel checklist",
+    "room release",
+    "homestay",
+    "guest house"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Hotel room inspection checklist template | Haikuform",
+    "meta_description": "Inspect every cleaned room before release: bedroom, bathroom, amenities, a score, fixes and who must act. For hotels, homestays and guest houses.",
+    "h1": "Hotel room inspection checklist template",
+    "intro": "Use this template when a housekeeping supervisor checks a room after cleaning. They tick what passed in the bedroom, bathroom and amenities, rate the room and decide whether it can be released. Rooms on hold get a list of fixes and the teams who need to act."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Room inspection",
+    "description": "Check the room after cleaning, before it goes back on sale. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Room number",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Who cleaned the room?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What was the room before cleaning?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Check-out"
+        },
+        {
+          "id": "b",
+          "label": "Stay-over"
+        },
+        {
+          "id": "c",
+          "label": "Vacant, refreshed"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Bedroom: tick everything that passed",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bed made to standard"
+        },
+        {
+          "id": "b",
+          "label": "Linen clean and stain-free"
+        },
+        {
+          "id": "c",
+          "label": "No dust under the bed or on furniture"
+        },
+        {
+          "id": "d",
+          "label": "Wardrobe, hangers and safe ready"
+        },
+        {
+          "id": "e",
+          "label": "Windows and curtains clean"
+        },
+        {
+          "id": "f",
+          "label": "Lights and AC working"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Bathroom: tick everything that passed",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Toilet and basin"
+        },
+        {
+          "id": "b",
+          "label": "Shower or tub"
+        },
+        {
+          "id": "c",
+          "label": "Mirror and glass"
+        },
+        {
+          "id": "d",
+          "label": "Fresh towels"
+        },
+        {
+          "id": "e",
+          "label": "Toiletries restocked"
+        },
+        {
+          "id": "f",
+          "label": "No odour, drains clear"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Amenities: tick everything in place",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Drinking water"
+        },
+        {
+          "id": "b",
+          "label": "Tea and coffee tray"
+        },
+        {
+          "id": "c",
+          "label": "Minibar checked"
+        },
+        {
+          "id": "d",
+          "label": "TV and remote working"
+        },
+        {
+          "id": "e",
+          "label": "Room guide"
+        },
+        {
+          "id": "f",
+          "label": "Do not disturb card"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Overall standard of the room",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Can the room be released for guests?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What needs fixing first?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Who needs to act?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Housekeeping"
+        },
+        {
+          "id": "b",
+          "label": "Maintenance"
+        },
+        {
+          "id": "c",
+          "label": "Minibar or room service"
+        },
+        {
+          "id": "d",
+          "label": "Front office"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Add photos",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Inspected by",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Room {{q1}} inspection saved.",
+      "description": "Rooms on hold go to the teams you picked. Release the room in the system once it passes.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

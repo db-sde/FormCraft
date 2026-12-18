@@ -1,0 +1,207 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "gymnastics-class-registration",
+  "title": "Gymnastics class registration",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Classes",
+  "description": "Register toddlers, children, teens or adults for gymnastics: programme, current skills, class time and a free trial option.",
+  "tags": [
+    "gymnastics",
+    "class registration",
+    "kids classes",
+    "tumbling",
+    "trampoline",
+    "sports classes"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Gymnastics class registration template | Haikuform",
+    "meta_description": "Register gymnasts of any age for recreational, tumbling, trampoline or squad classes, with current skills, class time and a free trial class.",
+    "h1": "Gymnastics class registration template",
+    "intro": "Use this template to fill gymnastics classes with the right people. Families pick an age group, a programme and a class time, then describe what the gymnast can already do so coaches can place them well. There's an option to try a free class first."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Gymnastics at [Your club]",
+    "description": "Parents or guardians register anyone under 18. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who's the class for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Parent and toddler (1 to 3 years)"
+        },
+        {
+          "id": "b",
+          "label": "Child (4 to 12 years)"
+        },
+        {
+          "id": "c",
+          "label": "Teen (13 to 17 years)"
+        },
+        {
+          "id": "d",
+          "label": "Adult (18 and over)"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which programme?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Recreational gymnastics"
+        },
+        {
+          "id": "b",
+          "label": "Tumbling and floor"
+        },
+        {
+          "id": "c",
+          "label": "Trampoline"
+        },
+        {
+          "id": "d",
+          "label": "Rhythmic gymnastics"
+        },
+        {
+          "id": "e",
+          "label": "Squad trial"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What can the gymnast do now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New to gymnastics"
+        },
+        {
+          "id": "b",
+          "label": "Forward roll and cartwheel"
+        },
+        {
+          "id": "c",
+          "label": "Working on walkovers and handsprings"
+        },
+        {
+          "id": "d",
+          "label": "Has trained or competed in a squad"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which class time suits you best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday afternoon (after school)"
+        },
+        {
+          "id": "b",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "c",
+          "label": "Saturday morning"
+        },
+        {
+          "id": "d",
+          "label": "Sunday morning"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Would you like a free trial class first?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Anything the coach should know to keep the gymnast safe?",
+      "required": false,
+      "placeholder": "In your own words"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's the gymnast's first name?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "description": "If you're registering a child, your name as parent or guardian."
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Safety rules",
+      "required": true,
+      "text": "I agree to [Your club]'s safety rules and confirm the details above are correct.",
+      "link_label": "Safety rules"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Photos",
+      "required": false,
+      "text": "[Your club] may share photos of classes where faces can be seen."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. We've got {{q7}}'s registration.",
+      "description": "We'll email you a class start date, or a trial slot if you asked for one, within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

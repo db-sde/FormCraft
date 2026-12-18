@@ -1503,3 +1503,17 @@ questionIds, relockMinutes, acknowledged, changedAt }`.
 - RLS on all three tables plus the restrictive MFA policy.
 - `encryption_add_grants` never replaces a copy a member already holds
   (`on conflict do nothing`) and returns how many it added.
+
+## Website forms (migration 162)
+
+- `site_submissions`: what visitors send from the marketing website's
+  forms. `kind` is newsletter, contact, support, report_abuse or
+  feature_request; `email` (lower-cased, optional on abuse reports and
+  suggestions); `fields` (the form's other answers, ≤16 KB);
+  `emailed_at` (the team email went out); `handled_at` / `handled_by`
+  (a staff member's user id). One newsletter row per address (partial
+  unique index). RLS on with no member policies (plus the second-factor
+  rule); only the service role writes.
+- `admin_site_submissions(p_kind, p_open_only)` (`ops.read`) and
+  `admin_handle_site_submission(p_id, p_handled)` (`ops.record`, audit
+  logged) back the portal's Website inbox.

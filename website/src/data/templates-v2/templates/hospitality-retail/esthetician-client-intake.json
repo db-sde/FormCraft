@@ -1,0 +1,277 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "esthetician-client-intake",
+  "title": "Esthetician client intake",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Beauty services",
+  "description": "Prepare for a facial or skin treatment: treatments wanted, skin goals, product allergies and recent treatments that affect what's safe to do.",
+  "tags": [
+    "esthetician",
+    "facial",
+    "skin treatment",
+    "beauty intake",
+    "product allergies",
+    "skin care salon"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Esthetician client intake form template | Haikuform",
+    "meta_description": "Collect treatments wanted, skin goals, product allergies and recent treatments before a facial. Non-diagnostic intake for estheticians and skin studios.",
+    "h1": "Esthetician client intake form template",
+    "intro": "Use this template before a client's first facial or skin treatment. It asks what they'd like done and how they want their skin to feel, which products they react to and whether recent waxing, peels or sun could change the plan. It doesn't diagnose; concerns go to a doctor."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Before your treatment",
+    "description": "So your esthetician can plan the right treatment. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which treatments are you interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Classic facial"
+        },
+        {
+          "id": "b",
+          "label": "Deep-cleansing facial with extractions"
+        },
+        {
+          "id": "c",
+          "label": "Dermaplaning"
+        },
+        {
+          "id": "d",
+          "label": "Gentle peel"
+        },
+        {
+          "id": "e",
+          "label": "LED light facial"
+        },
+        {
+          "id": "f",
+          "label": "Brow shaping and tint"
+        },
+        {
+          "id": "g",
+          "label": "Not sure, I'd like advice"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "How would you like your skin to feel afterwards?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Smoother"
+        },
+        {
+          "id": "b",
+          "label": "Brighter"
+        },
+        {
+          "id": "c",
+          "label": "Clearer"
+        },
+        {
+          "id": "d",
+          "label": "More hydrated"
+        },
+        {
+          "id": "e",
+          "label": "Calmer"
+        },
+        {
+          "id": "f",
+          "label": "I just want a relaxing treat"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Are you sensitive or allergic to any of these?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fragrance"
+        },
+        {
+          "id": "b",
+          "label": "Nut oils"
+        },
+        {
+          "id": "c",
+          "label": "Latex"
+        },
+        {
+          "id": "d",
+          "label": "Acids such as glycolic or salicylic"
+        },
+        {
+          "id": "e",
+          "label": "Adhesives"
+        },
+        {
+          "id": "f",
+          "label": "None that I know of"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Have you had any of these on your face in the last two weeks?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Waxing or threading"
+        },
+        {
+          "id": "b",
+          "label": "A peel or exfoliating treatment"
+        },
+        {
+          "id": "c",
+          "label": "Sunburn or a lot of sun"
+        },
+        {
+          "id": "d",
+          "label": "Laser or light treatment"
+        },
+        {
+          "id": "e",
+          "label": "Injectables"
+        },
+        {
+          "id": "f",
+          "label": "None of these"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your skin care routine like now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cleanser only"
+        },
+        {
+          "id": "b",
+          "label": "A few steps"
+        },
+        {
+          "id": "c",
+          "label": "A full routine morning and night"
+        },
+        {
+          "id": "d",
+          "label": "I don't really have one"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you like the visit to feel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quiet and relaxing"
+        },
+        {
+          "id": "b",
+          "label": "Chatty"
+        },
+        {
+          "id": "c",
+          "label": "Talk me through each step"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add a photo of your skin in natural light",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10,
+      "description": "Optional. It helps your esthetician plan."
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "About your treatment",
+      "description": "Our estheticians don't diagnose skin conditions. If something about your skin worries you, please see a doctor. We'll patch test before any treatment that needs one.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything else your esthetician should know?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}.",
+      "description": "Your esthetician will review this before your visit and confirm the treatment plan with you on the day.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "combat-sports-registration-form",
+  "title": "Boxing and martial arts registration",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Classes",
+  "description": "Sign up adults and juniors for boxing, kickboxing or martial arts classes: discipline, class level, experience, goals and guardian details for under-18s.",
+  "tags": [
+    "martial arts",
+    "boxing",
+    "kickboxing",
+    "karate",
+    "class registration",
+    "self-defence",
+    "junior classes"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Boxing and martial arts registration template | Haikuform",
+    "meta_description": "Register adults and juniors for boxing, kickboxing and martial arts classes, with level, experience, goals, class days and guardian details.",
+    "h1": "Boxing and martial arts registration template",
+    "intro": "This template helps a boxing gym or martial arts school put each new student in the right class. It asks about the discipline, level, past training and goals, and asks juniors for an age group so coaches can plan safe pairings. Parents or guardians register anyone under 18."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join a class at [Your club]",
+    "description": "New students start here. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who are you registering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Myself (18 or over)"
+        },
+        {
+          "id": "b",
+          "label": "My child (under 18)"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which junior age group?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "5 to 7"
+        },
+        {
+          "id": "b",
+          "label": "8 to 11"
+        },
+        {
+          "id": "c",
+          "label": "12 to 15"
+        },
+        {
+          "id": "d",
+          "label": "16 to 17"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Which discipline?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Boxing"
+        },
+        {
+          "id": "b",
+          "label": "Kickboxing"
+        },
+        {
+          "id": "c",
+          "label": "Muay Thai"
+        },
+        {
+          "id": "d",
+          "label": "Karate"
+        },
+        {
+          "id": "e",
+          "label": "Taekwondo"
+        },
+        {
+          "id": "f",
+          "label": "Judo"
+        },
+        {
+          "id": "g",
+          "label": "Brazilian jiu-jitsu"
+        },
+        {
+          "id": "h",
+          "label": "Mixed martial arts"
+        },
+        {
+          "id": "i",
+          "label": "Self-defence"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which class level?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fundamentals for beginners"
+        },
+        {
+          "id": "b",
+          "label": "Intermediate"
+        },
+        {
+          "id": "c",
+          "label": "Advanced with sparring"
+        },
+        {
+          "id": "d",
+          "label": "Competition squad (coach's invite)"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How much training has the student done before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None"
+        },
+        {
+          "id": "b",
+          "label": "Less than a year"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 3 years"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Current belt or grade, if any",
+      "required": false,
+      "placeholder": "For example: yellow belt"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What are the main goals?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fitness"
+        },
+        {
+          "id": "b",
+          "label": "Self-defence"
+        },
+        {
+          "id": "c",
+          "label": "Confidence"
+        },
+        {
+          "id": "d",
+          "label": "Discipline and focus"
+        },
+        {
+          "id": "e",
+          "label": "Learning a new skill"
+        },
+        {
+          "id": "f",
+          "label": "Competing"
+        },
+        {
+          "id": "g",
+          "label": "Making friends"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which days suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        },
+        {
+          "id": "f",
+          "label": "Saturday"
+        },
+        {
+          "id": "g",
+          "label": "Sunday"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything the coach should know to keep the student safe?",
+      "required": false,
+      "placeholder": "In your own words, only what helps the coach"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's the student's full name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Parent or guardian's full name",
+      "required": false,
+      "description": "Only for students under 18."
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Club rules",
+      "required": true,
+      "text": "I've read the club rules. Sparring only happens with a coach present and the right protective gear.",
+      "link_label": "Club rules"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Welcome to [Your club].",
+      "description": "A coach will be in touch within [Number] days to confirm a first class and tell you what to bring.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "vehicle-problem-report-form",
+  "title": "Car problem report",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Vehicle repair",
+  "description": "Let drivers describe warning lights, noises, smells and leaks in their own words before a garage visit, with photos or a short video.",
+  "tags": [
+    "car problem",
+    "vehicle fault",
+    "garage",
+    "warning light",
+    "car noise",
+    "repair request"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Car problem report form template | Haikuform",
+    "meta_description": "Drivers describe what their car is doing, when it happens and send a photo or video, so your mechanics know where to start before the car arrives.",
+    "h1": "Car problem report template",
+    "intro": "A clear description saves a lot of guesswork in the workshop. This template asks what the driver notices, when it happens and whether it's getting worse, and takes a photo of a warning light or a short video of a noise. It records symptoms only; your technicians make the diagnosis after an inspection."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us what your car is doing",
+    "description": "Describe it the way you'd tell a friend. You don't need to know what's wrong. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What are you noticing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A warning light on the dashboard"
+        },
+        {
+          "id": "b",
+          "label": "A strange noise"
+        },
+        {
+          "id": "c",
+          "label": "A smell"
+        },
+        {
+          "id": "d",
+          "label": "Vibration or shaking"
+        },
+        {
+          "id": "e",
+          "label": "A leak under the car"
+        },
+        {
+          "id": "f",
+          "label": "Trouble starting"
+        },
+        {
+          "id": "g",
+          "label": "Pulling to one side"
+        },
+        {
+          "id": "h",
+          "label": "Loss of power"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Describe it in your own words",
+      "required": true,
+      "placeholder": "What happens, and what you hear, feel or smell"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "When does it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "On a cold start"
+        },
+        {
+          "id": "b",
+          "label": "When braking"
+        },
+        {
+          "id": "c",
+          "label": "When turning"
+        },
+        {
+          "id": "d",
+          "label": "When speeding up"
+        },
+        {
+          "id": "e",
+          "label": "At higher speeds"
+        },
+        {
+          "id": "f",
+          "label": "When the car is idling"
+        },
+        {
+          "id": "g",
+          "label": "All the time"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How long has this been going on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Since today"
+        },
+        {
+          "id": "b",
+          "label": "Under a week"
+        },
+        {
+          "id": "c",
+          "label": "A few weeks"
+        },
+        {
+          "id": "d",
+          "label": "Longer than a month"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Is it getting worse?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, it's getting worse"
+        },
+        {
+          "id": "b",
+          "label": "It's about the same"
+        },
+        {
+          "id": "c",
+          "label": "It comes and goes"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Is a warning light on right now?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What colour is the light, and what does the symbol look like?",
+      "required": true,
+      "placeholder": "For example: orange, shaped like an engine"
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add a photo of the light or leak, or a short video of the noise",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*"
+      ],
+      "max_files": 3,
+      "max_mb": 50
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's the make, model and year of the car?",
+      "required": true,
+      "placeholder": "For example: [Make] [Model], 2018"
+    },
+    {
+      "id": "q10",
+      "type": "number",
+      "title": "Roughly how many kilometres has it done?",
+      "required": false,
+      "min": 0,
+      "unit": "km"
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "How would you like to go ahead?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Book an inspection at the garage"
+        },
+        {
+          "id": "b",
+          "label": "Call me first to talk it through"
+        },
+        {
+          "id": "c",
+          "label": "I need a tow or roadside help"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. We've got your report.",
+      "description": "This helps our technicians know where to look, but it isn't a diagnosis. We'll call you within [Number] working hours. If the car feels unsafe, please don't drive it.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

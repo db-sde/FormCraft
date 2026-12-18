@@ -1,0 +1,198 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "general-meeting-ballot-form",
+  "title": "General meeting ballot",
+  "kind": "form",
+  "category": "polls-voting",
+  "subcategory": "Ballots",
+  "description": "A members' ballot for five general meeting motions, each with for, against or abstain, plus comments and a membership check.",
+  "tags": [
+    "ballot",
+    "general meeting",
+    "motions",
+    "member vote",
+    "for against abstain",
+    "agm"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "General meeting ballot form template | Haikuform",
+    "meta_description": "Let members vote on several general meeting motions with for, against or abstain, add comments and confirm they're entitled to vote.",
+    "h1": "General meeting ballot form template",
+    "intro": "Use this template when a general meeting has more motions than a short poll can hold. Each motion gets its own question with a short note, members can add comments for the committee, and the membership number at the end lets you check the ballot against your register."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Ballot for the [Meeting name]",
+    "description": "Voting closes on [Closing date] at [Time]. Takes about 3 minutes.",
+    "button": "Open ballot"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Before you vote",
+      "description": "Read the motions in the meeting papers sent on [Date]. Choose for, against or abstain on each one. You can submit one ballot, and it can't be changed once sent.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Motion 1: [Approve the minutes of the last general meeting]",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "For"
+        },
+        {
+          "id": "b",
+          "label": "Against"
+        },
+        {
+          "id": "c",
+          "label": "Abstain"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Motion 2: [Approve the annual accounts for [Year]]",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "For"
+        },
+        {
+          "id": "b",
+          "label": "Against"
+        },
+        {
+          "id": "c",
+          "label": "Abstain"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Motion 3: [Change the yearly membership fee to [New fee band]]",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "For"
+        },
+        {
+          "id": "b",
+          "label": "Against"
+        },
+        {
+          "id": "c",
+          "label": "Abstain"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Motion 4: [Amend rule [Number] of the constitution as set out in the papers]",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "For"
+        },
+        {
+          "id": "b",
+          "label": "Against"
+        },
+        {
+          "id": "c",
+          "label": "Abstain"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Motion 5: [Approve the budget for [Year]]",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "For"
+        },
+        {
+          "id": "b",
+          "label": "Against"
+        },
+        {
+          "id": "c",
+          "label": "Abstain"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Any comments for the committee on these motions?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your membership number?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Where should we send confirmation of your ballot?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'm a member entitled to vote, and this is my only ballot."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your ballot is in.",
+      "description": "Results will be announced at the meeting on [Date] and shared with all members afterwards.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

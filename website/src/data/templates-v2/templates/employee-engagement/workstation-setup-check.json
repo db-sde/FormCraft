@@ -1,0 +1,259 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "workstation-setup-check",
+  "title": "Workstation setup check",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace safety",
+  "description": "A quick self-check of chair, screen and keyboard setup that shows a fix for each item that needs one, then lists equipment requests.",
+  "tags": [
+    "workstation check",
+    "desk setup",
+    "ergonomics",
+    "home working",
+    "display screen",
+    "health and safety"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Workstation setup check form template | Haikuform",
+    "meta_description": "Let staff check their chair, screen, keyboard, lighting and breaks, see a quick fix for each problem and request equipment. No injury questions.",
+    "h1": "Workstation setup check form template",
+    "intro": "Use this template for office, hot-desk and home workers. Each check is a simple yes or no; a no shows a quick fix straight away, and a yes skips it. It ends with an equipment wish list and an optional follow-up from facilities. It doesn't ask about pain or injuries."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Check your workstation",
+    "description": "Sit at your desk as you normally work. Takes about 4 minutes.",
+    "button": "Start check"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where are you working today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Office desk"
+        },
+        {
+          "id": "b",
+          "label": "Hot desk"
+        },
+        {
+          "id": "c",
+          "label": "Home desk"
+        },
+        {
+          "id": "d",
+          "label": "Kitchen table or sofa"
+        },
+        {
+          "id": "e",
+          "label": "Somewhere else"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "yes_no",
+      "title": "Can you set your chair so your feet rest flat and your thighs are roughly level?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "statement",
+      "title": "Quick fix: chair",
+      "description": "Raise or lower the seat until your feet are flat and your knees are about level with your hips. If your feet don't reach, ask for a footrest.",
+      "button": "Done",
+      "required": false
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Is the top of your screen at or just below eye level, about an arm's length away?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "statement",
+      "title": "Quick fix: screen",
+      "description": "Raise the screen on a stand or riser and push it back to arm's length. On a laptop, use a stand with a separate keyboard and mouse.",
+      "button": "Done",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Are your keyboard and mouse close enough that your elbows stay by your sides?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "statement",
+      "title": "Quick fix: keyboard and mouse",
+      "description": "Bring them to the edge of the desk so your forearms are roughly level and your shoulders relaxed.",
+      "button": "Done",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How is the lighting on your screen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Good, no glare"
+        },
+        {
+          "id": "b",
+          "label": "Glare from a window or light"
+        },
+        {
+          "id": "c",
+          "label": "Too dark"
+        },
+        {
+          "id": "d",
+          "label": "Too bright"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How often do you look away or stand up from the screen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every 30 to 60 minutes"
+        },
+        {
+          "id": "b",
+          "label": "Every couple of hours"
+        },
+        {
+          "id": "c",
+          "label": "Rarely"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which equipment would help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Footrest"
+        },
+        {
+          "id": "b",
+          "label": "Laptop stand"
+        },
+        {
+          "id": "c",
+          "label": "Separate keyboard"
+        },
+        {
+          "id": "d",
+          "label": "Separate mouse"
+        },
+        {
+          "id": "e",
+          "label": "Monitor riser or arm"
+        },
+        {
+          "id": "f",
+          "label": "Desk lamp"
+        },
+        {
+          "id": "g",
+          "label": "Headset"
+        },
+        {
+          "id": "h",
+          "label": "Nothing needed"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you like [Facilities team] to follow up?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Check complete.",
+      "description": "Thanks for taking a few minutes. If you asked for a follow-up, [Facilities team] will be in touch within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

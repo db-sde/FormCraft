@@ -1,0 +1,207 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "equipment-maintenance-log",
+  "title": "Equipment maintenance log",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Maintenance",
+  "description": "Record every service, repair, inspection and part replacement on a machine or asset, with downtime, who did it and when it's next due.",
+  "tags": [
+    "maintenance log",
+    "equipment service",
+    "repair log",
+    "asset maintenance",
+    "preventive maintenance",
+    "breakdown"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Equipment maintenance log template | Haikuform",
+    "meta_description": "Keep a service history for every machine: scheduled services, breakdowns, causes, downtime, contractors, status and the next due date.",
+    "h1": "Equipment maintenance log template",
+    "intro": "Use this template each time a machine, vehicle, generator or appliance is serviced or repaired. It builds a history per asset tag, asks for the cause only after a breakdown and for the company name only when an outside firm did the work, and records the next due date so services aren't missed."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Log maintenance",
+    "description": "One entry per job. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Equipment or asset tag",
+      "required": true,
+      "placeholder": "[Asset tag]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What kind of maintenance was it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Scheduled service"
+        },
+        {
+          "id": "b",
+          "label": "Breakdown repair"
+        },
+        {
+          "id": "c",
+          "label": "Inspection only"
+        },
+        {
+          "id": "d",
+          "label": "Calibration"
+        },
+        {
+          "id": "e",
+          "label": "Part replacement"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When was the work done?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What work was carried out?",
+      "required": true,
+      "placeholder": "Include any parts replaced or used"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What caused the breakdown?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How long was it out of use?",
+      "required": false,
+      "min": 0,
+      "max": 2000,
+      "unit": "hours"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who did the work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Our own team"
+        },
+        {
+          "id": "b",
+          "label": "The manufacturer"
+        },
+        {
+          "id": "c",
+          "label": "An outside contractor"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Which company did the work?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What's the equipment's status now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Working normally"
+        },
+        {
+          "id": "b",
+          "label": "Working with limits"
+        },
+        {
+          "id": "c",
+          "label": "Out of service"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "When is the next service due?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload the job sheet, invoice or photos",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Logged for {{q1}}.",
+      "description": "[Maintenance lead] will chase anything left out of service.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

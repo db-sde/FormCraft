@@ -1,0 +1,226 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "media-accreditation-request-form",
+  "title": "Media accreditation request",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Press and media",
+  "description": "Journalists, photographers and creators apply for a press pass to your event: outlet, coverage plan, days, access needed and an assignment letter.",
+  "tags": [
+    "media accreditation",
+    "press pass",
+    "press registration",
+    "journalist",
+    "event media",
+    "photographer pass"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Media accreditation request form template | Haikuform",
+    "meta_description": "Let journalists, photographers and podcasters apply for press passes with their outlet, coverage plans, days and access needs. Free accreditation form.",
+    "h1": "Media accreditation request form template",
+    "intro": "Run press passes for a conference, festival, match or launch from one form. Applicants say what kind of media they work in, what they plan to cover, which days they need and which areas they need to reach, and freelancers attach a letter from the outlet that commissioned them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Apply for a media pass to [Event name]",
+    "description": "Passes are for working media covering the event. Takes about 4 minutes.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of media do you work in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Print or online news"
+        },
+        {
+          "id": "b",
+          "label": "TV"
+        },
+        {
+          "id": "c",
+          "label": "Radio or podcast"
+        },
+        {
+          "id": "d",
+          "label": "Photographer"
+        },
+        {
+          "id": "e",
+          "label": "Video creator or independent journalist"
+        },
+        {
+          "id": "f",
+          "label": "Trade or specialist publication"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Are you staff or freelance?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Staff at an outlet"
+        },
+        {
+          "id": "b",
+          "label": "Freelance, on assignment"
+        },
+        {
+          "id": "c",
+          "label": "Freelance, not yet commissioned"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which outlet will publish or broadcast your coverage?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What do you plan to cover?",
+      "required": true,
+      "placeholder": "The angle, sessions, people or moments you're interested in"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which days do you need a pass for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Day 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Day 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Day 3]"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What access will you need?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Press room and Wi-Fi"
+        },
+        {
+          "id": "b",
+          "label": "Photo positions"
+        },
+        {
+          "id": "c",
+          "label": "Interview area"
+        },
+        {
+          "id": "d",
+          "label": "Filming space for a camera crew"
+        },
+        {
+          "id": "e",
+          "label": "Press conference"
+        },
+        {
+          "id": "f",
+          "label": "Speaker or team interviews on request"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "How many people in your crew, including you?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "people"
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Attach an assignment letter or links to recent work as a PDF",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your job title?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'll follow the media guidelines for [Event name], and I understand a pass can be withdrawn if they're not followed."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Your application is in.",
+      "description": "[Media team] confirms passes by email by [Date], with collection times and the media guidelines.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

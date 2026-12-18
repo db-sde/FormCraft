@@ -1,0 +1,162 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "agm-attendance-and-proxy-form",
+  "title": "AGM attendance form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "General meetings",
+  "description": "Find out who'll attend your annual general meeting in person or online, take apologies, and gather members' questions for the board.",
+  "tags": [
+    "agm",
+    "annual general meeting",
+    "attendance",
+    "apologies",
+    "members",
+    "board questions"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "AGM attendance form template | Haikuform",
+    "meta_description": "Plan your AGM: members say whether they'll attend in person or online or send apologies, and submit questions for the board in advance.",
+    "h1": "AGM attendance form template",
+    "intro": "Use this template ahead of an annual general meeting for a club, society, residents' association or nonprofit. Members tell you how they'll attend or send their apologies, flag the agenda items that matter to them and send questions for the board ahead of time. It helps you plan the room, the online link and quorum."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Year] annual general meeting",
+    "description": "[Date] at [Time], at [Venue] and online. Takes about 2 minutes.",
+    "button": "Reply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Will you attend the AGM?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, in person"
+        },
+        {
+          "id": "b",
+          "label": "Yes, online"
+        },
+        {
+          "id": "c",
+          "label": "No, I'd like to send my apologies"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Is there anything we can do to help you take part?",
+      "required": false,
+      "placeholder": "Step-free access, a hearing loop, help joining online..."
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which agenda items matter most to you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Annual report"
+        },
+        {
+          "id": "b",
+          "label": "Accounts"
+        },
+        {
+          "id": "c",
+          "label": "Election of the committee"
+        },
+        {
+          "id": "d",
+          "label": "Membership fees"
+        },
+        {
+          "id": "e",
+          "label": "Plans for next year"
+        },
+        {
+          "id": "f",
+          "label": "Any other business"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Do you have a question for the board?",
+      "required": false,
+      "placeholder": "We'll try to answer it at the meeting"
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Would you like information about standing for the committee?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your membership number?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'm a current member of [Your organisation]."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q6}}. Your reply is recorded.",
+      "description": "Meeting papers and the online link go out by [Date]. Questions sent in advance will be taken first.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

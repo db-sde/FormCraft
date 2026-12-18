@@ -1,0 +1,285 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "career-change-coaching-intake",
+  "title": "Career change coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "For people switching fields: current role, fields of interest, skills to carry over, constraints, timeline and steps already taken.",
+  "tags": [
+    "career change",
+    "career switch",
+    "coaching intake",
+    "transferable skills",
+    "career coach",
+    "new field"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Career change coaching intake template | Haikuform",
+    "meta_description": "Prepare career change coaching: current field, where the client is in the switch, target fields, transferable skills, constraints and timeline.",
+    "h1": "Career change coaching intake template",
+    "intro": "This intake is built for clients moving into a different field rather than growing in their current one. It asks how far along they are, which fields draw them, what skills they want to carry over and what they need to plan around, such as keeping an income or finding time to retrain. People who are only starting to think about a change skip the target field question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Planning your change",
+    "description": "Tell us where you are and where you might go. About 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your current role, and which field is it in?",
+      "required": true,
+      "placeholder": "For example: branch operations, banking"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you worked in this field?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 3 years"
+        },
+        {
+          "id": "b",
+          "label": "3 to 7 years"
+        },
+        {
+          "id": "c",
+          "label": "7 to 15 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 15 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Where are you in your career change?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just starting to think about it"
+        },
+        {
+          "id": "b",
+          "label": "Exploring a few fields"
+        },
+        {
+          "id": "c",
+          "label": "I know where I want to go"
+        },
+        {
+          "id": "d",
+          "label": "I've already started the move"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Which fields or roles are you drawn to, and why?",
+      "required": true,
+      "placeholder": "Even a rough list helps"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which strengths would you like to carry into new work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leading people"
+        },
+        {
+          "id": "b",
+          "label": "Working with numbers"
+        },
+        {
+          "id": "c",
+          "label": "Writing and explaining"
+        },
+        {
+          "id": "d",
+          "label": "Building or fixing things"
+        },
+        {
+          "id": "e",
+          "label": "Selling and persuading"
+        },
+        {
+          "id": "f",
+          "label": "Teaching and training"
+        },
+        {
+          "id": "g",
+          "label": "Organising and planning"
+        },
+        {
+          "id": "h",
+          "label": "Caring for others"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What do we need to plan around?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keeping up the income I need"
+        },
+        {
+          "id": "b",
+          "label": "Finding time to study or retrain"
+        },
+        {
+          "id": "c",
+          "label": "Family commitments"
+        },
+        {
+          "id": "d",
+          "label": "Where I can live or work"
+        },
+        {
+          "id": "e",
+          "label": "Starting again at a more junior level"
+        },
+        {
+          "id": "f",
+          "label": "Nothing in particular"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "When would you like to have made the move?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "c",
+          "label": "1 to 2 years"
+        },
+        {
+          "id": "d",
+          "label": "No fixed timeline"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What have you done so far?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Talked to people in the field"
+        },
+        {
+          "id": "b",
+          "label": "Taken a course"
+        },
+        {
+          "id": "c",
+          "label": "Volunteered or freelanced"
+        },
+        {
+          "id": "d",
+          "label": "Applied for roles"
+        },
+        {
+          "id": "e",
+          "label": "Nothing yet"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload your CV if you have one handy",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "max_files": 1,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your plan starts here.",
+      "description": "Your coach will review your answers and CV and come to the first session with a few questions about {{q1}}.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

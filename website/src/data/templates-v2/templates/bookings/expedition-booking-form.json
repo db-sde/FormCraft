@@ -1,0 +1,264 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "expedition-booking-form",
+  "title": "Expedition booking request",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Tours and activities",
+  "description": "Take requests for multi-day treks and expeditions with departure, travellers, outdoor experience, gear rental and an emergency contact.",
+  "tags": [
+    "expedition",
+    "trek booking",
+    "adventure travel",
+    "multi-day trip",
+    "hiking",
+    "gear rental"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Expedition booking request form template | Haikuform",
+    "meta_description": "Take multi-day trek and expedition requests with departure, group size, experience, gear rental, tent choice and an emergency contact. Free template.",
+    "h1": "Expedition booking request form template",
+    "intro": "Use this template for trekking companies and adventure operators running multi-day trips. It asks about each traveller's outdoor experience and comfort with long days, so your team can check the trip suits them, then covers gear rental, tents and food on the trail. Medical questions are left out; travellers tell you anything you need to know in their own words."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join an expedition",
+    "description": "Send a request and our trip lead will call you. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which expedition interests you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Expedition 1], [Number] days"
+        },
+        {
+          "id": "b",
+          "label": "[Expedition 2], [Number] days"
+        },
+        {
+          "id": "c",
+          "label": "[Expedition 3], [Number] days"
+        },
+        {
+          "id": "d",
+          "label": "Help me choose"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which departure?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Departure date 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Departure date 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Departure date 3]"
+        },
+        {
+          "id": "d",
+          "label": "I'm flexible"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many travellers?",
+      "required": true,
+      "min": 1,
+      "max": 16,
+      "unit": "travellers"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much multi-day experience does your group have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New to multi-day trips"
+        },
+        {
+          "id": "b",
+          "label": "A few 2 or 3 day treks"
+        },
+        {
+          "id": "c",
+          "label": "Regular multi-day trekkers"
+        },
+        {
+          "id": "d",
+          "label": "Remote or high-altitude trips before"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Tell us about the longest or toughest trip you've done",
+      "required": false,
+      "placeholder": "Where, how many days, how high or how far. Skip this if it's your first trip."
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How comfortable are you walking [Number] hours a day with a daypack?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not yet",
+        "max": "Very comfortable"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which gear would you like to rent?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sleeping bag"
+        },
+        {
+          "id": "b",
+          "label": "Trekking poles"
+        },
+        {
+          "id": "c",
+          "label": "Down jacket"
+        },
+        {
+          "id": "d",
+          "label": "Duffel bag"
+        },
+        {
+          "id": "e",
+          "label": "Headlamp"
+        },
+        {
+          "id": "f",
+          "label": "Nothing, I have my own"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Tent preference",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Share a tent"
+        },
+        {
+          "id": "b",
+          "label": "A tent to myself (adds [Price])"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Food on the trail",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Eggless"
+        },
+        {
+          "id": "d",
+          "label": "No gluten"
+        },
+        {
+          "id": "e",
+          "label": "No special needs"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything we should know to keep you safe on the trip?",
+      "required": false,
+      "description": "In your own words. Our trip lead may talk it through with you."
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Lead traveller's name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "Emergency contact: name and phone number",
+      "required": true,
+      "description": "Someone at home we can reach during the trip."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your request is in.",
+      "description": "Our trip lead will call within [Number] days to talk through the route and fitness, then hold your places with a deposit of [Price].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

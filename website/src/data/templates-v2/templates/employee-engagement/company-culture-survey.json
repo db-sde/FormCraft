@@ -1,0 +1,259 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "company-culture-survey",
+  "title": "Company culture survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Culture",
+  "description": "An anonymous survey on how your culture feels from the inside: whether values show up in daily work, how decisions get made, and what to keep or change.",
+  "tags": [
+    "company culture",
+    "culture survey",
+    "company values",
+    "decision making",
+    "employee survey",
+    "anonymous"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Company culture survey template | Haikuform",
+    "meta_description": "Ask staff anonymously how your values show up day to day, how decisions are made, whether people can speak up, and what to keep or change.",
+    "h1": "Company culture survey template",
+    "intro": "Culture is what people do when nobody's watching, so ask them. This anonymous survey checks whether your stated values show up in daily work, how decisions really get made, whether people can disagree safely, and what staff would protect or change first."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How does it feel to work here?",
+    "description": "Be as honest as you like. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "This survey is anonymous",
+      "description": "Your answers are anonymous. We only report results for groups of [Number] or more people.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which words best describe working here today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Supportive"
+        },
+        {
+          "id": "b",
+          "label": "Fast-paced"
+        },
+        {
+          "id": "c",
+          "label": "Collaborative"
+        },
+        {
+          "id": "d",
+          "label": "Top-down"
+        },
+        {
+          "id": "e",
+          "label": "Creative"
+        },
+        {
+          "id": "f",
+          "label": "Process-heavy"
+        },
+        {
+          "id": "g",
+          "label": "Friendly"
+        },
+        {
+          "id": "h",
+          "label": "Demanding"
+        },
+        {
+          "id": "i",
+          "label": "Open"
+        },
+        {
+          "id": "j",
+          "label": "Siloed"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "Our values ([Value 1], [Value 2], [Value 3]) show up in everyday work, not just on the wall.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How are most decisions that affect your work made?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "By senior leaders, with little input"
+        },
+        {
+          "id": "b",
+          "label": "By leaders, after asking the people affected"
+        },
+        {
+          "id": "c",
+          "label": "By teams themselves"
+        },
+        {
+          "id": "d",
+          "label": "It's not clear who decides"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "I understand the reasons behind big decisions.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "People can disagree openly here without it being held against them.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "Good work gets noticed, whoever does it.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What should we keep, whatever else changes?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What should we change first?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How long have you worked here?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 months to 2 years"
+        },
+        {
+          "id": "c",
+          "label": "2 to 5 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 5 years"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "dropdown",
+      "title": "Which area do you work in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Team 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Team 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Team 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Team 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Team 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Team 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Team 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Team 8]"
+        },
+        {
+          "id": "i",
+          "label": "Prefer not to say"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for being honest.",
+      "description": "[Leadership team] will share what we heard and what we'll do about it by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

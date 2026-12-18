@@ -1,0 +1,253 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cutlery-set-finder-quiz",
+  "title": "Cutlery set finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Home and kitchen",
+  "description": "Suggest a cutlery style and finish, from everyday dishwasher-safe sets to polished formal or coloured finishes, based on how the table gets used.",
+  "tags": [
+    "cutlery",
+    "flatware",
+    "home store",
+    "kitchen",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Cutlery set finder quiz template | Haikuform",
+    "meta_description": "Match shoppers to an everyday, formal, modern matte or coloured-finish cutlery set from how they eat and host. A quiz for homeware shops.",
+    "h1": "Cutlery set finder quiz template",
+    "intro": "This quiz helps homeware customers choose a cutlery set that suits daily meals, hosting and their taste. It asks how they eat, how they wash up and the look they like, and records how many places they set so your team can suggest the right set size."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "everyday",
+        "name": "Everyday stainless"
+      },
+      {
+        "id": "formal",
+        "name": "Polished formal"
+      },
+      {
+        "id": "matte",
+        "name": "Modern matte"
+      },
+      {
+        "id": "colour",
+        "name": "Coloured or gold finish"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find your cutlery style",
+    "description": "Six quick questions about your table. About 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What will the set be used for most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Busy everyday family meals",
+          "outcome": "everyday"
+        },
+        {
+          "id": "b",
+          "label": "Dinner parties and festive meals",
+          "outcome": "formal"
+        },
+        {
+          "id": "c",
+          "label": "A new home with a modern look",
+          "outcome": "matte"
+        },
+        {
+          "id": "d",
+          "label": "Making the table feel special",
+          "outcome": "colour"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you wash up?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Everything goes in the dishwasher",
+          "outcome": "everyday"
+        },
+        {
+          "id": "b",
+          "label": "Dishwasher, but I like it to stay shiny",
+          "outcome": "formal"
+        },
+        {
+          "id": "c",
+          "label": "Mostly by hand",
+          "outcome": "colour"
+        },
+        {
+          "id": "d",
+          "label": "A mix, nothing too fussy",
+          "outcome": "matte"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which finish catches your eye?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Classic mirror polish",
+          "outcome": "formal"
+        },
+        {
+          "id": "b",
+          "label": "Soft brushed or matte steel",
+          "outcome": "matte"
+        },
+        {
+          "id": "c",
+          "label": "Gold, black or a colour",
+          "outcome": "colour"
+        },
+        {
+          "id": "d",
+          "label": "Plain and practical",
+          "outcome": "everyday"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How should the pieces feel in your hand?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weighty and substantial",
+          "outcome": "formal"
+        },
+        {
+          "id": "b",
+          "label": "Light and easy for everyone",
+          "outcome": "everyday"
+        },
+        {
+          "id": "c",
+          "label": "Slim and sleek",
+          "outcome": "matte"
+        },
+        {
+          "id": "d",
+          "label": "A bit of a statement",
+          "outcome": "colour"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which table setting sounds like yours?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Plain plates and a jug of water",
+          "outcome": "everyday"
+        },
+        {
+          "id": "b",
+          "label": "White linen and good glasses",
+          "outcome": "formal"
+        },
+        {
+          "id": "c",
+          "label": "Stoneware and natural wood",
+          "outcome": "matte"
+        },
+        {
+          "id": "d",
+          "label": "Bold plates and fresh flowers",
+          "outcome": "colour"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many people do you usually set the table for?",
+      "required": true,
+      "min": 1,
+      "max": 24,
+      "unit": "people"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_everyday",
+      "title": "An everyday stainless set suits you",
+      "description": "A sturdy, dishwasher-safe stainless steel set keeps up with daily meals. Look for a set with a few extra teaspoons. See our [Everyday cutlery range].",
+      "button": {
+        "label": "Shop everyday sets",
+        "url": null
+      },
+      "outcome": "everyday"
+    },
+    {
+      "id": "end_formal",
+      "title": "A polished formal set suits you",
+      "description": "Weighty pieces with a mirror polish make festive meals feel special. Look for a set with serving pieces too. Browse our [Formal cutlery range].",
+      "button": {
+        "label": "Shop formal sets",
+        "url": null
+      },
+      "outcome": "formal"
+    },
+    {
+      "id": "end_matte",
+      "title": "A modern matte set suits you",
+      "description": "Brushed or matte steel looks calm and modern with stoneware and wood. Check the care label for dishwasher advice. See our [Modern cutlery range].",
+      "button": {
+        "label": "Shop matte sets",
+        "url": null
+      },
+      "outcome": "matte"
+    },
+    {
+      "id": "end_colour",
+      "title": "A coloured or gold-finish set suits you",
+      "description": "Gold, black and coloured finishes add personality to the table. Many need gentler care, so check whether yours should be washed by hand. Explore our [Statement cutlery range].",
+      "button": {
+        "label": "Shop statement sets",
+        "url": null
+      },
+      "outcome": "colour"
+    }
+  ]
+}

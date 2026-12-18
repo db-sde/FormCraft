@@ -1,0 +1,281 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "dining-style-quiz",
+  "title": "Dining style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Food and drink",
+  "description": "Restaurants can match guests to a menu that suits how they like to eat: adventurous, sharing, comfort classics or light and quick.",
+  "tags": [
+    "restaurant",
+    "dining",
+    "menu",
+    "guests",
+    "food",
+    "personality quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Dining style quiz template | Haikuform",
+    "meta_description": "Match guests to the right menu with a six-question dining style quiz for restaurants: adventurer, sharer, comfort classic or light and quick.",
+    "h1": "Dining style quiz template",
+    "intro": "Put this quiz on your booking page, table QR code or social media. Six questions about how guests like to eat point them to the right menu, from a tasting menu to sharing plates, classics or a quick lunch, and an optional field lets them tell you about allergies or dietary needs before they visit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "adventurer",
+        "name": "Adventurer"
+      },
+      {
+        "id": "sharer",
+        "name": "Sharer"
+      },
+      {
+        "id": "comfort",
+        "name": "Comfort classic"
+      },
+      {
+        "id": "quick",
+        "name": "Light and quick"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your dining style?",
+    "description": "Six questions, then we'll suggest what to order at [Your restaurant].",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "You open a menu. You go straight to...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The dish you've never heard of",
+          "outcome": "adventurer"
+        },
+        {
+          "id": "b",
+          "label": "The sharing plates",
+          "outcome": "sharer"
+        },
+        {
+          "id": "c",
+          "label": "Your usual favourite",
+          "outcome": "comfort"
+        },
+        {
+          "id": "d",
+          "label": "The quickest thing that looks good",
+          "outcome": "quick"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Who are you eating with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Anyone who'll try a bit of mine",
+          "outcome": "adventurer"
+        },
+        {
+          "id": "b",
+          "label": "A big group of friends or family",
+          "outcome": "sharer"
+        },
+        {
+          "id": "c",
+          "label": "My regular dining partner",
+          "outcome": "comfort"
+        },
+        {
+          "id": "d",
+          "label": "Usually just me, or a colleague",
+          "outcome": "quick"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Pick a perfect meal length",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Two hours, many courses",
+          "outcome": "adventurer"
+        },
+        {
+          "id": "b",
+          "label": "As long as the conversation lasts",
+          "outcome": "sharer"
+        },
+        {
+          "id": "c",
+          "label": "A relaxed hour",
+          "outcome": "comfort"
+        },
+        {
+          "id": "d",
+          "label": "Thirty minutes, then back to the day",
+          "outcome": "quick"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you choose a restaurant?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Something new I read about",
+          "outcome": "adventurer"
+        },
+        {
+          "id": "b",
+          "label": "Big tables and a lively room",
+          "outcome": "sharer"
+        },
+        {
+          "id": "c",
+          "label": "The place that never lets me down",
+          "outcome": "comfort"
+        },
+        {
+          "id": "d",
+          "label": "Close by and quick",
+          "outcome": "quick"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What makes a meal memorable?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A flavour I've never tasted",
+          "outcome": "adventurer"
+        },
+        {
+          "id": "b",
+          "label": "Passing dishes round the table",
+          "outcome": "sharer"
+        },
+        {
+          "id": "c",
+          "label": "A dish just like I remember it",
+          "outcome": "comfort"
+        },
+        {
+          "id": "d",
+          "label": "Great food without the wait",
+          "outcome": "quick"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Dessert?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The chef's special, whatever it is",
+          "outcome": "adventurer"
+        },
+        {
+          "id": "b",
+          "label": "Several to share",
+          "outcome": "sharer"
+        },
+        {
+          "id": "c",
+          "label": "The classic one",
+          "outcome": "comfort"
+        },
+        {
+          "id": "d",
+          "label": "Maybe a coffee to go",
+          "outcome": "quick"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Any allergies or dietary needs we should know about?",
+      "required": false,
+      "placeholder": "For example: nut allergy, vegetarian, no onion or garlic"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_adventurer",
+      "title": "The adventurer",
+      "description": "You love trying new things. Try our [Tasting menu] or the [Chef's specials], and ask your server about [Seasonal dish].",
+      "button": {
+        "label": "Book a table",
+        "url": null
+      },
+      "outcome": "adventurer"
+    },
+    {
+      "id": "end_sharer",
+      "title": "The sharer",
+      "description": "Food is better passed round. Try our [Sharing plates] or the [Group feast menu], and book a larger table so there's room for everything.",
+      "button": {
+        "label": "Book a table",
+        "url": null
+      },
+      "outcome": "sharer"
+    },
+    {
+      "id": "end_comfort",
+      "title": "The comfort classic",
+      "description": "You know what you like, and we're happy to make it. Try our [Signature dish] or the [House classics] section of the menu.",
+      "button": {
+        "label": "Book a table",
+        "url": null
+      },
+      "outcome": "comfort"
+    },
+    {
+      "id": "end_quick",
+      "title": "Light and quick",
+      "description": "Good food, no fuss. Try our [Set lunch] or [Express menu], ready in about [Number] minutes.",
+      "button": {
+        "label": "See the express menu",
+        "url": null
+      },
+      "outcome": "quick"
+    }
+  ]
+}

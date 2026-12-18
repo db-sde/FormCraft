@@ -1,0 +1,231 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "discharge-home-arrangements-checklist",
+  "title": "Going home from hospital checklist",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Hospital discharge",
+  "description": "A practical checklist for patients and families before leaving hospital: the ride home, who's at home, the house ready, supplies collected and follow-up booked.",
+  "tags": [
+    "hospital discharge",
+    "going home",
+    "discharge planning",
+    "family checklist",
+    "transport home",
+    "follow-up"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Going home from hospital checklist template | Haikuform",
+    "meta_description": "A practical discharge checklist for families: transport home, someone at home, house ready, supplies collected, follow-up booked and who to call.",
+    "h1": "Going home from hospital checklist template",
+    "intro": "Wards can share this checklist a day or two before someone goes home, so the practical side is sorted before discharge day. Patients or family say how they'll get home, who will be there, what's ready in the house and whether follow-up is booked. Anything not yet sorted shows up for the ward team to help with."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Getting ready to go home",
+    "description": "Answer what you can. The ward team will help with anything that isn't sorted yet. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is filling this in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The patient"
+        },
+        {
+          "id": "b",
+          "label": "A family member or friend"
+        },
+        {
+          "id": "c",
+          "label": "A carer"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When is the planned day for going home?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How will you get home?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A family member or friend is collecting"
+        },
+        {
+          "id": "b",
+          "label": "Taxi"
+        },
+        {
+          "id": "c",
+          "label": "Hospital transport"
+        },
+        {
+          "id": "d",
+          "label": "Not sorted yet"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Will someone be at home for the first few days?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, someone is staying"
+        },
+        {
+          "id": "b",
+          "label": "Someone will visit each day"
+        },
+        {
+          "id": "c",
+          "label": "No, I'll be on my own"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What's ready at home?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keys and a way in"
+        },
+        {
+          "id": "b",
+          "label": "Heating or cooling on"
+        },
+        {
+          "id": "c",
+          "label": "Food and drinks in"
+        },
+        {
+          "id": "d",
+          "label": "A bed in an easy-to-reach room"
+        },
+        {
+          "id": "e",
+          "label": "Equipment delivered, if any"
+        },
+        {
+          "id": "f",
+          "label": "Pets looked after"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Do you know what supplies or equipment you're taking home?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, and I have them"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but still waiting for them"
+        },
+        {
+          "id": "c",
+          "label": "None needed"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Is a follow-up appointment already booked?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you like the ward to check your follow-up before you leave?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Do you know who to call with questions after you get home?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Is anything worrying you about going home?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Patient's name and ward or bed",
+      "required": true,
+      "placeholder": "So the ward team can match this checklist"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "Best phone number to reach you about going home",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. The ward team has your checklist.",
+      "description": "Someone from [Ward or discharge team] will help with anything marked not sorted before discharge day.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

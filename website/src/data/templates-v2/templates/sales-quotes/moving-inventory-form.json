@@ -1,0 +1,244 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "moving-inventory-form",
+  "title": "Moving inventory form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Moving",
+  "description": "After a moving enquiry, customers list what's moving room by room, appliances, box count, fragile items and access, so the quote can be firmed up.",
+  "tags": [
+    "moving inventory",
+    "home move",
+    "packers and movers",
+    "removals",
+    "moving quote",
+    "relocation"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Moving inventory form template | Haikuform",
+    "meta_description": "Get a room-by-room list of furniture, appliances, boxes and fragile items, plus access details and photos, to turn a rough moving quote into a firm one.",
+    "h1": "Moving inventory form template",
+    "intro": "Rough moving quotes become disputes on moving day when the load is bigger than expected. Send this after the first enquiry: customers list what's moving room by room, tick appliances, estimate boxes, flag fragile or awkward items and what's staying behind, and can add a walk-through video."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What's coming with you?",
+    "description": "List what's moving so we can confirm your quote. Takes about 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your quote or enquiry reference, if you have one",
+      "required": false,
+      "placeholder": "[Quote reference]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How big is the home you're moving from?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Studio or 1 BHK"
+        },
+        {
+          "id": "b",
+          "label": "2 BHK"
+        },
+        {
+          "id": "c",
+          "label": "3 BHK"
+        },
+        {
+          "id": "d",
+          "label": "4 BHK or larger"
+        },
+        {
+          "id": "e",
+          "label": "Independent house or villa"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Living room: what's moving?",
+      "required": true,
+      "placeholder": "For example: 3-seater sofa, TV and unit, 2 side tables, rug"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Bedrooms: what's moving?",
+      "required": true,
+      "placeholder": "For each bedroom: bed size, mattress, wardrobe, desk, chairs"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Kitchen and dining: what's moving?",
+      "required": false,
+      "placeholder": "Dining table and chairs, crockery unit, utensils"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which appliances are moving?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fridge"
+        },
+        {
+          "id": "b",
+          "label": "Washing machine"
+        },
+        {
+          "id": "c",
+          "label": "Microwave or oven"
+        },
+        {
+          "id": "d",
+          "label": "Air conditioners"
+        },
+        {
+          "id": "e",
+          "label": "Water purifier"
+        },
+        {
+          "id": "f",
+          "label": "Television"
+        },
+        {
+          "id": "g",
+          "label": "Dishwasher"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How many boxes do you expect?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 20"
+        },
+        {
+          "id": "b",
+          "label": "20 to 50"
+        },
+        {
+          "id": "c",
+          "label": "50 to 100"
+        },
+        {
+          "id": "d",
+          "label": "Over 100"
+        },
+        {
+          "id": "e",
+          "label": "Please estimate for us"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Fragile, valuable or awkward items",
+      "required": false,
+      "placeholder": "For example: glass table top, piano, large paintings, plants"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is anything staying behind?",
+      "required": false,
+      "placeholder": "Items you're selling, giving away or leaving for the next owner"
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Add room photos or a walk-through video",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*"
+      ],
+      "max_files": 10,
+      "max_mb": 100
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What's access like at the new home?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A lift that fits large furniture"
+        },
+        {
+          "id": "b",
+          "label": "A small lift only"
+        },
+        {
+          "id": "c",
+          "label": "Stairs only"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. Your inventory is in.",
+      "description": "We'll check it against your rough quote and send a confirmed price as [Price] within [Number] working days. We'll call if anything needs a closer look.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

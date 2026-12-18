@@ -1,0 +1,227 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "student-registration-form",
+  "title": "Student registration form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Admissions",
+  "description": "Register a new student for a class, course or coaching batch, with parent details and past marks, ready for your admissions desk.",
+  "tags": [
+    "student registration",
+    "enrolment",
+    "admission form",
+    "coaching class",
+    "school registration"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "address",
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Student registration form template | Haikuform",
+    "meta_description": "Register students for classes, courses or coaching batches. Collect programme, batch, past school, parent details and documents in one form.",
+    "h1": "Student registration form template",
+    "intro": "Use this template for school, tuition and coaching admissions. Families pick the programme and batch first, then add the student's and parent's details and upload the last report card, so your desk has everything before the first class."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Student registration for [Academic year]",
+    "description": "Please have the student's last report card ready. Takes about 4 minutes.",
+    "button": "Begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which class or course is this registration for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Class or course 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Class or course 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Class or course 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Class or course 4]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How will the student attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At the centre"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        },
+        {
+          "id": "c",
+          "label": "Either"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which batch suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which school or college does the student attend now?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which subjects need the most support?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Maths"
+        },
+        {
+          "id": "b",
+          "label": "Science"
+        },
+        {
+          "id": "c",
+          "label": "English"
+        },
+        {
+          "id": "d",
+          "label": "Social studies"
+        },
+        {
+          "id": "e",
+          "label": "Languages"
+        },
+        {
+          "id": "f",
+          "label": "Computers"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's the student's full name?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "What's the student's date of birth?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's the parent or guardian's name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's the parent or guardian's email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's the parent or guardian's phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "address",
+      "title": "What's your home address?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Upload the latest report card or marksheet",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "The information above is correct, and [Your institute] can contact me about this registration."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. {{q6}} is registered for {{q1}}.",
+      "description": "Our admissions team will confirm the batch and fees within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

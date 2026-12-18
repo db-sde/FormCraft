@@ -1,0 +1,166 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "classroom-observation-form",
+  "title": "Classroom observation form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Teaching quality",
+  "description": "Record a lesson observation: class, teacher, observation type, star ratings for planning, engagement, checking understanding and climate, strengths and next steps.",
+  "tags": [
+    "classroom observation",
+    "lesson observation",
+    "teacher feedback",
+    "peer observation",
+    "instructional coaching",
+    "teaching quality"
+  ],
+  "estimated_minutes": 8,
+  "featured": false,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Classroom observation form template | Haikuform",
+    "meta_description": "Observe a lesson and record ratings for planning, engagement, checking understanding and climate, with strengths, next steps and photos.",
+    "h1": "Classroom observation form template",
+    "intro": "School leaders, mentors and peers can use this form during or straight after a lesson. It records the lesson, star ratings for four areas of teaching, strengths and one clear next step, and whether the feedback has been talked through. Everything fits on one screen to fill in on a tablet."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Lesson observation",
+    "description": "Fill this in during or straight after the lesson. Takes about 8 minutes.",
+    "button": "Begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which class and subject did you observe?",
+      "required": true,
+      "placeholder": "For example: Grade 7 science"
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When was the lesson?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Who taught the lesson?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of observation is this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Peer observation"
+        },
+        {
+          "id": "b",
+          "label": "Mentor or coach visit"
+        },
+        {
+          "id": "c",
+          "label": "Formal review"
+        },
+        {
+          "id": "d",
+          "label": "Follow-up on an earlier observation"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "Planning and clear lesson aims",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How engaged were the students?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Checking understanding and giving feedback",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "rating",
+      "title": "Classroom climate and routines",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What went well?",
+      "required": true,
+      "placeholder": "Specific moments you saw"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What's one thing to try next?",
+      "required": true,
+      "placeholder": "One clear, practical next step"
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Have you talked this feedback through with the teacher?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Add photos of the board or students' work",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 4,
+      "max_mb": 10,
+      "description": "Please avoid photos where students' faces can be seen."
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Observer's name",
+      "required": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Observation saved.",
+      "description": "Share a copy with the teacher within [Number] days and agree a date to look at the next step together.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

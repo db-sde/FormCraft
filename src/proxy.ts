@@ -32,7 +32,8 @@ import {
   parseCurrency,
   visitorCurrency,
 } from "@/domains/billing/currency";
-import { API_CSP, buildCsp, newNonce } from "@/lib/http/csp";
+import { API_CSP, buildCsp, newNonce, siteCsp } from "@/lib/http/csp";
+import { hasSessionCookie, siteRoute } from "@/lib/site/route";
 import { blocksOrigin } from "@/domains/custom-code/block-page";
 import {
   VISITOR_COOKIE,
@@ -707,6 +708,12 @@ async function route(incoming: NextRequest, event: NextFetchEvent) {
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return blockPage(headers);
   }
+  // The marketing website (website/, served from public/site): only on
+  // Haikuform's own host, never on an agency's or a form domain.
+  if (isAppHost(host) && !request.headers.has(APP_HOST_HEADER)) {
+    const site = sitePage(request, path);
+    if (site) return site;
+  }
   if (!isAppHost(host)) {
     // An agency's own sign-in address (white-label phase C): the app,
     // in the agency's brand. Otherwise a form domain.
@@ -823,6 +830,28 @@ async function route(incoming: NextRequest, event: NextFetchEvent) {
     });
   }
   return withCsp(response, policy);
+}
+
+/** A page or file of the marketing website, or null for the app's. */
+function sitePage(request: NextRequest, path: string): NextResponse | null {
+  const signedIn = hasSessionCookie(request.cookies.getAll().map((c) => c.name));
+  const site = siteRoute(path, signedIn);
+  if (!site) return null;
+  if (site.kind === "hidden") return new NextResponse("Not found", { status: 404 });
+  if (site.kind === "static") return NextResponse.next();
+  if (site.kind === "redirect") {
+    const to = new URL(site.to, request.url);
+    to.search = request.nextUrl.search;
+    return NextResponse.redirect(to, 308);
+  }
+  const response = NextResponse.rewrite(new URL(site.file, request.url));
+  response.headers.set(
+    "Content-Security-Policy",
+    siteCsp(request.nextUrl.protocol === "https:"),
+  );
+  // Signed in, /templates is the app's gallery instead.
+  if (path === "/templates") response.headers.set("Vary", "Cookie");
+  return response;
 }
 
 /** The portal's pages. On the admin deployment, also everything else:

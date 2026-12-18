@@ -1,0 +1,272 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sales-coaching-intake",
+  "title": "Sales coaching intake",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Coaching intakes",
+  "description": "Prepare sales coaching: the sales motion, who they sell to, cycle length, progress against target in general terms and the skills to build.",
+  "tags": [
+    "sales coaching",
+    "sales skills",
+    "coaching intake",
+    "selling",
+    "pipeline",
+    "sales team"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Sales coaching intake template | Haikuform",
+    "meta_description": "Prepare sales coaching with sales motion, buyers, cycle length, progress against target, confidence and skills to build, plus a practice recording.",
+    "h1": "Sales coaching intake template",
+    "intro": "Use this intake for individual sellers or members of a sales team starting coaching. It covers how they sell, who they sell to, how long deals take and how they're tracking against target in general terms, with no figures needed. Sellers then choose the skills to build and can upload a practice call recording."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Sharpen your selling",
+    "description": "About 4 minutes. No figures needed.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which best describes how you sell?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Following up inbound leads"
+        },
+        {
+          "id": "b",
+          "label": "Outbound prospecting"
+        },
+        {
+          "id": "c",
+          "label": "Managing existing accounts and renewals"
+        },
+        {
+          "id": "d",
+          "label": "Field sales visits"
+        },
+        {
+          "id": "e",
+          "label": "In-store sales"
+        },
+        {
+          "id": "f",
+          "label": "Through partners or resellers"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Who do you sell to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Businesses"
+        },
+        {
+          "id": "b",
+          "label": "Consumers"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long does a typical sale take?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Same day"
+        },
+        {
+          "id": "b",
+          "label": "Under a month"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "3 to 12 months"
+        },
+        {
+          "id": "e",
+          "label": "Longer than a year"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How are you tracking against target this year?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ahead"
+        },
+        {
+          "id": "b",
+          "label": "On track"
+        },
+        {
+          "id": "c",
+          "label": "Slightly behind"
+        },
+        {
+          "id": "d",
+          "label": "Well behind"
+        },
+        {
+          "id": "e",
+          "label": "I don't have a set target"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which skills would you like to build?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Prospecting"
+        },
+        {
+          "id": "b",
+          "label": "Discovery questions"
+        },
+        {
+          "id": "c",
+          "label": "Presenting and demos"
+        },
+        {
+          "id": "d",
+          "label": "Handling objections"
+        },
+        {
+          "id": "e",
+          "label": "Negotiating"
+        },
+        {
+          "id": "f",
+          "label": "Closing"
+        },
+        {
+          "id": "g",
+          "label": "Managing my pipeline"
+        },
+        {
+          "id": "h",
+          "label": "Following up"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How confident are you in your sales conversations overall?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "labels": {
+        "min": "Not confident",
+        "max": "Very confident"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload a practice call or role-play recording, if you have one",
+      "required": false,
+      "accept": [
+        "audio/*",
+        "video/*"
+      ],
+      "max_files": 1,
+      "max_mb": 100,
+      "description": "Please only share recordings everyone on them agreed to."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How is this coaching arranged?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "My company arranged it"
+        },
+        {
+          "id": "b",
+          "label": "I'm arranging it myself"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your company and role?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Let's close the gap.",
+      "description": "Your coach will plan the first session around the skills you picked. Have a recent deal in mind to talk through.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

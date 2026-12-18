@@ -1,0 +1,260 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "clinical-equipment-fault-report",
+  "title": "Clinical equipment fault report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Clinic staff reports",
+  "description": "Report a faulty clinical device with its asset tag, the fault, whether it's out of use and whether the supplier or engineering team has been called.",
+  "tags": [
+    "equipment fault",
+    "medical device",
+    "clinic",
+    "biomedical engineering",
+    "maintenance",
+    "asset tag"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Clinical equipment fault report template | Haikuform",
+    "meta_description": "Log faulty clinical devices with asset tag, fault, photos and status: taken out of use, replacement found, supplier or engineering contacted.",
+    "h1": "Clinical equipment fault report template",
+    "intro": "Use this template when a pump, monitor, bed or other clinical device goes wrong. Staff record the asset tag, what the fault is, whether the device is out of use and who has been contacted, with photos of any error screen. If a patient was affected it asks for a reference number and points to the incident report."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Report a faulty device",
+    "description": "Tag the device first, then fill this in. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "What kind of device is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Infusion or syringe pump"
+        },
+        {
+          "id": "b",
+          "label": "Patient monitor"
+        },
+        {
+          "id": "c",
+          "label": "Blood pressure machine"
+        },
+        {
+          "id": "d",
+          "label": "Thermometer"
+        },
+        {
+          "id": "e",
+          "label": "Defibrillator"
+        },
+        {
+          "id": "f",
+          "label": "Suction unit"
+        },
+        {
+          "id": "g",
+          "label": "Bed, trolley or chair"
+        },
+        {
+          "id": "h",
+          "label": "Hoist"
+        },
+        {
+          "id": "i",
+          "label": "Steriliser"
+        },
+        {
+          "id": "j",
+          "label": "Fridge for medicines or samples"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Asset tag or serial number",
+      "required": true,
+      "placeholder": "[Asset tag]"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Where is the device now?",
+      "required": true,
+      "placeholder": "Room, ward or store"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What's the fault?",
+      "required": true,
+      "placeholder": "What it did or didn't do, and any error code on screen"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "When was it noticed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "During a routine check"
+        },
+        {
+          "id": "b",
+          "label": "While in use with a patient"
+        },
+        {
+          "id": "c",
+          "label": "While setting it up"
+        },
+        {
+          "id": "d",
+          "label": "After cleaning or a service"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Was a patient affected?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Patient reference",
+      "required": true,
+      "placeholder": "[Patient reference]",
+      "description": "Please also complete a patient safety incident report."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Has the device been taken out of use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, labelled and removed"
+        },
+        {
+          "id": "b",
+          "label": "Yes, labelled but still in the room"
+        },
+        {
+          "id": "c",
+          "label": "No, it's still needed and being watched"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Has a replacement device been found?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Who has been contacted about the repair?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The supplier"
+        },
+        {
+          "id": "b",
+          "label": "Our engineering team"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        },
+        {
+          "id": "d",
+          "label": "Nobody yet"
+        },
+        {
+          "id": "e",
+          "label": "Not sure who to contact"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Repair job or call reference",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Add photos of the fault or error screen",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 4,
+      "max_mb": 10
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Your name and role",
+      "required": true,
+      "placeholder": "For example: [Name], ward sister"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "Your work email",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. The fault is logged.",
+      "description": "[Equipment lead] will follow up on the repair. Keep the device labelled until it's signed off as safe.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

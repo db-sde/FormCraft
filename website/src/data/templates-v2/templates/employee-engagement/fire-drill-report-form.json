@@ -1,0 +1,205 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fire-drill-report-form",
+  "title": "Fire drill report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Fire safety",
+  "description": "Fire wardens record each drill: alarm time, how long it took to clear the building, the headcount, problems seen and actions before the next one.",
+  "tags": [
+    "fire drill",
+    "fire warden",
+    "evacuation",
+    "fire safety",
+    "drill log",
+    "health and safety"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Fire drill report template | Haikuform",
+    "meta_description": "Keep a record of every fire drill: evacuation time, headcount, alarm coverage, problems seen, help given and actions before the next drill.",
+    "h1": "Fire drill report template",
+    "intro": "Use this template after every fire drill to build a clear fire log. The warden records when the alarm went off, how long the building took to clear, how many people were counted and what went wrong, from propped doors to people using the lift. Actions and the next drill date close the report."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Fire drill report",
+    "description": "For fire wardens. Fill this in straight after the drill.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which building or site?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When did the alarm sound?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Was the drill announced?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Announced in advance"
+        },
+        {
+          "id": "b",
+          "label": "Unannounced"
+        },
+        {
+          "id": "c",
+          "label": "Only managers knew"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How long did it take for everyone to get out?",
+      "required": true,
+      "min": 0,
+      "max": 60,
+      "unit": "minutes"
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many people were counted at the assembly point?",
+      "required": true,
+      "min": 0,
+      "max": 5000,
+      "unit": "people"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Could the alarm be heard in every area?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What problems did you see?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "People slow to leave or finishing tasks"
+        },
+        {
+          "id": "b",
+          "label": "Exit blocked or locked"
+        },
+        {
+          "id": "c",
+          "label": "People using the lift"
+        },
+        {
+          "id": "d",
+          "label": "Wardens missing or unsure of their role"
+        },
+        {
+          "id": "e",
+          "label": "Visitors not guided out"
+        },
+        {
+          "id": "f",
+          "label": "Fire doors propped open"
+        },
+        {
+          "id": "g",
+          "label": "People went back in before the all clear"
+        },
+        {
+          "id": "h",
+          "label": "No problems"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Tell us more about the problems",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Did anyone need help to leave the building?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What help was given, and did it work?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "What needs to happen before the next drill?",
+      "required": true,
+      "placeholder": "Action, who owns it, by when"
+    },
+    {
+      "id": "q12",
+      "type": "date",
+      "title": "When is the next drill planned?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "contains",
+        "value": "h"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Drill report saved.",
+      "description": "Send the actions to [Fire safety lead] and add this report to the fire log.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

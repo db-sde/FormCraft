@@ -1,0 +1,201 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "first-aid-log-form",
+  "title": "First aid log",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "First aid",
+  "description": "First aiders log each time they help someone: when, where, what they saw, what first aid they gave and what happened next. No diagnosis.",
+  "tags": [
+    "first aid",
+    "first aid log",
+    "first aider",
+    "health and safety",
+    "treatment record",
+    "workplace"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "First aid log template | Haikuform",
+    "meta_description": "Keep a clear record of first aid given at work: who, when, where, what was seen, what was done and what happened next. Includes kit restock notes.",
+    "h1": "First aid log template",
+    "intro": "Use this template as your first aid book. After helping someone, the first aider records what they saw and what they did, never a diagnosis, plus where the person went afterwards. It also notes what came out of the kit so it can be restocked, and flags when an accident report is needed too."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "First aid log",
+    "description": "For first aiders. Record what you saw and what you did.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "When did you give first aid?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Where were you?",
+      "required": true,
+      "placeholder": "Building, floor or area"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Who did you help?",
+      "required": true,
+      "description": "Their name, or a short description if you don't know it."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Are they staff or someone else?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Employee"
+        },
+        {
+          "id": "b",
+          "label": "Contractor"
+        },
+        {
+          "id": "c",
+          "label": "Visitor or customer"
+        },
+        {
+          "id": "d",
+          "label": "Pupil or junior"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What did you see, or what did they tell you?",
+      "required": true,
+      "placeholder": "For example: small cut on left thumb from a box cutter",
+      "description": "Describe it as you saw it. Don't write a diagnosis."
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What first aid did you give?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cleaned and dressed a wound"
+        },
+        {
+          "id": "b",
+          "label": "Cold compress"
+        },
+        {
+          "id": "c",
+          "label": "Rinsed eyes or skin"
+        },
+        {
+          "id": "d",
+          "label": "Helped them rest"
+        },
+        {
+          "id": "e",
+          "label": "Stayed with them and watched"
+        },
+        {
+          "id": "f",
+          "label": "Called an ambulance"
+        },
+        {
+          "id": "g",
+          "label": "Advice only, nothing else needed"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Did you use anything from the first aid kit?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What did you use, so we can restock it?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What happened afterwards?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Went back to work or the activity"
+        },
+        {
+          "id": "b",
+          "label": "Went home"
+        },
+        {
+          "id": "c",
+          "label": "Advised to see a doctor"
+        },
+        {
+          "id": "d",
+          "label": "Left in an ambulance"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Did this come from an accident at work?",
+      "required": true,
+      "description": "If yes, an accident report is needed as well."
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "First aid logged.",
+      "description": "If this came from an accident, fill in the [Accident report form] too. [Kit checker] will restock anything you used.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "exam-registration-form",
+  "title": "Exam registration form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Exams",
+  "description": "Register candidates for an exam: which exam and session, test centre or remote, past attempts, any arrangements needed in plain words, and the exam fee.",
+  "tags": [
+    "exam registration",
+    "exam entry",
+    "test centre",
+    "candidate registration",
+    "access arrangements",
+    "exam fee"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "payments",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Exam registration form template | Haikuform",
+    "meta_description": "Register candidates for exams: session, test centre or remote sitting, resits, arrangements requested in plain words, certificate name and exam fee.",
+    "h1": "Exam registration form template",
+    "intro": "Use this template to take exam entries for a training provider, language school or professional body. Candidates choose the exam, session and where they'll sit it, and can ask for arrangements like extra time in their own words, without sharing a diagnosis. The fee is paid at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Register for your exam",
+    "description": "Entries for [Session] close on [Date]. Takes about 4 minutes.",
+    "button": "Register"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which exam are you registering for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Exam 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Exam 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Exam 3]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which session?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Session 1, date]"
+        },
+        {
+          "id": "b",
+          "label": "[Session 2, date]"
+        },
+        {
+          "id": "c",
+          "label": "[Session 3, date]"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Where will you sit the exam?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At a test centre"
+        },
+        {
+          "id": "b",
+          "label": "Online with a remote invigilator"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "dropdown",
+      "title": "Which test centre?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Centre 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Centre 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Centre 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Centre 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Centre 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Centre 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Centre 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Centre 8]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Have you taken this exam before?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Your previous candidate number, if you have it",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you need any arrangements to take the exam?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would help you, in your own words?",
+      "required": true,
+      "placeholder": "Extra time, rest breaks, a separate room, larger print, a reader...",
+      "description": "You don't need to share a diagnosis. We may ask for a short supporting letter later."
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your full name, as it should appear on your certificate?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "What's your date of birth?",
+      "required": true,
+      "include_time": false,
+      "description": "Used to match your result to you."
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "payment",
+      "title": "Pay the exam fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "[Exam name], [Session]",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Exam rules",
+      "required": true,
+      "text": "I've read the exam rules, including what I can bring into the exam and the policy on late arrival.",
+      "link_label": "Exam rules"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're registered, {{q9}}.",
+      "description": "Your confirmation and joining instructions arrive by email by [Date]. If you asked for arrangements, we'll contact you separately within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

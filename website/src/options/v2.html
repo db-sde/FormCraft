@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option 2: Broadsheet · Haikuform homepage</title>
+%%META%%
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* OPTION 2 · BROADSHEET
+   The homepage as a newspaper front page: masthead, columns, rules, a drop cap, classifieds and a rate card.
+   Serif display (Fraunces), Inter for text. Newsprint cream, ink, and vermilion as the only colour. */
+:root{--paper:#F3EEE4;--paper2:#EAE3D5;--ink:#151515;--ink2:#3a3a3a;--muted:#6b665d;--red:#C93A23;--rule:#151515;--hair:#cfc6b4;--serif:'Fraunces',Georgia,serif;--sans:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.w{max-width:1240px;margin:0 auto;padding:0 28px}
+.kicker{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.serif{font-family:var(--serif)}
+hr.thick{border:0;border-top:3px solid var(--rule)}hr.thin{border:0;border-top:1px solid var(--rule)}hr.hair{border:0;border-top:1px solid var(--hair)}
+.btn{display:inline-block;font:600 14px/1 var(--sans);padding:15px 22px;text-decoration:none;border:1.5px solid var(--ink);transition:background .15s,color .15s}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.red:hover{background:#A9301C;border-color:#A9301C}
+.btn.out:hover{background:var(--ink);color:var(--paper)}
+
+/* masthead */
+.strip{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:12.5px;color:var(--ink2)}
+.strip a{text-decoration:none;margin-left:18px;font-weight:500}.strip a.red{color:var(--red);font-weight:600}
+.mast{text-align:center;padding:26px 0 18px}
+.mast img{height:58px;width:auto}
+.mast p{font:italic 400 15px var(--serif);color:var(--muted);margin-top:8px}
+.sections{display:flex;justify-content:center;gap:4px;padding:11px 0;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--rule);border-bottom:3px double var(--rule)}
+.sections a{font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:4px 14px;white-space:nowrap;border-right:1px solid var(--hair)}.sections a:last-child{border:0}.sections a:hover{color:var(--red)}
+.sticky{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--paper);transform:translateY(-100%);transition:transform .25s;border-bottom:1px solid var(--rule)}
+.sticky.on{transform:none}.sticky .w{display:flex;align-items:center;justify-content:space-between;height:52px}.sticky img{height:24px}.sticky nav a{font:600 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;margin-left:18px}
+
+/* lead */
+.front{display:grid;grid-template-columns:220px 1fr 320px;gap:0;padding:28px 0 40px}
+.front>*{padding:0 26px}.front>*:first-child{padding-left:0;border-right:1px solid var(--hair)}.front>*:last-child{padding-right:0;border-left:1px solid var(--hair)}
+.contents h4{font:600 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+.contents a{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair);text-decoration:none;font:400 15px/1.35 var(--serif)}.contents a:hover{color:var(--red)}
+.contents a span{font:600 12px var(--sans);color:var(--red);min-width:22px;padding-top:2px}
+.lead h1{font:800 clamp(2.6rem,5.6vw,5rem)/.98 var(--serif);letter-spacing:-.025em;margin:14px 0 18px}
+.lead h1 i{font-weight:400;color:var(--red)}
+.dek{font:italic 400 1.3rem/1.45 var(--serif);color:var(--ink2);margin-bottom:22px}
+.byline{font-size:12.5px;color:var(--muted);padding:10px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin-bottom:20px}
+.cols2{columns:2;column-gap:28px;column-rule:1px solid var(--hair);font-size:15.5px;color:var(--ink2)}
+.cols2 p{margin-bottom:12px;break-inside:avoid-column}
+.drop::first-letter{float:left;font:800 4.4rem/.8 var(--serif);color:var(--red);padding:6px 10px 0 0}
+.lead .btns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+/* clipping: a paper form */
+.clip{background:#fff;border:1px solid var(--hair);padding:22px;transform:rotate(1.2deg);box-shadow:4px 6px 0 var(--paper2);position:relative}
+.clip::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;background:rgba(201,58,35,.18);transform:translateX(-50%) rotate(-3deg)}
+.clip h3{font:600 1.25rem var(--serif);margin-bottom:4px}.clip small{color:var(--muted);font-size:12px}
+.field{margin-top:16px}.field label{display:block;font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.line{border-bottom:1.5px dashed var(--ink);height:26px;font:italic 400 17px var(--serif);color:var(--red);overflow:hidden;white-space:nowrap}
+.line span{display:inline-block;border-right:2px solid var(--red);animation:type 3s steps(18) infinite alternate,blink .8s step-end infinite}
+@keyframes type{from{width:0}to{width:100%}}@keyframes blink{50%{border-color:transparent}}
+.boxes{display:flex;gap:14px;font:400 15px var(--serif)}.boxes span::before{content:"☐ ";color:var(--ink)}.boxes span.x::before{content:"☒ ";color:var(--red)}
+.numbers{margin-top:30px}.numbers h4{font:600 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:8px}
+.numbers div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--hair);padding:10px 0}.numbers b{font:800 1.8rem var(--serif)}.numbers span{font-size:13px;color:var(--muted);text-align:right}
+
+/* chapters */
+.chapter{padding:54px 0;border-top:3px solid var(--rule)}
+.ch-head{display:grid;grid-template-columns:220px 1fr;gap:26px;margin-bottom:28px;align-items:end}
+.ch-head .no{font:800 6rem/0.8 var(--serif);color:var(--red)}
+.ch-head h2{font:800 clamp(2rem,4vw,3.4rem)/1 var(--serif);letter-spacing:-.02em}
+.ch-body{display:grid;grid-template-columns:220px 1fr 1fr;gap:26px}
+.ch-body aside{font:italic 400 1.05rem/1.5 var(--serif);color:var(--muted);border-top:1px solid var(--rule);padding-top:10px}
+.ch-body p{font-size:15.5px;color:var(--ink2);margin-bottom:12px}
+.fig{border:1px solid var(--rule);background:#fff;padding:18px;font-size:14px}
+.fig figcaption{font:italic 400 13px var(--serif);color:var(--muted);margin-top:10px;border-top:1px solid var(--hair);padding-top:8px}
+.qline{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--hair)}.qline:last-child{border:0}
+.qline b{font:600 12px var(--sans);width:22px;height:22px;border:1px solid var(--ink);display:grid;place-items:center;flex-shrink:0}
+.qline em{margin-left:auto;font:italic 400 13px var(--serif);color:var(--red)}
+.tree{font:500 14px/1.9 ui-monospace,Menlo,monospace}.tree .r{color:var(--red)}
+.pull{text-align:center;padding:60px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:10px 0}
+.pull q{font:italic 400 clamp(2rem,4.6vw,3.8rem)/1.1 var(--serif);quotes:"“" "”";display:block;max-width:20ch;margin:0 auto}
+.pull cite{display:block;margin-top:16px;font:600 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;font-style:normal;color:var(--red)}
+
+/* classifieds */
+.classif{columns:4;column-gap:0;column-rule:1px solid var(--hair);margin-top:10px}
+.ad{break-inside:avoid;padding:16px 18px;border-bottom:1px solid var(--hair);text-decoration:none;display:block}
+.ad:hover{background:var(--paper2)}.ad h4{font:800 1.05rem/1.2 var(--serif);text-transform:uppercase;letter-spacing:.02em}.ad p{font-size:13.5px;color:var(--ink2);margin-top:6px}.ad span{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--red);display:block;margin-top:8px}
+.ad.box{border:2px solid var(--ink);margin:10px}
+
+/* rate card */
+.rates{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.rates th{font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;text-align:left;padding:12px 10px;border-bottom:2px solid var(--rule)}
+.rates td{padding:16px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+.rates td:first-child{font:800 1.3rem var(--serif)}.rates td.p{font:800 1.6rem var(--serif);white-space:nowrap}.rates td.p small{font:400 12px var(--sans);color:var(--muted);display:block}
+.rates tr.hl td{background:#fff}.rates tr.hl td:first-child::after{content:" ★";color:var(--red)}
+.rates a{font-weight:600;font-size:13px;color:var(--red)}
+
+/* letters */
+.letters{columns:2;column-gap:40px;column-rule:1px solid var(--hair)}
+.letter{break-inside:avoid;margin-bottom:26px}.letter h4{font:600 1.15rem/1.3 var(--serif);margin-bottom:8px}.letter h4::before{content:"Q. ";color:var(--red)}
+.letter p{font-size:15px;color:var(--ink2)}.letter p::before{content:"A. ";font:600 15px var(--serif);color:var(--ink)}
+
+/* final */
+.final{border:3px double var(--rule);margin:40px 0 0;padding:56px 28px;text-align:center}
+.final h2{font:800 clamp(2.2rem,5vw,4rem)/1 var(--serif);letter-spacing:-.02em;max-width:18ch;margin:10px auto 16px}
+.final p{font:italic 400 1.15rem var(--serif);color:var(--muted);margin-bottom:24px}
+footer{border-top:3px solid var(--rule);margin-top:60px;padding:28px 0 120px;font-size:13px}
+.colophon{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:24px}.colophon b{font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:8px}.colophon a{display:block;text-decoration:none;color:var(--ink2);padding:3px 0}.colophon a:hover{color:var(--red)}
+.colophon p{font:italic 400 15px/1.5 var(--serif);color:var(--muted)}
+
+@media(max-width:1000px){.front{grid-template-columns:1fr}.front>*{padding:0!important;border:0!important}.contents{order:3;margin-top:30px}.clip{margin-top:34px;transform:none}.ch-head,.ch-body{grid-template-columns:1fr}.classif{columns:2}.colophon{grid-template-columns:1fr 1fr}.sticky nav{display:none}}
+@media(max-width:640px){.cols2,.letters{columns:1}.classif{columns:1}.strip .hide{display:none}.rates .hide{display:none}.ch-head .no{font-size:4rem}.mast img{height:40px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div class="sticky" id="sticky"><div class="w"><img src="/assets/brand/haikuform-lockup-horizontal.svg" alt="Haikuform"><nav><a href="/features">Product</a><a href="/templates">Templates</a><a href="/pricing">Pricing</a><a href="/signup" class="btn red" style="margin-left:18px;padding:10px 16px;letter-spacing:0;text-transform:none">Start free</a></nav></div></div>
+<header class="w">
+ <div class="strip"><span>Thursday, 11 December 2026 <span class="hide">· The form builder edition · Free to read</span></span><span><a href="/login">Log in</a><a href="/signup" class="red">Start free →</a></span></div>
+ <hr class="thick">
+ <div class="mast"><a href="/" aria-label="Haikuform home"><img src="/assets/brand/haikuform-lockup-horizontal.svg" alt="Haikuform" width="305" height="58"></a><p>Forms people finish, in fewer words.</p></div>
+ <nav class="sections" aria-label="Main"><a href="/features">Product</a><a href="/form-builder">Forms</a><a href="/survey-maker">Surveys</a><a href="/quiz-maker">Quizzes</a><a href="/templates">Templates</a><a href="/integrations">Integrations</a><a href="/use-cases">Use cases</a><a href="/pricing">Pricing</a><a href="/security">Security</a></nav>
+</header>
+
+<main class="w">
+<div class="front">
+ <aside class="contents"><h4>In this issue</h4>
+  <a href="#build"><span>I</span>Two minutes from blank page to published form</a>
+  <a href="#logic"><span>II</span>Why the best forms skip most questions</a>
+  <a href="#pay"><span>III</span>Getting paid without paying a cut</a>
+  <a href="#classifieds"><span>IV</span>Classifieds: 420 forms, ready to run</a>
+  <a href="#rates"><span>V</span>Rate card</a>
+  <a href="#letters"><span>VI</span>Letters</a>
+ </aside>
+ <article class="lead">
+  <div class="kicker">The lead story</div>
+  <h1>The form builder people <i>actually</i> enjoy filling in</h1>
+  <p class="dek">Haikuform asks one question at a time, in fewer words, and lets you build forms, surveys and quizzes for free.</p>
+  <div class="byline">From the Haikuform desk · 3-minute read · Free plan for good, no card needed</div>
+  <div class="cols2">
+   <p class="drop">Most forms are abandoned halfway. They ask too much, too soon, in too many words. Haikuform turns a long page of boxes into a short conversation: one question on screen, the next one only if it applies.</p>
+   <p>Building one takes about two minutes. Pick from 30 question types, type straight onto the form, add a rule and publish. Or describe what you need and let AI write the first draft.</p>
+   <p>People can pay or book a time in the same form. Connect your own Stripe, Razorpay or PayPal, and Haikuform takes 0% of every payment, on every plan.</p>
+   <p>Answers land in a table with charts and an AI summary, and go straight to Sheets, Slack or your CRM. Unlimited responses start at $15 a month.</p>
+  </div>
+  <div class="btns"><a class="btn red" href="/signup">Start building for free</a><a class="btn out" href="/templates">Browse templates</a></div>
+ </article>
+ <aside>
+  <div class="clip" aria-label="A sample form, drawn as a paper clipping">
+   <h3>Workshop sign-up</h3><small>Form No. 1 · 3 questions · about 40 seconds</small>
+   <div class="field"><label>1. Your name</label><div class="line"><span>Aarav Mehta</span></div></div>
+   <div class="field"><label>2. Which day?</label><div class="boxes"><span class="x">Saturday</span><span>Sunday</span></div></div>
+   <div class="field"><label>3. Payment</label><div class="boxes"><span class="x">₹2,000 paid</span></div></div>
+  </div>
+  <div class="numbers"><h4>By the numbers</h4>
+   <div><b>30</b><span>question types</span></div><div><b>420+</b><span>free templates</span></div><div><b>0%</b><span>fee on payments</span></div><div><b>$15</b><span>a month, unlimited responses</span></div>
+  </div>
+ </aside>
+</div>
+
+<section class="chapter" id="build">
+ <div class="ch-head"><div class="no">I.</div><h2>Two minutes from a blank page to a published form</h2></div>
+ <div class="ch-body"><aside>“Write the question where people will read it.” The builder is the form itself.</aside>
+  <div><p>There's no separate editor and preview. You type your question straight onto the page people will see, pick its type from a list of 30, and drag to reorder.</p><p>Multi-column rows, page breaks and welcome screens are there when you need them. Your fonts, your colours and your own domain come with paid plans, and the Haikuform badge goes away from Starter.</p><p><a href="/form-builder" style="color:var(--red);font-weight:600">More on the form builder →</a></p></div>
+  <figure class="fig"><div class="qline"><b>1</b>What's your name?<em>short text</em></div><div class="qline"><b>2</b>How did you hear about us?<em>choice</em></div><div class="qline"><b>3</b>Pick a time for a call<em>booking</em></div><div class="qline"><b>4</b>Anything else?<em>long text</em></div><figcaption>Fig. 1: a four-question form, as you build it.</figcaption></figure>
+ </div>
+</section>
+
+<section class="chapter" id="logic">
+ <div class="ch-head"><div class="no">II.</div><h2>Why the best forms skip most questions</h2></div>
+ <div class="ch-body"><aside>The shortest form is the one that only asks what applies.</aside>
+  <div><p>Logic shows, skips or ends questions based on earlier answers. A happy customer goes straight to a review link. An unhappy one is asked what went wrong.</p><p>Scores and totals calculate as people answer, and the flow map draws every path so nothing breaks when you edit.</p><p><a href="/features#logic" style="color:var(--red);font-weight:600">How logic works →</a></p></div>
+  <figure class="fig"><div class="tree">How was your visit?<br>├─ <span class="r">Not great</span> → What went wrong?<br>├─ Loved it → Leave a review<br>└─ Everyone → Thank you</div><figcaption>Fig. 2: one question, three paths.</figcaption></figure>
+ </div>
+</section>
+
+<div class="pull"><q>Three lines can say a lot.</q><cite>The Haikuform rule</cite></div>
+
+<section class="chapter" id="pay" style="border-top:0">
+ <div class="ch-head"><div class="no">III.</div><h2>Getting paid without paying a cut</h2></div>
+ <div class="ch-body"><aside>0% of every payment, on every plan, Free included.</aside>
+  <div><p>Add products, quantities and coupons to any form, then connect your own Stripe, Razorpay or PayPal account. The money goes to you; Haikuform takes nothing from it.</p><p>Bookings work the same way. People pick a time slot, and it lands on your calendar.</p></div>
+  <figure class="fig"><div class="qline"><b>1×</b>Two-day workshop<em>₹2,000</em></div><div class="qline"><b>1×</b>Lunch both days<em>₹600</em></div><div class="qline"><b>=</b><strong>Total ₹2,600</strong><em>Haikuform fee ₹0</em></div><figcaption>Fig. 3: an order inside a form.</figcaption></figure>
+ </div>
+</section>
+
+<section class="chapter" id="classifieds">
+ <div class="ch-head"><div class="no">IV.</div><h2>Classifieds: 420 forms, ready to run</h2></div>
+ <div class="classif">
+  <a class="ad box" href="/templates"><h4>Wanted: leads</h4><p>Lead capture form that scores answers and sends hot leads to your CRM.</p><span>Use template →</span></a>
+  <a class="ad" href="/templates"><h4>Contact form</h4><p>Name, email, message. Four questions, ready now.</p><span>Use template →</span></a>
+  <a class="ad" href="/templates"><h4>Quote request</h4><p>Seven questions with file upload for briefs.</p><span>Use template →</span></a>
+  <a class="ad" href="/templates"><h4>Customer feedback</h4><p>NPS and a follow-up that changes with the score.</p><span>Use template →</span></a>
+  <a class="ad" href="/templates"><h4>RSVP</h4><p>Attending, guests, dietary needs. Three questions.</p><span>Use template →</span></a>
+  <a class="ad box" href="/templates"><h4>Workshop sign-up</h4><p>Sessions and payment in one short form.</p><span>Use template →</span></a>
+  <a class="ad" href="/templates"><h4>Client intake</h4><p>Details, files and a signature before the first call.</p><span>Use template →</span></a>
+  <a class="ad" href="/templates"><h4>Course feedback</h4><p>Ratings by module, with comments.</p><span>Use template →</span></a>
+  <a class="ad" href="/templates"><h4>Job application</h4><p>CV upload, questions and a video answer.</p><span>Use template →</span></a>
+  <a class="ad" href="/templates"><h4>Quiz with scores</h4><p>Instant results and outcomes by score.</p><span>Use template →</span></a>
+  <a class="ad" href="/templates"><h4>Volunteer sign-up</h4><p>Pick shifts from available slots.</p><span>Use template →</span></a>
+  <a class="ad box" href="/templates"><h4>And 409 more</h4><p>Leads, feedback, events, HR, education, health and more.</p><span>Browse all →</span></a>
+ </div>
+</section>
+
+<section class="chapter" id="rates">
+ <div class="ch-head"><div class="no">V.</div><h2>Rate card</h2></div>
+ <table class="rates"><thead><tr><th>Plan</th><th>A month, billed yearly</th><th class="hide">Billed monthly</th><th>What you get</th><th></th></tr></thead><tbody>
+  <tr><td>Free</td><td class="p">$0<small>for good</small></td><td class="hide">$0</td><td>Every question type, logic, payments, bookings and unlimited responses</td><td><a href="/signup">Start →</a></td></tr>
+  <tr><td>Starter</td><td class="p">$15</td><td class="hide">$19</td><td>No badge, custom domain, AI drafting</td><td><a href="/signup">Choose →</a></td></tr>
+  <tr class="hl"><td>Pro</td><td class="p">$39</td><td class="hide">$49</td><td>Cross-tabs, CRMs, 3 seats</td><td><a href="/signup">Choose →</a></td></tr>
+  <tr><td>Business</td><td class="p">$69</td><td class="hide">$89</td><td>SSO, SCIM, audit log, 10 seats</td><td><a href="/signup">Choose →</a></td></tr>
+  <tr><td>Agency</td><td class="p">$119</td><td class="hide">$149</td><td>10 client workspaces, full white-label</td><td><a href="/signup">Choose →</a></td></tr>
+ </tbody></table>
+ <p style="font:italic 400 14px var(--serif);color:var(--muted);margin-top:12px">★ Most chosen. 0% payment fees on every plan. <a href="/pricing" style="color:var(--red)">Full comparison</a>.</p>
+</section>
+
+<section class="chapter" id="letters">
+ <div class="ch-head"><div class="no">VI.</div><h2>Letters</h2></div>
+ <div class="letters">
+  <div class="letter"><h4>Is Haikuform really free?</h4><p>Yes. The Free plan has no time limit and needs no card. It includes all 30 question types, logic, payments, bookings and unlimited responses, with a fair-use review above 5,000 responses a month.</p></div>
+  <div class="letter"><h4>Can I take payments without extra fees?</h4><p>Yes. Connect your own Stripe, Razorpay or PayPal account. Haikuform takes 0% of each payment on every plan.</p></div>
+  <div class="letter"><h4>Where is my data stored?</h4><p>By default in Sydney, Australia, on Supabase and Vercel, which hold SOC 2 Type 2 attestations for their infrastructure.</p></div>
+  <div class="letter"><h4>Can I move my forms from Google Forms or Typeform?</h4><p>Yes. Paste a link and Haikuform imports the questions.</p></div>
+ </div>
+</section>
+
+<div class="final"><div class="kicker">Late edition</div><h2>Your first form takes about two minutes.</h2><p>Free for good. Unlimited responses from $15 a month.</p><a class="btn red" href="/signup">Start building for free</a></div>
+</main>
+
+<footer class="w"><div class="colophon">
+ <div><img src="/assets/brand/haikuform-lockup-horizontal.svg" alt="Haikuform" style="height:26px"><p style="margin-top:12px">Published by AgentReady Labs Pvt Ltd. Letters to hello@haikuform.com.</p></div>
+ <div><b>Product</b><a href="/form-builder">Form builder</a><a href="/survey-maker">Survey maker</a><a href="/quiz-maker">Quiz maker</a><a href="/features">Features</a></div>
+ <div><b>Explore</b><a href="/templates">Templates</a><a href="/integrations">Integrations</a><a href="/use-cases">Use cases</a><a href="/pricing">Pricing</a></div>
+ <div><b>Company</b><a href="/about">About</a><a href="/contact">Contact</a><a href="/security">Security</a><a href="/changelog">Changelog</a></div>
+ <div><b>Legal</b><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a><a href="/legal/cookies">Cookies</a><a href="/legal/dpa">DPA</a></div>
+</div><hr class="hair" style="margin:24px 0 12px"><p style="color:var(--muted)">© 2026 AgentReady Labs Pvt Ltd. All rights reserved.</p></footer>
+%%OPTBAR%%
+<script>(()=>{const s=document.getElementById('sticky');const f=()=>s.classList.toggle('on',scrollY>260);addEventListener('scroll',f,{passive:true});f()})();</script>
+</body></html>

@@ -1,0 +1,268 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "workplace-stress-survey",
+  "title": "Workplace pressure survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Wellbeing",
+  "description": "An anonymous survey on workload and pressure at work: hours, main sources of pressure, control, support and what would help most.",
+  "tags": [
+    "workplace stress",
+    "workload survey",
+    "work pressure",
+    "anonymous survey",
+    "employee wellbeing",
+    "burnout prevention"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Workplace pressure survey template | Haikuform",
+    "meta_description": "Ask staff anonymously about workload, long hours, sources of pressure, control and support at work, and what would help most.",
+    "h1": "Workplace pressure survey template",
+    "intro": "Use this anonymous survey to find where work pressure comes from before it becomes a bigger problem. It asks about workload, extra hours, the biggest sources of pressure, control over work and support from managers and teammates, and what would help most. It asks about work, not health, and ends by pointing people to support."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How's the pressure at work?",
+    "description": "Anonymous: we don't ask your name. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "This survey is anonymous",
+      "description": "We ask about your work, not your health, and report results only for groups of [Number] or more people. Skip anything you'd rather not answer.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "Over the last month, how manageable has your workload been?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not manageable",
+        "max": "Very manageable"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often do you work beyond your usual hours?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Rarely"
+        },
+        {
+          "id": "b",
+          "label": "About once a week"
+        },
+        {
+          "id": "c",
+          "label": "Several times a week"
+        },
+        {
+          "id": "d",
+          "label": "Most days"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which of these add the most pressure at work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tight deadlines"
+        },
+        {
+          "id": "b",
+          "label": "Too many tasks at once"
+        },
+        {
+          "id": "c",
+          "label": "Unclear priorities"
+        },
+        {
+          "id": "d",
+          "label": "Changing requirements"
+        },
+        {
+          "id": "e",
+          "label": "Too many meetings"
+        },
+        {
+          "id": "f",
+          "label": "Messages after hours"
+        },
+        {
+          "id": "g",
+          "label": "Not enough people on the team"
+        },
+        {
+          "id": "h",
+          "label": "Slow tools or systems"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "I have enough say in how I organise my work.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "I can raise workload concerns with my manager.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "When things get busy, my team supports each other.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How has pressure at work changed over the last six months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gone down"
+        },
+        {
+          "id": "b",
+          "label": "About the same"
+        },
+        {
+          "id": "c",
+          "label": "Gone up a little"
+        },
+        {
+          "id": "d",
+          "label": "Gone up a lot"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What would help most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clearer priorities"
+        },
+        {
+          "id": "b",
+          "label": "Fewer meetings"
+        },
+        {
+          "id": "c",
+          "label": "Realistic deadlines"
+        },
+        {
+          "id": "d",
+          "label": "More staff or cover"
+        },
+        {
+          "id": "e",
+          "label": "Protected focus time"
+        },
+        {
+          "id": "f",
+          "label": "Better tools"
+        },
+        {
+          "id": "g",
+          "label": "Respect for time off"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Which area do you work in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Operations"
+        },
+        {
+          "id": "b",
+          "label": "Sales and customer teams"
+        },
+        {
+          "id": "c",
+          "label": "Technology"
+        },
+        {
+          "id": "d",
+          "label": "Support functions"
+        },
+        {
+          "id": "e",
+          "label": "Leadership"
+        }
+      ],
+      "description": "Optional, used only to group answers."
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Anything else you'd like us to know about workload?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for sharing.",
+      "description": "We'll share the results and actions by [Date]. If work is weighing on you, support is available: [Support contact].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

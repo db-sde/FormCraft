@@ -1,0 +1,242 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "yoga-teacher-training-application",
+  "title": "Yoga teacher training application",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Teacher training",
+  "description": "Take applications for a yoga teacher training course: format, practice so far, styles, aims, any teaching experience and certificates.",
+  "tags": [
+    "yoga teacher training",
+    "ytt",
+    "yoga course",
+    "application",
+    "yoga instructor",
+    "training programme"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Yoga teacher training application template | Haikuform",
+    "meta_description": "Screen applicants for yoga teacher training: course format, years of practice, styles, aims, teaching experience and certificate uploads.",
+    "h1": "Yoga teacher training application template",
+    "intro": "Use this template to choose students for a yoga teacher training course. Applicants pick a format, describe their practice and why they want to train now, and share any teaching experience or certificates. It asks only what keeps them safe on long practice days, in their own words."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Apply for [Course name]",
+    "description": "Tell us about your practice. Takes about 6 minutes.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which format are you applying for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full-time intensive, [Number] weeks"
+        },
+        {
+          "id": "b",
+          "label": "Weekend course, [Number] months"
+        },
+        {
+          "id": "c",
+          "label": "Online with in-person modules"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you practised yoga regularly?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 years"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 5 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which styles do you practise?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hatha"
+        },
+        {
+          "id": "b",
+          "label": "Vinyasa flow"
+        },
+        {
+          "id": "c",
+          "label": "Ashtanga"
+        },
+        {
+          "id": "d",
+          "label": "Yin"
+        },
+        {
+          "id": "e",
+          "label": "Restorative"
+        },
+        {
+          "id": "f",
+          "label": "Power yoga"
+        },
+        {
+          "id": "g",
+          "label": "Breathwork and meditation"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What do you hope to do after the course?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Teach classes"
+        },
+        {
+          "id": "b",
+          "label": "Deepen my own practice"
+        },
+        {
+          "id": "c",
+          "label": "Add yoga to work I already do"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Why do you want to train with us now?",
+      "required": true,
+      "placeholder": "A few sentences is plenty"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Have you taught any yoga or fitness classes before?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Tell us about your teaching so far",
+      "required": true,
+      "placeholder": "Where, who and for how long"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything we should know to keep you safe during long practice days?",
+      "required": false,
+      "placeholder": "In your own words, only if you'd like us to know"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload any certificates or a short CV",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Which city do you live in?",
+      "required": false
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Your application",
+      "required": true,
+      "text": "[Your school] can keep my application to assess it and contact me about the course.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received. Thanks, {{q10}}.",
+      "description": "We read every application and reply within [Number] working days, sometimes with an invitation to a short call.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "care-home-shift-report-form",
+  "title": "Care home shift report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Shift handovers",
+  "description": "Hand over a shift in residential care: routine tasks done, follow-ups for the next team, anything flagged and supplies running low.",
+  "tags": [
+    "care home",
+    "shift handover",
+    "residential care",
+    "care staff",
+    "handover notes",
+    "shift report"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Care home shift report template | Haikuform",
+    "meta_description": "Hand over between care home shifts with tasks completed, follow-ups by room, flagged concerns and low supplies, in one short staff form.",
+    "h1": "Care home shift report template",
+    "intro": "Use this template so care staff can hand over cleanly at the end of each shift. It records routine tasks, what the next team must follow up and anything flagged, such as a fall or a resident who seemed unwell. Staff describe what they saw and did in plain words; clinical notes and diagnoses stay in the care records."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Shift handover",
+    "description": "Use room numbers or initials, describe what you saw and did, and keep clinical notes in the care record. Takes about 4 minutes.",
+    "button": "Start handover"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Shift date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which shift are you handing over?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early"
+        },
+        {
+          "id": "b",
+          "label": "Late"
+        },
+        {
+          "id": "c",
+          "label": "Night"
+        },
+        {
+          "id": "d",
+          "label": "Long day"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which unit, floor or wing?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many residents were in your care this shift?",
+      "required": true,
+      "min": 0,
+      "max": 200,
+      "unit": "residents"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which routine tasks were completed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Personal care rounds"
+        },
+        {
+          "id": "b",
+          "label": "Meals and drinks served"
+        },
+        {
+          "id": "c",
+          "label": "Medicines round signed off in the medicines record"
+        },
+        {
+          "id": "d",
+          "label": "Activities run"
+        },
+        {
+          "id": "e",
+          "label": "Room checks"
+        },
+        {
+          "id": "f",
+          "label": "Food and fluid charts updated"
+        },
+        {
+          "id": "g",
+          "label": "Laundry"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Is there anything the next shift needs to follow up?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What needs following up, and for which resident?",
+      "required": true,
+      "placeholder": "Room number or initials, what you saw, what you did and what's still needed"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Was anything flagged this shift?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A fall or near miss"
+        },
+        {
+          "id": "b",
+          "label": "A resident seemed unwell or not themselves"
+        },
+        {
+          "id": "c",
+          "label": "A concern raised by a visitor"
+        },
+        {
+          "id": "d",
+          "label": "A complaint"
+        },
+        {
+          "id": "e",
+          "label": "Equipment fault"
+        },
+        {
+          "id": "f",
+          "label": "A safeguarding concern"
+        },
+        {
+          "id": "g",
+          "label": "Nothing to flag"
+        }
+      ],
+      "description": "Anything flagged here also goes on the incident record or to the nurse in charge, following [Your home]'s procedure."
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Has the nurse or senior in charge been told about everything flagged?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Notes on visitors, appointments or calls",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "checkboxes",
+      "title": "Any supplies running low?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Continence products"
+        },
+        {
+          "id": "b",
+          "label": "Gloves and aprons"
+        },
+        {
+          "id": "c",
+          "label": "Toiletries"
+        },
+        {
+          "id": "d",
+          "label": "Bed linen and towels"
+        },
+        {
+          "id": "e",
+          "label": "Snacks and drinks"
+        },
+        {
+          "id": "f",
+          "label": "Nothing is low"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Who is taking over from you?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Handover saved. Thanks for today.",
+      "description": "The next shift can read this now. If something can't wait, tell the nurse in charge in person.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "wig-consultation-form",
+  "title": "Wig consultation and fitting form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Wig fitting",
+  "description": "Prepare a private wig consultation: length, hair type, colour, fit, how often it'll be worn and care help, without asking anything personal.",
+  "tags": [
+    "wig consultation",
+    "wig fitting",
+    "hairpiece",
+    "wig styling",
+    "wig care",
+    "private fitting"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Wig consultation and fitting form template | Haikuform",
+    "meta_description": "Prepare a private wig fitting: preferred length, hair type, colour, fit features, how often it's worn and the care help wanted. Nothing personal asked.",
+    "h1": "Wig consultation and fitting form template",
+    "intro": "Use this template before a wig consultation or fitting. It sticks to what helps you find the right wig, such as length, colour, hair type, fit and care, and never asks why someone wants one. Clients choose where they'd like their fitting, including at home or by video."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Your wig consultation",
+    "description": "Takes about 3 minutes. Only share what you're comfortable with.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Your consultation is private",
+      "description": "We only ask what helps us find a wig that looks and feels right. Optional questions can be skipped.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "yes_no",
+      "title": "Is this your first wig?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What did you like or dislike about wigs you've worn before?",
+      "required": false,
+      "placeholder": "Comfort, look, how it held up"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which length would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short or cropped"
+        },
+        {
+          "id": "b",
+          "label": "Chin length"
+        },
+        {
+          "id": "c",
+          "label": "Shoulder length"
+        },
+        {
+          "id": "d",
+          "label": "Long"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which kind of hair do you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Synthetic: easy care, holds its style"
+        },
+        {
+          "id": "b",
+          "label": "Human hair: more styling options"
+        },
+        {
+          "id": "c",
+          "label": "A blend"
+        },
+        {
+          "id": "d",
+          "label": "I'd like advice"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you like the colour?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Close to my natural colour"
+        },
+        {
+          "id": "b",
+          "label": "Something new"
+        },
+        {
+          "id": "c",
+          "label": "Show me a few options"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload photos of styles or colours you like",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How often will you wear it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "A few times a week"
+        },
+        {
+          "id": "c",
+          "label": "Now and then, or for events"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which fit features matter to you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lightweight, breathable cap"
+        },
+        {
+          "id": "b",
+          "label": "Adjustable straps"
+        },
+        {
+          "id": "c",
+          "label": "Natural-looking parting"
+        },
+        {
+          "id": "d",
+          "label": "Lace front hairline"
+        },
+        {
+          "id": "e",
+          "label": "Secure for an active day"
+        },
+        {
+          "id": "f",
+          "label": "Soft on sensitive skin"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Would you like help with any of these?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Putting it on and taking it off"
+        },
+        {
+          "id": "b",
+          "label": "Washing and drying"
+        },
+        {
+          "id": "c",
+          "label": "Styling"
+        },
+        {
+          "id": "d",
+          "label": "Storing it"
+        },
+        {
+          "id": "e",
+          "label": "Choosing a spare"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Where would you like your fitting?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Private room at our studio"
+        },
+        {
+          "id": "b",
+          "label": "At home"
+        },
+        {
+          "id": "c",
+          "label": "Online video call"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q12}}.",
+      "description": "We'll call to arrange your fitting. You're welcome to bring someone with you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

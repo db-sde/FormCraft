@@ -1,0 +1,270 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "heavy-equipment-inspection-form",
+  "title": "Heavy equipment pre-use inspection",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace safety",
+  "description": "Operators run a quick pre-shift check on loaders and excavators: fluids, tracks, attachments, cab and controls, with defect photos and a clear go or no-go.",
+  "tags": [
+    "heavy equipment",
+    "pre-use check",
+    "excavator inspection",
+    "loader inspection",
+    "plant check",
+    "site safety"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Heavy equipment pre-use inspection template | Haikuform",
+    "meta_description": "Pre-shift checks for loaders and excavators: fluids, tracks, attachments, cab and controls, with defect photos and a go or no-go status.",
+    "h1": "Heavy equipment pre-use inspection template",
+    "intro": "Operators fill this in before each shift on a loader, excavator or similar machine. It records the machine, hour meter and five groups of checks, then asks for a description and photos only when something is wrong, and ends with a clear status: safe, restricted or tagged out."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Pre-use inspection",
+    "description": "Check the machine before you start. If anything is unsafe, don't operate it. Takes about 4 minutes.",
+    "button": "Start check"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which machine are you checking?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wheel loader"
+        },
+        {
+          "id": "b",
+          "label": "Backhoe loader"
+        },
+        {
+          "id": "c",
+          "label": "Tracked excavator"
+        },
+        {
+          "id": "d",
+          "label": "Mini excavator"
+        },
+        {
+          "id": "e",
+          "label": "Skid steer loader"
+        },
+        {
+          "id": "f",
+          "label": "Telehandler"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Machine or fleet number",
+      "required": true,
+      "placeholder": "[Fleet number]"
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "Date and time of the check",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "Hour meter reading",
+      "required": true,
+      "min": 0,
+      "max": 100000,
+      "unit": "hours"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Fluids: engine oil, hydraulic oil, coolant and fuel, with no leaks",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "OK"
+        },
+        {
+          "id": "b",
+          "label": "Defect found"
+        },
+        {
+          "id": "c",
+          "label": "Not applicable"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Tracks or tyres, undercarriage and wheel nuts",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "OK"
+        },
+        {
+          "id": "b",
+          "label": "Defect found"
+        },
+        {
+          "id": "c",
+          "label": "Not applicable"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Bucket, teeth, pins, quick coupler and hydraulic hoses",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "OK"
+        },
+        {
+          "id": "b",
+          "label": "Defect found"
+        },
+        {
+          "id": "c",
+          "label": "Not applicable"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Cab: seatbelt, mirrors, glass, lights, horn and reversing alarm",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "OK"
+        },
+        {
+          "id": "b",
+          "label": "Defect found"
+        },
+        {
+          "id": "c",
+          "label": "Not applicable"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Function test: controls, brakes, steering and emergency stop",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "OK"
+        },
+        {
+          "id": "b",
+          "label": "Defect found"
+        },
+        {
+          "id": "c",
+          "label": "Not applicable"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Did you find any defects?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Describe each defect",
+      "required": true,
+      "placeholder": "What, where, and how bad"
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Add photos of the defects",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 6,
+      "max_mb": 10
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "title": "What's the machine's status now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Safe to use"
+        },
+        {
+          "id": "b",
+          "label": "Usable with a restriction, supervisor told"
+        },
+        {
+          "id": "c",
+          "label": "Tagged out, do not use"
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "Operator's name",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q14"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Check logged. Thanks, {{q14}}.",
+      "description": "If the machine is tagged out, lock it out and tell [Site supervisor] before you leave it. Report any new defect during your shift straight away.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

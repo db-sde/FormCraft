@@ -1,0 +1,256 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "patient-portal-feedback",
+  "title": "Patient portal feedback",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Usability feedback",
+  "description": "Ask patients how easy your online patient portal is to use: what they use it for, signing in, finding things, finishing tasks, trust and what to fix first.",
+  "tags": [
+    "patient portal",
+    "usability survey",
+    "healthtech",
+    "app feedback",
+    "ux research",
+    "digital health"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Patient portal feedback survey template | Haikuform",
+    "meta_description": "Measure patient portal usability: tasks, sign-in, navigation, task completion, accessibility, trust and NPS, with an invite to usability testing.",
+    "h1": "Patient portal feedback survey template",
+    "intro": "Product teams and clinics use this survey to find where patients get stuck in an online portal or app. It asks what people use it for, how easy signing in and finding things is, and whether they finished what they came to do. People who didn't finish say what stopped them, and anyone can volunteer for usability tests."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "app_version",
+    "platform"
+  ],
+  "welcome": {
+    "title": "How easy is our patient portal to use?",
+    "description": "Takes about 3 minutes. Please don't include any health details in your answers.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What do you use the portal for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Booking appointments"
+        },
+        {
+          "id": "b",
+          "label": "Seeing test results"
+        },
+        {
+          "id": "c",
+          "label": "Messaging the clinic"
+        },
+        {
+          "id": "d",
+          "label": "Asking for repeat prescriptions"
+        },
+        {
+          "id": "e",
+          "label": "Paying bills"
+        },
+        {
+          "id": "f",
+          "label": "Reading letters and documents"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What do you usually use it on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone app"
+        },
+        {
+          "id": "b",
+          "label": "Phone browser"
+        },
+        {
+          "id": "c",
+          "label": "Tablet"
+        },
+        {
+          "id": "d",
+          "label": "Computer"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How easy is it to sign in?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How easy is it to find what you need?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Did you manage to do what you came to do on your last visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Partly"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What stopped you?",
+      "required": true,
+      "placeholder": "For example: couldn't find the page, an error message, the page timed out"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which of these would help you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Larger text"
+        },
+        {
+          "id": "b",
+          "label": "Works well with a screen reader"
+        },
+        {
+          "id": "c",
+          "label": "More languages"
+        },
+        {
+          "id": "d",
+          "label": "Dark mode"
+        },
+        {
+          "id": "e",
+          "label": "Simpler menus"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How confident are you that your information is secure in the portal?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not confident",
+        "max": "Very confident"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend the portal to another patient?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What one thing should we fix first?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you like to help test new versions of the portal?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What email should we use to invite you?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "The [Product] team reviews every response. If you volunteered, we'll email you when the next round of testing starts.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

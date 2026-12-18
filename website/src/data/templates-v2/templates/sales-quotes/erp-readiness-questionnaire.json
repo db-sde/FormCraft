@@ -1,0 +1,271 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "erp-readiness-questionnaire",
+  "title": "ERP readiness questionnaire",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Discovery questionnaires",
+  "description": "Check whether a business is ready for an ERP project: current systems, processes to cover, users, data quality, owner, timeline and budget band.",
+  "tags": [
+    "erp",
+    "erp implementation",
+    "readiness",
+    "discovery",
+    "business software",
+    "consulting"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "ERP readiness questionnaire template | Haikuform",
+    "meta_description": "Qualify ERP projects early. Ask about current systems, processes, users, entities, data quality, an internal owner, go-live timing and budget band.",
+    "h1": "ERP readiness questionnaire template",
+    "intro": "Use this questionnaire if you sell or implement ERP systems. Prospects describe the tools they use now, the processes the new system must cover and how clean their data is, then share timing and a budget band. Optional process maps can be attached, so your first workshop starts with facts."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Is your business ready for an ERP?",
+    "description": "Takes about 5 minutes. Rough answers are fine.",
+    "button": "Begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which systems run your business today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spreadsheets"
+        },
+        {
+          "id": "b",
+          "label": "Separate accounting software"
+        },
+        {
+          "id": "c",
+          "label": "A stock or inventory tool"
+        },
+        {
+          "id": "d",
+          "label": "A CRM or sales tool"
+        },
+        {
+          "id": "e",
+          "label": "A payroll or HR tool"
+        },
+        {
+          "id": "f",
+          "label": "An older ERP we want to replace"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which processes should the new system cover?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Finance and accounting"
+        },
+        {
+          "id": "b",
+          "label": "Purchasing"
+        },
+        {
+          "id": "c",
+          "label": "Inventory and warehouse"
+        },
+        {
+          "id": "d",
+          "label": "Manufacturing"
+        },
+        {
+          "id": "e",
+          "label": "Sales and orders"
+        },
+        {
+          "id": "f",
+          "label": "Projects and time"
+        },
+        {
+          "id": "g",
+          "label": "HR and payroll"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many people would use the system?",
+      "required": true,
+      "min": 1,
+      "max": 100000,
+      "unit": "users"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many companies or locations must it cover?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One"
+        },
+        {
+          "id": "b",
+          "label": "2 to 3"
+        },
+        {
+          "id": "c",
+          "label": "4 to 10"
+        },
+        {
+          "id": "d",
+          "label": "More than 10"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What's the biggest problem the new system should fix?",
+      "required": true,
+      "placeholder": "For example: stock figures never match between the warehouse and finance"
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How clean and consistent is your current data?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very messy",
+        "max": "Very clean"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Is there someone who could own this project internally?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "When would you like to go live?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "c",
+          "label": "12 to 18 months"
+        },
+        {
+          "id": "d",
+          "label": "Not decided"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which budget band are you working with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not set yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload any process maps or requirement lists",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*",
+        "text/csv"
+      ],
+      "max_files": 5,
+      "max_mb": 20
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your job title?",
+      "required": false
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your readiness answers are in.",
+      "description": "We'll send a short readiness summary and suggest the next step within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

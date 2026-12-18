@@ -1,0 +1,297 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "patient-safety-incident-report",
+  "title": "Patient safety incident report",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Clinic staff reports",
+  "description": "Staff record a patient safety incident or near miss: what kind, where, a patient reference, the facts and the actions taken. Written to learn, not to blame.",
+  "tags": [
+    "patient safety",
+    "incident report",
+    "clinic",
+    "near miss",
+    "clinical governance",
+    "staff report"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Patient safety incident report template | Haikuform",
+    "meta_description": "Let clinic and ward staff report patient safety incidents and near misses with the facts, a patient reference and actions taken, in a no-blame format.",
+    "h1": "Patient safety incident report template",
+    "intro": "Use this template so staff can report a patient safety incident or a near miss while the details are fresh. It records the type, place, time and a patient reference number instead of a name, sticks to facts and actions, and skips the impact question when nothing reached a patient. The reporter's name is optional, which helps people speak up."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report a patient safety incident",
+    "description": "Stick to what happened and what was done. This report helps us make care safer. It isn't about blame. About 5 minutes.",
+    "button": "Start report"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Facts, not blame",
+      "description": "Describe events and actions. Leave out opinions about colleagues, and don't write a patient's name anywhere in this form.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What kind of incident was it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fall or near fall"
+        },
+        {
+          "id": "b",
+          "label": "Delay in care or follow-up"
+        },
+        {
+          "id": "c",
+          "label": "Wrong patient, record or site"
+        },
+        {
+          "id": "d",
+          "label": "Equipment or device problem"
+        },
+        {
+          "id": "e",
+          "label": "Infection prevention lapse"
+        },
+        {
+          "id": "f",
+          "label": "Handover or communication gap"
+        },
+        {
+          "id": "g",
+          "label": "Security or behaviour incident"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When did it happen?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "dropdown",
+      "title": "Where did it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Reception or waiting area"
+        },
+        {
+          "id": "b",
+          "label": "Consulting room"
+        },
+        {
+          "id": "c",
+          "label": "Treatment or procedure room"
+        },
+        {
+          "id": "d",
+          "label": "Ward or bay"
+        },
+        {
+          "id": "e",
+          "label": "Corridor, lift or stairs"
+        },
+        {
+          "id": "f",
+          "label": "Pharmacy or dispensary"
+        },
+        {
+          "id": "g",
+          "label": "Outside the building"
+        },
+        {
+          "id": "h",
+          "label": "During a home visit"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Patient reference, if a patient was involved",
+      "required": false,
+      "placeholder": "[Patient reference]",
+      "description": "Use the reference from the patient's record, not their name."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Did the incident reach a patient?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, and it affected them"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but it caused no harm"
+        },
+        {
+          "id": "c",
+          "label": "No, it was caught in time"
+        },
+        {
+          "id": "d",
+          "label": "No patient was involved"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What was the immediate impact on the patient?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No noticeable impact"
+        },
+        {
+          "id": "b",
+          "label": "Needed extra checks or observation"
+        },
+        {
+          "id": "c",
+          "label": "Needed a change in care"
+        },
+        {
+          "id": "d",
+          "label": "Moved to another service"
+        },
+        {
+          "id": "e",
+          "label": "Not known yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What happened?",
+      "required": true,
+      "placeholder": "The steps in order, as you saw or heard them"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What was done straight away?",
+      "required": true,
+      "placeholder": "For example: area made safe, senior clinician called, record updated"
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Who has been told so far?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clinician in charge"
+        },
+        {
+          "id": "b",
+          "label": "Practice or ward manager"
+        },
+        {
+          "id": "c",
+          "label": "The patient or their family"
+        },
+        {
+          "id": "d",
+          "label": "Safety or quality lead"
+        },
+        {
+          "id": "e",
+          "label": "Nobody yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "What could help stop this happening again?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Add photos of the area or equipment",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 4,
+      "max_mb": 10,
+      "description": "Please don't include photos of patients."
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your role?",
+      "required": true,
+      "placeholder": "For example: staff nurse, receptionist"
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "Your name, if you'd like to be contacted about this report",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you. Your report is in.",
+      "description": "[Safety lead] reviews every report within [Number] working days. If a patient needs urgent help now, follow [Emergency procedure].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

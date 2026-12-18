@@ -1,0 +1,175 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-comeback-request-form",
+  "title": "Bring back a product request",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Customer demand",
+  "description": "Let customers ask you to bring back a discontinued product, flavour or design, and gauge how many would buy it if it returned.",
+  "tags": [
+    "discontinued product",
+    "bring it back",
+    "product request",
+    "waitlist",
+    "customer demand",
+    "limited batch"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Bring back a product request form | Haikuform",
+    "meta_description": "Find out which discontinued products, flavours or designs customers miss most and how many would buy them again. Free bring back a product form.",
+    "h1": "Bring back a product request form template",
+    "intro": "Use this template when customers keep asking for something you no longer sell. It asks which product they miss, how often they bought it and whether they'd pre-order a limited batch, so you can see real demand before you restart production. Interested customers leave an email to hear if it returns."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Miss something we used to sell?",
+    "description": "Tell us what to bring back. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which product would you like us to bring back?",
+      "required": true,
+      "placeholder": "Product, flavour, scent or design"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "When did you last buy it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In the last 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 to 12 months ago"
+        },
+        {
+          "id": "c",
+          "label": "1 to 2 years ago"
+        },
+        {
+          "id": "d",
+          "label": "Longer ago"
+        },
+        {
+          "id": "e",
+          "label": "I never bought it but wanted to"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often did you buy it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every month or more"
+        },
+        {
+          "id": "b",
+          "label": "A few times a year"
+        },
+        {
+          "id": "c",
+          "label": "Once or twice"
+        },
+        {
+          "id": "d",
+          "label": "Only as a gift"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What made it special for you?",
+      "required": true,
+      "placeholder": "Taste, fit, how it worked, a memory"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Have you found anything to replace it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, nothing comes close"
+        },
+        {
+          "id": "b",
+          "label": "Something else from [Your company], but it's not the same"
+        },
+        {
+          "id": "c",
+          "label": "Something from another shop"
+        },
+        {
+          "id": "d",
+          "label": "I've stopped buying this kind of thing"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "If it came back, how many would you buy in the first month?",
+      "required": true,
+      "min": 0,
+      "max": 50,
+      "unit": "items"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you pre-order it if we made a limited batch?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Where should we tell you if it comes back?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Updates",
+      "required": true,
+      "text": "Email me if this product returns or a limited batch opens. [Your company] may use my comments, without my name, when deciding what to bring back."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your vote is counted.",
+      "description": "We look at every request. When enough people ask for the same thing, we plan a batch, and you'll hear first.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

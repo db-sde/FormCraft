@@ -1,0 +1,319 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "accounting-client-discovery-form",
+  "title": "Accounting client discovery form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Discovery questionnaires",
+  "description": "For accountants and bookkeepers: learn a new client's business type, services needed, software, year end, volume and payroll before quoting.",
+  "tags": [
+    "accounting",
+    "accountant",
+    "bookkeeping",
+    "client intake",
+    "tax",
+    "payroll"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Accounting client discovery form template | Haikuform",
+    "meta_description": "Quote new accounting clients faster. Ask about business structure, services, software, financial year end, monthly volume and payroll.",
+    "h1": "Accounting client discovery form template",
+    "intro": "Send this form to prospective clients before you quote. It covers how the business is set up, which services they need, the software they use, when their year ends, how many entries they have and whether they run payroll. It skips the payroll size question when there are no staff, and never asks for tax or bank numbers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your business",
+    "description": "This helps us prepare an accurate quote. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How is your business set up?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sole proprietor"
+        },
+        {
+          "id": "b",
+          "label": "Partnership"
+        },
+        {
+          "id": "c",
+          "label": "Limited liability partnership"
+        },
+        {
+          "id": "d",
+          "label": "Private limited company"
+        },
+        {
+          "id": "e",
+          "label": "Trust, society or nonprofit"
+        },
+        {
+          "id": "f",
+          "label": "Not registered yet"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which services do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bookkeeping"
+        },
+        {
+          "id": "b",
+          "label": "Year-end accounts"
+        },
+        {
+          "id": "c",
+          "label": "Income tax returns"
+        },
+        {
+          "id": "d",
+          "label": "Sales tax, GST or VAT returns"
+        },
+        {
+          "id": "e",
+          "label": "Payroll"
+        },
+        {
+          "id": "f",
+          "label": "Audit support"
+        },
+        {
+          "id": "g",
+          "label": "Budgets and business advice"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "When does your financial year end?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "January"
+        },
+        {
+          "id": "b",
+          "label": "February"
+        },
+        {
+          "id": "c",
+          "label": "March"
+        },
+        {
+          "id": "d",
+          "label": "April"
+        },
+        {
+          "id": "e",
+          "label": "May"
+        },
+        {
+          "id": "f",
+          "label": "June"
+        },
+        {
+          "id": "g",
+          "label": "July"
+        },
+        {
+          "id": "h",
+          "label": "August"
+        },
+        {
+          "id": "i",
+          "label": "September"
+        },
+        {
+          "id": "j",
+          "label": "October"
+        },
+        {
+          "id": "k",
+          "label": "November"
+        },
+        {
+          "id": "l",
+          "label": "December"
+        },
+        {
+          "id": "m",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you keep your records today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cloud accounting software"
+        },
+        {
+          "id": "b",
+          "label": "Desktop accounting software"
+        },
+        {
+          "id": "c",
+          "label": "Spreadsheets"
+        },
+        {
+          "id": "d",
+          "label": "Paper records"
+        },
+        {
+          "id": "e",
+          "label": "Nothing yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Roughly how many sales and purchase entries do you have a month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 50"
+        },
+        {
+          "id": "b",
+          "label": "50 to 200"
+        },
+        {
+          "id": "c",
+          "label": "200 to 500"
+        },
+        {
+          "id": "d",
+          "label": "500 to 1,000"
+        },
+        {
+          "id": "e",
+          "label": "More than 1,000"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Do you have staff on payroll?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "How many people are on payroll?",
+      "required": true,
+      "min": 1,
+      "max": 10000,
+      "unit": "people"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How up to date are your books?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fully up to date"
+        },
+        {
+          "id": "b",
+          "label": "A month or two behind"
+        },
+        {
+          "id": "c",
+          "label": "More than three months behind"
+        },
+        {
+          "id": "d",
+          "label": "Not started"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is anything urgent, like a filing deadline or a notice you've received?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your business called?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. We'll prepare your quote.",
+      "description": "[Your firm] will review your answers and send a fixed-fee quote within [Number] working days. Please don't send documents until we've agreed the work.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

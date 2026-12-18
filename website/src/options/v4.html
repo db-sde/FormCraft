@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option 4: Playground · Haikuform homepage</title>
+%%META%%
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+/* OPTION 4 · PLAYGROUND
+   Bold and friendly: thick ink outlines, hard shadows, stickers and sticky notes in a warmer palette.
+   The hero is a toy: tap question types and watch your form build itself. */
+:root{--butter:#FFF3D1;--cream:#FFFBF0;--ink:#17181C;--red:#E2452C;--red2:#C93A23;--mint:#BDEBD3;--lilac:#DCD3FF;--sky:#CFE6FF;--peach:#FFD6C2;--f:'Bricolage Grotesque',system-ui,sans-serif;--sh:5px 5px 0 var(--ink)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.55 var(--f);color:var(--ink);background:var(--butter);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+h1,h2,h3{line-height:1;letter-spacing:-.03em;font-weight:800}
+h2{font-size:clamp(2.2rem,5vw,4rem)}
+.box{background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--sh)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:800;padding:14px 22px;border:2.5px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s;background:#fff}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.red{background:var(--red);color:#fff}
+.mark{background:linear-gradient(transparent 58%,var(--mint) 58%,var(--mint) 90%,transparent 90%);padding:0 4px}
+.mark.r{background:linear-gradient(transparent 58%,var(--peach) 58%,var(--peach) 90%,transparent 90%)}
+
+/* header: tabs on a board */
+header{padding:18px 0}
+.bar{display:flex;align-items:center;gap:14px;background:#fff;border:2.5px solid var(--ink);border-radius:20px;padding:10px 10px 10px 14px;box-shadow:var(--sh)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.35rem}.logo img{width:40px;transform:rotate(-6deg);transition:transform .3s}.logo:hover img{transform:rotate(8deg) scale(1.08)}
+.tabs{display:flex;gap:6px;margin-left:18px}
+.tabs a{padding:9px 16px;border-radius:12px;font-weight:600;border:2px solid transparent}.tabs a:hover{border-color:var(--ink);background:var(--sky)}
+.tabs a:nth-child(2):hover{background:var(--mint)}.tabs a:nth-child(3):hover{background:var(--lilac)}.tabs a:nth-child(4):hover{background:var(--peach)}
+.hr{margin-left:auto;display:flex;gap:10px;align-items:center}.hr .in{font-weight:600;padding:8px 12px}
+.menu{display:none;width:48px;height:48px;border:2.5px solid var(--ink);border-radius:14px;background:var(--lilac);font-size:20px;font-weight:800}
+.mob{display:none;margin-top:12px;padding:14px}.mob.on{display:grid;gap:6px}.mob a{padding:12px;border-radius:12px;font-weight:600;border:2px solid var(--ink)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:56px 0 80px;position:relative}
+.hero h1{font-size:clamp(3rem,7.4vw,6.6rem)}
+.hero p{font-size:1.2rem;max-width:44ch;margin:24px 0 30px}
+.hero .btns{display:flex;gap:12px;flex-wrap:wrap}
+.hero small{display:block;margin-top:16px;font-weight:600}
+.sticker{position:absolute;border:2.5px solid var(--ink);border-radius:999px;padding:10px 18px;font-weight:800;box-shadow:3px 3px 0 var(--ink);white-space:nowrap;z-index:2}
+.s1{background:var(--mint);transform:rotate(-8deg);top:20px;left:46%}
+.s2{background:var(--lilac);transform:rotate(7deg);bottom:40px;left:-10px}
+.s3{background:var(--red);color:#fff;transform:rotate(-4deg);top:44%;right:-14px;border-radius:50%;width:110px;height:110px;display:grid;place-items:center;text-align:center;line-height:1.05;padding:0;font-size:15px}
+.toy{padding:22px;position:relative}
+.toy h3{font-size:1.15rem;display:flex;justify-content:space-between;align-items:center}.toy h3 button{font-size:14px;font-weight:600;text-decoration:underline}
+.palette{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.palette button{border:2px solid var(--ink);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;transition:transform .12s}.palette button:hover{transform:rotate(-3deg) scale(1.05)}
+.palette button:nth-child(5n+1){background:var(--sky)}.palette button:nth-child(5n+2){background:var(--mint)}.palette button:nth-child(5n+3){background:var(--lilac)}.palette button:nth-child(5n+4){background:var(--peach)}.palette button:nth-child(5n){background:var(--butter)}
+.form{background:var(--cream);border:2px dashed var(--ink);border-radius:14px;padding:16px;min-height:270px;display:flex;flex-direction:column;gap:10px}
+.form .empty{margin:auto;text-align:center;font-weight:600;opacity:.6}
+.blk{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;animation:drop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes drop{from{transform:translateY(-30px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.blk i{font-style:normal;width:30px;height:30px;border-radius:9px;border:2px solid var(--ink);display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.blk b{font-size:15px}.blk small{display:block;font-size:12.5px;opacity:.7}
+.blk .x{margin-left:auto;font-weight:800;opacity:.5}.blk .x:hover{opacity:1}
+.count{font-size:13px;font-weight:600;margin-top:10px}
+
+/* marquee */
+.tape{background:var(--ink);color:var(--butter);border-top:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(-1.5deg);margin:0 -20px;overflow:hidden;padding:16px 0}
+.tape div{display:flex;gap:40px;width:max-content;animation:roll 26s linear infinite;font-weight:800;font-size:1.6rem;white-space:nowrap}
+.tape span::after{content:"✺";color:var(--red);margin-left:40px}
+@keyframes roll{to{transform:translateX(-50%)}}
+
+/* notes */
+.notes-sec{padding:110px 0}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px}
+.note{border:2.5px solid var(--ink);border-radius:6px;padding:26px;box-shadow:var(--sh);min-height:250px;position:relative;transition:transform .2s}
+.note:hover{transform:rotate(0) translateY(-4px)!important}
+.note::before{content:"";position:absolute;top:-14px;left:50%;width:70px;height:26px;background:rgba(255,255,255,.7);border:2px solid var(--ink);transform:translateX(-50%) rotate(-4deg)}
+.note .em{font-size:2.2rem}.note h3{font-size:1.5rem;margin:12px 0 8px}
+.note:nth-child(1){background:var(--sky);transform:rotate(-2deg)}.note:nth-child(2){background:var(--mint);transform:rotate(1.5deg)}.note:nth-child(3){background:var(--peach);transform:rotate(-1deg)}
+.note:nth-child(4){background:var(--lilac);transform:rotate(2deg)}.note:nth-child(5){background:#fff;transform:rotate(-1.5deg)}.note:nth-child(6){background:var(--butter);transform:rotate(1deg)}
+
+/* use case picker */
+.pick{display:grid;grid-template-columns:320px 1fr;gap:26px;margin-top:40px}
+.plist{display:grid;gap:10px}
+.plist button{text-align:left;border:2.5px solid var(--ink);border-radius:14px;padding:14px 18px;font-weight:800;font-size:1.1rem;background:#fff;display:flex;justify-content:space-between}
+.plist button[aria-selected=true]{background:var(--ink);color:#fff;box-shadow:4px 4px 0 var(--red)}
+.pview{padding:34px;display:none}.pview.on{display:block;animation:drop .4s}
+.pview h3{font-size:2rem}.pview p{margin:12px 0 20px;max-width:52ch}
+.pview .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.pview .tags span{border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;background:var(--butter)}
+
+/* polaroids */
+.pols{display:flex;gap:22px;overflow-x:auto;padding:30px 10px 30px;scrollbar-width:thin}
+.pol{flex:0 0 230px;background:#fff;border:2.5px solid var(--ink);padding:12px 12px 18px;box-shadow:var(--sh);transition:transform .2s}
+.pol:nth-child(odd){transform:rotate(-2.5deg)}.pol:nth-child(even){transform:rotate(2deg)}.pol:hover{transform:rotate(0) scale(1.04)}
+.pol .img{height:150px;border:2px solid var(--ink);display:flex;flex-direction:column;gap:7px;padding:14px;justify-content:center}
+.pol .img i{height:10px;border-radius:6px;background:var(--ink);opacity:.85;display:block}.pol .img i:nth-child(2){width:70%;opacity:.3}.pol .img i:nth-child(3){width:50%;opacity:.3}.pol .img i:last-child{width:40%;height:22px;background:var(--red);opacity:1;border-radius:6px}
+.pol b{display:block;margin-top:12px;font-size:1.1rem}.pol small{font-weight:600;opacity:.7}
+
+/* tickets */
+.tickets{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:40px}
+.ticket{background:#fff;border:2.5px solid var(--ink);border-radius:16px;position:relative;box-shadow:var(--sh);display:flex;flex-direction:column}
+.ticket .tp{padding:22px 20px 16px;border-bottom:2.5px dashed var(--ink);position:relative}
+.ticket .tp::before,.ticket .tp::after{content:"";position:absolute;bottom:-12px;width:22px;height:22px;border-radius:50%;background:var(--butter);border:2.5px solid var(--ink)}.ticket .tp::before{left:-13px}.ticket .tp::after{right:-13px}
+.ticket h3{font-size:1.2rem}.ticket .p{font-size:3rem;font-weight:800;letter-spacing:-.04em;margin-top:6px;line-height:1}.ticket .p small{font-size:14px;font-weight:600;letter-spacing:0}
+.ticket .bt{padding:18px 20px;display:flex;flex-direction:column;gap:14px;flex:1;font-size:15px}.ticket .btn{justify-content:center;margin-top:auto;padding:10px}
+.ticket.star{background:var(--red);color:#fff}.ticket.star .btn{color:var(--ink)}
+.ticket .badge{position:absolute;top:-16px;right:-10px;background:var(--mint);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;transform:rotate(8deg)}
+
+/* chat faq */
+.chat{max-width:780px;margin:40px auto 0;display:grid;gap:14px}
+.qb{justify-self:end;background:var(--ink);color:#fff;border-radius:20px 20px 4px 20px;padding:14px 20px;font-weight:600;max-width:80%}
+.ab{justify-self:start;background:#fff;border:2.5px solid var(--ink);border-radius:20px 20px 20px 4px;padding:14px 20px;max-width:85%;display:flex;gap:12px;align-items:flex-start}.ab img{width:30px;flex-shrink:0}
+
+.final{background:var(--red);color:#fff;border:2.5px solid var(--ink);border-radius:30px;box-shadow:8px 8px 0 var(--ink);padding:70px 40px;text-align:center;position:relative;margin-top:110px}
+.final h2{max-width:15ch;margin:0 auto 26px}.final .btn{color:var(--ink)}
+.final .st{position:absolute;background:var(--mint);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;top:-20px;left:40px;transform:rotate(-6deg)}
+footer{margin-top:90px;border-top:2.5px solid var(--ink);background:#fff;padding:50px 0 120px}
+.fg{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:24px;font-size:15px}.fg b{display:block;margin-bottom:10px}.fg a{display:block;padding:3px 0}.fg a:hover{text-decoration:underline wavy var(--red)}
+
+@media(max-width:1000px){.tabs,.hr .in{display:none}.menu{display:block}.hero{grid-template-columns:1fr}.s3{right:6px;top:auto;bottom:-30px}.notes{grid-template-columns:1fr 1fr}.pick{grid-template-columns:1fr}.tickets{grid-template-columns:1fr 1fr}.fg{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.notes,.tickets{grid-template-columns:1fr}.hr .btn{display:none}.s1{left:auto;right:0;top:-10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header class="w">
+ <div class="bar">
+  <a class="logo" href="/" aria-label="Haikuform home"><img src="/assets/brand/haikuform-mark.svg" alt="" width="40" height="40">Haikuform</a>
+  <nav class="tabs" aria-label="Main"><a href="/features">Product</a><a href="/templates">Templates</a><a href="/use-cases">Use cases</a><a href="/pricing">Pricing</a></nav>
+  <div class="hr"><a class="in" href="/login">Log in</a><a class="btn red" href="/signup">Start free</a><button class="menu" id="menu" aria-expanded="false" aria-controls="mob" aria-label="Menu">≡</button></div>
+ </div>
+ <nav class="box mob" id="mob" aria-label="Menu"><a href="/features">Product</a><a href="/templates">Templates</a><a href="/use-cases">Use cases</a><a href="/pricing">Pricing</a><a href="/login">Log in</a><a href="/signup" class="btn red" style="justify-content:center">Start free</a></nav>
+</header>
+
+<main>
+<section class="w hero">
+ <span class="sticker s1">Free for good ✌</span>
+ <div><h1>Make forms people <span class="mark">love</span> to <span class="mark r">fill in.</span></h1>
+  <p>Build forms, surveys and quizzes free with Haikuform. One question at a time, logic, payments and bookings, and unlimited responses from $15 a month.</p>
+  <div class="btns"><a class="btn red" href="/signup">Start building for free →</a><a class="btn" href="/templates">Steal a template</a></div>
+  <small>No card needed. Takes about two minutes.</small></div>
+ <div style="position:relative">
+  <span class="sticker s2">420+ templates</span><span class="sticker s3">0%<br>payment<br>fees</span>
+  <div class="box toy"><h3>Build a form, right here <button id="reset">Start over</button></h3>
+   <div class="palette" id="pal"><button data-i="✎" data-q="What's your name?" data-t="Short text">+ Short text</button><button data-i="◉" data-q="How did you hear about us?" data-t="Multiple choice">+ Choice</button><button data-i="★" data-q="How would you rate us?" data-t="Rating">+ Rating</button><button data-i="◷" data-q="Pick a time for a call" data-t="Booking">+ Booking</button><button data-i="₹" data-q="Pay for your ticket" data-t="Payment">+ Payment</button><button data-i="⇪" data-q="Upload your brief" data-t="File upload">+ File</button><button data-i="✍" data-q="Sign here" data-t="Signature">+ Signature</button></div>
+   <div class="form" id="form"><div class="empty">Tap a question type above.<br>Your form appears here.</div></div>
+   <div class="count" id="count">0 questions · a real Haikuform has 30 types to choose from</div>
+  </div>
+ </div>
+</section>
+
+<div class="tape" aria-hidden="true"><div><span>30 question types</span><span>420+ templates</span><span>0% payment fees</span><span>Logic that just works</span><span>AI writes the first draft</span><span>Unlimited responses from $15</span><span>30 question types</span><span>420+ templates</span><span>0% payment fees</span><span>Logic that just works</span><span>AI writes the first draft</span><span>Unlimited responses from $15</span></div></div>
+
+<section class="w notes-sec">
+ <h2>Everything on the board</h2>
+ <div class="notes">
+  <div class="note"><div class="em">💬</div><h3>One question at a time</h3><p>Forms that feel like a chat, so people actually reach the end.</p></div>
+  <div class="note"><div class="em">🔀</div><h3>Logic that just works</h3><p>Skip, branch and score. The flow map shows every path.</p></div>
+  <div class="note"><div class="em">💸</div><h3>Get paid, keep it all</h3><p>Stripe, Razorpay or PayPal with 0% Haikuform fee.</p></div>
+  <div class="note"><div class="em">📅</div><h3>Bookings built in</h3><p>People pick a slot and it lands on your calendar.</p></div>
+  <div class="note"><div class="em">✨</div><h3>AI writes the draft</h3><p>Describe your form in a sentence and edit what comes back.</p></div>
+  <div class="note"><div class="em">📊</div><h3>Answers that make sense</h3><p>Charts, drop-off and an AI summary of what people said.</p></div>
+ </div>
+</section>
+
+<section class="w">
+ <h2>What are you making today?</h2>
+ <div class="pick">
+  <div class="plist" role="tablist"><button role="tab" aria-selected="true" data-p="0">Lead form <span>→</span></button><button role="tab" aria-selected="false" data-p="1">Feedback survey <span>→</span></button><button role="tab" aria-selected="false" data-p="2">Event sign-up <span>→</span></button><button role="tab" aria-selected="false" data-p="3">Quiz <span>→</span></button><button role="tab" aria-selected="false" data-p="4">Client intake <span>→</span></button></div>
+  <div>
+   <div class="box pview on"><h3>Lead forms that sort themselves</h3><p>Score every answer, send hot leads to your CRM and book a call in the same form.</p><div class="tags"><span>Lead scoring</span><span>HubSpot · Salesforce</span><span>Booking</span></div><a class="btn red" href="/lead-generation">See lead forms →</a></div>
+   <div class="box pview"><h3>Feedback people finish</h3><p>NPS and CSAT forms that change with the score, plus an AI summary of what people said.</p><div class="tags"><span>NPS</span><span>Logic</span><span>AI summary</span></div><a class="btn red" href="/customer-feedback">See feedback forms →</a></div>
+   <div class="box pview"><h3>Sign-ups with tickets</h3><p>Sessions, dietary needs and payment in one short form, with receipts sent for you.</p><div class="tags"><span>Payments</span><span>Limits</span><span>Receipts</span></div><a class="btn red" href="/event-registration">See event forms →</a></div>
+   <div class="box pview"><h3>Quizzes with instant results</h3><p>Scored quizzes and personality outcomes, with a different ending for each score.</p><div class="tags"><span>Scores</span><span>Outcomes</span><span>Leaderboards</span></div><a class="btn red" href="/quiz-maker">See the quiz maker →</a></div>
+   <div class="box pview"><h3>Intake before the first call</h3><p>Details, files and a signature collected up front, so the first meeting starts with real work.</p><div class="tags"><span>File upload</span><span>Signature</span><span>Client logins</span></div><a class="btn red" href="/client-intake">See intake forms →</a></div>
+  </div>
+ </div>
+</section>
+
+<section class="w" style="padding-top:110px">
+ <h2>Steal a template</h2>
+ <div class="pols">
+  <a class="pol" href="/templates"><div class="img" style="background:var(--sky)"><i></i><i></i><i></i><i></i></div><b>Contact form</b><small>4 questions</small></a>
+  <a class="pol" href="/templates"><div class="img" style="background:var(--mint)"><i></i><i></i><i></i><i></i></div><b>Workshop sign-up</b><small>with payment</small></a>
+  <a class="pol" href="/templates"><div class="img" style="background:var(--peach)"><i></i><i></i><i></i><i></i></div><b>NPS survey</b><small>score + follow-up</small></a>
+  <a class="pol" href="/templates"><div class="img" style="background:var(--lilac)"><i></i><i></i><i></i><i></i></div><b>Quiz with scores</b><small>instant results</small></a>
+  <a class="pol" href="/templates"><div class="img" style="background:#fff"><i></i><i></i><i></i><i></i></div><b>Client intake</b><small>files + signature</small></a>
+  <a class="pol" href="/templates"><div class="img" style="background:var(--butter)"><i></i><i></i><i></i><i></i></div><b>RSVP</b><small>3 questions</small></a>
+ </div>
+ <a class="btn" href="/templates">See all 420+ →</a>
+</section>
+
+<section class="w" style="padding-top:110px">
+ <h2>Pick your ticket</h2><p style="margin-top:12px;font-weight:600">A month, billed yearly. 0% payment fees on every plan.</p>
+ <div class="tickets">
+  <div class="ticket"><div class="tp"><h3>Free</h3><div class="p">$0</div></div><div class="bt"><span>Every question type, logic, payments and unlimited responses.</span><a class="btn" href="/signup">Grab it</a></div></div>
+  <div class="ticket"><div class="tp"><h3>Starter</h3><div class="p">$15<small>/mo</small></div></div><div class="bt"><span>No badge, custom domain, AI drafting.</span><a class="btn" href="/signup">Grab it</a></div></div>
+  <div class="ticket star"><span class="badge">Most picked</span><div class="tp"><h3>Pro</h3><div class="p">$39<small>/mo</small></div></div><div class="bt"><span>Cross-tabs, CRMs, 3 seats.</span><a class="btn" href="/signup">Grab it</a></div></div>
+  <div class="ticket"><div class="tp"><h3>Business</h3><div class="p">$69<small>/mo</small></div></div><div class="bt"><span>SSO, SCIM, audit log, 10 seats.</span><a class="btn" href="/signup">Grab it</a></div></div>
+  <div class="ticket"><div class="tp"><h3>Agency</h3><div class="p">$119<small>/mo</small></div></div><div class="bt"><span>10 client workspaces, full white-label.</span><a class="btn" href="/signup">Grab it</a></div></div>
+ </div>
+ <p style="margin-top:22px"><a href="/pricing" style="font-weight:800;text-decoration:underline wavy var(--red)">Compare every feature</a></p>
+</section>
+
+<section class="w" style="padding-top:110px">
+ <h2 style="text-align:center">You asked, we answered</h2>
+ <div class="chat">
+  <div class="qb">Is Haikuform really free?</div>
+  <div class="ab"><img src="/assets/brand/haikuform-mark.svg" alt="Haikuform"><span>Yes. No time limit, no card. All 30 question types, logic, payments, bookings and unlimited responses, with a fair-use review above 5,000 responses a month.</span></div>
+  <div class="qb">Do you take a cut of my payments?</div>
+  <div class="ab"><img src="/assets/brand/haikuform-mark.svg" alt="Haikuform"><span>Never. Connect your own Stripe, Razorpay or PayPal. Haikuform takes 0% on every plan.</span></div>
+  <div class="qb">Where is my data stored?</div>
+  <div class="ab"><img src="/assets/brand/haikuform-mark.svg" alt="Haikuform"><span>By default in Sydney, Australia, on Supabase and Vercel, which hold SOC 2 Type 2 attestations for their infrastructure.</span></div>
+  <div class="qb">Can I bring my Google Forms or Typeform forms?</div>
+  <div class="ab"><img src="/assets/brand/haikuform-mark.svg" alt="Haikuform"><span>Yes. Paste a link and Haikuform imports the questions.</span></div>
+ </div>
+</section>
+
+<div class="w"><div class="final"><span class="st">2 minutes, tops</span><h2>Go on, make your first form.</h2><a class="btn" href="/signup">Start building for free →</a></div></div>
+</main>
+<footer><div class="w fg">
+ <div><a class="logo" href="/"><img src="/assets/brand/haikuform-mark.svg" alt="" width="40">Haikuform</a><p style="margin-top:12px;font-size:14px">© 2026 AgentReady Labs Pvt Ltd<br>hello@haikuform.com</p></div>
+ <div><b>Product</b><a href="/form-builder">Form builder</a><a href="/survey-maker">Survey maker</a><a href="/quiz-maker">Quiz maker</a><a href="/features">Features</a></div>
+ <div><b>Explore</b><a href="/templates">Templates</a><a href="/integrations">Integrations</a><a href="/use-cases">Use cases</a><a href="/pricing">Pricing</a></div>
+ <div><b>Company</b><a href="/about">About</a><a href="/contact">Contact</a><a href="/security">Security</a><a href="/changelog">Changelog</a></div>
+ <div><b>Legal</b><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a><a href="/legal/cookies">Cookies</a><a href="/legal/dpa">DPA</a></div>
+</div></footer>
+%%OPTBAR%%
+<script>
+(()=>{const m=document.getElementById('menu'),mob=document.getElementById('mob');m.onclick=()=>{const o=mob.classList.toggle('on');m.setAttribute('aria-expanded',o)};
+const f=document.getElementById('form'),c=document.getElementById('count'),empty=f.innerHTML;let n=0;
+const upd=()=>{c.textContent=n+(n===1?' question':' questions')+(n?' · about '+Math.max(10,n*8)+' seconds to fill in':' · a real Haikuform has 30 types to choose from')};
+document.querySelectorAll('#pal button').forEach(b=>b.onclick=()=>{if(n===0)f.innerHTML='';if(n>=6)return;n++;const d=document.createElement('div');d.className='blk';const cols=['#CFE6FF','#BDEBD3','#DCD3FF','#FFD6C2','#FFF3D1'];d.innerHTML='<i style="background:'+cols[n%5]+'">'+b.dataset.i+'</i><span><b>'+b.dataset.q+'</b><small>'+n+' · '+b.dataset.t+'</small></span><button class="x" aria-label="Remove">×</button>';d.querySelector('.x').onclick=()=>{d.remove();n--;if(!n)f.innerHTML=empty;upd()};f.appendChild(d);upd()});
+document.getElementById('reset').onclick=()=>{n=0;f.innerHTML=empty;upd()};
+const tb=document.querySelectorAll('[data-p]'),pv=document.querySelectorAll('.pview');tb.forEach(t=>t.onclick=()=>{tb.forEach(x=>x.setAttribute('aria-selected',x===t));pv.forEach((p,i)=>p.classList.toggle('on',i==t.dataset.p))});
+// demo: add two blocks on load so the toy isn't empty
+setTimeout(()=>{const bs=document.querySelectorAll('#pal button');bs[0].click();setTimeout(()=>bs[1].click(),400)},700);
+})();
+</script>
+</body></html>

@@ -421,7 +421,11 @@ function convertQuestion(
       const amounts = q.suggested_amounts?.length
         ? q.suggested_amounts
         : [PLACEHOLDER_AMOUNT];
-      const label = q.description ?? q.title;
+      // A product's name is plain text (no recall): a description that
+      // recalls an answer ("Course materials for {{q1}}") names the
+      // product by the question instead.
+      const label =
+        q.description && !/\{\{q\d+\}\}/.test(q.description) ? q.description : q.title;
       return {
         ...base,
         description: undefined,

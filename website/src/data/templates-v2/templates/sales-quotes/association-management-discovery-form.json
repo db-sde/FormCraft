@@ -1,0 +1,298 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "association-management-discovery-form",
+  "title": "Association management discovery form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Discovery questionnaires",
+  "description": "Understand a membership organisation's size, tools, renewals and pain points before demoing association management software or services.",
+  "tags": [
+    "association management",
+    "membership software",
+    "member renewals",
+    "clubs",
+    "nonprofit",
+    "discovery"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Association management discovery form template | Haikuform",
+    "meta_description": "Qualify associations, clubs and societies: member count, current tools, how dues are collected, time-consuming tasks and must-have features.",
+    "h1": "Association management discovery form template",
+    "intro": "Use this form if you sell membership software or association management services. It learns what kind of organisation it is, how many members it has, which tools it juggles and where volunteer and staff time goes. Groups that don't charge dues skip the renewals question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your organisation",
+    "description": "Takes about 4 minutes. It helps us show you only what's relevant.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of organisation do you run?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Professional or trade association"
+        },
+        {
+          "id": "b",
+          "label": "Alumni association"
+        },
+        {
+          "id": "c",
+          "label": "Club or society"
+        },
+        {
+          "id": "d",
+          "label": "Residents' or community association"
+        },
+        {
+          "id": "e",
+          "label": "Nonprofit membership network"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many members do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 100"
+        },
+        {
+          "id": "b",
+          "label": "100 to 500"
+        },
+        {
+          "id": "c",
+          "label": "500 to 2,000"
+        },
+        {
+          "id": "d",
+          "label": "2,000 to 10,000"
+        },
+        {
+          "id": "e",
+          "label": "More than 10,000"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which tools do you use to run things today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spreadsheets"
+        },
+        {
+          "id": "b",
+          "label": "Email newsletters"
+        },
+        {
+          "id": "c",
+          "label": "Messaging groups"
+        },
+        {
+          "id": "d",
+          "label": "A website with a members area"
+        },
+        {
+          "id": "e",
+          "label": "Accounting software"
+        },
+        {
+          "id": "f",
+          "label": "A membership system"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Do members pay dues or fees?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How do members renew and pay today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online, automatically"
+        },
+        {
+          "id": "b",
+          "label": "Online, after a reminder"
+        },
+        {
+          "id": "c",
+          "label": "Transfer or cash, tracked by hand"
+        },
+        {
+          "id": "d",
+          "label": "It varies"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What takes up most of your team's time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Chasing renewals"
+        },
+        {
+          "id": "b",
+          "label": "Keeping the member list up to date"
+        },
+        {
+          "id": "c",
+          "label": "Organising events"
+        },
+        {
+          "id": "d",
+          "label": "Sending updates"
+        },
+        {
+          "id": "e",
+          "label": "Answering member questions"
+        },
+        {
+          "id": "f",
+          "label": "Reporting to the committee or board"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "If you could fix one thing first, what would it be?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which features matter most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online joining and renewals"
+        },
+        {
+          "id": "b",
+          "label": "A member directory"
+        },
+        {
+          "id": "c",
+          "label": "Event registration"
+        },
+        {
+          "id": "d",
+          "label": "Email announcements"
+        },
+        {
+          "id": "e",
+          "label": "Committee and volunteer tools"
+        },
+        {
+          "id": "f",
+          "label": "Reports and dashboards"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How many staff or volunteers run things day to day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2 to 5"
+        },
+        {
+          "id": "c",
+          "label": "6 to 20"
+        },
+        {
+          "id": "d",
+          "label": "More than 20"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your organisation called?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. We'll tailor a demo for {{q11}}.",
+      "description": "Expect an email from [Your company] within [Number] working days with a few times to meet.",
+      "button": {
+        "label": "Book a demo",
+        "url": null
+      }
+    }
+  ]
+}

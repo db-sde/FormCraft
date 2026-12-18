@@ -1,0 +1,226 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "found-item-log-form",
+  "title": "Found item log",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Lost and found",
+  "description": "Staff log each item found on the premises: where and when, a description, contents counted with a witness, a photo and exactly where it's stored.",
+  "tags": [
+    "found items",
+    "lost and found",
+    "lost property log",
+    "hotel",
+    "front desk",
+    "housekeeping"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Found item log template | Haikuform",
+    "meta_description": "Log every found item with where it turned up, a photo, contents and the storage tag, so owners get things back and nothing goes missing twice.",
+    "h1": "Found item log template",
+    "intro": "Give front desk, housekeeping and security one place to log what they find. Each entry records where and when the item turned up, what it is, a photo and exactly where it's stored, with extra steps for wallets and bags holding cash or valuables. When an owner asks, the item is quick to find."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Log a found item",
+    "description": "One entry per item. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "When was it found?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Where was it found?",
+      "required": true,
+      "placeholder": "Room number, table, area"
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "What kind of item is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone"
+        },
+        {
+          "id": "b",
+          "label": "Laptop or tablet"
+        },
+        {
+          "id": "c",
+          "label": "Keys"
+        },
+        {
+          "id": "d",
+          "label": "Wallet or purse"
+        },
+        {
+          "id": "e",
+          "label": "Cards or documents"
+        },
+        {
+          "id": "f",
+          "label": "Bag"
+        },
+        {
+          "id": "g",
+          "label": "Clothing"
+        },
+        {
+          "id": "h",
+          "label": "Jewellery or watch"
+        },
+        {
+          "id": "i",
+          "label": "Glasses"
+        },
+        {
+          "id": "j",
+          "label": "Charger or cable"
+        },
+        {
+          "id": "k",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Describe it",
+      "required": true,
+      "placeholder": "Colour, size, marks, anything distinctive. Don't record card or document numbers."
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Does it contain cash or other valuables?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "List what's inside, and who counted it with you",
+      "required": true,
+      "description": "Count cash and valuables with a colleague as a witness."
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add a photo of the item",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where is it stored?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Front desk safe"
+        },
+        {
+          "id": "b",
+          "label": "Lost property cupboard"
+        },
+        {
+          "id": "c",
+          "label": "Security office"
+        },
+        {
+          "id": "d",
+          "label": "Handed to the police"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Storage tag or bag number",
+      "required": true,
+      "placeholder": "[Tag number]"
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Do you know who it might belong to?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Who might it belong to?",
+      "required": true,
+      "placeholder": "Guest, room or booking reference"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Who found it, if not you?",
+      "required": false
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Item logged under tag {{q9}}.",
+      "description": "Keep the tag with the item. If the owner is known, [Front office] will get in touch with them.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

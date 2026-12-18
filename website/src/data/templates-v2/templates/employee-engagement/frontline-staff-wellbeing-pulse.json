@@ -1,0 +1,244 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "frontline-staff-wellbeing-pulse",
+  "title": "Frontline team wellbeing pulse",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Wellbeing",
+  "description": "A short, anonymous pulse for shift-based teams on workload, breaks, cover and support from shift leads, with where to find help.",
+  "tags": [
+    "wellbeing",
+    "frontline staff",
+    "shift work",
+    "breaks",
+    "anonymous survey",
+    "pulse survey"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Frontline team wellbeing pulse template | Haikuform",
+    "meta_description": "An anonymous wellbeing pulse for shift workers in care, retail, hospitality and logistics: workload, breaks, cover and support on shift.",
+    "h1": "Frontline team wellbeing pulse template",
+    "intro": "Frontline teams rarely sit at a desk long enough for a long survey. This anonymous pulse takes about three minutes on a phone and asks about recent shifts: workload, whether breaks happen, support from shift leads and what would help most. It skips the barriers question for people who always get their breaks, and ends with where to find support."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How are your shifts going?",
+    "description": "Anonymous. We don't ask for your name and can't see who answered. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "This survey is anonymous",
+      "description": "Answer about your last [Number] shifts. Results are only shared as team totals.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Where do you mostly work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Front desk or reception"
+        },
+        {
+          "id": "b",
+          "label": "Care or clinical floor"
+        },
+        {
+          "id": "c",
+          "label": "Shop floor"
+        },
+        {
+          "id": "d",
+          "label": "Kitchen or service"
+        },
+        {
+          "id": "e",
+          "label": "Warehouse or delivery"
+        },
+        {
+          "id": "f",
+          "label": "Night shifts"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "My workload on recent shifts has been manageable",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "On a typical shift, do you get your full break?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Always"
+        },
+        {
+          "id": "b",
+          "label": "Most shifts"
+        },
+        {
+          "id": "c",
+          "label": "Some shifts"
+        },
+        {
+          "id": "d",
+          "label": "Rarely"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What gets in the way of your breaks?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not enough cover"
+        },
+        {
+          "id": "b",
+          "label": "Too busy to stop"
+        },
+        {
+          "id": "c",
+          "label": "Breaks get interrupted"
+        },
+        {
+          "id": "d",
+          "label": "No quiet place to rest"
+        },
+        {
+          "id": "e",
+          "label": "I feel bad leaving the team"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "I feel supported by my shift lead",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "I know who to talk to if something at work is bothering me",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "rating",
+      "title": "How has the past month at work felt overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "heart"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What would help most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More staff on busy shifts"
+        },
+        {
+          "id": "b",
+          "label": "A fairer rota"
+        },
+        {
+          "id": "c",
+          "label": "A better rest area"
+        },
+        {
+          "id": "d",
+          "label": "Water and snacks on shift"
+        },
+        {
+          "id": "e",
+          "label": "Quicker backup with difficult situations"
+        },
+        {
+          "id": "f",
+          "label": "More recognition"
+        },
+        {
+          "id": "g",
+          "label": "Short team huddles"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else you'd like us to know?",
+      "required": false,
+      "description": "Please don't include names."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your time.",
+      "description": "We'll share what the team said and what we'll change by [Date]. If you'd like to talk to someone, [Support contact] is there for you, in confidence.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

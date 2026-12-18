@@ -1,0 +1,204 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "public-speaking-coaching-intake",
+  "title": "Public speaking coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Prepare public speaking coaching: any talk coming up, usual audience size, comfort level, skills to work on and an optional recording.",
+  "tags": [
+    "public speaking",
+    "presentation skills",
+    "speaking coach",
+    "coaching intake",
+    "stage fright",
+    "talks"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Public speaking coaching intake template | Haikuform",
+    "meta_description": "Prepare public speaking coaching with upcoming talks and dates, audience size, comfort level, skills to build and an optional recording.",
+    "h1": "Public speaking coaching intake template",
+    "intro": "Use this intake before working with a new speaking client. If they have a talk coming up, it records what it is and when, so sessions can be planned backwards from the date; if not, it skips straight to their usual audiences. Clients pick the skills they want to work on and can upload a recording of themselves speaking."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's get you ready to speak",
+    "description": "About 4 minutes. If you have a talk coming up, have the date handy.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "yes_no",
+      "title": "Do you have a talk or presentation coming up?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What is it?",
+      "required": true,
+      "placeholder": "Event, audience and how long you'll speak"
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When is it?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many people do you usually speak to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A small team, up to 10"
+        },
+        {
+          "id": "b",
+          "label": "10 to 50"
+        },
+        {
+          "id": "c",
+          "label": "50 to 200"
+        },
+        {
+          "id": "d",
+          "label": "More than 200"
+        },
+        {
+          "id": "e",
+          "label": "Mostly online audiences"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How comfortable do you feel speaking in front of a group?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "labels": {
+        "min": "Very nervous",
+        "max": "Completely at ease"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What would you like to work on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Structuring a talk"
+        },
+        {
+          "id": "b",
+          "label": "Opening and closing strongly"
+        },
+        {
+          "id": "c",
+          "label": "Voice and pace"
+        },
+        {
+          "id": "d",
+          "label": "Body language"
+        },
+        {
+          "id": "e",
+          "label": "Handling questions"
+        },
+        {
+          "id": "f",
+          "label": "Nerves before speaking"
+        },
+        {
+          "id": "g",
+          "label": "Using slides well"
+        },
+        {
+          "id": "h",
+          "label": "Speaking without notes"
+        }
+      ],
+      "max_selected": 4
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload a recording of yourself speaking, if you have one",
+      "required": false,
+      "accept": [
+        "video/*",
+        "audio/*"
+      ],
+      "max_files": 2,
+      "max_mb": 100
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would make your next talk feel like a success?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Let's find your voice.",
+      "description": "Your coach will review your answers and any recording, then share a plan for your first session.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

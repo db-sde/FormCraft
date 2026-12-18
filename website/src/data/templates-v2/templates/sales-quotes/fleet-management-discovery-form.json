@@ -1,0 +1,299 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fleet-management-discovery-form",
+  "title": "Fleet management discovery form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Discovery questionnaires",
+  "description": "Learn a prospect's fleet size, vehicle types, duty, current tracking and goals before demoing a fleet management solution.",
+  "tags": [
+    "fleet management",
+    "vehicle tracking",
+    "gps tracking",
+    "logistics",
+    "discovery",
+    "telematics"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Fleet management discovery form template | Haikuform",
+    "meta_description": "Qualify fleet leads with vehicle count, vehicle types, what the fleet does, how it's tracked today and what the business wants to improve.",
+    "h1": "Fleet management discovery form template",
+    "intro": "Use this form if you sell vehicle tracking, telematics or fleet software. Prospects share how many vehicles they run and what kind, what the fleet does and how they track it today, then pick the costs and problems they most want to fix. Your demo can then focus on what matters to them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your fleet",
+    "description": "Takes about 4 minutes. Rough numbers are fine.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "number",
+      "title": "How many vehicles are in your fleet?",
+      "required": true,
+      "min": 1,
+      "max": 100000,
+      "unit": "vehicles"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What kinds of vehicles do you run?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Two-wheelers"
+        },
+        {
+          "id": "b",
+          "label": "Cars"
+        },
+        {
+          "id": "c",
+          "label": "Vans and light trucks"
+        },
+        {
+          "id": "d",
+          "label": "Heavy trucks"
+        },
+        {
+          "id": "e",
+          "label": "Buses"
+        },
+        {
+          "id": "f",
+          "label": "Construction or farm machinery"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What do your vehicles mostly do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Local deliveries"
+        },
+        {
+          "id": "b",
+          "label": "Passenger transport"
+        },
+        {
+          "id": "c",
+          "label": "Field service and sales visits"
+        },
+        {
+          "id": "d",
+          "label": "Long-distance freight"
+        },
+        {
+          "id": "e",
+          "label": "Site and construction work"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you keep track of vehicles today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "We don't track them"
+        },
+        {
+          "id": "b",
+          "label": "Drivers call or message in"
+        },
+        {
+          "id": "c",
+          "label": "A basic GPS tracker"
+        },
+        {
+          "id": "d",
+          "label": "A full fleet management system"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What's missing from your current tracking?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What would you most like to improve?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fuel costs"
+        },
+        {
+          "id": "b",
+          "label": "Route planning"
+        },
+        {
+          "id": "c",
+          "label": "Driver behaviour and safety"
+        },
+        {
+          "id": "d",
+          "label": "Maintenance schedules"
+        },
+        {
+          "id": "e",
+          "label": "Theft and misuse"
+        },
+        {
+          "id": "f",
+          "label": "Paperwork and compliance"
+        },
+        {
+          "id": "g",
+          "label": "Arrival updates for customers"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How much time does fleet admin take each week?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 2 hours"
+        },
+        {
+          "id": "b",
+          "label": "2 to 5 hours"
+        },
+        {
+          "id": "c",
+          "label": "5 to 10 hours"
+        },
+        {
+          "id": "d",
+          "label": "More than 10 hours"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Do drivers carry company phones?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, all of them"
+        },
+        {
+          "id": "b",
+          "label": "Some of them"
+        },
+        {
+          "id": "c",
+          "label": "No, they use their own"
+        },
+        {
+          "id": "d",
+          "label": "No phones at all"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "When would you like a solution in place?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Just researching"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. We'll prepare for your demo.",
+      "description": "A specialist from [Your company] will call to set up a demo built around a fleet of {{q1}} vehicles.",
+      "button": {
+        "label": "Book a demo",
+        "url": null
+      }
+    }
+  ]
+}

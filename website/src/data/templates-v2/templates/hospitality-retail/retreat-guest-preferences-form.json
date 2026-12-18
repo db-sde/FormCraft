@@ -1,0 +1,243 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "retreat-guest-preferences-form",
+  "title": "Retreat guest preferences form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Retreats",
+  "description": "Collect booked guests' room, food, activity, screen-free and pickup preferences before a retreat, so everything is ready when they arrive.",
+  "tags": [
+    "retreat",
+    "guest preferences",
+    "wellness retreat",
+    "digital detox",
+    "pre-arrival",
+    "dietary preferences"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Retreat guest preferences form template | Haikuform",
+    "meta_description": "Collect booked retreat guests' room, diet, allergy, activity, screen-free and pickup preferences before arrival. Free pre-arrival form.",
+    "h1": "Retreat guest preferences form template",
+    "intro": "Send this template to guests after they book a retreat. It matches answers to their booking first, then asks about room setup, food, the activities they'd like and how screen-free they want their stay to be. Pickup details are only asked when they want a transfer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "contact_first": "Existing booking: the preferences have to be matched to the guest's reservation.",
+  "welcome": {
+    "title": "Get ready for [Retreat name]",
+    "description": "A few questions so your room, meals and days are ready for you. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What name is the booking under?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Which email did you book with?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which room setup would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One large bed"
+        },
+        {
+          "id": "b",
+          "label": "Two single beds"
+        },
+        {
+          "id": "c",
+          "label": "A bed in a shared room"
+        },
+        {
+          "id": "d",
+          "label": "No preference"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Anything that would help you sleep well?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "A quiet room away from the hall"
+        },
+        {
+          "id": "b",
+          "label": "Ground floor"
+        },
+        {
+          "id": "c",
+          "label": "Extra pillows or blankets"
+        },
+        {
+          "id": "d",
+          "label": "Blackout curtains"
+        },
+        {
+          "id": "e",
+          "label": "A fan instead of air conditioning"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which way of eating suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I eat everything"
+        },
+        {
+          "id": "b",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "c",
+          "label": "Vegan"
+        },
+        {
+          "id": "d",
+          "label": "Jain"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Any food allergies or foods you avoid?",
+      "required": false,
+      "description": "Our kitchen plans around these. Please remind the team when you arrive too."
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which activities interest you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning yoga"
+        },
+        {
+          "id": "b",
+          "label": "Meditation"
+        },
+        {
+          "id": "c",
+          "label": "Nature walks"
+        },
+        {
+          "id": "d",
+          "label": "Journaling"
+        },
+        {
+          "id": "e",
+          "label": "Cooking class"
+        },
+        {
+          "id": "f",
+          "label": "Free time to rest"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How screen-free would you like your stay to be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fully offline: please keep my phone safe"
+        },
+        {
+          "id": "b",
+          "label": "Offline during sessions only"
+        },
+        {
+          "id": "c",
+          "label": "I'll check messages once a day"
+        },
+        {
+          "id": "d",
+          "label": "I need to stay reachable"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you like a pickup from the airport or station?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Where and when should we pick you up?",
+      "required": true,
+      "placeholder": "Airport or station, date and arrival time"
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Anything else that would make your stay better?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "Which number can we reach you on while you travel?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}. Your preferences are saved.",
+      "description": "We'll have your room and meals ready. See you at [Retreat name].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

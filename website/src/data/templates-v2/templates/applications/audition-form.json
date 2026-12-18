@@ -1,0 +1,307 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "audition-form",
+  "title": "Audition sign-up form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Auditions",
+  "description": "Sign up performers for auditions: discipline, role, the piece they'll perform, a preferred slot, accompaniment and a recording if they can't attend.",
+  "tags": [
+    "audition",
+    "casting",
+    "performers",
+    "theatre",
+    "dance audition",
+    "music audition",
+    "self-tape"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Audition sign-up form template | Haikuform",
+    "meta_description": "Let actors, singers, dancers and musicians sign up for auditions with their piece, slot, accompaniment needs and an optional recorded audition.",
+    "h1": "Audition sign-up form template",
+    "intro": "Use this template for theatre, music, dance or film auditions. Performers choose their discipline and the role they're going for, name the piece they'll perform, pick a slot and say what accompaniment they need. People who can't attend in person upload a recording instead, so your panel sees everyone."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Audition for [Production name]",
+    "description": "Sign up for a slot or send a recording. If you're under 18, a parent or guardian should fill this in. Takes about 4 minutes.",
+    "button": "Sign up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's your main discipline?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Acting"
+        },
+        {
+          "id": "b",
+          "label": "Singing"
+        },
+        {
+          "id": "c",
+          "label": "Dance"
+        },
+        {
+          "id": "d",
+          "label": "Musical theatre"
+        },
+        {
+          "id": "e",
+          "label": "Instrumental music"
+        },
+        {
+          "id": "f",
+          "label": "Spoken word"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which role or part are you auditioning for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Role 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Role 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Role 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Role 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Role 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Role 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Role 7]"
+        },
+        {
+          "id": "h",
+          "label": "Ensemble or any role"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What piece will you perform?",
+      "required": true,
+      "placeholder": "Title, and the writer or composer"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How long is your piece?",
+      "required": true,
+      "min": 1,
+      "max": 15,
+      "unit": "minutes",
+      "description": "Please keep it under [Number] minutes."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your performing experience?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just starting out"
+        },
+        {
+          "id": "b",
+          "label": "School or community productions"
+        },
+        {
+          "id": "c",
+          "label": "Trained or studying"
+        },
+        {
+          "id": "d",
+          "label": "Professional"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How will you audition?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "By sending a recording"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which slot would you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Audition date 1], morning"
+        },
+        {
+          "id": "b",
+          "label": "[Audition date 1], afternoon"
+        },
+        {
+          "id": "c",
+          "label": "[Audition date 2], morning"
+        },
+        {
+          "id": "d",
+          "label": "[Audition date 2], afternoon"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What accompaniment do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None"
+        },
+        {
+          "id": "b",
+          "label": "I'll bring my own accompanist"
+        },
+        {
+          "id": "c",
+          "label": "I'll use a backing track"
+        },
+        {
+          "id": "d",
+          "label": "I'd like your pianist"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload your audition recording",
+      "required": true,
+      "accept": [
+        "video/*",
+        "audio/*"
+      ],
+      "max_files": 1,
+      "max_mb": 200,
+      "description": "One continuous take, filmed landscape if it's video."
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Is there anything we should know to make the audition work for you?",
+      "required": false,
+      "placeholder": "Access needs, timing clashes or anything else"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's the performer's full name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What email should we use?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "Recordings and notes from this audition are only used by the casting panel and are deleted [Number] months after casting."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. {{q11}} is signed up.",
+      "description": "We'll confirm the exact time or acknowledge the recording within [Number] working days. Results are shared by [Results date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

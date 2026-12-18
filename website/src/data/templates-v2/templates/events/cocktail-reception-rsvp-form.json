@@ -1,0 +1,240 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cocktail-reception-rsvp-form",
+  "title": "Cocktail reception RSVP form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Formal dinners",
+  "description": "A short RSVP for a business or social cocktail reception, with guest names for the door list, arrival time, drinks preferences including alcohol-free, and food needs.",
+  "tags": [
+    "cocktail reception",
+    "drinks reception",
+    "business event",
+    "networking",
+    "rsvp",
+    "mocktails"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Cocktail reception RSVP form template | Haikuform",
+    "meta_description": "Plan a drinks reception: door list with guest names, arrival times, drinks preferences including mocktails, food needs and who guests want to meet.",
+    "h1": "Cocktail reception RSVP form template",
+    "intro": "Use this RSVP for client receptions, launch drinks or social evenings. It builds the door list with guest names and companies, tells the bar what people like to drink, with alcohol-free choices treated as standard, and asks who guests would like to meet so hosts can make introductions."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "[Event name]",
+    "description": "Drinks and canapés on [Date] from [Time] at [Venue]. Takes about 2 minutes.",
+    "button": "RSVP"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Will you join us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'll be there"
+        },
+        {
+          "id": "b",
+          "label": "Sorry, I can't make it"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Will you bring a guest?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, just me"
+        },
+        {
+          "id": "b",
+          "label": "Yes, one guest"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Your guest's full name and company",
+      "required": true,
+      "description": "For the door list."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "When do you expect to arrive?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At the start, [Time]"
+        },
+        {
+          "id": "b",
+          "label": "Within the first hour"
+        },
+        {
+          "id": "c",
+          "label": "Later in the evening"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What do you like to drink?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wine"
+        },
+        {
+          "id": "b",
+          "label": "Beer"
+        },
+        {
+          "id": "c",
+          "label": "Cocktails"
+        },
+        {
+          "id": "d",
+          "label": "Mocktails"
+        },
+        {
+          "id": "e",
+          "label": "Soft drinks and juices"
+        },
+        {
+          "id": "f",
+          "label": "Tea or coffee"
+        }
+      ],
+      "description": "This helps us stock the bar. There will be good alcohol-free choices for everyone."
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Any food needs for the canapés?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Gluten-free"
+        },
+        {
+          "id": "d",
+          "label": "Nut allergy"
+        },
+        {
+          "id": "e",
+          "label": "Shellfish allergy"
+        },
+        {
+          "id": "f",
+          "label": "None"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Who would you like to meet on the night?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "The [Your company] team"
+        },
+        {
+          "id": "b",
+          "label": "Clients and partners"
+        },
+        {
+          "id": "c",
+          "label": "People in my industry"
+        },
+        {
+          "id": "d",
+          "label": "No one in particular, I'm here to unwind"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Company and job title",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q8}}.",
+      "description": "Your reply is saved. If you're coming, your name will be on the door list, and we'll send a reminder the day before.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

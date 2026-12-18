@@ -1,0 +1,365 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "gift-giving-personality-quiz",
+  "title": "Gift-giving personality quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Shopping",
+  "description": "Show shoppers their gift-giving style, from early planner to last-minute hero, with gift tips and an optional email for a gift guide.",
+  "tags": [
+    "gift giving",
+    "gifts",
+    "gift guide",
+    "shopping",
+    "personality quiz",
+    "festive season"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Gift-giving personality quiz template | Haikuform",
+    "meta_description": "What kind of gift giver are your customers? A seven-question quiz for gift shops with five styles, gift tips for each and an optional guide signup.",
+    "h1": "Gift-giving personality quiz template",
+    "intro": "This quiz is about the giver, not the person receiving the gift. Seven light questions sort shoppers into five gift-giving styles, and each result comes with practical tips and the kind of gifts from your shop that fit. Shoppers can leave an email for a gift guide at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "planner",
+        "name": "Early planner"
+      },
+      {
+        "id": "sentimental",
+        "name": "Sentimental giver"
+      },
+      {
+        "id": "experience",
+        "name": "Experience giver"
+      },
+      {
+        "id": "practical",
+        "name": "Practical giver"
+      },
+      {
+        "id": "lastminute",
+        "name": "Last-minute hero"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your gift-giving style?",
+    "description": "Seven quick questions about how you shop for the people you love.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "A friend's birthday is in three weeks. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bought something last month",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Start thinking about a shared memory to mark",
+          "outcome": "sentimental"
+        },
+        {
+          "id": "c",
+          "label": "Look up things you could do together",
+          "outcome": "experience"
+        },
+        {
+          "id": "d",
+          "label": "Check what they said they needed",
+          "outcome": "practical"
+        },
+        {
+          "id": "e",
+          "label": "Will sort it out the day before",
+          "outcome": "lastminute"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Your favourite gift you've ever given was...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Something they'd hinted at months earlier",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "A handmade photo book",
+          "outcome": "sentimental"
+        },
+        {
+          "id": "c",
+          "label": "Tickets to a show",
+          "outcome": "experience"
+        },
+        {
+          "id": "d",
+          "label": "Something they still use every day",
+          "outcome": "practical"
+        },
+        {
+          "id": "e",
+          "label": "Something brilliant I found on the way there",
+          "outcome": "lastminute"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How do you wrap?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Neatly, with a matching tag",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "With a handwritten note inside",
+          "outcome": "sentimental"
+        },
+        {
+          "id": "c",
+          "label": "I give an envelope with the booking in it",
+          "outcome": "experience"
+        },
+        {
+          "id": "d",
+          "label": "A gift bag is fine",
+          "outcome": "practical"
+        },
+        {
+          "id": "e",
+          "label": "In the car park, if at all",
+          "outcome": "lastminute"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where do you find gift ideas?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "My running list on my phone",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Things they've told me over the years",
+          "outcome": "sentimental"
+        },
+        {
+          "id": "c",
+          "label": "Events and classes near them",
+          "outcome": "experience"
+        },
+        {
+          "id": "d",
+          "label": "Their wish list, if they have one",
+          "outcome": "practical"
+        },
+        {
+          "id": "e",
+          "label": "Whatever catches my eye in the shop",
+          "outcome": "lastminute"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What matters most in a gift?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "That it's ready in good time",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "That it means something",
+          "outcome": "sentimental"
+        },
+        {
+          "id": "c",
+          "label": "That it creates a memory",
+          "outcome": "experience"
+        },
+        {
+          "id": "d",
+          "label": "That it gets used",
+          "outcome": "practical"
+        },
+        {
+          "id": "e",
+          "label": "That it's a nice surprise",
+          "outcome": "lastminute"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Someone gives you a gift you don't love. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Remember it for next year's list",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Treasure it anyway because of who gave it",
+          "outcome": "sentimental"
+        },
+        {
+          "id": "c",
+          "label": "Wish they'd taken you out instead",
+          "outcome": "experience"
+        },
+        {
+          "id": "d",
+          "label": "Quietly exchange it",
+          "outcome": "practical"
+        },
+        {
+          "id": "e",
+          "label": "Laugh and enjoy the moment",
+          "outcome": "lastminute"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Pick your gift budget feeling",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Set in advance and stuck to",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Less money, more thought",
+          "outcome": "sentimental"
+        },
+        {
+          "id": "c",
+          "label": "Happy to spend on doing things together",
+          "outcome": "experience"
+        },
+        {
+          "id": "d",
+          "label": "Value for money",
+          "outcome": "practical"
+        },
+        {
+          "id": "e",
+          "label": "I decide at the till",
+          "outcome": "lastminute"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Want our gift guide for your style? Leave your email",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": false,
+      "text": "[Your shop] can email me the gift guide and occasional offers. I can unsubscribe at any time.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_planner",
+      "title": "The early planner",
+      "description": "You're organised and your gifts show it. Keep a note of ideas through the year and check our [Gift calendar] for early offers. Tip: add a small extra for the day itself, so it still feels like a surprise.",
+      "button": {
+        "label": "Browse planned gifts",
+        "url": null
+      },
+      "outcome": "planner"
+    },
+    {
+      "id": "end_sentimental",
+      "title": "The sentimental giver",
+      "description": "You give meaning, not just things. Try our [Personalised gifts] and [Keepsake range], and allow [Number] days for engraving or printing.",
+      "button": {
+        "label": "Browse personalised gifts",
+        "url": null
+      },
+      "outcome": "sentimental"
+    },
+    {
+      "id": "end_experience",
+      "title": "The experience giver",
+      "description": "You'd rather give a day out than a parcel. Look at our [Experience vouchers] and [Gift cards], and pair them with a small token to open on the day.",
+      "button": {
+        "label": "Browse experiences",
+        "url": null
+      },
+      "outcome": "experience"
+    },
+    {
+      "id": "end_practical",
+      "title": "The practical giver",
+      "description": "Useful, well made and actually used. Our [Everyday essentials] and [Bestsellers] are good places to start. Tip: include a gift receipt.",
+      "button": {
+        "label": "Browse useful gifts",
+        "url": null
+      },
+      "outcome": "practical"
+    },
+    {
+      "id": "end_lastminute",
+      "title": "The last-minute hero",
+      "description": "You thrive under pressure. Bookmark our [Same-day gifts] and [Digital gift cards], and keep a couple of [Ready-wrapped gifts] at home for emergencies.",
+      "button": {
+        "label": "Browse quick gifts",
+        "url": null
+      },
+      "outcome": "lastminute"
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "it-support-feedback-form",
+  "title": "IT support feedback",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Support feedback",
+  "description": "Ask staff to rate a closed IT ticket: whether it's fixed, speed, clarity, the person who helped and how much work time it cost.",
+  "tags": [
+    "it support feedback",
+    "helpdesk survey",
+    "ticket feedback",
+    "service desk",
+    "internal support",
+    "csat"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "IT support feedback form template | Haikuform",
+    "meta_description": "Send after an IT ticket closes to check it's fixed and rate speed, clarity and the helper, with the ticket number captured automatically.",
+    "h1": "IT support feedback form template",
+    "intro": "Send this survey when an IT ticket is closed. It checks whether the problem is really fixed, asks about speed, clarity and the person who helped, and how much work time the issue cost. The ticket number comes in through the link as a hidden field, so people don't have to type it."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "ticket_id"
+  ],
+  "welcome": {
+    "title": "How did we do?",
+    "description": "A few quick questions about your recent IT request. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What was your request about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Laptop or desktop"
+        },
+        {
+          "id": "b",
+          "label": "Email or calendar"
+        },
+        {
+          "id": "c",
+          "label": "Access or account"
+        },
+        {
+          "id": "d",
+          "label": "Printer or scanner"
+        },
+        {
+          "id": "e",
+          "label": "Network or Wi-Fi"
+        },
+        {
+          "id": "f",
+          "label": "Software install or update"
+        },
+        {
+          "id": "g",
+          "label": "Phone or mobile device"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Is the problem fixed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, fully"
+        },
+        {
+          "id": "b",
+          "label": "Partly"
+        },
+        {
+          "id": "c",
+          "label": "No, it's still happening"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What's still not working?",
+      "required": true,
+      "placeholder": "We'll reopen the ticket"
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How satisfied are you with how your ticket was handled?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How quickly did we respond?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Far too slow",
+        "max": "Very quick"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How clearly did we explain what was happening?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not clear",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How helpful was the person who handled it?",
+      "required": true,
+      "scale": 5,
+      "shape": "thumb"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How much work time did the issue cost you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None"
+        },
+        {
+          "id": "b",
+          "label": "Under an hour"
+        },
+        {
+          "id": "c",
+          "label": "A few hours"
+        },
+        {
+          "id": "d",
+          "label": "A day or more"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What could we do better?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Would you like someone from IT to follow up with you?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the feedback.",
+      "description": "[IT team] reads every response and uses it to improve the service desk.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

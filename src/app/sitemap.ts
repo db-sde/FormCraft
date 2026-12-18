@@ -1,53 +1,36 @@
 import type { MetadataRoute } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SITE_ORIGIN, sitemapPages } from "@/lib/site/pages";
 
 /** Refreshed hourly: forms join when their indexing is turned on and
  * published, and leave when it's turned off, archived or closed. */
 export const revalidate = 3600;
 
-const PAGES = [
-  "/",
-  "/pricing",
-  "/templates",
-  "/developers",
-  "/security",
-  "/legal/subprocessors",
-  "/legal/privacy",
-  "/legal/terms",
-  "/signup",
-  "/login",
-];
+/** The app's own public pages beside the website's (owner, 18 Dec 2026:
+ * these three legal pages stay the app's). */
+const APP_PAGES = ["/legal/privacy", "/legal/terms", "/legal/subprocessors"];
 
 /**
- * sitemap.xml (QA FC4-30): the public pages, every template's page, and the forms whose creators
- * let search engines list them (developer spec item 1; Starter and up).
- * A form on a custom domain has its canonical address there, so it isn't
- * listed under this host.
+ * sitemap.xml (QA FC4-30): the marketing website's pages (with the
+ * priorities its generator gave them, every template's page included),
+ * the app's legal pages, and the forms whose creators let search
+ * engines list them (developer spec item 1; Starter and up). A form on a
+ * custom domain has its canonical address there, so it isn't listed
+ * under this host.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_APP_URL ?? "";
-  const pages: MetadataRoute.Sitemap = PAGES.map((path) => ({
-    url: `${base}${path === "/" ? "" : path}` || "/",
-    changeFrequency: "monthly",
-  }));
-  try {
-    // Every published template's page (library README §9).
-    const { data } = await createAdminClient()
-      .from("templates")
-      .select("slug, updated_at")
-      .eq("published", true)
-      .not("slug", "is", null)
-      .order("sort_order");
-    for (const t of data ?? []) {
-      pages.push({
-        url: `${base}/templates/${t.slug}`,
-        lastModified: t.updated_at,
-        changeFrequency: "monthly",
-      });
-    }
-  } catch {
-    // As below: the pages above are enough.
-  }
+  const pages: MetadataRoute.Sitemap = [
+    ...sitemapPages().map(({ path, priority }) => ({
+      url: `${SITE_ORIGIN}${path}`,
+      priority,
+    })),
+    ...APP_PAGES.map((path) => ({
+      url: `${SITE_ORIGIN}${path}`,
+      priority: 0.3,
+      changeFrequency: "monthly" as const,
+    })),
+  ];
   try {
     const { data } = await createAdminClient().rpc("sitemap_forms");
     for (const f of data ?? []) {

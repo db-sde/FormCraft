@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-benefits-enquiry-form",
+  "title": "Employee benefits enquiry",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "HR helpdesk",
+  "description": "Let staff ask HR about insurance, retirement, leave, allowances or the employee assistance programme, sorted by topic and urgency.",
+  "tags": [
+    "employee benefits",
+    "hr enquiry",
+    "benefits question",
+    "hr helpdesk",
+    "insurance",
+    "allowances"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Employee benefits enquiry form template | Haikuform",
+    "meta_description": "Let employees ask HR about insurance, retirement, leave, allowances and other benefits, with the topic, urgency and any life event in one form.",
+    "h1": "Employee benefits enquiry form template",
+    "intro": "Give staff one place to ask a benefits question instead of scattered emails. They pick the topic and the kind of help they need, explain the question and say whether a life event, like a new baby or a move, is behind it, since some changes have a deadline. HR gets enquiries already sorted, so the right person can answer first time."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Ask about your benefits",
+    "description": "Tell us what you'd like to know and we'll get back to you. Takes about 3 minutes.",
+    "button": "Ask a question"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "What's your question about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Health insurance"
+        },
+        {
+          "id": "b",
+          "label": "Life or accident cover"
+        },
+        {
+          "id": "c",
+          "label": "Retirement and provident fund"
+        },
+        {
+          "id": "d",
+          "label": "Leave and holidays"
+        },
+        {
+          "id": "e",
+          "label": "Parental leave"
+        },
+        {
+          "id": "f",
+          "label": "Wellness or learning allowance"
+        },
+        {
+          "id": "g",
+          "label": "Meal, travel or other allowances"
+        },
+        {
+          "id": "h",
+          "label": "Employee assistance programme"
+        },
+        {
+          "id": "i",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What kind of help do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I want to understand what I'm entitled to"
+        },
+        {
+          "id": "b",
+          "label": "I want to enrol or make a change"
+        },
+        {
+          "id": "c",
+          "label": "I have a claim or reimbursement question"
+        },
+        {
+          "id": "d",
+          "label": "Something isn't working as expected"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What's your question?",
+      "required": true,
+      "placeholder": "Give as much detail as you can",
+      "description": "Please leave out medical details and account numbers. We'll ask if we need anything else."
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Is this linked to a life event?",
+      "required": true,
+      "description": "Such as a new baby, marriage or moving home. Some changes have a time limit."
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When did it happen, or when will it happen?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How soon do you need an answer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No rush"
+        },
+        {
+          "id": "b",
+          "label": "Within a week"
+        },
+        {
+          "id": "c",
+          "label": "Within two days"
+        },
+        {
+          "id": "d",
+          "label": "It's urgent"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Attach any letter or form you have a question about",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10,
+      "description": "Cover any account or policy numbers before you upload."
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Employee ID",
+      "required": false,
+      "placeholder": "If you know it"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "How would you like us to reply?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "A phone call"
+        },
+        {
+          "id": "c",
+          "label": "A short meeting"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your question is with HR.",
+      "description": "[HR team] usually replies within [Number] working days, sooner if you marked it urgent.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

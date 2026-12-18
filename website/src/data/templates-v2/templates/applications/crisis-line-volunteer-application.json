@@ -1,0 +1,240 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "crisis-line-volunteer-application",
+  "title": "Helpline volunteer application",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Volunteering",
+  "description": "Recruit volunteers for a listening or support line: eligibility, shifts, hours, training commitment, phone or chat, languages and why they want to help.",
+  "tags": [
+    "helpline volunteer",
+    "support line",
+    "listening volunteer",
+    "volunteer application",
+    "charity",
+    "chat volunteer"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Helpline volunteer application form template | Haikuform",
+    "meta_description": "Recruit support line volunteers: shifts, monthly hours, training commitment, phone or chat, languages and motivation. No personal health questions.",
+    "h1": "Helpline volunteer application form template",
+    "intro": "Support lines need volunteers who can commit to training and regular shifts. This application explains the role up front, checks the minimum age, then asks about availability, the channels people would like to answer on, languages and why they want to volunteer. It never asks about an applicant's own health or experiences, and background checks are covered in the consent at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Volunteer on [Helpline name]",
+    "description": "Our volunteers listen, without judging, to people who get in touch. Takes about 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "About the role",
+      "description": "You'll answer calls or messages on a shift with a supervisor on hand. Everyone completes [Number] training sessions first, and nobody is expected to give advice or counselling.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "yes_no",
+      "title": "Are you [Minimum age] or over?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which shifts could you cover?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday daytime"
+        },
+        {
+          "id": "b",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "c",
+          "label": "Overnight"
+        },
+        {
+          "id": "d",
+          "label": "Weekend daytime"
+        },
+        {
+          "id": "e",
+          "label": "Weekend evenings"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many hours a month could you give?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to 8 hours"
+        },
+        {
+          "id": "b",
+          "label": "8 to 16 hours"
+        },
+        {
+          "id": "c",
+          "label": "More than 16 hours"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Can you attend all [Number] training sessions over [Number] weeks?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Most of them"
+        },
+        {
+          "id": "c",
+          "label": "No, not at the moment"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "How would you like to support people?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone"
+        },
+        {
+          "id": "b",
+          "label": "Text or web chat"
+        },
+        {
+          "id": "c",
+          "label": "Email"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which languages could you volunteer in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Language 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Language 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Language 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Language 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Why would you like to volunteer with us?",
+      "required": true,
+      "placeholder": "A few sentences is plenty"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Tell us about any experience of listening to or supporting people, paid or unpaid",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand this role needs two references and a background check before I start, and that [Helpline name] will keep my application for [Number] months.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "not_eligible"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your application is in.",
+      "description": "Our volunteer team reviews applications every [Number] weeks and will email you about the next training intake.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "not_eligible",
+      "title": "Thank you for your interest.",
+      "description": "Volunteers on this line need to be [Minimum age] or over. You might like to look at [Other volunteer roles] instead.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-assistance-awareness-survey",
+  "title": "Employee assistance programme survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Wellbeing",
+  "description": "An anonymous survey on awareness and use of your employee assistance programme, trust in confidentiality and how to promote it better.",
+  "tags": [
+    "employee assistance programme",
+    "eap survey",
+    "employee support",
+    "anonymous survey",
+    "benefits awareness",
+    "wellbeing"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Employee assistance programme survey template | Haikuform",
+    "meta_description": "Find out anonymously whether staff know about your EAP, what it offers, if they trust it and what stops them using it, plus how to promote it.",
+    "h1": "Employee assistance programme survey template",
+    "intro": "Use this anonymous survey to see whether your employee assistance programme is reaching people. It checks awareness of the services, use and satisfaction, what holds people back and how much they trust its confidentiality. It never asks why anyone used the programme, and the end screen repeats how to reach it."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Our employee assistance programme",
+    "description": "Anonymous. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "This survey is anonymous",
+      "description": "We won't ask your name or why anyone uses the programme. You can skip any question.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Before today, did you know we have an employee assistance programme?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, and I know what it offers"
+        },
+        {
+          "id": "b",
+          "label": "I'd heard of it but I'm not sure what it offers"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which services did you know it offers?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Confidential counselling"
+        },
+        {
+          "id": "b",
+          "label": "Legal guidance"
+        },
+        {
+          "id": "c",
+          "label": "Money guidance"
+        },
+        {
+          "id": "d",
+          "label": "Support for parents and carers"
+        },
+        {
+          "id": "e",
+          "label": "Advice line for managers"
+        },
+        {
+          "id": "f",
+          "label": "Online resources"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Have you used it in the last 12 months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No"
+        },
+        {
+          "id": "c",
+          "label": "Prefer not to say"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How satisfied were you with the service?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What has held you back from using it?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "I haven't needed it"
+        },
+        {
+          "id": "b",
+          "label": "I'm not sure it's confidential"
+        },
+        {
+          "id": "c",
+          "label": "I don't know how to reach it"
+        },
+        {
+          "id": "d",
+          "label": "I'd rather get support outside work"
+        },
+        {
+          "id": "e",
+          "label": "The services don't fit what I need"
+        },
+        {
+          "id": "f",
+          "label": "I haven't had time"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "I'd trust the programme to keep what I share confidential.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "How would you like to hear about it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email reminders"
+        },
+        {
+          "id": "b",
+          "label": "Posters at work"
+        },
+        {
+          "id": "c",
+          "label": "Team meetings"
+        },
+        {
+          "id": "d",
+          "label": "Intranet page"
+        },
+        {
+          "id": "e",
+          "label": "Wallet card or app"
+        },
+        {
+          "id": "f",
+          "label": "From my manager"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which extra support would be useful?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Out-of-hours phone line"
+        },
+        {
+          "id": "b",
+          "label": "Chat or app-based support"
+        },
+        {
+          "id": "c",
+          "label": "Sessions in local languages"
+        },
+        {
+          "id": "d",
+          "label": "Support for family members"
+        },
+        {
+          "id": "e",
+          "label": "Workshops on managing pressure"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any other comments?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for taking part.",
+      "description": "You can reach the employee assistance programme any time at [EAP contact details]. For other support, contact [Support contact].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "donor-personality-quiz",
+  "title": "Donor personality quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Nonprofits",
+  "description": "Nonprofits can share this with supporters to show what kind of giver they are, with ways to get involved that fit their style.",
+  "tags": [
+    "nonprofit",
+    "donor",
+    "fundraising",
+    "supporters",
+    "volunteering",
+    "charity",
+    "personality quiz"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Donor personality quiz template | Haikuform",
+    "meta_description": "What kind of giver are your supporters? A seven-question quiz for nonprofits with four giving styles and ways to get involved for each.",
+    "h1": "Donor personality quiz template",
+    "intro": "Share this quiz in your newsletter or on social media to help supporters find the way of giving that suits them. Seven warm questions point to the hands-on helper, steady supporter, champion or impact seeker, each with suggestions for getting involved with your cause. Supporters can leave their email to hear more."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "hands",
+        "name": "Hands-on helper"
+      },
+      {
+        "id": "steady",
+        "name": "Steady supporter"
+      },
+      {
+        "id": "champion",
+        "name": "Champion"
+      },
+      {
+        "id": "impact",
+        "name": "Impact seeker"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What kind of giver are you?",
+    "description": "Seven questions about how you like to support causes you care about.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "You hear about a cause you care about. You first...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ask how you can help in person",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "Set up a small regular gift",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "Share it with everyone you know",
+          "outcome": "champion"
+        },
+        {
+          "id": "d",
+          "label": "Look up what difference it makes",
+          "outcome": "impact"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which feels most rewarding?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Meeting the people you're helping",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "Knowing you're there every month",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "Getting friends involved",
+          "outcome": "champion"
+        },
+        {
+          "id": "d",
+          "label": "Seeing clear results",
+          "outcome": "impact"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Pick a way to spend a free Saturday",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Volunteering at a local event",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "A quiet day, knowing your support is working in the background",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "Running a bake sale or sponsored walk",
+          "outcome": "champion"
+        },
+        {
+          "id": "d",
+          "label": "Reading about how projects are going",
+          "outcome": "impact"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What would you like to hear from a cause?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Where they need volunteers next",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "A short thank-you now and then",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "Things you can share",
+          "outcome": "champion"
+        },
+        {
+          "id": "d",
+          "label": "Facts and figures on progress",
+          "outcome": "impact"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Your friends know you as...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The one who rolls up their sleeves",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "Reliable",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "The organiser",
+          "outcome": "champion"
+        },
+        {
+          "id": "d",
+          "label": "The one who asks good questions",
+          "outcome": "impact"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What would make you stop supporting a cause?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never being asked to help in person",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "Too many requests",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "Nothing new to talk about",
+          "outcome": "champion"
+        },
+        {
+          "id": "d",
+          "label": "Not knowing where the money goes",
+          "outcome": "impact"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Pick a word",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Together",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "Always",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "Louder",
+          "outcome": "champion"
+        },
+        {
+          "id": "d",
+          "label": "Proof",
+          "outcome": "impact"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Want ideas to get involved? Leave your email",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": false,
+      "text": "[Your organisation] can email me about ways to support its work. I can unsubscribe at any time.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_hands",
+      "title": "The hands-on helper",
+      "description": "You give your time and energy. See our [Volunteer opportunities], join a [Community event] or help at our next [Drive or collection].",
+      "button": {
+        "label": "See volunteering",
+        "url": null
+      },
+      "outcome": "hands"
+    },
+    {
+      "id": "end_steady",
+      "title": "The steady supporter",
+      "description": "Your reliability lets us plan ahead. A [Regular giving] option is the simplest way to help, and we'll keep updates short.",
+      "button": {
+        "label": "Give regularly",
+        "url": null
+      },
+      "outcome": "steady"
+    },
+    {
+      "id": "end_champion",
+      "title": "The champion",
+      "description": "You bring others along. Start a [Fundraising page], share our [Campaign] or host a [Community fundraiser].",
+      "button": {
+        "label": "Start fundraising",
+        "url": null
+      },
+      "outcome": "champion"
+    },
+    {
+      "id": "end_impact",
+      "title": "The impact seeker",
+      "description": "You want to know it's working. Read our [Impact report], follow a [Specific project] and ask us anything about how support is used.",
+      "button": {
+        "label": "See our impact",
+        "url": null
+      },
+      "outcome": "impact"
+    }
+  ]
+}

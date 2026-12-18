@@ -1,0 +1,300 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "intranet-usability-survey",
+  "title": "Intranet usability survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace tools",
+  "description": "Find out whether staff can find what they need on your intranet, which tasks take too long, how search performs and what's missing.",
+  "tags": [
+    "intranet",
+    "usability",
+    "employee survey",
+    "internal tools",
+    "search",
+    "digital workplace"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Intranet usability survey template | Haikuform",
+    "meta_description": "Ask staff how often they use the intranet, what they look for, how easy it is to find things, how search works and what's missing. Free template.",
+    "h1": "Intranet usability survey template",
+    "intro": "Use this survey before redesigning or cleaning up your intranet. It asks what people go there for, how easy things are to find, what they do when search fails and which tasks take too many clicks. People who never use it go to a short question about what they use instead."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Can you find what you need?",
+    "description": "Help us improve [Intranet name]. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How often do you use [Intranet name]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "Every week"
+        },
+        {
+          "id": "c",
+          "label": "Once a month or so"
+        },
+        {
+          "id": "d",
+          "label": "Rarely"
+        },
+        {
+          "id": "e",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What do you usually go there for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Policies and handbooks"
+        },
+        {
+          "id": "b",
+          "label": "HR forms and requests"
+        },
+        {
+          "id": "c",
+          "label": "Company news"
+        },
+        {
+          "id": "d",
+          "label": "People directory"
+        },
+        {
+          "id": "e",
+          "label": "IT help"
+        },
+        {
+          "id": "f",
+          "label": "Templates and brand files"
+        },
+        {
+          "id": "g",
+          "label": "Booking rooms or resources"
+        },
+        {
+          "id": "h",
+          "label": "Team pages"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How easy is it to find what you're looking for?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How useful are the search results?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "When you can't find something, what do you usually do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Search again with other words"
+        },
+        {
+          "id": "b",
+          "label": "Click through the menus"
+        },
+        {
+          "id": "c",
+          "label": "Ask a colleague"
+        },
+        {
+          "id": "d",
+          "label": "Raise a help request"
+        },
+        {
+          "id": "e",
+          "label": "Give up"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What did you last look for and couldn't find?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which tasks take too many steps?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Applying for leave"
+        },
+        {
+          "id": "b",
+          "label": "Finding a policy"
+        },
+        {
+          "id": "c",
+          "label": "Submitting an expense"
+        },
+        {
+          "id": "d",
+          "label": "Finding the right contact"
+        },
+        {
+          "id": "e",
+          "label": "Getting IT help"
+        },
+        {
+          "id": "f",
+          "label": "Booking a room"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which device do you use it on most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Laptop or desktop"
+        },
+        {
+          "id": "b",
+          "label": "Phone"
+        },
+        {
+          "id": "c",
+          "label": "Both equally"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What's missing that would save you time?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "Overall, how satisfied are you with [Intranet name]?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unhappy",
+        "max": "Very happy"
+      }
+    },
+    {
+      "id": "q11",
+      "type": "checkboxes",
+      "title": "Where do you go for information instead?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Asking colleagues"
+        },
+        {
+          "id": "b",
+          "label": "Team chat"
+        },
+        {
+          "id": "c",
+          "label": "Email"
+        },
+        {
+          "id": "d",
+          "label": "Shared drives"
+        },
+        {
+          "id": "e",
+          "label": "My manager"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "What would make [Intranet name] worth opening?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "q11"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, that helps a lot.",
+      "description": "The [Intranet team] reviews every answer before planning the next round of changes.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

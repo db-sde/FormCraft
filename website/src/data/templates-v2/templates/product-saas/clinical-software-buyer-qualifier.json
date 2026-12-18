@@ -1,0 +1,315 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "clinical-software-buyer-qualifier",
+  "title": "Clinical software buyer qualifier",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Lead qualification",
+  "description": "Qualify clinics and practices interested in your clinical software: practice type and size, workflows, current system, migration needs, timeline and budget.",
+  "tags": [
+    "clinic software",
+    "practice management",
+    "lead qualification",
+    "healthtech",
+    "demo request",
+    "saas sales",
+    "emr"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Clinical software buyer qualifier template | Haikuform",
+    "meta_description": "Qualify clinic software leads by practice type, size, workflows, current system, data migration, timeline and budget band before the first demo.",
+    "h1": "Clinical software buyer qualifier template",
+    "intro": "Healthtech teams put this form behind the demo button so the first call starts with the facts. Practices say what kind of clinic they run, how many clinicians and sites they have, which workflows matter and what they use today. Practices still on paper skip the migration question, and every lead arrives with a timeline and budget band."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "Let's see if [Product] fits your practice",
+    "description": "A few questions so your demo covers what matters to you. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of practice are you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Family doctor or general practice"
+        },
+        {
+          "id": "b",
+          "label": "Dental practice"
+        },
+        {
+          "id": "c",
+          "label": "Physiotherapy or rehab"
+        },
+        {
+          "id": "d",
+          "label": "Specialist clinic"
+        },
+        {
+          "id": "e",
+          "label": "Multi-site clinic group"
+        },
+        {
+          "id": "f",
+          "label": "Hospital department"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many clinicians work in the practice?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 to 2"
+        },
+        {
+          "id": "b",
+          "label": "3 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 50"
+        },
+        {
+          "id": "d",
+          "label": "More than 50"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many locations?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One"
+        },
+        {
+          "id": "b",
+          "label": "2 to 5"
+        },
+        {
+          "id": "c",
+          "label": "6 or more"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which workflows do you want the software to handle?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Appointments and calendars"
+        },
+        {
+          "id": "b",
+          "label": "Patient records"
+        },
+        {
+          "id": "c",
+          "label": "Billing and invoicing"
+        },
+        {
+          "id": "d",
+          "label": "Prescriptions"
+        },
+        {
+          "id": "e",
+          "label": "Reminders by text or WhatsApp"
+        },
+        {
+          "id": "f",
+          "label": "Video appointments"
+        },
+        {
+          "id": "g",
+          "label": "Lab orders and results"
+        },
+        {
+          "id": "h",
+          "label": "Reports and dashboards"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What do you use today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Paper records"
+        },
+        {
+          "id": "b",
+          "label": "Spreadsheets"
+        },
+        {
+          "id": "c",
+          "label": "Another clinic software"
+        },
+        {
+          "id": "d",
+          "label": "A system built in-house"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Will you need records moved from your current system?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What isn't working with how you do things now?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "When do you want to be up and running?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Just researching"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What budget per clinician per month have you set aside?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "Above [Band 2]"
+        },
+        {
+          "id": "d",
+          "label": "Not set yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What's your part in the decision?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I decide"
+        },
+        {
+          "id": "b",
+          "label": "I recommend to the decision maker"
+        },
+        {
+          "id": "c",
+          "label": "I'm gathering options for others"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Practice name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name and role?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. We'll tailor your demo.",
+      "description": "Someone from [Your company] will email you within [Number] working days to book a time, with examples from practices like yours.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

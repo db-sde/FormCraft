@@ -1,0 +1,309 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "content-habits-quiz",
+  "title": "Content habits quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Creators",
+  "description": "A quiz for publishers and brands that shows how each reader likes to take in content: skimming, reading deeply, listening or watching.",
+  "tags": [
+    "content habits",
+    "audience research",
+    "newsletter",
+    "podcast",
+    "video",
+    "reader survey",
+    "personality quiz"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Content habits quiz template | Haikuform",
+    "meta_description": "Find out how your audience likes to consume content: skimmer, deep reader, listener or watcher. A seven-question quiz that doubles as audience research.",
+    "h1": "Content habits quiz template",
+    "intro": "Learn how your readers really take in content while giving them something fun back. Seven questions sort each person into skimmer, deep reader, listener or watcher, and point them to the format of yours that suits them. An optional question collects the topic they'd like next."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "skimmer",
+        "name": "Skimmer"
+      },
+      {
+        "id": "deep",
+        "name": "Deep reader"
+      },
+      {
+        "id": "listener",
+        "name": "Listener"
+      },
+      {
+        "id": "watcher",
+        "name": "Watcher"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your content style?",
+    "description": "Seven quick questions about how you read, watch and listen.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "A long article lands in your inbox. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Read the headings and the bold bits",
+          "outcome": "skimmer"
+        },
+        {
+          "id": "b",
+          "label": "Save it for a quiet moment and read every word",
+          "outcome": "deep"
+        },
+        {
+          "id": "c",
+          "label": "Wish there was an audio version",
+          "outcome": "listener"
+        },
+        {
+          "id": "d",
+          "label": "Look for a video that explains it",
+          "outcome": "watcher"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "When do you catch up on content?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In short gaps through the day",
+          "outcome": "skimmer"
+        },
+        {
+          "id": "b",
+          "label": "Evenings or weekends with a cup of tea",
+          "outcome": "deep"
+        },
+        {
+          "id": "c",
+          "label": "Commuting, cooking or walking",
+          "outcome": "listener"
+        },
+        {
+          "id": "d",
+          "label": "On the sofa after work",
+          "outcome": "watcher"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Pick the perfect newsletter",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Five bullet points, done in a minute",
+          "outcome": "skimmer"
+        },
+        {
+          "id": "b",
+          "label": "One thoughtful essay",
+          "outcome": "deep"
+        },
+        {
+          "id": "c",
+          "label": "A link to this week's episode",
+          "outcome": "listener"
+        },
+        {
+          "id": "d",
+          "label": "A short video summary",
+          "outcome": "watcher"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you learn something new?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Find a quick summary first",
+          "outcome": "skimmer"
+        },
+        {
+          "id": "b",
+          "label": "Read a book or a long guide",
+          "outcome": "deep"
+        },
+        {
+          "id": "c",
+          "label": "Listen to experts talk it through",
+          "outcome": "listener"
+        },
+        {
+          "id": "d",
+          "label": "Watch someone do it",
+          "outcome": "watcher"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What makes you stop scrolling?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A clear headline",
+          "outcome": "skimmer"
+        },
+        {
+          "id": "b",
+          "label": "An interesting first paragraph",
+          "outcome": "deep"
+        },
+        {
+          "id": "c",
+          "label": "A voice you trust",
+          "outcome": "listener"
+        },
+        {
+          "id": "d",
+          "label": "A moving image",
+          "outcome": "watcher"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Your saved items are mostly...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Checklists and quick tips",
+          "outcome": "skimmer"
+        },
+        {
+          "id": "b",
+          "label": "Articles I promise I'll read",
+          "outcome": "deep"
+        },
+        {
+          "id": "c",
+          "label": "Podcast episodes",
+          "outcome": "listener"
+        },
+        {
+          "id": "d",
+          "label": "Videos and tutorials",
+          "outcome": "watcher"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How long is the ideal piece of content?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under a minute",
+          "outcome": "skimmer"
+        },
+        {
+          "id": "b",
+          "label": "As long as it needs to be",
+          "outcome": "deep"
+        },
+        {
+          "id": "c",
+          "label": "Long enough for my commute",
+          "outcome": "listener"
+        },
+        {
+          "id": "d",
+          "label": "Five to ten minutes",
+          "outcome": "watcher"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Which topic would you like us to cover next?",
+      "required": false,
+      "placeholder": "Optional: a topic or question"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_skimmer",
+      "title": "The skimmer",
+      "description": "You want the point, fast. Try our [Weekly digest] and [Quick tips] for the highlights in a minute or two.",
+      "button": {
+        "label": "Get the digest",
+        "url": null
+      },
+      "outcome": "skimmer"
+    },
+    {
+      "id": "end_deep",
+      "title": "The deep reader",
+      "description": "You like to take your time and go into detail. Try our [Long-form guides] and [Essay newsletter].",
+      "button": {
+        "label": "Read the guides",
+        "url": null
+      },
+      "outcome": "deep"
+    },
+    {
+      "id": "end_listener",
+      "title": "The listener",
+      "description": "You learn best with your ears. Try our [Podcast] or the audio versions of our [Articles] on your next commute.",
+      "button": {
+        "label": "Listen now",
+        "url": null
+      },
+      "outcome": "listener"
+    },
+    {
+      "id": "end_watcher",
+      "title": "The watcher",
+      "description": "Seeing is understanding. Try our [Video series] and [Tutorials].",
+      "button": {
+        "label": "Watch now",
+        "url": null
+      },
+      "outcome": "watcher"
+    }
+  ]
+}

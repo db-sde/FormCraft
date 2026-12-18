@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "email-style-quiz",
+  "title": "Email style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Workplace",
+  "description": "A light workplace quiz that shows whether someone writes brief, thorough, warm or structured emails, with tips to get replies faster.",
+  "tags": [
+    "email",
+    "communication",
+    "writing style",
+    "workplace",
+    "team building",
+    "personality quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Email style quiz template | Haikuform",
+    "meta_description": "Brief, thorough, warm or structured? A seven-question email style quiz for teams, trainers and newsletters, with tips for clearer emails.",
+    "h1": "Email style quiz template",
+    "intro": "Use this quiz in communication training, team onboarding or as fun content for your audience. Seven questions about subject lines, sign-offs and replies show each person's email style, with a tip on making it work even better for the people they write to."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "brief",
+        "name": "Brief"
+      },
+      {
+        "id": "thorough",
+        "name": "Thorough"
+      },
+      {
+        "id": "warm",
+        "name": "Warm"
+      },
+      {
+        "id": "structured",
+        "name": "Structured"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your email style?",
+    "description": "Seven questions about how you write and reply.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Your typical subject line is...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Two or three words",
+          "outcome": "brief"
+        },
+        {
+          "id": "b",
+          "label": "A full sentence with context",
+          "outcome": "thorough"
+        },
+        {
+          "id": "c",
+          "label": "Something friendly like 'Quick hello'",
+          "outcome": "warm"
+        },
+        {
+          "id": "d",
+          "label": "'Action needed: [topic] by Friday'",
+          "outcome": "structured"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you start an email?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Straight to the point",
+          "outcome": "brief"
+        },
+        {
+          "id": "b",
+          "label": "A bit of background first",
+          "outcome": "thorough"
+        },
+        {
+          "id": "c",
+          "label": "'Hope you're well' and a personal line",
+          "outcome": "warm"
+        },
+        {
+          "id": "d",
+          "label": "A one-line summary of what I need",
+          "outcome": "structured"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Your emails usually have...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One or two lines",
+          "outcome": "brief"
+        },
+        {
+          "id": "b",
+          "label": "Several detailed paragraphs",
+          "outcome": "thorough"
+        },
+        {
+          "id": "c",
+          "label": "A friendly tone and maybe an emoji",
+          "outcome": "warm"
+        },
+        {
+          "id": "d",
+          "label": "Headings or bullet points",
+          "outcome": "structured"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "You get a long email. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Reply 'Noted, thanks'",
+          "outcome": "brief"
+        },
+        {
+          "id": "b",
+          "label": "Reply to each point in turn",
+          "outcome": "thorough"
+        },
+        {
+          "id": "c",
+          "label": "Thank them and reply properly later",
+          "outcome": "warm"
+        },
+        {
+          "id": "d",
+          "label": "Pull out the actions into a list",
+          "outcome": "structured"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Pick a sign-off",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Thanks",
+          "outcome": "brief"
+        },
+        {
+          "id": "b",
+          "label": "Kind regards",
+          "outcome": "thorough"
+        },
+        {
+          "id": "c",
+          "label": "Warmly",
+          "outcome": "warm"
+        },
+        {
+          "id": "d",
+          "label": "Next steps below",
+          "outcome": "structured"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What annoys you most in other people's emails?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Long emails",
+          "outcome": "brief"
+        },
+        {
+          "id": "b",
+          "label": "Missing details",
+          "outcome": "thorough"
+        },
+        {
+          "id": "c",
+          "label": "A cold tone",
+          "outcome": "warm"
+        },
+        {
+          "id": "d",
+          "label": "No clear ask",
+          "outcome": "structured"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Your inbox right now is...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Close to zero",
+          "outcome": "brief"
+        },
+        {
+          "id": "b",
+          "label": "Full of threads I'm following carefully",
+          "outcome": "thorough"
+        },
+        {
+          "id": "c",
+          "label": "Full of people I need to catch up with",
+          "outcome": "warm"
+        },
+        {
+          "id": "d",
+          "label": "Sorted into folders",
+          "outcome": "structured"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_brief",
+      "title": "The brief emailer",
+      "description": "Short and quick. Tip: add one line of context so short doesn't read as abrupt, especially with people you don't know well.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "brief"
+    },
+    {
+      "id": "end_thorough",
+      "title": "The thorough emailer",
+      "description": "Nothing gets missed. Tip: put your main question in the first two lines so busy readers reply sooner.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "thorough"
+    },
+    {
+      "id": "end_warm",
+      "title": "The warm emailer",
+      "description": "People enjoy hearing from you. Tip: keep the friendly opening, then make the request easy to spot.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "warm"
+    },
+    {
+      "id": "end_structured",
+      "title": "The structured emailer",
+      "description": "Clear, scannable and action-focused. Tip: add a friendly line at the start so it doesn't read like a form.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "structured"
+    }
+  ]
+}

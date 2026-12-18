@@ -1,0 +1,253 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "mural-commission-enquiry",
+  "title": "Mural commission enquiry",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Art commissions",
+  "description": "Brief a muralist on a wall: where it is, size, surface, what it should show, ownership and permission, photos of the wall and timing.",
+  "tags": [
+    "mural",
+    "wall art",
+    "mural artist",
+    "art commission",
+    "wall painting",
+    "street art"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Mural commission enquiry form template | Haikuform",
+    "meta_description": "Brief a mural artist on the wall's location, size, surface, theme, ownership and permission, with wall photos, a deadline and a budget band.",
+    "h1": "Mural commission enquiry form template",
+    "intro": "Use this template if you paint murals for homes, cafes, schools or building exteriors. It covers the wall's size and surface, what the mural should show and whether the person owns the wall or has the owner's permission. Photos of the wall in daylight come in with the enquiry, so you can judge access and prep."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Commission a mural",
+    "description": "Takes about 4 minutes. Have a photo of the wall ready.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where is the wall?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Inside a home"
+        },
+        {
+          "id": "b",
+          "label": "Inside a cafe, shop or office"
+        },
+        {
+          "id": "c",
+          "label": "Outside a building"
+        },
+        {
+          "id": "d",
+          "label": "School or community space"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What are the wall's measurements?",
+      "required": true,
+      "placeholder": "Width × height, in feet or metres"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's the surface?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Plastered and painted"
+        },
+        {
+          "id": "b",
+          "label": "Bare brick or concrete"
+        },
+        {
+          "id": "c",
+          "label": "Wood or boards"
+        },
+        {
+          "id": "d",
+          "label": "Metal shutter"
+        },
+        {
+          "id": "e",
+          "label": "Tiles"
+        },
+        {
+          "id": "f",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What should the mural show?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A scene or landscape"
+        },
+        {
+          "id": "b",
+          "label": "Abstract shapes and colour"
+        },
+        {
+          "id": "c",
+          "label": "Lettering or a message"
+        },
+        {
+          "id": "d",
+          "label": "Your brand or story"
+        },
+        {
+          "id": "e",
+          "label": "Characters or illustrations"
+        },
+        {
+          "id": "f",
+          "label": "Open to the artist's ideas"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Tell us more about the idea",
+      "required": false,
+      "placeholder": "Who sees it every day, colours, what it should say about the space"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Is the wall on property you own?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you have the owner's permission to paint it?",
+      "required": true,
+      "description": "We can't start without it, but we're happy to help you ask."
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload photos of the wall",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 6,
+      "max_mb": 10,
+      "description": "Straight on and from a distance, in daylight."
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When would you like it finished?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What's your budget band?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Business or organisation name",
+      "required": false
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}.",
+      "description": "We'll arrange a visit or a video call to see the wall, then send sketches and a quote.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "business-travel-request-form",
+  "title": "Business travel request",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Travel and expenses",
+  "description": "Staff ask for approval before a work trip: purpose, destination, dates, bookings needed, a budget band, the approver and any client billing.",
+  "tags": [
+    "business travel",
+    "travel request",
+    "travel approval",
+    "work trip",
+    "travel desk",
+    "pre-approval"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Business travel request form template | Haikuform",
+    "meta_description": "Get work trips approved before anything is booked: purpose, destination, dates, bookings, budget band, approver and client billing code.",
+    "h1": "Business travel request form template",
+    "intro": "Use this template so every work trip is approved before tickets and hotels are booked. Employees explain the purpose, pick dates and what needs booking, and give a rough budget band. A client code is asked only for billable trips, and the request goes to the named approver."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a work trip",
+    "description": "Send this at least [Number] days before you travel. Takes about 4 minutes.",
+    "button": "Start request"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's the trip for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Client or customer meeting"
+        },
+        {
+          "id": "b",
+          "label": "Conference or training"
+        },
+        {
+          "id": "c",
+          "label": "Site visit"
+        },
+        {
+          "id": "d",
+          "label": "Internal meeting"
+        },
+        {
+          "id": "e",
+          "label": "Sales trip"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Tell us a little more",
+      "required": true,
+      "placeholder": "Who you're meeting and what the trip will achieve"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Where are you going?",
+      "required": true,
+      "placeholder": "City and country"
+    },
+    {
+      "id": "q4",
+      "type": "date_range",
+      "title": "Travel dates",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Is it domestic or international?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Domestic"
+        },
+        {
+          "id": "b",
+          "label": "International"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What should the travel desk book?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Flights"
+        },
+        {
+          "id": "b",
+          "label": "Train"
+        },
+        {
+          "id": "c",
+          "label": "Hotel"
+        },
+        {
+          "id": "d",
+          "label": "Car hire or taxis"
+        },
+        {
+          "id": "e",
+          "label": "Travel insurance"
+        },
+        {
+          "id": "f",
+          "label": "Visa invitation letter"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Estimated total cost",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Can the trip be billed to a client?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Client or project code",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Who will approve this trip?",
+      "required": true,
+      "placeholder": "[Manager]"
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Anything the travel desk should know?",
+      "required": false,
+      "placeholder": "Seat or meal preferences, preferred hotel area, flexible times"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Travel policy",
+      "required": true,
+      "text": "I'll follow [Your company]'s travel policy and keep receipts for every expense on this trip."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request sent, {{q12}}.",
+      "description": "{{q10}} will review your trip to {{q3}}. The travel desk books only after it's approved.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

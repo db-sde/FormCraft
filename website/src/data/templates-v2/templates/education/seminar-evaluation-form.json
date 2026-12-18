@@ -1,0 +1,248 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "seminar-evaluation-form",
+  "title": "Seminar evaluation form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Continuing education",
+  "description": "Evaluate a continuing education or professional development seminar: objectives, speaker, relevance and level, with an optional attendance certificate.",
+  "tags": [
+    "seminar evaluation",
+    "cpd",
+    "continuing education",
+    "professional development",
+    "speaker feedback",
+    "training evaluation"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Seminar evaluation form template | Haikuform",
+    "meta_description": "Evaluate CPD and continuing education seminars: learning objectives, speaker, relevance to practice and level, plus certificate requests.",
+    "h1": "Seminar evaluation form template",
+    "intro": "Use this template at the end of a professional development or continuing education seminar. Attendees say whether the learning objectives were met, rate the speaker's knowledge and delivery and tell you what they'll apply at work. Those who need an attendance certificate give the name to print on it; everyone else finishes without contact details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Evaluate today's seminar",
+    "description": "Takes about 3 minutes. Your answers help us improve future sessions.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which seminar did you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Seminar 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Seminar 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Seminar 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Seminar 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Seminar 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Seminar 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Seminar 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Seminar 8]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How did you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Online, live"
+        },
+        {
+          "id": "c",
+          "label": "Watched the recording"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "Overall, how would you rate the seminar?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "The stated learning objectives were met.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate the speaker's knowledge of the subject?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How would you rate the speaker's delivery?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "The content is relevant to my day-to-day practice.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How was the level of the content?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too basic"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too advanced"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What's one thing you'll apply at work?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which topics would you like in future seminars?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Topic 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Topic 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Topic 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Topic 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Any other comments for the organisers?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "yes_no",
+      "title": "Do you need an attendance certificate for your professional development record?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What name should appear on the certificate?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "Where should we email the certificate?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q12",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "If you asked for a certificate, it will reach your inbox within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

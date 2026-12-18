@@ -1,0 +1,279 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "data-analytics-project-quote",
+  "title": "Data analysis project quote",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Quote requests",
+  "description": "Scope a data project before quoting: the questions to answer, where the data lives, how big and clean it is, and the report, dashboard or model wanted.",
+  "tags": [
+    "data analysis",
+    "analytics quote",
+    "dashboard",
+    "data project",
+    "business intelligence",
+    "consulting"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Data analysis project quote template | Haikuform",
+    "meta_description": "Scope analytics work with the business questions, data sources, size, data quality and deliverables like reports or dashboards before you quote.",
+    "h1": "Data analysis project quote template",
+    "intro": "Analytics projects go wrong when nobody agrees on the question. This template starts with what the client wants to learn, then covers where the data lives, how much there is and how tidy it is, and what they expect at the end. If personal data is involved it shows a note on handling it before anything is shared."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Scope your data project",
+    "description": "Tell us what you want to learn and what data you have. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "long_text",
+      "title": "What questions do you want the data to answer?",
+      "required": true,
+      "placeholder": "For example: which customers are most likely to buy again?"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Where does the data live?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spreadsheets"
+        },
+        {
+          "id": "b",
+          "label": "A database"
+        },
+        {
+          "id": "c",
+          "label": "A CRM or sales tool"
+        },
+        {
+          "id": "d",
+          "label": "Website or app analytics"
+        },
+        {
+          "id": "e",
+          "label": "Accounting software"
+        },
+        {
+          "id": "f",
+          "label": "Survey results"
+        },
+        {
+          "id": "g",
+          "label": "Not sure yet"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Roughly how much data is there?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A few thousand rows"
+        },
+        {
+          "id": "b",
+          "label": "Up to a million rows"
+        },
+        {
+          "id": "c",
+          "label": "Millions of rows"
+        },
+        {
+          "id": "d",
+          "label": "I don't know"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How tidy is the data?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Messy, lots of gaps",
+        "max": "Clean and consistent"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Does the data include personal information about customers or staff?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "statement",
+      "title": "Please don't upload personal data here",
+      "description": "We'll agree how personal information is handled, and who can see it, before you share any of it with us.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What would you like at the end?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A written report"
+        },
+        {
+          "id": "b",
+          "label": "A slide deck"
+        },
+        {
+          "id": "c",
+          "label": "A live dashboard"
+        },
+        {
+          "id": "d",
+          "label": "Cleaned data files"
+        },
+        {
+          "id": "e",
+          "label": "A forecast or model"
+        },
+        {
+          "id": "f",
+          "label": "A walkthrough call"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Is this one-off or ongoing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-off analysis"
+        },
+        {
+          "id": "b",
+          "label": "Regular monthly reporting"
+        },
+        {
+          "id": "c",
+          "label": "Build it once, then hand it over"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When do you need the first results?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Share a sample or a list of fields, with no personal data",
+      "required": false,
+      "accept": [
+        "text/csv",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 20
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Which company or team are you from?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. We'll review your project.",
+      "description": "[Your company] will reply within [Number] working days with questions or a proposal and quote.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

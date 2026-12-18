@@ -1,0 +1,216 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "workplace-risk-assessment-form",
+  "title": "Workplace risk assessment form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Risk assessment",
+  "description": "Assess a task step by step: the hazards, who could be harmed, the controls in place, likelihood and severity, extra controls, an owner and a review date.",
+  "tags": [
+    "risk assessment",
+    "hazard identification",
+    "health and safety",
+    "risk matrix",
+    "control measures",
+    "workplace safety"
+  ],
+  "estimated_minutes": 8,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Workplace risk assessment form template | Haikuform",
+    "meta_description": "Assess risks for any task: hazards, people at risk, current controls, likelihood and severity scores, extra controls, owners and review dates.",
+    "h1": "Workplace risk assessment form template",
+    "intro": "This template walks a manager or safety rep through a standard risk assessment for one task or activity. It lists the hazards and who could be harmed, records the controls already in place, rates likelihood and severity from 1 to 5, and assigns extra controls to an owner with a date. The ending shows both scores so you can work out the risk rating."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Risk assessment",
+    "description": "Assess one task or activity at a time. Takes about 8 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which task or activity are you assessing?",
+      "required": true,
+      "placeholder": "For example: unloading deliveries"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Where does it take place?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "Date of this assessment",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What are the hazards?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Working at height"
+        },
+        {
+          "id": "b",
+          "label": "Lifting and carrying"
+        },
+        {
+          "id": "c",
+          "label": "Machinery or moving parts"
+        },
+        {
+          "id": "d",
+          "label": "Electricity"
+        },
+        {
+          "id": "e",
+          "label": "Hazardous substances"
+        },
+        {
+          "id": "f",
+          "label": "Slips and trips"
+        },
+        {
+          "id": "g",
+          "label": "Vehicles"
+        },
+        {
+          "id": "h",
+          "label": "Noise or vibration"
+        },
+        {
+          "id": "i",
+          "label": "Fire"
+        },
+        {
+          "id": "j",
+          "label": "Working alone"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Who could be harmed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "People doing the task"
+        },
+        {
+          "id": "b",
+          "label": "Other staff nearby"
+        },
+        {
+          "id": "c",
+          "label": "Contractors"
+        },
+        {
+          "id": "d",
+          "label": "Visitors or the public"
+        },
+        {
+          "id": "e",
+          "label": "New or young workers"
+        },
+        {
+          "id": "f",
+          "label": "People who need extra support"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What controls are already in place?",
+      "required": true,
+      "placeholder": "Training, guards, safety equipment, procedures"
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "With those controls, how likely is harm?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Rare",
+        "max": "Almost certain"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "If it happened, how serious would the harm be?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Minor",
+        "max": "Fatal"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What more needs to be done to reduce the risk?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Who will put the extra controls in place?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "date",
+      "title": "By when?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q12",
+      "type": "date",
+      "title": "When should this assessment be reviewed?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Assessment saved: likelihood {{q7}}, severity {{q8}}.",
+      "description": "Multiply the two for a risk rating out of 25. As a guide, 15 or more means stop and act now, 8 to 14 means act soon, and below 8 means keep the controls under review.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

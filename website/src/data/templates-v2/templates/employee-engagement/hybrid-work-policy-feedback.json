@@ -1,0 +1,303 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hybrid-work-policy-feedback",
+  "title": "Hybrid work policy feedback",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace policy",
+  "description": "Ask staff anonymously how your hybrid policy is working: the number of office days, fairness across teams, anchor days and the tools that support it.",
+  "tags": [
+    "hybrid work",
+    "office days",
+    "return to office",
+    "workplace policy",
+    "anonymous survey",
+    "flexible working"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Hybrid work policy feedback survey template | Haikuform",
+    "meta_description": "Ask staff anonymously whether your hybrid policy is clear and fair, if the office days feel right, what makes them worthwhile and what to change.",
+    "h1": "Hybrid work policy feedback survey template",
+    "intro": "Run this anonymous survey a few months after a hybrid policy starts or changes. Staff say how clear and fair the rules feel, whether the number of office days suits their work and what makes the commute worth it. People in fully on-site roles skip the office-day questions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How is hybrid working working?",
+    "description": "This survey is anonymous. We report results only for groups of [Number] or more. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which best describes how you work now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mostly in the office"
+        },
+        {
+          "id": "b",
+          "label": "A mix of office and remote"
+        },
+        {
+          "id": "c",
+          "label": "Mostly remote"
+        },
+        {
+          "id": "d",
+          "label": "My role is fully on-site"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many office days a week does the policy ask of you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None set"
+        },
+        {
+          "id": "b",
+          "label": "1"
+        },
+        {
+          "id": "c",
+          "label": "2"
+        },
+        {
+          "id": "d",
+          "label": "3"
+        },
+        {
+          "id": "e",
+          "label": "4 or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Does that number suit the work you do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too many days"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too few days"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What makes an office day worthwhile for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "My team is in on the same day"
+        },
+        {
+          "id": "b",
+          "label": "Meetings and workshops"
+        },
+        {
+          "id": "c",
+          "label": "Quiet space to focus"
+        },
+        {
+          "id": "d",
+          "label": "Learning from colleagues"
+        },
+        {
+          "id": "e",
+          "label": "Social time"
+        },
+        {
+          "id": "f",
+          "label": "Better equipment"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What gets in the way of office days?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Commute time or cost"
+        },
+        {
+          "id": "b",
+          "label": "Not enough desks or rooms"
+        },
+        {
+          "id": "c",
+          "label": "My team comes in on different days"
+        },
+        {
+          "id": "d",
+          "label": "I spend the day on video calls anyway"
+        },
+        {
+          "id": "e",
+          "label": "Noise"
+        },
+        {
+          "id": "f",
+          "label": "Set days clash with caring commitments"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Does your team agree on shared office days?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, and it works"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but people don't stick to it"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "The hybrid policy is clear.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "The policy is applied fairly across teams.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How well do our tools support working from anywhere?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What one change would make hybrid work better for you?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "dropdown",
+      "title": "Which area do you work in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Department 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Department 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Department 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Department 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Department 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Department 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Department 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Department 8]"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your honest answers.",
+      "description": "[People team] will share what we heard and any changes to the policy by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

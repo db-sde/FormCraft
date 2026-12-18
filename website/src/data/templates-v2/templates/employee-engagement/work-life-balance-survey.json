@@ -1,0 +1,238 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "work-life-balance-survey",
+  "title": "Work-life balance survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Wellbeing",
+  "description": "An anonymous survey on boundaries between work and life: after-hours messages, taking leave, flexible options and what would help, with support details.",
+  "tags": [
+    "work-life balance",
+    "flexible working",
+    "employee wellbeing",
+    "anonymous survey",
+    "after hours",
+    "leave"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Work-life balance survey template | Haikuform",
+    "meta_description": "Ask staff anonymously about after-hours messages, taking leave, flexible working and manager support, and what would improve their balance.",
+    "h1": "Work-life balance survey template",
+    "intro": "This anonymous survey looks at the everyday habits that shape balance: messages after hours, whether people feel able to take leave, which flexible options they use and how their manager respects their time. Questions stay general, and the survey ends by pointing people to support if they'd like to talk."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Work and the rest of life",
+    "description": "Tell us how the balance feels for you. Takes about 4 minutes. Anonymous.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "This survey is anonymous",
+      "description": "Your answers are anonymous. We only report results for groups of [Number] or more people. Skip anything you'd rather not answer.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How would you describe your balance between work and life outside it?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Work takes over",
+        "max": "Well balanced"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often do you get work messages outside your working hours?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Rarely or never"
+        },
+        {
+          "id": "b",
+          "label": "Once or twice a week"
+        },
+        {
+          "id": "c",
+          "label": "Most days"
+        },
+        {
+          "id": "d",
+          "label": "Every day, often late"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Are you expected to reply outside working hours?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No"
+        },
+        {
+          "id": "b",
+          "label": "Only in real emergencies"
+        },
+        {
+          "id": "c",
+          "label": "Sometimes"
+        },
+        {
+          "id": "d",
+          "label": "Usually"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "In the last 12 months, how much of your leave have you taken?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "All or nearly all"
+        },
+        {
+          "id": "b",
+          "label": "Most of it"
+        },
+        {
+          "id": "c",
+          "label": "About half"
+        },
+        {
+          "id": "d",
+          "label": "Very little"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "I can take leave without worrying about work piling up.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which flexible options do you use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Flexible start and finish times"
+        },
+        {
+          "id": "b",
+          "label": "Working from home some days"
+        },
+        {
+          "id": "c",
+          "label": "Compressed hours"
+        },
+        {
+          "id": "d",
+          "label": "Part-time hours"
+        },
+        {
+          "id": "e",
+          "label": "None are available to me"
+        },
+        {
+          "id": "f",
+          "label": "I don't need any"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "My manager respects my time outside work.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What would improve your balance most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quiet hours for messages"
+        },
+        {
+          "id": "b",
+          "label": "More flexibility in when I work"
+        },
+        {
+          "id": "c",
+          "label": "More flexibility in where I work"
+        },
+        {
+          "id": "d",
+          "label": "Better cover when I'm on leave"
+        },
+        {
+          "id": "e",
+          "label": "Fewer early or late meetings"
+        },
+        {
+          "id": "f",
+          "label": "More realistic deadlines"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else you'd like us to know?",
+      "required": false,
+      "placeholder": "Please don't include names or anything that could identify you"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for sharing.",
+      "description": "We'll look at the results as a whole and share what changes. If you'd like to talk to someone, confidentially, [Support contact] is there for you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

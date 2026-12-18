@@ -1,0 +1,218 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "festival-vendor-satisfaction-survey",
+  "title": "Festival vendor satisfaction survey",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "After the event",
+  "description": "Stallholders rate how the festival was run: applying, set-up, footfall, sales against expectations and what to fix, with an optional follow-up.",
+  "tags": [
+    "festival",
+    "vendor survey",
+    "stallholder feedback",
+    "trader survey",
+    "market",
+    "event feedback"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Festival vendor satisfaction survey template | Haikuform",
+    "meta_description": "Ask festival traders and stallholders how it went: booking, set-up, footfall, sales, facilities and what to improve, with an optional follow-up.",
+    "h1": "Festival vendor satisfaction survey template",
+    "intro": "Your traders see a side of the festival that visitors don't. This short survey asks stallholders to rate booking, load-in and footfall, compare sales with what they expected and pick what to improve. Names are optional, so they can be frank."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was [Festival name] for you?",
+    "description": "Your answers shape next year's festival. Your name is optional. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of stall did you run?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Food and drink"
+        },
+        {
+          "id": "b",
+          "label": "Crafts and gifts"
+        },
+        {
+          "id": "c",
+          "label": "Clothing and accessories"
+        },
+        {
+          "id": "d",
+          "label": "Community group or charity"
+        },
+        {
+          "id": "e",
+          "label": "Sponsor or services stand"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend trading at [Festival name] to another business?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "Applying and booking your pitch",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "Set-up and load-in on the day",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "Visitor numbers at your pitch",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How did sales compare with what you expected?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Much better"
+        },
+        {
+          "id": "b",
+          "label": "A bit better"
+        },
+        {
+          "id": "c",
+          "label": "About as expected"
+        },
+        {
+          "id": "d",
+          "label": "A bit worse"
+        },
+        {
+          "id": "e",
+          "label": "Much worse"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What should we improve?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pitch locations"
+        },
+        {
+          "id": "b",
+          "label": "Signs pointing to the stalls"
+        },
+        {
+          "id": "c",
+          "label": "Power supply"
+        },
+        {
+          "id": "d",
+          "label": "Toilets and water for traders"
+        },
+        {
+          "id": "e",
+          "label": "Waste collection"
+        },
+        {
+          "id": "f",
+          "label": "Updates before the day"
+        },
+        {
+          "id": "g",
+          "label": "Parking and unloading"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else you'd like to tell us?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Can we follow up with you about your answers?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your name and stall name",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for trading with us.",
+      "description": "We read every reply. A summary of what we're changing goes to all traders before applications open for [Next year's festival].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

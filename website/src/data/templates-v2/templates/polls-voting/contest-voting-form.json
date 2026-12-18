@@ -1,0 +1,208 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "contest-voting-form",
+  "title": "Contest voting form",
+  "kind": "form",
+  "category": "polls-voting",
+  "subcategory": "Contests",
+  "description": "Collect verified votes for an art or photo contest: an overall favourite, category winners and a reason, with one vote per email.",
+  "tags": [
+    "contest voting",
+    "photo contest",
+    "art contest",
+    "people's choice",
+    "vote",
+    "competition"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Contest voting form template | Haikuform",
+    "meta_description": "Run people's choice voting for an art or photo contest with an overall pick, category winners and one checked vote per email address.",
+    "h1": "Contest voting form template",
+    "intro": "Use this template when a simple poll isn't enough. Voters pick an overall favourite and a winner in each category by entry number, can say what made their favourite stand out, and give an email so you can remove duplicate votes. Entrants are reminded not to vote for their own work."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Vote in the [Contest name]",
+    "description": "Voting closes on [Date]. Takes about 2 minutes.",
+    "button": "Vote now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "How voting works",
+      "description": "Browse the entries at [Gallery location]. Each one has a number. You can vote once, and each vote is checked against an email address.",
+      "button": "Start voting",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which entry is your overall favourite?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Entry 1"
+        },
+        {
+          "id": "b",
+          "label": "Entry 2"
+        },
+        {
+          "id": "c",
+          "label": "Entry 3"
+        },
+        {
+          "id": "d",
+          "label": "Entry 4"
+        },
+        {
+          "id": "e",
+          "label": "Entry 5"
+        },
+        {
+          "id": "f",
+          "label": "Entry 6"
+        },
+        {
+          "id": "g",
+          "label": "Entry 7"
+        },
+        {
+          "id": "h",
+          "label": "Entry 8"
+        },
+        {
+          "id": "i",
+          "label": "Entry 9"
+        },
+        {
+          "id": "j",
+          "label": "Entry 10"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which entry should win [Category 1]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Entry A]"
+        },
+        {
+          "id": "b",
+          "label": "[Entry B]"
+        },
+        {
+          "id": "c",
+          "label": "[Entry C]"
+        },
+        {
+          "id": "d",
+          "label": "[Entry D]"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which entry should win [Category 2]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Entry E]"
+        },
+        {
+          "id": "b",
+          "label": "[Entry F]"
+        },
+        {
+          "id": "c",
+          "label": "[Entry G]"
+        },
+        {
+          "id": "d",
+          "label": "[Entry H]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What made your favourite stand out?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Do you have an entry in the contest yourself?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "statement",
+      "title": "One quick rule",
+      "description": "Entrants are welcome to vote, but not for their own work. If you picked your own entry, please go back and change it.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "This is my only vote, and I haven't voted for my own entry."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your vote is counted.",
+      "description": "Winners are announced on [Announcement date] at [Where results are shared].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "salon-chair-rental-application-form",
+  "title": "Salon chair rental application form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Beauty professionals",
+  "description": "Screen stylists and beauty professionals who want to rent a chair, station or room: services, experience, clients, days, rent model and their work.",
+  "tags": [
+    "chair rental",
+    "salon booth rental",
+    "stylist application",
+    "beauty professional",
+    "salon space",
+    "freelance stylist"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Salon chair rental application form template | Haikuform",
+    "meta_description": "Screen stylists and beauty pros who want to rent a chair, station or room: services, experience, client base, days, rent model and portfolio.",
+    "h1": "Salon chair rental application form template",
+    "intro": "Use this template when you rent out chairs, nail stations or treatment rooms to independent professionals. Applicants tell you their services, experience and whether they'll bring clients, choose their days and rent model and upload photos of their work. They only confirm whether they hold the qualification you need; no certificate numbers are collected."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Rent a space at [Salon name]",
+    "description": "Takes about 4 minutes. Photos of your work are the most important part.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What would you like to rent?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A styling chair"
+        },
+        {
+          "id": "b",
+          "label": "A treatment room"
+        },
+        {
+          "id": "c",
+          "label": "A nail station"
+        },
+        {
+          "id": "d",
+          "label": "A makeup or lash station"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which services do you offer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cuts and styling"
+        },
+        {
+          "id": "b",
+          "label": "Colour"
+        },
+        {
+          "id": "c",
+          "label": "Bridal hair and makeup"
+        },
+        {
+          "id": "d",
+          "label": "Nails"
+        },
+        {
+          "id": "e",
+          "label": "Skin treatments"
+        },
+        {
+          "id": "f",
+          "label": "Lashes and brows"
+        },
+        {
+          "id": "g",
+          "label": "Barbering"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long have you worked professionally?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 5 years"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Do you hold [Required qualification or licence]?",
+      "required": true,
+      "description": "Just yes or no for now. We'll ask to see it when we meet."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Will you bring existing clients?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, most of my bookings"
+        },
+        {
+          "id": "b",
+          "label": "Some"
+        },
+        {
+          "id": "c",
+          "label": "No, I'm building my client base"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which days would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        },
+        {
+          "id": "f",
+          "label": "Saturday"
+        },
+        {
+          "id": "g",
+          "label": "Sunday"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which rent model suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekly rent"
+        },
+        {
+          "id": "b",
+          "label": "Monthly rent"
+        },
+        {
+          "id": "c",
+          "label": "Commission split"
+        },
+        {
+          "id": "d",
+          "label": "Open to discuss"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload photos of your work",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 10,
+      "max_mb": 20
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Why would you like to work from [Salon name]?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Salon name] can keep my application and contact me about renting a space."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your application is in.",
+      "description": "We'll look through your work and get back to you within [Number] working days to arrange a visit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

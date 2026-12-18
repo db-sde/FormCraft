@@ -1,0 +1,169 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "attendance-sign-in-form",
+  "title": "Attendance sign-in form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Attendance",
+  "description": "Learners sign in to a class, workshop or session in seconds, on a phone or tablet by the door, in person or online.",
+  "tags": [
+    "attendance",
+    "sign in sheet",
+    "class attendance",
+    "workshop sign in",
+    "session register",
+    "training attendance"
+  ],
+  "estimated_minutes": 1,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Attendance sign-in form template | Haikuform",
+    "meta_description": "Replace the paper register. Learners sign in to a class, workshop or session from their phone, and you get a clean attendance list.",
+    "h1": "Attendance sign-in form template",
+    "intro": "Show this template as a QR code at the door or share it in the online meeting chat. Learners pick the session and how they're attending, first-timers say how they heard about it, then everyone gives their name and email. A hidden field can record the session automatically."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "session_id"
+  ],
+  "welcome": {
+    "title": "Sign in to [Session name]",
+    "description": "Takes under a minute.",
+    "button": "Sign in"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which session are you attending?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Session 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Session 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Session 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Session 4]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How are you attending?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Is this your first session with us?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How did you hear about it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "From my school or employer"
+        },
+        {
+          "id": "b",
+          "label": "A friend or classmate"
+        },
+        {
+          "id": "c",
+          "label": "Social media"
+        },
+        {
+          "id": "d",
+          "label": "Our newsletter"
+        },
+        {
+          "id": "e",
+          "label": "A poster or notice board"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Roll number, class or organisation",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Follow-up",
+      "required": false,
+      "text": "Send me the slides and follow-up notes from this session."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're signed in, {{q5}}.",
+      "description": "Enjoy the session.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

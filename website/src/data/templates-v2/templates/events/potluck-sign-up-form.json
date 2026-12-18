@@ -1,0 +1,228 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "potluck-sign-up-form",
+  "title": "Potluck sign-up form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Food sign-ups",
+  "description": "See who's coming to a potluck and what each person will bring, with dish types, servings and allergen labels, so you don't end up with five desserts.",
+  "tags": [
+    "potluck",
+    "dish sign-up",
+    "bring a dish",
+    "community lunch",
+    "office potluck",
+    "food sign-up"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Potluck sign-up form template | Haikuform",
+    "meta_description": "Organise a potluck without doubled-up dishes. Guests say if they're coming, what type of dish they'll bring, how many it serves and what's in it.",
+    "h1": "Potluck sign-up form template",
+    "intro": "A good potluck needs a bit of balance. This sign-up asks each guest what kind of dish they're bringing and how many it serves, so you can spot gaps early, and it collects simple allergen labels for the table. It also asks who can help set up or clear away."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "[Event name] potluck",
+    "description": "Tell us if you're coming and what you'll bring on [Date]. Takes about 2 minutes.",
+    "button": "Sign up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Can you join the potluck?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, count me in"
+        },
+        {
+          "id": "b",
+          "label": "Maybe, I'll confirm by [Date]"
+        },
+        {
+          "id": "c",
+          "label": "No, not this time"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many people are coming, including you?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "people"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which kind of dish will you bring?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Starter or snack"
+        },
+        {
+          "id": "b",
+          "label": "Main dish"
+        },
+        {
+          "id": "c",
+          "label": "Side dish or salad"
+        },
+        {
+          "id": "d",
+          "label": "Bread, rice or rotis"
+        },
+        {
+          "id": "e",
+          "label": "Dessert"
+        },
+        {
+          "id": "f",
+          "label": "Drinks"
+        },
+        {
+          "id": "g",
+          "label": "Plates, cups or cutlery"
+        }
+      ],
+      "description": "We need a bit of everything. [Host name] will share a list of what's already covered."
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What exactly are you bringing?",
+      "required": true,
+      "placeholder": "For example: chickpea salad"
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "Roughly how many people will it serve?",
+      "required": true,
+      "min": 1,
+      "max": 50,
+      "unit": "servings"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What should the label on your dish say?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Contains nuts"
+        },
+        {
+          "id": "d",
+          "label": "Contains dairy"
+        },
+        {
+          "id": "e",
+          "label": "Contains gluten"
+        },
+        {
+          "id": "f",
+          "label": "Contains egg"
+        },
+        {
+          "id": "g",
+          "label": "Spicy"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Will you need anything at the venue?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Oven or microwave to warm it"
+        },
+        {
+          "id": "b",
+          "label": "Fridge space"
+        },
+        {
+          "id": "c",
+          "label": "Serving spoon"
+        },
+        {
+          "id": "d",
+          "label": "Plug point for a slow cooker"
+        },
+        {
+          "id": "e",
+          "label": "Nothing, it's ready to serve"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Could you help set up or clear away?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "Best number in case we need to swap dishes",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. You're on the potluck list.",
+      "description": "We'll send a reminder before [Date] with what everyone is bringing, so you can see where your dish fits.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

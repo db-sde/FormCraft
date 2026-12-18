@@ -1,0 +1,309 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "construction-site-near-miss-report",
+  "title": "Construction site near miss report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Construction safety",
+  "description": "A site-ready near miss report for crews: which site, work area and trade, what was involved, the worst that could have happened and what's been done.",
+  "tags": [
+    "construction safety",
+    "near miss",
+    "site safety",
+    "contractor",
+    "building site",
+    "close call",
+    "subcontractor"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Construction site near miss report template | Haikuform",
+    "meta_description": "Let site crews report close calls from their phone: work area, trade, plant or height risks, worst likely outcome, actions taken and photos.",
+    "h1": "Construction site near miss report template",
+    "intro": "Put this report's QR code in the site office and welfare cabin. Any worker can log a close call in a few taps, picking the work area, the trade on the job and what was involved, from falling materials to moving plant. Site managers get the photos and actions in one place for the next briefing."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Site near miss report",
+    "description": "Something nearly went wrong on site. Tell us while it's fresh. Takes about 3 minutes.",
+    "button": "Report it"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which site are you on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Site 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Site 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Site 3]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When did it happen?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Which work area?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Scaffold or work at height"
+        },
+        {
+          "id": "b",
+          "label": "Excavation or trench"
+        },
+        {
+          "id": "c",
+          "label": "Roof"
+        },
+        {
+          "id": "d",
+          "label": "Ground floor or slab"
+        },
+        {
+          "id": "e",
+          "label": "Upper floors"
+        },
+        {
+          "id": "f",
+          "label": "Plant and vehicle route"
+        },
+        {
+          "id": "g",
+          "label": "Storage or laydown area"
+        },
+        {
+          "id": "h",
+          "label": "Site entrance or welfare area"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "dropdown",
+      "title": "Which trade or crew was working there?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Groundworks"
+        },
+        {
+          "id": "b",
+          "label": "Concrete and formwork"
+        },
+        {
+          "id": "c",
+          "label": "Steel erection"
+        },
+        {
+          "id": "d",
+          "label": "Scaffolding"
+        },
+        {
+          "id": "e",
+          "label": "Electrical"
+        },
+        {
+          "id": "f",
+          "label": "Plumbing and mechanical"
+        },
+        {
+          "id": "g",
+          "label": "Carpentry"
+        },
+        {
+          "id": "h",
+          "label": "Roofing"
+        },
+        {
+          "id": "i",
+          "label": "Plant operators"
+        },
+        {
+          "id": "j",
+          "label": "General labour"
+        },
+        {
+          "id": "k",
+          "label": "Another trade"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What was involved?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Working at height"
+        },
+        {
+          "id": "b",
+          "label": "Falling materials or tools"
+        },
+        {
+          "id": "c",
+          "label": "Moving plant or vehicles"
+        },
+        {
+          "id": "d",
+          "label": "Lifting operation or crane"
+        },
+        {
+          "id": "e",
+          "label": "Trench or excavation wall"
+        },
+        {
+          "id": "f",
+          "label": "Live services: power, gas or water"
+        },
+        {
+          "id": "g",
+          "label": "Hand or power tools"
+        },
+        {
+          "id": "h",
+          "label": "Hot works"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What happened?",
+      "required": true,
+      "placeholder": "What was being done, what went wrong and how close it came"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's the worst that could have happened?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Minor injury"
+        },
+        {
+          "id": "b",
+          "label": "Injury needing time off work"
+        },
+        {
+          "id": "c",
+          "label": "Serious injury"
+        },
+        {
+          "id": "d",
+          "label": "Someone could have been killed"
+        },
+        {
+          "id": "e",
+          "label": "Damage to plant or the structure only"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Was work stopped in that area?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What's been done on site since?",
+      "required": true,
+      "placeholder": "Area barriered, tools tagged out, crew briefed..."
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Was a subcontractor's crew involved?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which subcontractor was it?",
+      "required": true,
+      "placeholder": "[Subcontractor]"
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Add photos of the area or equipment",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 15
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": false
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "Who's your supervisor on site?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. The site manager has your report.",
+      "description": "It will be talked through at the next [Daily briefing] so every crew can learn from it. If anyone is in danger right now, stop work and tell your supervisor.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

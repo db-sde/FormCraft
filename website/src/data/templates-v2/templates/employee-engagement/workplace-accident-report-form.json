@@ -1,0 +1,276 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "workplace-accident-report-form",
+  "title": "Workplace accident report form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace safety",
+  "description": "Record an accident at work where someone was hurt: what they were doing, how it happened, the body part affected and what happened next. Facts only.",
+  "tags": [
+    "accident report",
+    "workplace injury",
+    "injury at work",
+    "health and safety",
+    "accident book",
+    "workplace safety"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Workplace accident report form template | Haikuform",
+    "meta_description": "Log accidents at work that caused an injury: time, place, how it happened, the body part affected, what happened next, witnesses and photos.",
+    "h1": "Workplace accident report form template",
+    "intro": "Use this template as your accident book. The injured person, a witness, a first aider or a manager can fill it in, and it sticks to facts: what happened and what was done, never a diagnosis. Photos and witness names help your safety lead look into it and stop it happening again."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report an accident at work",
+    "description": "Fill this in as soon as you can after the accident. Stick to what you saw or were told. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is filling in this report?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The person who was hurt"
+        },
+        {
+          "id": "b",
+          "label": "A witness"
+        },
+        {
+          "id": "c",
+          "label": "A supervisor or manager"
+        },
+        {
+          "id": "d",
+          "label": "A first aider"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When did the accident happen?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Where exactly did it happen?",
+      "required": true,
+      "placeholder": "Building, floor, room or area"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How did it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Slip, trip or fall on the same level"
+        },
+        {
+          "id": "b",
+          "label": "Fall from height"
+        },
+        {
+          "id": "c",
+          "label": "Hit by a moving or falling object"
+        },
+        {
+          "id": "d",
+          "label": "Walked into something fixed"
+        },
+        {
+          "id": "e",
+          "label": "Lifting, carrying or pushing"
+        },
+        {
+          "id": "f",
+          "label": "Caught in or hit by machinery"
+        },
+        {
+          "id": "g",
+          "label": "Contact with something hot or a chemical"
+        },
+        {
+          "id": "h",
+          "label": "Vehicle"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Describe what happened, step by step",
+      "required": true,
+      "placeholder": "What they were doing just before, what went wrong, what happened straight after"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's the injured person's name?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Are they staff or someone else?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Employee"
+        },
+        {
+          "id": "b",
+          "label": "Agency or temporary worker"
+        },
+        {
+          "id": "c",
+          "label": "Contractor"
+        },
+        {
+          "id": "d",
+          "label": "Visitor or customer"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which part of the body was hurt?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Head or face"
+        },
+        {
+          "id": "b",
+          "label": "Neck or back"
+        },
+        {
+          "id": "c",
+          "label": "Arm or shoulder"
+        },
+        {
+          "id": "d",
+          "label": "Hand or fingers"
+        },
+        {
+          "id": "e",
+          "label": "Leg or knee"
+        },
+        {
+          "id": "f",
+          "label": "Foot or ankle"
+        },
+        {
+          "id": "g",
+          "label": "Chest or stomach"
+        }
+      ],
+      "allow_other": true,
+      "description": "As seen or as the person told you. Please don't guess at a diagnosis."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What happened straight after?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Carried on working"
+        },
+        {
+          "id": "b",
+          "label": "First aid on site, then back to work"
+        },
+        {
+          "id": "c",
+          "label": "Went home"
+        },
+        {
+          "id": "d",
+          "label": "Went to a doctor or clinic"
+        },
+        {
+          "id": "e",
+          "label": "Taken to hospital"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Who saw it happen?",
+      "required": false,
+      "placeholder": "Names and teams of any witnesses"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Add photos of the scene or anything involved",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q13"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. The accident is recorded.",
+      "description": "[Safety lead] will follow up within [Number] working days. Some accidents have to be reported to the authorities, and your safety team will handle that.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

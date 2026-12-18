@@ -1473,3 +1473,23 @@ answered }`. A plain value for an encrypted question is `422`
   confirmation recipient, a portal sign-in email or a payment amount,
   and publishing, are refused when they would stop encrypting a
   question the form encrypts.
+
+## Marketing website
+
+The website's pages are static files (`public/site`, built by
+`npm run site:build`); the proxy serves them at clean addresses.
+
+- `POST /api/newsletter`, `/api/contact`, `/api/support`,
+  `/api/report-abuse`, `/api/feature-request`: the website's forms.
+  Ordinary form posts (`application/x-www-form-urlencoded`), answered
+  with a 303 to `/sent/newsletter|message|report|idea`, `/sent/error`
+  (a missing or bad field, another site's Origin) or `/sent/busy` (more
+  than 5 posts an hour from one address to one form). A filled-in
+  `company_website` field is a bot: success page, nothing saved.
+- `GET /templates/<slug>/use?src=hero|endcard|sticky|cta`: "Use this
+  template". No session: 303 to `/signup?next=/forms/from-template/<slug>`.
+  Session: 303 there.
+- `GET /forms/from-template/<slug>?src=…` (signed in; session and
+  two-factor checked by the proxy): copies the template into the current
+  workspace and opens the builder. From another site (`Sec-Fetch-Site:
+cross-site` or `same-site`): 303 to the template's page instead.

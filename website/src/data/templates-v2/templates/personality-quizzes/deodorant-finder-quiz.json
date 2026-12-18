@@ -1,0 +1,335 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "deodorant-finder-quiz",
+  "title": "Deodorant finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Beauty and personal care",
+  "description": "Suggest a deodorant format and scent, from sprays and roll-ons to sticks, creams and a fragrance-free option for sensitive skin.",
+  "tags": [
+    "deodorant",
+    "personal care",
+    "pharmacy",
+    "toiletries",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "scoring"
+  ],
+  "seo": {
+    "title": "Deodorant finder quiz template | Haikuform",
+    "meta_description": "Match shoppers to a spray, roll-on, stick, cream or fragrance-free deodorant by routine, scent and skin feel. A quiz for pharmacies and beauty shops.",
+    "h1": "Deodorant finder quiz template",
+    "intro": "This quiz helps personal care shoppers choose a deodorant format and scent that fit their routine. People who say their skin is easily irritated are sent to fragrance-free options. It makes no medical claims."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "spray",
+        "name": "Spray"
+      },
+      {
+        "id": "rollon",
+        "name": "Roll-on"
+      },
+      {
+        "id": "stick",
+        "name": "Stick"
+      },
+      {
+        "id": "cream",
+        "name": "Cream or balm"
+      },
+      {
+        "id": "sensitive",
+        "name": "Fragrance-free sensitive option"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find your deodorant",
+    "description": "Up to seven quick questions. About 2 minutes.",
+    "button": "Find my match"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Does your underarm skin get irritated easily?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, often",
+          "outcome": "sensitive"
+        },
+        {
+          "id": "b",
+          "label": "Sometimes, after shaving",
+          "outcome": "rollon"
+        },
+        {
+          "id": "c",
+          "label": "Not really",
+          "outcome": "spray"
+        },
+        {
+          "id": "d",
+          "label": "I'm not sure",
+          "outcome": "stick"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which format do you like using?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A quick spray",
+          "outcome": "spray"
+        },
+        {
+          "id": "b",
+          "label": "A roll-on",
+          "outcome": "rollon"
+        },
+        {
+          "id": "c",
+          "label": "A solid stick",
+          "outcome": "stick"
+        },
+        {
+          "id": "d",
+          "label": "A cream I apply with my fingers",
+          "outcome": "cream"
+        },
+        {
+          "id": "e",
+          "label": "Whatever is gentlest",
+          "outcome": "sensitive"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much do you want it to do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keep me dry on hot, busy days",
+          "outcome": "spray"
+        },
+        {
+          "id": "b",
+          "label": "Keep me fresh, I don't mind a little sweat",
+          "outcome": "cream"
+        },
+        {
+          "id": "c",
+          "label": "A bit of both",
+          "outcome": "rollon"
+        },
+        {
+          "id": "d",
+          "label": "Stay put through workouts",
+          "outcome": "stick"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What scent do you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fresh and citrusy",
+          "outcome": "spray"
+        },
+        {
+          "id": "b",
+          "label": "Soft and floral",
+          "outcome": "rollon"
+        },
+        {
+          "id": "c",
+          "label": "Woody or spicy",
+          "outcome": "stick"
+        },
+        {
+          "id": "d",
+          "label": "Herbal and earthy",
+          "outcome": "cream"
+        },
+        {
+          "id": "e",
+          "label": "No scent at all",
+          "outcome": "sensitive"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Where will you use it most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At the gym, in a bag",
+          "outcome": "stick"
+        },
+        {
+          "id": "b",
+          "label": "Getting ready fast in the morning",
+          "outcome": "spray"
+        },
+        {
+          "id": "c",
+          "label": "At home, as part of my routine",
+          "outcome": "cream"
+        },
+        {
+          "id": "d",
+          "label": "Travelling, so it must be leak-proof",
+          "outcome": "stick"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you feel about marks on clothes?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I need something that dries fast",
+          "outcome": "spray"
+        },
+        {
+          "id": "b",
+          "label": "I'll wait a moment for it to dry",
+          "outcome": "rollon"
+        },
+        {
+          "id": "c",
+          "label": "I wear a lot of dark colours",
+          "outcome": "stick"
+        },
+        {
+          "id": "d",
+          "label": "I don't mind, gentle matters more",
+          "outcome": "sensitive"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which packaging do you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Refillable",
+          "outcome": "cream"
+        },
+        {
+          "id": "b",
+          "label": "Recyclable",
+          "outcome": "rollon"
+        },
+        {
+          "id": "c",
+          "label": "Travel size",
+          "outcome": "stick"
+        },
+        {
+          "id": "d",
+          "label": "No preference",
+          "outcome": "spray"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "end_sensitive"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_spray",
+      "title": "A spray suits you",
+      "description": "A fast-drying spray is quick in the morning. Choose an antiperspirant if you want to reduce wetness, or a deodorant if freshness is enough. See our [Spray range].",
+      "button": {
+        "label": "Shop sprays",
+        "url": null
+      },
+      "outcome": "spray"
+    },
+    {
+      "id": "end_rollon",
+      "title": "A roll-on suits you",
+      "description": "A roll-on gives even coverage and comes in light, everyday scents. Let it dry before dressing. Browse our [Roll-on range].",
+      "button": {
+        "label": "Shop roll-ons",
+        "url": null
+      },
+      "outcome": "rollon"
+    },
+    {
+      "id": "end_stick",
+      "title": "A stick suits you",
+      "description": "A solid stick won't leak in a gym bag and many go on clear. Look for invisible formulas if you wear dark colours. See our [Stick range].",
+      "button": {
+        "label": "Shop sticks",
+        "url": null
+      },
+      "outcome": "stick"
+    },
+    {
+      "id": "end_cream",
+      "title": "A cream or balm suits you",
+      "description": "A cream or balm smoothed on with your fingers suits a slower routine and often comes in refillable jars. Explore our [Cream range].",
+      "button": {
+        "label": "Shop creams",
+        "url": null
+      },
+      "outcome": "cream"
+    },
+    {
+      "id": "end_sensitive",
+      "title": "A fragrance-free, sensitive-skin option suits you",
+      "description": "Fragrance-free formulas made for sensitive skin are a gentle place to start. Try a small amount first, and stop using it if your skin reacts. See our [Sensitive range].",
+      "button": {
+        "label": "Shop sensitive options",
+        "url": null
+      },
+      "outcome": "sensitive"
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "dance-class-registration-form",
+  "title": "Dance class registration form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Classes and courses",
+  "description": "Register dancers, adults or children, for a term: style, level, batch and a back-up batch, notes for the teacher, the term fee and class rules.",
+  "tags": [
+    "dance class",
+    "dance registration",
+    "dance studio",
+    "kids dance",
+    "class enrolment",
+    "term fee"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "payments",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Dance class registration form template | Haikuform",
+    "meta_description": "Register adults and children for dance classes: style, level, first and back-up batch, notes for the teacher, term fee payment and class rules.",
+    "h1": "Dance class registration form template",
+    "intro": "Use this template to enrol students for a new dance term. Parents can register a child, and everyone picks a style, level and batch, with a back-up batch in case the first is full. The form takes the term fee after the contact details and ends with your class rules."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join a class at [Studio name]",
+    "description": "Takes about 3 minutes, including the term fee.",
+    "button": "Register"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who are you registering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Myself"
+        },
+        {
+          "id": "b",
+          "label": "My child"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your child's first name?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which style?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bollywood"
+        },
+        {
+          "id": "b",
+          "label": "Bharatanatyam"
+        },
+        {
+          "id": "c",
+          "label": "Kathak"
+        },
+        {
+          "id": "d",
+          "label": "Contemporary"
+        },
+        {
+          "id": "e",
+          "label": "Hip-hop"
+        },
+        {
+          "id": "f",
+          "label": "Salsa or Latin"
+        },
+        {
+          "id": "g",
+          "label": "Ballet"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which level?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Complete beginner"
+        },
+        {
+          "id": "b",
+          "label": "Some experience"
+        },
+        {
+          "id": "c",
+          "label": "Intermediate"
+        },
+        {
+          "id": "d",
+          "label": "Advanced"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which batch would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Batch 1: days and time]"
+        },
+        {
+          "id": "b",
+          "label": "[Batch 2: days and time]"
+        },
+        {
+          "id": "c",
+          "label": "[Batch 3: days and time]"
+        },
+        {
+          "id": "d",
+          "label": "[Weekend batch: day and time]"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "If that batch is full, what should we do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Put me in another batch at a similar time"
+        },
+        {
+          "id": "b",
+          "label": "Put me on the waitlist for my first choice"
+        },
+        {
+          "id": "c",
+          "label": "Call me to talk about options"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything the teacher should know to help you settle in?",
+      "required": false,
+      "placeholder": "Previous training, goals, a performance you're preparing for"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "description": "If you're registering a child, your own name as parent or guardian."
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "payment",
+      "title": "Pay the term fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Term fee for [Term name]",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Class rules",
+      "required": true,
+      "text": "I agree to [Studio name]'s class rules and cancellation policy.",
+      "link_label": "Class rules"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're registered, {{q8}}.",
+      "description": "We'll email your batch confirmation and what to wear to the first class.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

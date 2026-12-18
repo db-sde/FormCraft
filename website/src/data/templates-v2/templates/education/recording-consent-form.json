@@ -1,0 +1,257 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "recording-consent-form",
+  "title": "Recording consent form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Consent forms",
+  "description": "Get clear consent before recording a thesis defence, class, workshop or research interview: what's recorded, how it's used, how long it's kept and how you're named.",
+  "tags": [
+    "recording consent",
+    "audio recording",
+    "video recording",
+    "thesis defence",
+    "lecture recording",
+    "interview consent"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Recording consent form template | Haikuform",
+    "meta_description": "Ask permission to record a thesis defence, class, workshop or interview, with choices for audio or video, use, storage time and how people are named.",
+    "h1": "Recording consent form template",
+    "intro": "Use this before you record a session with students, examiners or interviewees. People see what will be recorded and why, then choose which uses they're happy with, how they'd like to be named and whether they'd like a copy. They can change their mind later by contacting [Contact person]."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Consent to be recorded",
+    "description": "[Organisation] would like to record [Session name]. Please read each part and choose what you're happy with. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is being recorded?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A thesis or dissertation defence"
+        },
+        {
+          "id": "b",
+          "label": "A class or lecture"
+        },
+        {
+          "id": "c",
+          "label": "A workshop or seminar"
+        },
+        {
+          "id": "d",
+          "label": "A research interview"
+        },
+        {
+          "id": "e",
+          "label": "A focus group"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What is your part in it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Presenter or candidate"
+        },
+        {
+          "id": "b",
+          "label": "Examiner or panel member"
+        },
+        {
+          "id": "c",
+          "label": "Student or participant"
+        },
+        {
+          "id": "d",
+          "label": "Interviewee"
+        },
+        {
+          "id": "e",
+          "label": "Observer"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which kinds of recording are you happy with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Audio"
+        },
+        {
+          "id": "b",
+          "label": "Video of me"
+        },
+        {
+          "id": "c",
+          "label": "Screen or slides only"
+        },
+        {
+          "id": "d",
+          "label": "A written transcript"
+        },
+        {
+          "id": "e",
+          "label": "None, please don't record me"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which uses are you happy with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Assessment or marking only"
+        },
+        {
+          "id": "b",
+          "label": "Keeping in the [Organisation] archive"
+        },
+        {
+          "id": "c",
+          "label": "Sharing with students on the course"
+        },
+        {
+          "id": "d",
+          "label": "Teaching or training others later"
+        },
+        {
+          "id": "e",
+          "label": "Quotes in a report or publication"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How should you be named in anything shared?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Use my full name"
+        },
+        {
+          "id": "b",
+          "label": "Use my first name or initials"
+        },
+        {
+          "id": "c",
+          "label": "Don't identify me"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How long are you happy for it to be kept?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Until the assessment is final"
+        },
+        {
+          "id": "b",
+          "label": "[Number] years, as the policy says"
+        },
+        {
+          "id": "c",
+          "label": "As long as it's useful"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you like a copy of the recording?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any questions or conditions?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I've read what will be recorded and how it will be used. My choices above are my consent, and I can change or withdraw them by contacting [Contact person]."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "contains",
+        "value": "e"
+      },
+      "go_to": "no_record"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q3}}. Your choices are saved.",
+      "description": "We'll only record and use the session as you've agreed. A copy of your choices is sent to your email.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "no_record",
+      "title": "Thanks for letting us know, {{q3}}",
+      "description": "We won't record you. [Contact person] will be in touch about how to take part without being recorded, or how to sit outside the camera's view.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "donor-communication-style-quiz",
+  "title": "Donor communication preferences quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Nonprofits",
+  "description": "Find out how supporters like to hear from your cause, how often and in what format, so updates feel welcome rather than too much.",
+  "tags": [
+    "donor communication",
+    "nonprofit",
+    "supporter preferences",
+    "newsletter",
+    "fundraising",
+    "charity"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Donor communication preferences quiz template | Haikuform",
+    "meta_description": "Ask supporters how they like to hear from you. A seven-question quiz for nonprofits with five communication styles and optional preference updates.",
+    "h1": "Donor communication preferences quiz template",
+    "intro": "Use this quiz to learn how each supporter likes to hear from your organisation: quick updates, a monthly email, a yearly summary, events or as little as possible. It's friendlier than a preferences page, and supporters can leave their email so you can update their preferences."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "quick",
+        "name": "Quick updates"
+      },
+      {
+        "id": "monthly",
+        "name": "Monthly catch-up"
+      },
+      {
+        "id": "yearly",
+        "name": "Yearly highlights"
+      },
+      {
+        "id": "events",
+        "name": "In person"
+      },
+      {
+        "id": "light",
+        "name": "Less is more"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "How do you like to hear from causes you support?",
+    "description": "Seven quick questions. We'll use your answers to send you the right amount, in the right way.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How often would you like to hear from us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Whenever there's quick news",
+          "outcome": "quick"
+        },
+        {
+          "id": "b",
+          "label": "About once a month",
+          "outcome": "monthly"
+        },
+        {
+          "id": "c",
+          "label": "Once or twice a year",
+          "outcome": "yearly"
+        },
+        {
+          "id": "d",
+          "label": "When there's an event near me",
+          "outcome": "events"
+        },
+        {
+          "id": "e",
+          "label": "Only when it really matters",
+          "outcome": "light"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which update would you open first?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A short message with a photo",
+          "outcome": "quick"
+        },
+        {
+          "id": "b",
+          "label": "A monthly email with a few stories",
+          "outcome": "monthly"
+        },
+        {
+          "id": "c",
+          "label": "A yearly report on what we achieved",
+          "outcome": "yearly"
+        },
+        {
+          "id": "d",
+          "label": "An invitation",
+          "outcome": "events"
+        },
+        {
+          "id": "e",
+          "label": "A note that says we won't email for a while",
+          "outcome": "light"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Where do you like to get updates?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "On my phone, in messages or social media",
+          "outcome": "quick"
+        },
+        {
+          "id": "b",
+          "label": "By email",
+          "outcome": "monthly"
+        },
+        {
+          "id": "c",
+          "label": "In the post",
+          "outcome": "yearly"
+        },
+        {
+          "id": "d",
+          "label": "In person",
+          "outcome": "events"
+        },
+        {
+          "id": "e",
+          "label": "Somewhere I can look when I choose, like a website",
+          "outcome": "light"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of story moves you most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A small win from this week",
+          "outcome": "quick"
+        },
+        {
+          "id": "b",
+          "label": "A story about one person or place",
+          "outcome": "monthly"
+        },
+        {
+          "id": "c",
+          "label": "The big picture across the year",
+          "outcome": "yearly"
+        },
+        {
+          "id": "d",
+          "label": "Meeting the team who do the work",
+          "outcome": "events"
+        },
+        {
+          "id": "e",
+          "label": "Just tell me it's going well",
+          "outcome": "light"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How long should an update be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A few lines",
+          "outcome": "quick"
+        },
+        {
+          "id": "b",
+          "label": "A two-minute read",
+          "outcome": "monthly"
+        },
+        {
+          "id": "c",
+          "label": "As long as it needs",
+          "outcome": "yearly"
+        },
+        {
+          "id": "d",
+          "label": "A chat over tea",
+          "outcome": "events"
+        },
+        {
+          "id": "e",
+          "label": "As short as possible",
+          "outcome": "light"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When would you like to be asked to give again?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Urgent appeals are fine",
+          "outcome": "quick"
+        },
+        {
+          "id": "b",
+          "label": "Now and then, with a story",
+          "outcome": "monthly"
+        },
+        {
+          "id": "c",
+          "label": "Once a year",
+          "outcome": "yearly"
+        },
+        {
+          "id": "d",
+          "label": "At events",
+          "outcome": "events"
+        },
+        {
+          "id": "e",
+          "label": "Rarely, I'll give when I'm ready",
+          "outcome": "light"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which sounds best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keep me in the loop",
+          "outcome": "quick"
+        },
+        {
+          "id": "b",
+          "label": "A regular catch-up",
+          "outcome": "monthly"
+        },
+        {
+          "id": "c",
+          "label": "The highlights, please",
+          "outcome": "yearly"
+        },
+        {
+          "id": "d",
+          "label": "Let's meet",
+          "outcome": "events"
+        },
+        {
+          "id": "e",
+          "label": "Less is more",
+          "outcome": "light"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What email do you use with us?",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": false,
+      "text": "[Your organisation] can update my contact preferences based on my answers.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_quick",
+      "title": "Quick updates suit you",
+      "description": "You like short, frequent news. We'll keep you posted with brief updates on [Messaging channel] or [Social media], and keep the asks clear.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "quick"
+    },
+    {
+      "id": "end_monthly",
+      "title": "A monthly catch-up suits you",
+      "description": "One email a month with a few good stories. Look out for our [Monthly newsletter].",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "monthly"
+    },
+    {
+      "id": "end_yearly",
+      "title": "The yearly highlights suit you",
+      "description": "You prefer the big picture. We'll send our [Annual impact report] and keep other messages to a minimum.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "yearly"
+    },
+    {
+      "id": "end_events",
+      "title": "Meeting in person suits you",
+      "description": "You'd rather see the work up close. We'll invite you to [Supporter events] and [Project visits] near you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "events"
+    },
+    {
+      "id": "end_light",
+      "title": "Less is more for you",
+      "description": "You want to hear from us only when it really matters. We'll keep messages rare, and you can check [Your website] for news any time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "light"
+    }
+  ]
+}

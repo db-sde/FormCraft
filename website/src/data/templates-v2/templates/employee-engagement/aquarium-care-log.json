@@ -1,0 +1,234 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "aquarium-care-log",
+  "title": "Aquarium care log",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Daily logs",
+  "description": "Staff at shops, aquariums and offices log each tank's water readings, feeding, water changes and how the fish look, in under two minutes.",
+  "tags": [
+    "aquarium log",
+    "fish tank",
+    "water quality",
+    "pet shop",
+    "tank maintenance",
+    "daily log"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Aquarium care log template | Haikuform",
+    "meta_description": "Log tank temperature, pH, ammonia, nitrite and nitrate, feeding, water changes and fish behaviour for public, office or pet shop aquariums.",
+    "h1": "Aquarium care log template",
+    "intro": "Keep a dated record for every tank so the next person on shift can see what's changed. Staff pick the tank, enter the readings from their test kit, note feeding and any water change, and flag anything unusual about the fish with a photo. Readings out of your target range are easy to spot when you review the log."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Tank check",
+    "description": "One entry per tank, per check. Takes about 2 minutes.",
+    "button": "Log it"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which tank?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Tank 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Tank 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Tank 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Tank 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Tank 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Tank 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Tank 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Tank 8]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "Water temperature",
+      "required": true,
+      "min": 0,
+      "max": 40,
+      "unit": "°C"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "pH",
+      "required": true,
+      "min": 0,
+      "max": 14
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "Ammonia",
+      "required": false,
+      "min": 0,
+      "max": 10,
+      "unit": "ppm"
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "Nitrite",
+      "required": false,
+      "min": 0,
+      "max": 10,
+      "unit": "ppm"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Nitrate",
+      "required": false,
+      "min": 0,
+      "max": 200,
+      "unit": "ppm"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What was done on this check?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fed"
+        },
+        {
+          "id": "b",
+          "label": "Partial water change"
+        },
+        {
+          "id": "c",
+          "label": "Glass or decor cleaned"
+        },
+        {
+          "id": "d",
+          "label": "Filter checked or rinsed"
+        },
+        {
+          "id": "e",
+          "label": "Topped up evaporated water"
+        },
+        {
+          "id": "f",
+          "label": "Medication or treatment added as directed by [Lead aquarist]"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "Water changed, if any",
+      "required": false,
+      "min": 0,
+      "max": 100,
+      "unit": "%"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How do the fish and other animals look?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "All normal"
+        },
+        {
+          "id": "b",
+          "label": "Some acting differently"
+        },
+        {
+          "id": "c",
+          "label": "A loss to report"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What did you notice?",
+      "required": true,
+      "placeholder": "Which animals, what you saw, and anything you did about it"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Add a photo",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Who did this check?",
+      "required": true,
+      "placeholder": "Your name or initials"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Logged. Thanks.",
+      "description": "If any reading is outside the range on the tank card, tell [Lead aquarist] before the end of your shift.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "car-rental-booking-form",
+  "title": "Car rental booking request",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Transport",
+  "description": "Take self-drive car rental requests with dates, pickup and return points, car type, transmission and extras. Licences are checked at the desk.",
+  "tags": [
+    "car rental",
+    "self drive",
+    "car hire",
+    "rental booking",
+    "rent a car",
+    "vehicle rental"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Car rental booking request form template | Haikuform",
+    "meta_description": "Take car rental requests with dates, pickup and return location, car type, gearbox and extras. Licences are checked at the desk. Free template.",
+    "h1": "Car rental booking request form template",
+    "intro": "Use this template for self-drive rental desks. Customers pick dates, where they'll collect and return the car, the car type and extras, and confirm they meet your driver rules. Licence and ID are shown at the desk, so the form never asks for those numbers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Rent a car from [Your company]",
+    "description": "Send a request and we'll confirm the car and price. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date_range",
+      "title": "When do you need the car?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Where will you collect it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Branch 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Branch 2]"
+        },
+        {
+          "id": "c",
+          "label": "Airport counter"
+        },
+        {
+          "id": "d",
+          "label": "Deliver it to me (adds [Price])"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Will you return it to the same place?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Where will you return it?",
+      "required": true,
+      "placeholder": "Branch or area"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which type of car?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hatchback"
+        },
+        {
+          "id": "b",
+          "label": "Sedan"
+        },
+        {
+          "id": "c",
+          "label": "SUV"
+        },
+        {
+          "id": "d",
+          "label": "7-seater"
+        },
+        {
+          "id": "e",
+          "label": "Electric car"
+        },
+        {
+          "id": "f",
+          "label": "Premium car"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Gearbox",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Manual"
+        },
+        {
+          "id": "b",
+          "label": "Automatic"
+        },
+        {
+          "id": "c",
+          "label": "No preference"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Any extras?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Additional driver"
+        },
+        {
+          "id": "b",
+          "label": "Child seat"
+        },
+        {
+          "id": "c",
+          "label": "Navigation device"
+        },
+        {
+          "id": "d",
+          "label": "Unlimited kilometres"
+        },
+        {
+          "id": "e",
+          "label": "Full damage cover"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Will every driver be at least [Minimum age] and have held a full licence for [Number] years?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "statement",
+      "title": "Bring your licence to the desk",
+      "description": "The main driver shows their original driving licence and [Accepted ID] at pickup. Please don't type any licence or ID numbers in this form.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Main driver's name",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I've read the rental terms, including the security deposit of [Amount] taken at pickup.",
+      "link_label": "Rental terms"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end_rules"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your request is in.",
+      "description": "We'll confirm the car and the total of [Price] within [Number] hours.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_rules",
+      "title": "We can't book this one online",
+      "description": "Our cars need every driver to meet the age and licence rules. Call [Your phone line] and we'll see what we can do.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

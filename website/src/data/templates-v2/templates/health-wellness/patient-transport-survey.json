@@ -1,0 +1,241 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "patient-transport-survey",
+  "title": "Patient transport feedback",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Patient experience",
+  "description": "Ask patients and families about an ambulance or patient transport journey: booking, pick-up time, the crew, comfort and getting home.",
+  "tags": [
+    "patient transport",
+    "ambulance feedback",
+    "non-emergency transport",
+    "hospital transport",
+    "patient experience",
+    "journey"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Patient transport feedback survey template | Haikuform",
+    "meta_description": "Collect feedback on ambulance and patient transport journeys: booking, punctuality, crew kindness, safety, comfort and support with mobility needs.",
+    "h1": "Patient transport feedback survey template",
+    "intro": "Use this survey for emergency ambulance trips and booked patient transport alike. Emergency journeys skip the booking questions, and everyone rates the pick-up time, the crew, how safe and comfortable the journey felt and whether mobility needs were met. Answers are anonymous unless the person asks for a reply."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your journey",
+    "description": "Your answers help [Transport service] plan better journeys. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of journey was it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Emergency ambulance"
+        },
+        {
+          "id": "b",
+          "label": "Booked transport to an appointment"
+        },
+        {
+          "id": "c",
+          "label": "Going home from hospital"
+        },
+        {
+          "id": "d",
+          "label": "Transfer between hospitals or sites"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Who is answering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The patient"
+        },
+        {
+          "id": "b",
+          "label": "A family member or carer who travelled with them"
+        },
+        {
+          "id": "c",
+          "label": "A family member or carer who didn't travel"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How was the transport booked?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "By phone"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        },
+        {
+          "id": "c",
+          "label": "The hospital or clinic booked it"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How close to the agreed time was the pick-up?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "On time or early"
+        },
+        {
+          "id": "b",
+          "label": "Up to 30 minutes late"
+        },
+        {
+          "id": "c",
+          "label": "30 to 60 minutes late"
+        },
+        {
+          "id": "d",
+          "label": "More than an hour late"
+        },
+        {
+          "id": "e",
+          "label": "There was no agreed time"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How kind and respectful was the crew?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How safe and comfortable did the journey feel?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How clean was the vehicle?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Were any mobility needs met, like a wheelchair, stretcher or help with steps?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, fully"
+        },
+        {
+          "id": "b",
+          "label": "Partly"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        },
+        {
+          "id": "d",
+          "label": "Not needed"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What could we do better next time?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Would you like a reply from our team?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What email should we reply to?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your feedback.",
+      "description": "It's shared with the crews and the booking team at [Transport service]. If you asked for a reply, we'll write within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

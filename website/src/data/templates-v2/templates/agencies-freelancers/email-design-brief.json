@@ -1,0 +1,262 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "email-design-brief",
+  "title": "Email design brief",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "For designers building campaign emails or reusable templates: what's needed, sending platform, sections, brand files, audience, build scope and deadline.",
+  "tags": [
+    "email design",
+    "design brief",
+    "email template",
+    "newsletter design",
+    "agency",
+    "freelancer"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Email design brief template | Haikuform",
+    "meta_description": "Brief an email designer on campaign emails or reusable templates: platform, sections, brand files, audience, build scope, deadline and budget.",
+    "h1": "Email design brief template",
+    "intro": "Use this brief to start an email design project. Clients say whether they need a one-off campaign, a series or reusable templates, which platform sends them, which sections to include and who reads them. Brand files are only requested from clients who have guidelines, and the build question sets who codes the final email."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Brief us on your emails",
+    "description": "The more we know, the fewer rounds of changes. About 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A one-off campaign email"
+        },
+        {
+          "id": "b",
+          "label": "A series of emails"
+        },
+        {
+          "id": "c",
+          "label": "A reusable campaign template"
+        },
+        {
+          "id": "d",
+          "label": "A newsletter template"
+        },
+        {
+          "id": "e",
+          "label": "Order and account emails"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many emails or templates?",
+      "required": true,
+      "min": 1,
+      "max": 50,
+      "unit": "emails"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What will send the emails?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "An email marketing platform"
+        },
+        {
+          "id": "b",
+          "label": "Our CRM"
+        },
+        {
+          "id": "c",
+          "label": "Our online shop's email tool"
+        },
+        {
+          "id": "d",
+          "label": "Not decided yet"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which platform, by name?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which sections should the design include?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Header with logo"
+        },
+        {
+          "id": "b",
+          "label": "Large hero image"
+        },
+        {
+          "id": "c",
+          "label": "Product grid"
+        },
+        {
+          "id": "d",
+          "label": "Story or article"
+        },
+        {
+          "id": "e",
+          "label": "Buttons"
+        },
+        {
+          "id": "f",
+          "label": "Customer quotes"
+        },
+        {
+          "id": "g",
+          "label": "Social links"
+        },
+        {
+          "id": "h",
+          "label": "Footer with unsubscribe link"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Do you have brand guidelines?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload your brand guidelines, logos and fonts",
+      "required": true,
+      "accept": [
+        "application/pdf",
+        "image/*",
+        "application/zip"
+      ],
+      "max_files": 10,
+      "max_mb": 25
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Who reads these emails, and what should they do next?",
+      "required": true,
+      "placeholder": "Audience and the main action, for example: book a demo"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What should we deliver?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Designs only"
+        },
+        {
+          "id": "b",
+          "label": "Designs and coded templates"
+        },
+        {
+          "id": "c",
+          "label": "Coding from your designs"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "When do you need the first version?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "Above [Band 2]"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Your name and company",
+      "required": true,
+      "placeholder": "Name, company"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your brief is with us.",
+      "description": "[Your studio] will reply within [Number] working days with questions, a timeline and a quote.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

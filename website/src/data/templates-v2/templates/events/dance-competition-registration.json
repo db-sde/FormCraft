@@ -1,0 +1,267 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "dance-competition-registration",
+  "title": "Dance competition registration",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Competitions",
+  "description": "Take entries for a dance competition: entry type, style, age division, routine length, music upload, stage needs and the entry fee.",
+  "tags": [
+    "dance competition",
+    "dance entry",
+    "competition registration",
+    "solo",
+    "dance crew",
+    "routine music"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "payments",
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Dance competition registration template | Haikuform",
+    "meta_description": "Take solo, duet and group entries for a dance competition with style, age division, routine length, music upload, stage needs and entry fee.",
+    "h1": "Dance competition registration template",
+    "intro": "Use this template to take entries for a dance competition or showcase. Each entry gets a style, an age division and a routine length, the music file comes in with the form, and group entries say how many dancers are on stage. The person responsible for the entry, a parent or teacher for younger dancers, gives their details before paying."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Enter [Competition name]",
+    "description": "One form per routine. Have your music file ready. Takes about 5 minutes.",
+    "button": "Start entry"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of entry is this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Solo"
+        },
+        {
+          "id": "b",
+          "label": "Duet or trio"
+        },
+        {
+          "id": "c",
+          "label": "Small group (4 to 9 dancers)"
+        },
+        {
+          "id": "d",
+          "label": "Large group (10 or more)"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many dancers are in this routine?",
+      "required": true,
+      "min": 2,
+      "max": 40,
+      "unit": "dancers"
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Which style?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Classical Indian"
+        },
+        {
+          "id": "b",
+          "label": "Contemporary"
+        },
+        {
+          "id": "c",
+          "label": "Hip-hop"
+        },
+        {
+          "id": "d",
+          "label": "Jazz"
+        },
+        {
+          "id": "e",
+          "label": "Ballet"
+        },
+        {
+          "id": "f",
+          "label": "Bollywood"
+        },
+        {
+          "id": "g",
+          "label": "Folk"
+        },
+        {
+          "id": "h",
+          "label": "Open or fusion"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which age division?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 10"
+        },
+        {
+          "id": "b",
+          "label": "10 to 13"
+        },
+        {
+          "id": "c",
+          "label": "14 to 17"
+        },
+        {
+          "id": "d",
+          "label": "18 and over"
+        },
+        {
+          "id": "e",
+          "label": "Mixed ages"
+        }
+      ],
+      "description": "Groups go by the age of the oldest dancer."
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "What's the routine called?",
+      "required": true,
+      "placeholder": "Title for the programme"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How long is the routine?",
+      "required": true,
+      "min": 1,
+      "max": 8,
+      "unit": "minutes",
+      "description": "Round up to the nearest minute."
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload your music",
+      "required": true,
+      "accept": [
+        "audio/*"
+      ],
+      "max_files": 1,
+      "max_mb": 20,
+      "description": "One file, cut to the exact routine length. Bring a back-up on a phone on the day."
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Do you need anything on stage?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Props we'll bring"
+        },
+        {
+          "id": "b",
+          "label": "A chair or stool"
+        },
+        {
+          "id": "c",
+          "label": "Live music or a musician"
+        },
+        {
+          "id": "d",
+          "label": "A quick costume change area"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Which studio, school or crew are you representing?",
+      "required": false,
+      "placeholder": "Leave blank if independent"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "description": "For dancers under 18, a parent, guardian or teacher fills in the details from here."
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "payment",
+      "title": "Pay the entry fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Entry for one routine at [Competition name]",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Competition rules",
+      "required": true,
+      "text": "Every dancer in this entry, or their parent or guardian, agrees to the competition rules and knows performances may be filmed for the results.",
+      "link_label": "Competition rules"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Entry received. Thanks, {{q10}}.",
+      "description": "We'll confirm the running order for {{q5}} by [Date]. Please arrive [Number] minutes before your session to check in.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

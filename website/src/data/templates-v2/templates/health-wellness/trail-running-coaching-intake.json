@@ -1,0 +1,278 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "trail-running-coaching-intake",
+  "title": "Trail running coaching intake",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Coaching",
+  "description": "Get a runner's target race, weekly training time, local terrain and recent mileage before you build their trail coaching plan.",
+  "tags": [
+    "trail running",
+    "running coach",
+    "ultra running",
+    "race training",
+    "coaching intake",
+    "mountain running"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Trail running coaching intake form template | Haikuform",
+    "meta_description": "Collect a runner's target race, weekly hours, terrain, longest recent run and training log before building a trail running plan.",
+    "h1": "Trail running coaching intake form template",
+    "intro": "Send this to new trail running clients before you write their plan. It asks about the races they're aiming for, only asks for race details when they have one, and covers weekly time, the terrain they can reach and where they want the most help. They can attach a recent training log too."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's plan your trail season",
+    "description": "Your answers shape your first training block. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What kind of trail running do you want coaching for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short trail races under 25 km"
+        },
+        {
+          "id": "b",
+          "label": "Trail half marathon or marathon"
+        },
+        {
+          "id": "c",
+          "label": "Ultra distances"
+        },
+        {
+          "id": "d",
+          "label": "Mountain or skyrunning"
+        },
+        {
+          "id": "e",
+          "label": "Just enjoying the trails more"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "yes_no",
+      "title": "Do you have a target race?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which race is it?",
+      "required": true,
+      "placeholder": "Race name and distance"
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When is race day?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How many hours a week can you give to running?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to 3"
+        },
+        {
+          "id": "b",
+          "label": "3 to 5"
+        },
+        {
+          "id": "c",
+          "label": "5 to 8"
+        },
+        {
+          "id": "d",
+          "label": "8 to 12"
+        },
+        {
+          "id": "e",
+          "label": "More than 12"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What terrain can you train on near you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hills or mountains"
+        },
+        {
+          "id": "b",
+          "label": "Forest trails"
+        },
+        {
+          "id": "c",
+          "label": "Rocky or technical trail"
+        },
+        {
+          "id": "d",
+          "label": "Flat parks and paths"
+        },
+        {
+          "id": "e",
+          "label": "Roads only"
+        },
+        {
+          "id": "f",
+          "label": "Treadmill"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's your longest run in the last three months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 10 km"
+        },
+        {
+          "id": "b",
+          "label": "10 to 21 km"
+        },
+        {
+          "id": "c",
+          "label": "21 to 42 km"
+        },
+        {
+          "id": "d",
+          "label": "Longer than a marathon"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Where would you like the most help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Climbing"
+        },
+        {
+          "id": "b",
+          "label": "Descending with confidence"
+        },
+        {
+          "id": "c",
+          "label": "Building endurance"
+        },
+        {
+          "id": "d",
+          "label": "Pacing"
+        },
+        {
+          "id": "e",
+          "label": "Strength and mobility"
+        },
+        {
+          "id": "f",
+          "label": "Choosing kit"
+        },
+        {
+          "id": "g",
+          "label": "Navigation"
+        },
+        {
+          "id": "h",
+          "label": "Race-day plan"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Share a recent training log or watch export",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "text/csv",
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe during training?",
+      "required": false,
+      "placeholder": "In your own words. Share only what you're comfortable with."
+    },
+    {
+      "id": "q11",
+      "type": "statement",
+      "title": "About coaching",
+      "description": "Coaching covers your running plan and race preparation. It isn't medical care. If you're unsure whether a training load is right for you, please check with your doctor.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. Your coach is on it.",
+      "description": "Expect your first training block within [Number] days, with a short call to talk it through.",
+      "button": {
+        "label": "Book a call",
+        "url": null
+      }
+    }
+  ]
+}

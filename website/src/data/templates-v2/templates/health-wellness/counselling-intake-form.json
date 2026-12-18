@@ -1,0 +1,242 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "counselling-intake-form",
+  "title": "Counselling and therapy intake form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Therapy and counselling",
+  "description": "Welcome new individual, couples or family counselling clients and collect what they'd like help with, session preferences and an emergency contact.",
+  "tags": [
+    "counselling intake",
+    "therapy intake",
+    "couples therapy",
+    "new client",
+    "counsellor",
+    "mental health practice"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Counselling and therapy intake form template | Haikuform",
+    "meta_description": "Collect new clients' details, reasons for coming, session preferences and an emergency contact before the first session. Free counselling intake form.",
+    "h1": "Counselling and therapy intake form template",
+    "intro": "Use this template before a first counselling or therapy session. It covers individual, couples and family work, asks what the person would like help with in their own words, and records how and when they'd like to meet. It gathers information for the counsellor and does not score or assess anyone."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "contact_first": "Clinical record: the client's identity has to match the practice's file.",
+  "welcome": {
+    "title": "Welcome to [Practice name]",
+    "description": "Your answers are private and are only seen by your counsellor. Takes about 6 minutes.",
+    "button": "Begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Before you begin",
+      "description": "This form isn't monitored around the clock. If you're in danger or thinking about harming yourself, please call [Local emergency number] or [Crisis helpline] now.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "What's your date of birth?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q5",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What kind of counselling are you looking for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Individual"
+        },
+        {
+          "id": "b",
+          "label": "Couples"
+        },
+        {
+          "id": "c",
+          "label": "Family"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Who else will join the sessions?",
+      "required": false,
+      "placeholder": "Names of your partner or family members"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What would you like help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Stress"
+        },
+        {
+          "id": "b",
+          "label": "Anxiety"
+        },
+        {
+          "id": "c",
+          "label": "Low mood"
+        },
+        {
+          "id": "d",
+          "label": "Relationships"
+        },
+        {
+          "id": "e",
+          "label": "Grief or loss"
+        },
+        {
+          "id": "f",
+          "label": "Work or study"
+        },
+        {
+          "id": "g",
+          "label": "Family"
+        },
+        {
+          "id": "h",
+          "label": "Life changes"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there anything you'd like your counsellor to know before you meet?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Have you seen a counsellor or therapist before?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Online video"
+        },
+        {
+          "id": "c",
+          "label": "Phone"
+        },
+        {
+          "id": "d",
+          "label": "No preference"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "checkboxes",
+      "title": "Which times usually work for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Emergency contact name and phone number",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand what I share is confidential, except where the law requires [Practice name] to act to keep someone safe.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q2}}.",
+      "description": "[Practice name] will contact you within [Number] working days to arrange your first session.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

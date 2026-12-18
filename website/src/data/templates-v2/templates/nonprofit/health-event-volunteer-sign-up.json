@@ -1,0 +1,293 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "health-event-volunteer-sign-up",
+  "title": "Health awareness event volunteer sign-up",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Volunteering",
+  "description": "Sign up volunteers for a vaccination drive or community health fair: clinical or general volunteer, roles, shifts, languages and T-shirt size.",
+  "tags": [
+    "health fair",
+    "vaccination drive",
+    "volunteer sign-up",
+    "community health",
+    "health camp",
+    "event volunteers"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Health event volunteer sign-up form template | Haikuform",
+    "meta_description": "Sign up volunteers for a health fair or vaccination drive: clinical or general roles, shifts, languages and T-shirt size, with no health questions.",
+    "h1": "Health awareness event volunteer sign-up form template",
+    "intro": "Health camps and vaccination drives need both registered professionals and general helpers. This form splits them early: clinical volunteers say their profession and confirm they can show their registration, while everyone picks roles, shifts and languages. It asks nothing about volunteers' own health."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Volunteer at [Event name]",
+    "description": "Join us on [Date] at [Venue]. Takes about 3 minutes.",
+    "button": "Sign up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How would you like to help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As a clinical volunteer, I'm a registered health professional"
+        },
+        {
+          "id": "b",
+          "label": "As a general volunteer"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "What's your profession?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Doctor"
+        },
+        {
+          "id": "b",
+          "label": "Nurse"
+        },
+        {
+          "id": "c",
+          "label": "Pharmacist"
+        },
+        {
+          "id": "d",
+          "label": "Midwife"
+        },
+        {
+          "id": "e",
+          "label": "Dentist"
+        },
+        {
+          "id": "f",
+          "label": "Physiotherapist"
+        },
+        {
+          "id": "g",
+          "label": "Optometrist"
+        },
+        {
+          "id": "h",
+          "label": "Paramedic"
+        },
+        {
+          "id": "i",
+          "label": "Health student under supervision"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Can you bring proof of your current registration on the day?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which roles would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Registration desk"
+        },
+        {
+          "id": "b",
+          "label": "Queue and crowd management"
+        },
+        {
+          "id": "c",
+          "label": "Guiding people around the venue"
+        },
+        {
+          "id": "d",
+          "label": "Interpreting"
+        },
+        {
+          "id": "e",
+          "label": "Setting up and packing down"
+        },
+        {
+          "id": "f",
+          "label": "Packing information kits"
+        },
+        {
+          "id": "g",
+          "label": "Data entry"
+        },
+        {
+          "id": "h",
+          "label": "Photography"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which shifts can you do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Shift 1, morning]"
+        },
+        {
+          "id": "b",
+          "label": "[Shift 2, afternoon]"
+        },
+        {
+          "id": "c",
+          "label": "[Shift 3, evening]"
+        },
+        {
+          "id": "d",
+          "label": "Set-up the day before"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which languages do you speak?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Language 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Language 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Language 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Language 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "dropdown",
+      "title": "What T-shirt size do you wear?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        },
+        {
+          "id": "g",
+          "label": "XXXL"
+        },
+        {
+          "id": "h",
+          "label": "I don't need one"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything else we should know to plan your shift?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'll attend the volunteer briefing on [Briefing date] and follow the event's code of conduct."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. You're on the team.",
+      "description": "We'll email your shift, role and briefing details by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

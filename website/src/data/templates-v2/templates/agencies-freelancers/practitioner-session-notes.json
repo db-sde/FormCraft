@@ -1,0 +1,236 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "practitioner-session-notes",
+  "title": "Session notes form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Client management",
+  "description": "Coaches and consultants log each client session: format, topics, key points, actions on both sides and the next date. Work notes, not clinical records.",
+  "tags": [
+    "session notes",
+    "coaching log",
+    "consulting",
+    "client notes",
+    "action items",
+    "freelancer"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Session notes form template for coaches | Haikuform",
+    "meta_description": "Log coaching and consulting sessions: topics, key points, actions for you and your client, progress and the next session date, in one place.",
+    "h1": "Session notes form template",
+    "intro": "Use this template after each coaching or consulting session to keep a tidy record: what you covered, what was agreed and who does what next. It asks for a progress rating so you can see movement over time, and only asks for the next date when one is booked. These are work notes, not clinical or therapy records."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Log a session",
+    "description": "Fill this in straight after the session while it's fresh. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which client or project is this for?",
+      "required": true,
+      "placeholder": "[Client reference]"
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Session date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What kind of session was it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "First session"
+        },
+        {
+          "id": "b",
+          "label": "Regular session"
+        },
+        {
+          "id": "c",
+          "label": "Review or check-in"
+        },
+        {
+          "id": "d",
+          "label": "Final session"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Format",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Video call"
+        },
+        {
+          "id": "c",
+          "label": "Phone"
+        },
+        {
+          "id": "d",
+          "label": "Group workshop"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How long was it?",
+      "required": true,
+      "min": 10,
+      "max": 480,
+      "unit": "minutes"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What did you cover?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Goals and priorities"
+        },
+        {
+          "id": "b",
+          "label": "Progress since last time"
+        },
+        {
+          "id": "c",
+          "label": "Blockers"
+        },
+        {
+          "id": "d",
+          "label": "Plans and next steps"
+        },
+        {
+          "id": "e",
+          "label": "Skills practice"
+        },
+        {
+          "id": "f",
+          "label": "Feedback on work"
+        },
+        {
+          "id": "g",
+          "label": "A decision to make"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Key points from the session",
+      "required": true,
+      "description": "Keep to work topics. Don't record health or personal medical details here."
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Actions the client agreed to",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Actions for you",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "How much progress toward their goal since the last session?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "None yet",
+        "max": "A lot"
+      }
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Is the next session booked?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "date",
+      "title": "Date of the next session",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "title": "Billing for this session",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Billable"
+        },
+        {
+          "id": "b",
+          "label": "Part of a package"
+        },
+        {
+          "id": "c",
+          "label": "Complimentary"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q13"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Session logged.",
+      "description": "Your notes are saved under {{q1}}. Send the client their actions while it's fresh.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

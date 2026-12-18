@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hybrid-schedule-coordination-form",
+  "title": "Team office days planner",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Hybrid work",
+  "description": "Each person shares which days they'll be in the office, how fixed those days are, a vote for a team anchor day and whether they need a desk.",
+  "tags": [
+    "hybrid work",
+    "office days",
+    "team schedule",
+    "desk booking",
+    "anchor day",
+    "rota"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Team office days planner template | Haikuform",
+    "meta_description": "Coordinate hybrid schedules: each person picks office days, says how fixed they are, votes on a team anchor day and books a desk if needed.",
+    "h1": "Team office days planner template",
+    "intro": "Use this template to plan who is in the office and when. Each person picks their days for the coming period, says how flexible they are, votes for a day the whole team is in together and asks for a desk if they need one. Managers get a clear view before the week starts."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan your office days",
+    "description": "Takes about 3 minutes. Your manager uses this to plan desks and team days.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Which week does this plan start?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which days will you be in the office?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How fixed are these days?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fixed, please plan around them"
+        },
+        {
+          "id": "b",
+          "label": "I can swap with a few days' notice"
+        },
+        {
+          "id": "c",
+          "label": "Very flexible"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which day should the whole team be in together?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        },
+        {
+          "id": "f",
+          "label": "No preference"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Do you need a desk booked on your office days?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What kind of desk works best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Any free desk"
+        },
+        {
+          "id": "b",
+          "label": "Near my team"
+        },
+        {
+          "id": "c",
+          "label": "In the quiet zone"
+        },
+        {
+          "id": "d",
+          "label": "Sit-stand desk"
+        },
+        {
+          "id": "e",
+          "label": "Desk with a second monitor"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What would you like to do in person?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Team meeting"
+        },
+        {
+          "id": "b",
+          "label": "Planning sessions"
+        },
+        {
+          "id": "c",
+          "label": "One-to-ones"
+        },
+        {
+          "id": "d",
+          "label": "Training"
+        },
+        {
+          "id": "e",
+          "label": "Team lunch"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else we should plan around?",
+      "required": false,
+      "placeholder": "For example: client visit on Thursday"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your team",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Your days are in.",
+      "description": "Your manager will confirm the team day and desks by [Day].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "user-persona-questionnaire",
+  "title": "User persona questionnaire",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "User research",
+  "description": "A research questionnaire to build user personas: who people are, the goals behind using your product, their tasks, workarounds and frustrations.",
+  "tags": [
+    "user persona",
+    "user research",
+    "ux research",
+    "personas",
+    "customer interview",
+    "jobs to be done"
+  ],
+  "estimated_minutes": 7,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "User persona questionnaire template | Haikuform",
+    "meta_description": "Gather the goals, everyday tasks, tools, workarounds and frustrations behind your product's users to build personas grounded in real answers.",
+    "h1": "User persona questionnaire template",
+    "intro": "Send this before a research interview, or use it as the interview guide itself. Open questions draw out what people are trying to get done, how they do it today and where it hurts, so your personas come from real stories rather than guesses. Names stay out of the personas."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help us understand how you work",
+    "description": "There are no right or wrong answers. Takes about 7 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "This is about you, not about us",
+      "description": "We want to understand your day, your goals and what gets in your way. Write as much or as little as you like.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which best describes you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Student"
+        },
+        {
+          "id": "b",
+          "label": "Employed full time"
+        },
+        {
+          "id": "c",
+          "label": "Employed part time"
+        },
+        {
+          "id": "d",
+          "label": "Freelancer or consultant"
+        },
+        {
+          "id": "e",
+          "label": "Business owner"
+        },
+        {
+          "id": "f",
+          "label": "Looking for work"
+        },
+        {
+          "id": "g",
+          "label": "Retired"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often do you use [Product] or something like it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "A few times a week"
+        },
+        {
+          "id": "c",
+          "label": "A few times a month"
+        },
+        {
+          "id": "d",
+          "label": "Rarely"
+        },
+        {
+          "id": "e",
+          "label": "I haven't used anything like it"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What are you trying to get done when you use it?",
+      "required": true,
+      "placeholder": "The goal behind it, not the buttons you press"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Walk us through the last time you did that. What happened, step by step?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What else do you use to get it done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spreadsheets"
+        },
+        {
+          "id": "b",
+          "label": "Pen and paper"
+        },
+        {
+          "id": "c",
+          "label": "Another app"
+        },
+        {
+          "id": "d",
+          "label": "Email or chat"
+        },
+        {
+          "id": "e",
+          "label": "Asking someone"
+        },
+        {
+          "id": "f",
+          "label": "Nothing else"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What's most frustrating about the way you do it today?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "If you could change one thing about it, what would it be?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How comfortable are you with picking up new apps?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "I avoid them",
+        "max": "I love trying them"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How do you prefer to learn a new tool?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short videos"
+        },
+        {
+          "id": "b",
+          "label": "Written guides"
+        },
+        {
+          "id": "c",
+          "label": "Trying it out myself"
+        },
+        {
+          "id": "d",
+          "label": "Someone showing me"
+        },
+        {
+          "id": "e",
+          "label": "A live session or class"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What would make you switch from what you use today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It saves me real time"
+        },
+        {
+          "id": "b",
+          "label": "It costs less"
+        },
+        {
+          "id": "c",
+          "label": "Someone I trust recommends it"
+        },
+        {
+          "id": "d",
+          "label": "My work or team moves to it"
+        },
+        {
+          "id": "e",
+          "label": "It does something mine can't"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What should we call you in our notes?",
+      "required": false,
+      "placeholder": "A first name is enough"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] may use my answers, without my name, to build user personas for research."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for letting us into your day.",
+      "description": "Your answers go straight to the [Research team]. If we've booked an interview, we'll pick up from here.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

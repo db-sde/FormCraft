@@ -1,0 +1,231 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "internal-transfer-request-form",
+  "title": "Internal transfer request form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Internal mobility",
+  "description": "Let employees ask to move to another team, role or location: where, why, when, what they'd bring and whether their manager knows.",
+  "tags": [
+    "internal transfer",
+    "internal mobility",
+    "role change",
+    "team move",
+    "relocation request",
+    "secondment"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Internal transfer request form template | Haikuform",
+    "meta_description": "Let employees request a move to another team, role or office with their reasons, timing and what they'd bring, before they look elsewhere.",
+    "h1": "Internal transfer request form template",
+    "intro": "Many people who want a change would rather move inside the company than leave it. This form lets them ask for a new team, role, location or secondment, explain why and when, and say what they'd bring. It also asks whether their manager knows and offers HR's help with that conversation, or to keep it confidential for now."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Ask for a move",
+    "description": "Tell us where you'd like to go next. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of move are you asking for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A different team"
+        },
+        {
+          "id": "b",
+          "label": "A different role"
+        },
+        {
+          "id": "c",
+          "label": "A different office or city"
+        },
+        {
+          "id": "d",
+          "label": "A change between remote and office work"
+        },
+        {
+          "id": "e",
+          "label": "A temporary secondment"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which team, role or location would you like to move to?",
+      "required": true,
+      "placeholder": "As specific as you can be"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Why would you like to move?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "To learn new skills"
+        },
+        {
+          "id": "b",
+          "label": "Career growth"
+        },
+        {
+          "id": "c",
+          "label": "A better fit for my strengths"
+        },
+        {
+          "id": "d",
+          "label": "Location or commute"
+        },
+        {
+          "id": "e",
+          "label": "Family or personal reasons"
+        },
+        {
+          "id": "f",
+          "label": "Workload or team fit"
+        },
+        {
+          "id": "g",
+          "label": "A project I'm excited about"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What would you bring to the new team or role?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "When would you like to move?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "Within 3 months"
+        },
+        {
+          "id": "c",
+          "label": "Within 6 months"
+        },
+        {
+          "id": "d",
+          "label": "I'm flexible"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Have you talked to your current manager about this?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Would you like HR to help start that conversation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, please"
+        },
+        {
+          "id": "b",
+          "label": "No, I'll talk to them myself"
+        },
+        {
+          "id": "c",
+          "label": "Please keep this confidential for now"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Have you spoken to anyone in the team you'd like to join?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Attach an updated CV or a short note",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your current role and team?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your request is with HR.",
+      "description": "[HR team] will reply within [Number] working days with open roles that fit and the next steps.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

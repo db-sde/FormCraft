@@ -1,0 +1,250 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "training-materials-feedback",
+  "title": "Training materials feedback",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Training evaluation",
+  "description": "Rate a handbook, slide deck, video or e-learning module for accuracy and clarity, report errors with a screenshot and suggest formats.",
+  "tags": [
+    "training materials",
+    "content feedback",
+    "e-learning feedback",
+    "handbook review",
+    "course content",
+    "instructional design"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Training materials feedback form template | Haikuform",
+    "meta_description": "Collect feedback on handbooks, slides, videos and e-learning: accuracy, clarity, usefulness, length, errors spotted and preferred formats.",
+    "h1": "Training materials feedback form template",
+    "intro": "Use this form to keep handbooks, slide decks, videos and e-learning modules accurate and useful. Learners rate the material on accuracy, clarity and usefulness, report errors or out-of-date steps with a screenshot and say which formats help them most. It's about the material itself, so trainers get feedback they can act on directly."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help us improve this material",
+    "description": "Tell us what works and what's out of date. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which kind of material are you reviewing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Employee handbook"
+        },
+        {
+          "id": "b",
+          "label": "Induction pack"
+        },
+        {
+          "id": "c",
+          "label": "Slide deck"
+        },
+        {
+          "id": "d",
+          "label": "E-learning module"
+        },
+        {
+          "id": "e",
+          "label": "Video"
+        },
+        {
+          "id": "f",
+          "label": "Job aid or checklist"
+        },
+        {
+          "id": "g",
+          "label": "Policy document"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's it called?",
+      "required": true,
+      "placeholder": "Title or module number"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How did you use it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "During a live session"
+        },
+        {
+          "id": "b",
+          "label": "On my own"
+        },
+        {
+          "id": "c",
+          "label": "As a reference while working"
+        },
+        {
+          "id": "d",
+          "label": "To prepare to train others"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "The content is accurate and up to date.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "It was easy to follow.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "It helped me do my job better.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How was the length?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too short"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too long"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Did you find any errors, broken links or out-of-date steps?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What did you spot, and where?",
+      "required": true,
+      "placeholder": "Page, slide or screen number and what's wrong"
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Add a screenshot",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "checkboxes",
+      "title": "Which formats help you learn best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short videos"
+        },
+        {
+          "id": "b",
+          "label": "Printable checklists"
+        },
+        {
+          "id": "c",
+          "label": "Interactive e-learning"
+        },
+        {
+          "id": "d",
+          "label": "Searchable online pages"
+        },
+        {
+          "id": "e",
+          "label": "Worked examples"
+        },
+        {
+          "id": "f",
+          "label": "Quick quizzes to check understanding"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "Anything else we should improve?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. We'll take a look.",
+      "description": "[Content owner] reviews reported errors every [Frequency] and updates the material.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

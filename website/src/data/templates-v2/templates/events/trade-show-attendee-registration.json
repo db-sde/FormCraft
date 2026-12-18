@@ -1,0 +1,250 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "trade-show-attendee-registration",
+  "title": "Trade show visitor registration",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Visitor registration",
+  "description": "Register trade visitors with their role, interests, buying plans and the days they'll come, and offer to set up meetings with exhibitors.",
+  "tags": [
+    "trade show",
+    "visitor registration",
+    "expo registration",
+    "trade visitor",
+    "badge",
+    "b2b event"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Trade show visitor registration template | Haikuform",
+    "meta_description": "Register trade show visitors: role, company size, days attending, interests and buying plans, with optional meetings set up with exhibitors.",
+    "h1": "Trade show visitor registration template",
+    "intro": "Use this form to register trade visitors and print badges. It asks visitors what they do, which days they'll come and what they want to see, so you can show exhibitors who is coming. Visitors who want meetings with exhibitors can say which products they're looking for."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Register for [Show name]",
+    "description": "Trade visitors only. [Dates] at [Venue]. Takes about 3 minutes.",
+    "button": "Register"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which best describes your role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Buyer or purchasing"
+        },
+        {
+          "id": "b",
+          "label": "Business owner"
+        },
+        {
+          "id": "c",
+          "label": "Engineer or technical"
+        },
+        {
+          "id": "d",
+          "label": "Distributor or reseller"
+        },
+        {
+          "id": "e",
+          "label": "Consultant"
+        },
+        {
+          "id": "f",
+          "label": "Student"
+        },
+        {
+          "id": "g",
+          "label": "Press"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which days will you come?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Day 1, [Date]"
+        },
+        {
+          "id": "b",
+          "label": "Day 2, [Date]"
+        },
+        {
+          "id": "c",
+          "label": "Day 3, [Date]"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What are you most interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New products and launches"
+        },
+        {
+          "id": "b",
+          "label": "Live demos"
+        },
+        {
+          "id": "c",
+          "label": "Talks and panels"
+        },
+        {
+          "id": "d",
+          "label": "Meeting suppliers"
+        },
+        {
+          "id": "e",
+          "label": "Finding distributors"
+        },
+        {
+          "id": "f",
+          "label": "Networking"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Are you planning to buy in the next 12 months?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, budget is set"
+        },
+        {
+          "id": "b",
+          "label": "Yes, still researching"
+        },
+        {
+          "id": "c",
+          "label": "Not this year"
+        },
+        {
+          "id": "d",
+          "label": "I don't buy for my company"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How many people work at your company?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "1-10"
+        },
+        {
+          "id": "b",
+          "label": "11-50"
+        },
+        {
+          "id": "c",
+          "label": "51-250"
+        },
+        {
+          "id": "d",
+          "label": "251-1,000"
+        },
+        {
+          "id": "e",
+          "label": "More than 1,000"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Would you like us to set up meetings with exhibitors?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Which products or exhibitors would you like to meet?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "description": "As it should print on your badge."
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Company and job title",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Badge scanning",
+      "required": false,
+      "text": "Exhibitors who scan my badge at their stand may contact me about their products."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're registered, {{q8}}.",
+      "description": "Your e-badge will arrive by email. Show it at the entrance to skip the queue.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

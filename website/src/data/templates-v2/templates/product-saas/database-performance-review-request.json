@@ -1,0 +1,308 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "database-performance-review-request",
+  "title": "Database performance review request",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Technical services",
+  "description": "Teams describe their database type, data size band, symptoms, hosting and urgency, and say what access they can give, before a performance review.",
+  "tags": [
+    "database performance",
+    "slow queries",
+    "database tuning",
+    "technical review",
+    "saas",
+    "infrastructure"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Database performance review request template | Haikuform",
+    "meta_description": "Collect database type, size band, symptoms, hosting, user impact and access options before a database performance review or tuning job.",
+    "h1": "Database performance review request template",
+    "intro": "Use this when customers or internal teams ask for help with a slow or strained database. It asks what kind of database it is, how big it is, what they're seeing and when it started, how badly users are affected and what access they can safely share, so the review starts with the right evidence."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a database review",
+    "description": "Tell us what's slowing down and we'll plan the review. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "What kind of database is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Open-source relational (SQL)"
+        },
+        {
+          "id": "b",
+          "label": "Commercial relational (SQL)"
+        },
+        {
+          "id": "c",
+          "label": "Document store"
+        },
+        {
+          "id": "d",
+          "label": "Key-value store"
+        },
+        {
+          "id": "e",
+          "label": "Wide-column store"
+        },
+        {
+          "id": "f",
+          "label": "Search engine"
+        },
+        {
+          "id": "g",
+          "label": "Time-series database"
+        },
+        {
+          "id": "h",
+          "label": "Graph database"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How big is the data?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 10 GB"
+        },
+        {
+          "id": "b",
+          "label": "10 to 100 GB"
+        },
+        {
+          "id": "c",
+          "label": "100 GB to 1 TB"
+        },
+        {
+          "id": "d",
+          "label": "Over 1 TB"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What are you seeing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Slow queries"
+        },
+        {
+          "id": "b",
+          "label": "High CPU or memory use"
+        },
+        {
+          "id": "c",
+          "label": "Locks or deadlocks"
+        },
+        {
+          "id": "d",
+          "label": "Replication lag"
+        },
+        {
+          "id": "e",
+          "label": "Timeouts at busy times"
+        },
+        {
+          "id": "f",
+          "label": "Storage filling up fast"
+        },
+        {
+          "id": "g",
+          "label": "Slow backups or restores"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "When did it start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "After a release or change"
+        },
+        {
+          "id": "b",
+          "label": "Gradually, as we grew"
+        },
+        {
+          "id": "c",
+          "label": "Only at certain times of day"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How much is it affecting your users?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Barely noticeable",
+        "max": "They can't use the product"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Where is it hosted?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A managed cloud database service"
+        },
+        {
+          "id": "b",
+          "label": "Self-managed on cloud servers"
+        },
+        {
+          "id": "c",
+          "label": "On our own servers"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Paste an example slow query or error, if you have one",
+      "required": false,
+      "description": "Remove any customer data before pasting."
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What access could you give us?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Read-only monitoring dashboards"
+        },
+        {
+          "id": "b",
+          "label": "Query logs or slow-query reports"
+        },
+        {
+          "id": "c",
+          "label": "A copy of the schema, without data"
+        },
+        {
+          "id": "d",
+          "label": "Screen-share sessions only"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What would you like from the review?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A written report with fixes"
+        },
+        {
+          "id": "b",
+          "label": "A report, plus help putting the fixes in"
+        },
+        {
+          "id": "c",
+          "label": "Ongoing tuning each month"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How urgent is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Production is down or close to it"
+        },
+        {
+          "id": "b",
+          "label": "It's hurting us this week"
+        },
+        {
+          "id": "c",
+          "label": "We're planning ahead"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Which company or team are you from?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We're on it.",
+      "description": "A database engineer will reply within [Number] working hours with next steps. If production is down, call [Support line] as well.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "membership-change-request-form",
+  "title": "Membership change request form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Memberships",
+  "description": "One form for members to renew, change plan, pause or cancel, with the right questions for each and a chance to keep them.",
+  "tags": [
+    "membership",
+    "pause membership",
+    "cancel membership",
+    "renewal",
+    "gym",
+    "club"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Membership change request form template | Haikuform",
+    "meta_description": "Let members renew, change plan, pause or cancel in one form. Each request gets its own questions, and pauses are offered before cancelling.",
+    "h1": "Membership change request form template",
+    "intro": "Use this template for gyms, studios, clubs and subscription services. Members say what they want to do, then see only the questions for that request: a new plan, pause dates or the reason for cancelling. Their member details come at the end so your team can find the account."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Change your membership",
+    "description": "Takes about 2 minutes. Changes start from your next billing date.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What would you like to do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Renew"
+        },
+        {
+          "id": "b",
+          "label": "Change my plan"
+        },
+        {
+          "id": "c",
+          "label": "Pause"
+        },
+        {
+          "id": "d",
+          "label": "Cancel"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which plan would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Plan 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Plan 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Plan 3]"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "date_range",
+      "title": "When would you like to pause?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Why are you cancelling?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Moving away"
+        },
+        {
+          "id": "b",
+          "label": "Cost"
+        },
+        {
+          "id": "c",
+          "label": "Not using it enough"
+        },
+        {
+          "id": "d",
+          "label": "Health reasons"
+        },
+        {
+          "id": "e",
+          "label": "Unhappy with the service"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Is there anything we could do to keep you?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your membership number?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand this change follows the membership terms of [Your business].",
+      "link_label": "Membership terms"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q3"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q6}}. Your request is in.",
+      "description": "We'll confirm the change by email within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

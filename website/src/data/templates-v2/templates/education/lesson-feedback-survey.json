@@ -1,0 +1,158 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lesson-feedback-survey",
+  "title": "Lesson feedback survey",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Classroom feedback",
+  "description": "A two-minute exit ticket after a lesson: how well it landed, the pace, one thing learned, one question left and what helped most.",
+  "tags": [
+    "lesson feedback",
+    "exit ticket",
+    "student feedback",
+    "classroom",
+    "teacher tool",
+    "formative assessment"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Lesson feedback survey template (exit ticket) | Haikuform",
+    "meta_description": "A quick exit ticket for the end of a lesson: understanding, pace, one thing learned, one open question and what helped. Free for teachers.",
+    "h1": "Lesson feedback survey template",
+    "intro": "Put this on the board in the last three minutes of a lesson. Students say how well they followed, whether the pace worked, one thing they learned and one question they still have. You walk into the next lesson knowing what to recap and which activities to keep."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Before you go",
+    "description": "Two minutes on today's lesson. Your name is optional.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How well did you follow today's lesson?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I've got it"
+        },
+        {
+          "id": "b",
+          "label": "Mostly got it"
+        },
+        {
+          "id": "c",
+          "label": "Some of it"
+        },
+        {
+          "id": "d",
+          "label": "I'm lost"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How was the pace?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Too slow",
+        "max": "Too fast"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's one thing you learned today?",
+      "required": true,
+      "max_length": 200
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What's one question you still have?",
+      "required": false,
+      "max_length": 200
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What helped you learn today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Worked examples"
+        },
+        {
+          "id": "b",
+          "label": "Working in pairs or groups"
+        },
+        {
+          "id": "c",
+          "label": "Practice questions"
+        },
+        {
+          "id": "d",
+          "label": "A video or diagram"
+        },
+        {
+          "id": "e",
+          "label": "Asking questions"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How ready do you feel for the homework?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ready"
+        },
+        {
+          "id": "b",
+          "label": "Mostly ready"
+        },
+        {
+          "id": "c",
+          "label": "I'll need help"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Your name",
+      "required": false,
+      "description": "Optional. Add it if you'd like help with your question."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. See you next lesson.",
+      "description": "Your teacher will start next time with the questions the class asked most.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

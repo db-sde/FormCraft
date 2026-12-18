@@ -1,0 +1,160 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "daily-work-report-form",
+  "title": "Daily work report form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Daily operations",
+  "description": "A quick end-of-shift report: work done, what's still open, hours, problems and photos, for site, field and remote teams.",
+  "tags": [
+    "daily report",
+    "shift report",
+    "end of day report",
+    "site report",
+    "field team",
+    "work log"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Daily work report form template | Haikuform",
+    "meta_description": "Get daily or end-of-shift reports from site, field and remote teams: work done, open tasks, hours, problems and photos, in under 3 minutes.",
+    "h1": "Daily work report form template",
+    "intro": "Use this template for daily reports from construction sites, field staff, shops or remote teams. It asks what got done, what's still open and the hours worked, and only asks about problems when there were some. Photos make site progress easy to check."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Daily report",
+    "description": "Takes about 3 minutes. Send it at the end of your shift.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Which day is this report for?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which shift did you work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Day"
+        },
+        {
+          "id": "c",
+          "label": "Evening"
+        },
+        {
+          "id": "d",
+          "label": "Night"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What did you get done today?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What's still open for tomorrow?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many hours did you work?",
+      "required": true,
+      "min": 0,
+      "max": 24,
+      "unit": "hours"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Were there any problems or delays?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What happened, and what do you need to fix it?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "rating",
+      "title": "How did today go overall?",
+      "required": false,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add photos of today's work",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 10,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which site, store or team?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Report sent.",
+      "description": "Your manager will follow up on anything flagged.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

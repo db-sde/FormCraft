@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "workplace-fitness-class-intake",
+  "title": "Workplace fitness class intake",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Wellbeing at work",
+  "description": "Ask staff which onsite fitness classes they'd join, when, for how long and at which site, so you can plan a timetable people use.",
+  "tags": [
+    "workplace fitness",
+    "onsite classes",
+    "corporate wellness",
+    "employee wellbeing",
+    "lunchtime workout",
+    "staff survey"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Workplace fitness class intake form template | Haikuform",
+    "meta_description": "Plan onsite or online staff fitness classes around real demand: class types, times, length, site and experience, with an optional safety note.",
+    "h1": "Workplace fitness class intake form template",
+    "intro": "Use this template before you book an instructor for staff classes. It asks which class types people would join, when they can make it, how long a class should run and which site they're at. Everything is voluntary, and the optional safety question is in the person's own words."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help shape our staff classes",
+    "description": "Joining is voluntary. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which classes would you join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Stretch and mobility"
+        },
+        {
+          "id": "b",
+          "label": "Yoga"
+        },
+        {
+          "id": "c",
+          "label": "Circuit training"
+        },
+        {
+          "id": "d",
+          "label": "Core and posture"
+        },
+        {
+          "id": "e",
+          "label": "Dance fitness"
+        },
+        {
+          "id": "f",
+          "label": "Walking or running club"
+        },
+        {
+          "id": "g",
+          "label": "10-minute desk-break movement"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How much group exercise have you done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New to it"
+        },
+        {
+          "id": "b",
+          "label": "Some, but not lately"
+        },
+        {
+          "id": "c",
+          "label": "I exercise regularly"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "When could you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Before work"
+        },
+        {
+          "id": "b",
+          "label": "Mid-morning break"
+        },
+        {
+          "id": "c",
+          "label": "Lunchtime"
+        },
+        {
+          "id": "d",
+          "label": "Straight after work"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How long should a class be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "15 minutes"
+        },
+        {
+          "id": "b",
+          "label": "30 minutes"
+        },
+        {
+          "id": "c",
+          "label": "45 minutes"
+        },
+        {
+          "id": "d",
+          "label": "60 minutes"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Where are you based?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Site 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Site 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Site 3]"
+        },
+        {
+          "id": "d",
+          "label": "Remote, I'd join online"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Would you need changing or shower facilities to take part?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How likely are you to come at least once a week?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Unlikely",
+        "max": "Very likely"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would make it easier for you to join?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe during the classes?",
+      "required": false,
+      "placeholder": "In your own words. Share only what you're comfortable with."
+    },
+    {
+      "id": "q10",
+      "type": "statement",
+      "title": "If you're unsure, check first",
+      "description": "If you're not sure whether a class is right for you, please check with your doctor before your first session. You can rest or skip any exercise.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for helping plan this.",
+      "description": "[Wellbeing team] will share the first timetable by [Date]. You'll get an invite for the classes you picked.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

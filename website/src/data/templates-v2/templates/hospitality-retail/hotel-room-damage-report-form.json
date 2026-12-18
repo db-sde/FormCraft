@@ -1,0 +1,213 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hotel-room-damage-report-form",
+  "title": "Hotel room damage report",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Housekeeping",
+  "description": "Housekeeping logs damage found in a room after checkout: what's damaged, how badly, photos, who needs to know and whether the room is out of order.",
+  "tags": [
+    "hotel",
+    "room damage",
+    "housekeeping",
+    "checkout inspection",
+    "guest damage",
+    "maintenance"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Hotel room damage report template | Haikuform",
+    "meta_description": "Let housekeeping record room damage found after checkout with photos, severity and room status, so front office can decide on any charge fairly.",
+    "h1": "Hotel room damage report template",
+    "intro": "Housekeepers fill this in on a phone as soon as they find damage after a guest leaves. It records the room, the date found, what's damaged and how badly, with photos, and flags whether the room has to come off sale. Front office gets clear evidence before deciding on any charge."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Room damage report",
+    "description": "For housekeeping staff. Fill this in before you start cleaning the damaged area.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Room number",
+      "required": true,
+      "placeholder": "[Room number]"
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Guest checkout date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When did you find the damage?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What's damaged?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bed linen or mattress"
+        },
+        {
+          "id": "b",
+          "label": "Towels or bathrobes"
+        },
+        {
+          "id": "c",
+          "label": "Furniture"
+        },
+        {
+          "id": "d",
+          "label": "Walls, doors or floor"
+        },
+        {
+          "id": "e",
+          "label": "Bathroom fittings"
+        },
+        {
+          "id": "f",
+          "label": "TV, phone or electronics"
+        },
+        {
+          "id": "g",
+          "label": "Minibar, kettle or safe"
+        },
+        {
+          "id": "h",
+          "label": "Curtains or blinds"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Describe the damage and where it is in the room",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How bad is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Light: cleaning or a small fix"
+        },
+        {
+          "id": "b",
+          "label": "Moderate: an item needs replacing"
+        },
+        {
+          "id": "c",
+          "label": "Severe: the room can't be sold until it's repaired"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add photos of the damage",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 8,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Did the guest mention it before leaving?",
+      "required": true,
+      "description": "Check with front office if you're not sure."
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Who needs to know?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Front office"
+        },
+        {
+          "id": "b",
+          "label": "Maintenance"
+        },
+        {
+          "id": "c",
+          "label": "Duty manager"
+        },
+        {
+          "id": "d",
+          "label": "Housekeeping supervisor"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Is the room out of order?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "date",
+      "title": "When should it be ready to sell again?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Damage in room {{q1}} is logged.",
+      "description": "Front office will check the booking before deciding on any charge. Keep broken items aside until [Duty manager] has seen them.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "instructor-daily-report-form",
+  "title": "Instructor daily report",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Teaching records",
+  "description": "A short daily report for trainers and teachers: sessions taught, attendance, topics covered, progress against the plan and issues.",
+  "tags": [
+    "instructor report",
+    "teacher daily report",
+    "class report",
+    "attendance",
+    "training centre",
+    "coaching institute"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Instructor daily report template | Haikuform",
+    "meta_description": "Get a daily report from each instructor: sessions taught, attendance, topics covered, progress against the course plan and any issues.",
+    "h1": "Instructor daily report template",
+    "intro": "Use this template in coaching institutes, training centres, schools and academies to collect each instructor's day in one place. It compares attendance with the expected number, asks for a catch-up plan only when a course is behind, and takes the attendance sheet as an upload."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your daily report",
+    "description": "Takes about 3 minutes. Send it before you leave for the day.",
+    "button": "Start report"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which course, batch or class?",
+      "required": true,
+      "placeholder": "For example, [Course] morning batch"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many sessions did you teach today?",
+      "required": true,
+      "min": 0,
+      "max": 12,
+      "unit": "sessions"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many learners were expected?",
+      "required": true,
+      "min": 0,
+      "max": 1000,
+      "unit": "learners"
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many attended?",
+      "required": true,
+      "min": 0,
+      "max": 1000,
+      "unit": "learners"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What did you cover?",
+      "required": true,
+      "placeholder": "Topics, chapters or skills"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Where are you against the course plan?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ahead"
+        },
+        {
+          "id": "b",
+          "label": "On track"
+        },
+        {
+          "id": "c",
+          "label": "A little behind"
+        },
+        {
+          "id": "d",
+          "label": "Well behind"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What's holding things up, and how will you catch up?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Any issues today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Projector, screen or computers"
+        },
+        {
+          "id": "b",
+          "label": "Room or lab not ready"
+        },
+        {
+          "id": "c",
+          "label": "Learner behaviour"
+        },
+        {
+          "id": "d",
+          "label": "Low attendance"
+        },
+        {
+          "id": "e",
+          "label": "Materials missing"
+        },
+        {
+          "id": "f",
+          "label": "No issues"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Learners who need follow-up",
+      "required": false,
+      "placeholder": "Roll numbers or initials, and why"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload the attendance sheet or class photos",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Report received, {{q12}}.",
+      "description": "{{q5}} of {{q4}} learners attended today. [Academic coordinator] will pick up anything you flagged.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

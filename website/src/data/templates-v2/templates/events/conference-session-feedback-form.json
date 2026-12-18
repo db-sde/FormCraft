@@ -1,0 +1,150 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "conference-session-feedback-form",
+  "title": "Conference session feedback form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "After the event",
+  "description": "Attendees rate one talk, workshop or paper presentation: content, relevance, level, the speaker's delivery and what they'd like next. Anonymous.",
+  "tags": [
+    "session feedback",
+    "conference feedback",
+    "speaker feedback",
+    "talk rating",
+    "workshop feedback",
+    "academic conference"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Conference session feedback form template | Haikuform",
+    "meta_description": "Collect anonymous feedback on a single conference talk or paper: overall rating, relevance, level, delivery, takeaways and topics for next time.",
+    "h1": "Conference session feedback form template",
+    "intro": "Put this form's QR code on the last slide of every session. Attendees rate the talk, its relevance and level, and the speaker's delivery in under two minutes, without giving their names. Speakers get honest notes, and the programme team learns which topics to bring back."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Rate this session",
+    "description": "Two minutes, no names. Your answers go to the speaker and the programme team.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which session did you attend?",
+      "required": true,
+      "placeholder": "Session title or room and time"
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "How would you rate the session overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How relevant was it to your work or research?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not relevant",
+        "max": "Very relevant"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "The level was...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too basic"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too advanced"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "The speaker's delivery and clarity",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Did the session match its description in the programme?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Mostly"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What was the most useful thing you heard?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would have made it better?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you go to another session by this speaker?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "A topic you'd like at the next [Conference name]",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the feedback.",
+      "description": "Feedback goes to speakers after the conference with no names attached.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

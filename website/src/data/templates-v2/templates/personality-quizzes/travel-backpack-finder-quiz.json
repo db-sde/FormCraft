@@ -1,0 +1,349 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "travel-backpack-finder-quiz",
+  "title": "Travel backpack finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Outdoors and sport",
+  "description": "Recommend a carry-on travel pack, packable daypack, large travel rucksack, wheeled backpack or city commuter pack from trip length and style.",
+  "tags": [
+    "travel backpack",
+    "luggage",
+    "carry-on",
+    "travel gear",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Travel backpack finder quiz template | Haikuform",
+    "meta_description": "Help travellers choose a carry-on pack, daypack, large rucksack, wheeled backpack or city pack from trip length and style. For luggage shops.",
+    "h1": "Travel backpack finder quiz template",
+    "intro": "This quiz helps luggage and travel shop customers pick a backpack for how they travel: weekends, long trips, cabin-bag-only flights or daily city use. It asks about trip length, carry-on limits, what they carry and the look they want, then suggests a backpack type."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "carryon",
+        "name": "Carry-on travel pack"
+      },
+      {
+        "id": "daypack",
+        "name": "Packable daypack"
+      },
+      {
+        "id": "large",
+        "name": "Large travel rucksack"
+      },
+      {
+        "id": "wheeled",
+        "name": "Wheeled backpack"
+      },
+      {
+        "id": "city",
+        "name": "City commuter pack"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find your travel backpack",
+    "description": "Seven quick questions about how you travel. About 2 minutes.",
+    "button": "Find my backpack"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How long are your usual trips?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A weekend or a few days",
+          "outcome": "carryon"
+        },
+        {
+          "id": "b",
+          "label": "Day trips from a base",
+          "outcome": "daypack"
+        },
+        {
+          "id": "c",
+          "label": "Several weeks or months",
+          "outcome": "large"
+        },
+        {
+          "id": "d",
+          "label": "A week or two with mixed transport",
+          "outcome": "wheeled"
+        },
+        {
+          "id": "e",
+          "label": "I mostly need a bag for daily use that also travels",
+          "outcome": "city"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you fly?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cabin bag only, every time",
+          "outcome": "carryon"
+        },
+        {
+          "id": "b",
+          "label": "I check a big bag",
+          "outcome": "large"
+        },
+        {
+          "id": "c",
+          "label": "I take a cabin bag plus a small extra",
+          "outcome": "daypack"
+        },
+        {
+          "id": "d",
+          "label": "I travel by train and road more than air",
+          "outcome": "wheeled"
+        },
+        {
+          "id": "e",
+          "label": "Mostly work trips with a laptop",
+          "outcome": "city"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How do you prefer to carry your things?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "On my back, hands free",
+          "outcome": "carryon"
+        },
+        {
+          "id": "b",
+          "label": "Wheels when the ground is smooth, straps when it isn't",
+          "outcome": "wheeled"
+        },
+        {
+          "id": "c",
+          "label": "A light bag that folds into a pocket",
+          "outcome": "daypack"
+        },
+        {
+          "id": "d",
+          "label": "A big pack with a hip belt",
+          "outcome": "large"
+        },
+        {
+          "id": "e",
+          "label": "A slim bag that fits under a seat",
+          "outcome": "city"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What do you need to carry?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clothes for a few days, packed tight",
+          "outcome": "carryon"
+        },
+        {
+          "id": "b",
+          "label": "Water, a jacket and snacks",
+          "outcome": "daypack"
+        },
+        {
+          "id": "c",
+          "label": "Everything for a long trip",
+          "outcome": "large"
+        },
+        {
+          "id": "d",
+          "label": "Bulky items I'd rather not lift much",
+          "outcome": "wheeled"
+        },
+        {
+          "id": "e",
+          "label": "Laptop, charger and essentials",
+          "outcome": "city"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which features matter most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Opens like a suitcase",
+          "outcome": "carryon"
+        },
+        {
+          "id": "b",
+          "label": "Packs down tiny",
+          "outcome": "daypack"
+        },
+        {
+          "id": "c",
+          "label": "Adjustable back length and hip belt",
+          "outcome": "large"
+        },
+        {
+          "id": "d",
+          "label": "Tuck-away straps and sturdy wheels",
+          "outcome": "wheeled"
+        },
+        {
+          "id": "e",
+          "label": "Hidden pockets and a padded laptop sleeve",
+          "outcome": "city"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which style do you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clean and minimal",
+          "outcome": "carryon"
+        },
+        {
+          "id": "b",
+          "label": "Light and sporty",
+          "outcome": "daypack"
+        },
+        {
+          "id": "c",
+          "label": "Outdoor and rugged",
+          "outcome": "large"
+        },
+        {
+          "id": "d",
+          "label": "Practical luggage look",
+          "outcome": "wheeled"
+        },
+        {
+          "id": "e",
+          "label": "Smart enough for the office",
+          "outcome": "city"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]",
+          "outcome": "daypack"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]",
+          "outcome": "city"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]",
+          "outcome": "carryon"
+        },
+        {
+          "id": "d",
+          "label": "[Band 3] to [Band 4]",
+          "outcome": "wheeled"
+        },
+        {
+          "id": "e",
+          "label": "Above [Band 4]",
+          "outcome": "large"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_carryon",
+      "title": "A carry-on travel pack suits you",
+      "description": "A clamshell-opening pack sized for the cabin keeps you hands-free and past the bag drop. Cabin limits vary, so check your airline's size and weight rules. See our [Carry-on pack range].",
+      "button": {
+        "label": "Shop carry-on packs",
+        "url": null
+      },
+      "outcome": "carryon"
+    },
+    {
+      "id": "end_daypack",
+      "title": "A packable daypack suits you",
+      "description": "A light daypack that folds into its own pocket is perfect for day trips from your base. Browse our [Packable daypack range].",
+      "button": {
+        "label": "Shop daypacks",
+        "url": null
+      },
+      "outcome": "daypack"
+    },
+    {
+      "id": "end_large",
+      "title": "A large travel rucksack suits you",
+      "description": "An adjustable back system and padded hip belt carry a long trip's worth of kit. Try it loaded in store. See our [Travel rucksack range].",
+      "button": {
+        "label": "Shop travel rucksacks",
+        "url": null
+      },
+      "outcome": "large"
+    },
+    {
+      "id": "end_wheeled",
+      "title": "A wheeled backpack suits you",
+      "description": "Roll it on smooth ground and carry it on stairs and rough paths, with straps that tuck away. Explore our [Wheeled backpack range].",
+      "button": {
+        "label": "Shop wheeled backpacks",
+        "url": null
+      },
+      "outcome": "wheeled"
+    },
+    {
+      "id": "end_city",
+      "title": "A city commuter pack suits you",
+      "description": "A slim pack with a padded laptop sleeve and hidden pockets goes from desk to weekend away. See our [Commuter pack range].",
+      "button": {
+        "label": "Shop commuter packs",
+        "url": null
+      },
+      "outcome": "city"
+    }
+  ]
+}

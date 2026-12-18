@@ -1,0 +1,251 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "climbing-gym-intake",
+  "title": "Climbing gym new member intake",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Fitness classes",
+  "description": "Get a new climber's experience, the climbing they want to do, belay skills and induction time before their first visit.",
+  "tags": [
+    "climbing gym",
+    "bouldering",
+    "belay check",
+    "induction",
+    "new member",
+    "indoor climbing"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Climbing gym new member intake template | Haikuform",
+    "meta_description": "Ask new climbers about experience, bouldering or ropes, belay skills, induction time and pass type before their first visit to your wall.",
+    "h1": "Climbing gym new member intake template",
+    "intro": "Use this template so new members arrive ready for the right induction. First-time climbers skip the belay questions; experienced climbers can ask for a belay check. It finishes with gym rules agreement and the person's details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Climb with us",
+    "description": "Tell us about your climbing so we can plan your induction. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How much climbing have you done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I've never climbed"
+        },
+        {
+          "id": "b",
+          "label": "A few times at a wall"
+        },
+        {
+          "id": "c",
+          "label": "I climb indoors regularly"
+        },
+        {
+          "id": "d",
+          "label": "I climb indoors and outdoors"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What would you like to climb here?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bouldering"
+        },
+        {
+          "id": "b",
+          "label": "Top rope"
+        },
+        {
+          "id": "c",
+          "label": "Lead climbing"
+        },
+        {
+          "id": "d",
+          "label": "Auto-belay routes"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which belay skills do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None"
+        },
+        {
+          "id": "b",
+          "label": "I can belay on top rope"
+        },
+        {
+          "id": "c",
+          "label": "I can lead belay"
+        },
+        {
+          "id": "d",
+          "label": "I'm still learning"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Would you like a belay check so you can climb on ropes without staff?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which induction would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bouldering induction"
+        },
+        {
+          "id": "b",
+          "label": "Beginner rope course"
+        },
+        {
+          "id": "c",
+          "label": "Belay check only"
+        },
+        {
+          "id": "d",
+          "label": "Not sure, staff can advise"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "When would you like to come in?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which pass are you thinking about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Day pass"
+        },
+        {
+          "id": "b",
+          "label": "[Number]-visit pass"
+        },
+        {
+          "id": "c",
+          "label": "Monthly membership"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe during climbing?",
+      "required": false,
+      "placeholder": "In your own words. Share only what you're comfortable with."
+    },
+    {
+      "id": "q9",
+      "type": "statement",
+      "title": "If you're unsure, check first",
+      "description": "If you're not sure whether climbing is right for you, please check with your doctor before your first session.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Gym rules",
+      "required": true,
+      "text": "I'll follow the [Gym rules] and complete an induction before climbing without staff."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. See you at the wall.",
+      "description": "We'll confirm your induction time by email. Wear clothes you can move in; climbing shoes can be hired at the desk.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

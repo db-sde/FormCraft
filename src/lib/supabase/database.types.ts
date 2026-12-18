@@ -8681,6 +8681,40 @@ export type Database = {
           },
         ];
       };
+      site_submissions: {
+        Row: {
+          created_at: string;
+          email: string | null;
+          emailed_at: string | null;
+          fields: Json;
+          handled_at: string | null;
+          handled_by: string | null;
+          id: string;
+          kind: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email?: string | null;
+          emailed_at?: string | null;
+          fields?: Json;
+          handled_at?: string | null;
+          handled_by?: string | null;
+          id?: string;
+          kind: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string | null;
+          emailed_at?: string | null;
+          fields?: Json;
+          handled_at?: string | null;
+          handled_by?: string | null;
+          id?: string;
+          kind?: string;
+        };
+        Relationships: [];
+      };
       smtp_events: {
         Row: {
           at: string;
@@ -10460,6 +10494,10 @@ export type Database = {
         Returns: Json;
       };
       admin_form_preview: { Args: { p_form_id: string }; Returns: Json };
+      admin_handle_site_submission: {
+        Args: { p_handled: boolean; p_id: string };
+        Returns: Json;
+      };
       admin_home: { Args: { p_tz?: string }; Returns: Json };
       admin_integration_requests: { Args: { p_days?: number }; Returns: Json };
       admin_list_agencies: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -10601,6 +10639,10 @@ export type Database = {
       };
       admin_set_form_custom_code: {
         Args: { p_form_id: string; p_off: boolean; p_reason: string };
+        Returns: Json;
+      };
+      admin_site_submissions: {
+        Args: { p_kind?: string; p_open_only?: boolean };
         Returns: Json;
       };
       admin_usage_overview: { Args: Record<PropertyKey, never>; Returns: Json };

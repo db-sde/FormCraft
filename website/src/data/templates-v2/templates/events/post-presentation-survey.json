@@ -1,0 +1,182 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "post-presentation-survey",
+  "title": "Post-presentation survey",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Talk feedback",
+  "description": "Let your audience rate a talk, pitch or briefing on clarity, pace and usefulness, ask the speaker a follow-up question and request the slides.",
+  "tags": [
+    "presentation feedback",
+    "talk feedback",
+    "speaker feedback",
+    "audience survey",
+    "follow-up questions",
+    "slides"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Post-presentation survey template | Haikuform",
+    "meta_description": "Collect audience ratings after a talk or pitch, capture follow-up questions for the speaker and let people request the slides or recording.",
+    "h1": "Post-presentation survey template",
+    "intro": "Put this survey's QR code on your last slide. The audience rates the talk on clarity, pace and usefulness, shares their main takeaway and can ask the question they didn't get to ask in the room. Anyone who wants the slides leaves an email; everyone else can finish without giving details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was the talk?",
+    "description": "Two minutes of feedback for [Speaker name] on [Presentation title].",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How did you watch?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In the room"
+        },
+        {
+          "id": "b",
+          "label": "Online, live"
+        },
+        {
+          "id": "c",
+          "label": "As a recording"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "How would you rate the presentation overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How clear was the main message?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unclear",
+        "max": "Crystal clear"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How was the pace?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too slow"
+        },
+        {
+          "id": "b",
+          "label": "Just right"
+        },
+        {
+          "id": "c",
+          "label": "Too fast"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How useful will this be for you?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not useful",
+        "max": "Very useful"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "In one sentence, what's your main takeaway?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you have a follow-up question for [Speaker name]?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What's your question?",
+      "required": true,
+      "description": "[Speaker name] will answer the most asked questions in [Follow-up channel], so you don't need to leave your details for this."
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you like the slides and recording sent to you?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "Where should we send them?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the feedback.",
+      "description": "It goes straight to [Speaker name]. If you asked for the slides, look out for them within [Number] days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

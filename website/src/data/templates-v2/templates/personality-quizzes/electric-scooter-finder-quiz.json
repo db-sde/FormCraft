@@ -1,0 +1,280 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "electric-scooter-finder-quiz",
+  "title": "Electric scooter finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Getting around",
+  "description": "Recommend a lightweight folding, long-range, all-terrain or heavy-duty electric scooter from commute length, terrain and carrying needs.",
+  "tags": [
+    "electric scooter",
+    "e-scooter",
+    "commuting",
+    "micromobility",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Electric scooter finder quiz template | Haikuform",
+    "meta_description": "Match riders to a folding, long-range, all-terrain or heavy-duty e-scooter from commute length, terrain and carrying needs. For scooter shops.",
+    "h1": "Electric scooter finder quiz template",
+    "intro": "This quiz helps riders choose an electric scooter that fits their trip. It asks about distance, roads, hills, whether they'll carry it and the load rating they need, then suggests a scooter type. A short note reminds them to check local rules on where e-scooters can be ridden."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "light",
+        "name": "Lightweight folding"
+      },
+      {
+        "id": "range",
+        "name": "Long-range commuter"
+      },
+      {
+        "id": "terrain",
+        "name": "All-terrain"
+      },
+      {
+        "id": "heavy",
+        "name": "Heavy-duty"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find your electric scooter",
+    "description": "Seven questions about your rides. About 2 minutes.",
+    "button": "Find my scooter"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Before you start",
+      "description": "Rules on where e-scooters can be ridden differ from place to place. Check what applies where you live, and wear a helmet.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How far is your usual one-way trip?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [Distance 1], to the station or shops",
+          "outcome": "light"
+        },
+        {
+          "id": "b",
+          "label": "[Distance 1] to [Distance 2], a real commute",
+          "outcome": "range"
+        },
+        {
+          "id": "c",
+          "label": "Longer, or several trips a day",
+          "outcome": "range"
+        },
+        {
+          "id": "d",
+          "label": "Varies, often off the main roads",
+          "outcome": "terrain"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What surfaces will you ride on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Smooth city roads and cycle lanes",
+          "outcome": "light"
+        },
+        {
+          "id": "b",
+          "label": "Mixed roads with potholes",
+          "outcome": "range"
+        },
+        {
+          "id": "c",
+          "label": "Gravel paths, park tracks and broken roads",
+          "outcome": "terrain"
+        },
+        {
+          "id": "d",
+          "label": "Steep hills",
+          "outcome": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Will you carry it on stairs, a bus or a train?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, often, so weight matters",
+          "outcome": "light"
+        },
+        {
+          "id": "b",
+          "label": "Sometimes, a short lift is fine",
+          "outcome": "range"
+        },
+        {
+          "id": "c",
+          "label": "Rarely, it stays in a garage or hall",
+          "outcome": "terrain"
+        },
+        {
+          "id": "d",
+          "label": "Never",
+          "outcome": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which load rating do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Load band 1]",
+          "outcome": "light"
+        },
+        {
+          "id": "b",
+          "label": "[Load band 1] to [Load band 2]",
+          "outcome": "range"
+        },
+        {
+          "id": "c",
+          "label": "Above [Load band 2], rider plus a heavy bag",
+          "outcome": "heavy"
+        },
+        {
+          "id": "d",
+          "label": "Not sure, I'd like advice",
+          "outcome": "terrain"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What matters most on the ride?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Easy to fold and store",
+          "outcome": "light"
+        },
+        {
+          "id": "b",
+          "label": "Getting there and back on one charge",
+          "outcome": "range"
+        },
+        {
+          "id": "c",
+          "label": "Suspension and grippy tyres",
+          "outcome": "terrain"
+        },
+        {
+          "id": "d",
+          "label": "Strong motor and brakes",
+          "outcome": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Where will you charge it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At my desk or in a flat",
+          "outcome": "light"
+        },
+        {
+          "id": "b",
+          "label": "At home overnight",
+          "outcome": "range"
+        },
+        {
+          "id": "c",
+          "label": "In a garage or shed",
+          "outcome": "terrain"
+        },
+        {
+          "id": "d",
+          "label": "Anywhere with a socket, I'm not fussy",
+          "outcome": "heavy"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_light",
+      "title": "A lightweight folding scooter suits you",
+      "description": "A light frame and quick fold make it easy to carry on stairs and public transport for short city trips. See our [Folding scooter range].",
+      "button": {
+        "label": "Shop folding scooters",
+        "url": null
+      },
+      "outcome": "light"
+    },
+    {
+      "id": "end_range",
+      "title": "A long-range commuter suits you",
+      "description": "A larger battery, bright lights and puncture-resistant tyres keep a daily commute stress-free. Check the stated range against your round trip. Browse our [Commuter range].",
+      "button": {
+        "label": "Shop commuter scooters",
+        "url": null
+      },
+      "outcome": "range"
+    },
+    {
+      "id": "end_terrain",
+      "title": "An all-terrain scooter suits you",
+      "description": "Suspension, wide tyres and a sturdy deck handle rough paths and broken roads. It's heavier, so plan to store it on the ground floor. See our [All-terrain range].",
+      "button": {
+        "label": "Shop all-terrain scooters",
+        "url": null
+      },
+      "outcome": "terrain"
+    },
+    {
+      "id": "end_heavy",
+      "title": "A heavy-duty scooter suits you",
+      "description": "A stronger motor, higher load rating and powerful brakes cope with hills and heavier loads. Ask us for a test ride. Explore our [Heavy-duty range].",
+      "button": {
+        "label": "Book a test ride",
+        "url": null
+      },
+      "outcome": "heavy"
+    }
+  ]
+}

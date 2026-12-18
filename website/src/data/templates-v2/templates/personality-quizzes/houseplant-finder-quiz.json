@@ -1,0 +1,300 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "houseplant-finder-quiz",
+  "title": "Indoor houseplant finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Home and garden",
+  "description": "Recommend indoor plants for each room by light, care time and whether pets share the home, with pet-safe picks flagged for curious cats and dogs.",
+  "tags": [
+    "houseplants",
+    "indoor plants",
+    "pet safe",
+    "plant shop",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Indoor houseplant finder quiz template | Haikuform",
+    "meta_description": "Recommend indoor plants by room, light, care time and pets at home, with pet-safe picks flagged. A product-finder quiz for plant shops.",
+    "h1": "Indoor houseplant finder quiz template",
+    "intro": "Unlike a general plant quiz, this one is only about indoor plants and puts pets first. It asks about the room, light, care time and whether cats or dogs might nibble, then suggests a group of houseplants and points people to the pet-safe picks in your range."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "petsafe",
+        "name": "Pet-safe leafy plants"
+      },
+      {
+        "id": "lowlight",
+        "name": "Low-light survivors"
+      },
+      {
+        "id": "trailing",
+        "name": "Trailing and hanging"
+      },
+      {
+        "id": "statement",
+        "name": "Statement floor plants"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find houseplants for your home",
+    "description": "Seven quick questions about your rooms, routine and pets. About 2 minutes.",
+    "button": "Find my plants"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Do pets share your home?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, and they like to nibble leaves",
+          "outcome": "petsafe"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but plants can go out of reach",
+          "outcome": "trailing"
+        },
+        {
+          "id": "c",
+          "label": "No pets",
+          "outcome": "statement"
+        },
+        {
+          "id": "d",
+          "label": "Not yet, but maybe soon",
+          "outcome": "petsafe"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which room needs a plant?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bedroom or hallway with little light",
+          "outcome": "lowlight"
+        },
+        {
+          "id": "b",
+          "label": "Bright living room",
+          "outcome": "statement"
+        },
+        {
+          "id": "c",
+          "label": "Bathroom or kitchen with some humidity",
+          "outcome": "trailing"
+        },
+        {
+          "id": "d",
+          "label": "A desk or shelf",
+          "outcome": "petsafe"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much light does the spot get?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Very little, far from a window",
+          "outcome": "lowlight"
+        },
+        {
+          "id": "b",
+          "label": "Bright, but out of direct sun",
+          "outcome": "statement"
+        },
+        {
+          "id": "c",
+          "label": "Bright light near a window",
+          "outcome": "petsafe"
+        },
+        {
+          "id": "d",
+          "label": "Light from above, like a high shelf",
+          "outcome": "trailing"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much time will you spend on plant care?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Almost none, I forget",
+          "outcome": "lowlight"
+        },
+        {
+          "id": "b",
+          "label": "A few minutes a week",
+          "outcome": "petsafe"
+        },
+        {
+          "id": "c",
+          "label": "I enjoy misting, turning and trimming",
+          "outcome": "statement"
+        },
+        {
+          "id": "d",
+          "label": "Happy to water when the soil feels dry",
+          "outcome": "trailing"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How should it be displayed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hanging or trailing from a shelf",
+          "outcome": "trailing"
+        },
+        {
+          "id": "b",
+          "label": "A big plant in a floor pot",
+          "outcome": "statement"
+        },
+        {
+          "id": "c",
+          "label": "A small pot on a table",
+          "outcome": "petsafe"
+        },
+        {
+          "id": "d",
+          "label": "Tucked into a dim corner",
+          "outcome": "lowlight"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What look do you love?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Big, bold leaves",
+          "outcome": "statement"
+        },
+        {
+          "id": "b",
+          "label": "Cascading vines",
+          "outcome": "trailing"
+        },
+        {
+          "id": "c",
+          "label": "Soft, fresh greenery",
+          "outcome": "petsafe"
+        },
+        {
+          "id": "d",
+          "label": "Tough and sculptural",
+          "outcome": "lowlight"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How big should it be when you buy it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small, I'll watch it grow",
+          "outcome": "petsafe"
+        },
+        {
+          "id": "b",
+          "label": "Medium",
+          "outcome": "trailing"
+        },
+        {
+          "id": "c",
+          "label": "Large and ready to make an impact",
+          "outcome": "statement"
+        },
+        {
+          "id": "d",
+          "label": "Whatever survives",
+          "outcome": "lowlight"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_petsafe",
+      "title": "Pet-safe leafy plants suit you",
+      "description": "Look for leafy plants labelled pet-safe in our [Pet-safe range]. Some common houseplants can upset cats and dogs if chewed, so check each label and keep anything unsure out of reach.",
+      "button": {
+        "label": "Shop pet-safe plants",
+        "url": null
+      },
+      "outcome": "petsafe"
+    },
+    {
+      "id": "end_lowlight",
+      "title": "Low-light survivors suit you",
+      "description": "Tough plants that cope with dim rooms and forgetful watering are your best bet. See our [Low-light range]. If pets visit the room, choose from the ones marked [Pet-safe label].",
+      "button": {
+        "label": "Shop low-light plants",
+        "url": null
+      },
+      "outcome": "lowlight"
+    },
+    {
+      "id": "end_trailing",
+      "title": "Trailing and hanging plants suit you",
+      "description": "Vines on a high shelf or in a hanging pot add softness and stay out of paws' way. Browse our [Trailing range], and check the [Pet-safe label] if leaves could reach the floor.",
+      "button": {
+        "label": "Shop trailing plants",
+        "url": null
+      },
+      "outcome": "trailing"
+    },
+    {
+      "id": "end_statement",
+      "title": "A statement floor plant suits you",
+      "description": "A large plant with bold leaves can anchor a bright room. Ask us about pot size and placement. See our [Statement plant range], and check each plant's pet label if animals share your home.",
+      "button": {
+        "label": "Shop statement plants",
+        "url": null
+      },
+      "outcome": "statement"
+    }
+  ]
+}

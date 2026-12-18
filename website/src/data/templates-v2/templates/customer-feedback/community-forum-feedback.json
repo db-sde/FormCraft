@@ -1,0 +1,253 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-forum-feedback",
+  "title": "Community forum feedback",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Community feedback",
+  "description": "Ask members how your online forum is working: finding answers, how welcome they feel, reply speed, what frustrates them and one change to make.",
+  "tags": [
+    "forum feedback",
+    "community feedback",
+    "online community",
+    "member survey",
+    "moderation",
+    "nps"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Community forum feedback template | Haikuform",
+    "meta_description": "Find out how members feel about your online forum: search, reply speed, welcome, frustrations and the one change they'd make first.",
+    "h1": "Community forum feedback template",
+    "intro": "Use this template to check the health of a customer, product or hobby forum. Members rate how easy it is to find answers, how welcome they feel and how fast they get help, then name what frustrates them. A username and email are only asked for if they're happy to be contacted."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How's the [Forum name] forum working for you?",
+    "description": "Your answers help us shape the forum. Takes about 3 minutes.",
+    "button": "Share feedback"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How often do you visit the forum?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "A few times a week"
+        },
+        {
+          "id": "c",
+          "label": "Weekly"
+        },
+        {
+          "id": "d",
+          "label": "A few times a month"
+        },
+        {
+          "id": "e",
+          "label": "Rarely"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "How would you rate the forum overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How easy is it to find an answer that's already been posted?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How welcome do you feel when you post?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very welcome"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How quickly do your posts usually get a helpful reply?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a few hours"
+        },
+        {
+          "id": "b",
+          "label": "Within a day"
+        },
+        {
+          "id": "c",
+          "label": "Within a few days"
+        },
+        {
+          "id": "d",
+          "label": "I rarely get one"
+        },
+        {
+          "id": "e",
+          "label": "I don't usually post"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which parts do you use most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Search"
+        },
+        {
+          "id": "b",
+          "label": "Questions and answers"
+        },
+        {
+          "id": "c",
+          "label": "Announcements"
+        },
+        {
+          "id": "d",
+          "label": "Show and tell"
+        },
+        {
+          "id": "e",
+          "label": "Events"
+        },
+        {
+          "id": "f",
+          "label": "Direct messages"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What frustrates you, if anything?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hard to find older threads"
+        },
+        {
+          "id": "b",
+          "label": "The same questions asked again"
+        },
+        {
+          "id": "c",
+          "label": "Off-topic posts or spam"
+        },
+        {
+          "id": "d",
+          "label": "Too many or too few notifications"
+        },
+        {
+          "id": "e",
+          "label": "Moderation feels unclear"
+        },
+        {
+          "id": "f",
+          "label": "Slow or awkward on my phone"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What's one change that would make the forum better for you?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend the forum to someone with the same interests?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Can we follow up with you about your answers?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your forum username?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for helping us improve the forum.",
+      "description": "We share what we learn and what we're changing in [Announcements area] every [How often].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

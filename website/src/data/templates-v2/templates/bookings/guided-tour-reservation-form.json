@@ -1,0 +1,229 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "guided-tour-reservation-form",
+  "title": "Guided tour reservation",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Tours and activities",
+  "description": "Take reservations for walking, city or nature tours with tour, date, start time, language, group size and an optional hotel pickup.",
+  "tags": [
+    "guided tour",
+    "tour booking",
+    "walking tour",
+    "city tour",
+    "tour reservation",
+    "tour guide"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Guided tour reservation form template | Haikuform",
+    "meta_description": "Take guided tour reservations with tour, date, start time, language, group size, walking level and hotel pickup. Free tour reservation form.",
+    "h1": "Guided tour reservation form template",
+    "intro": "Use this template for city walks, heritage trails, food tours and nature walks. Guests pick the tour, date, time and language and tell you how much walking suits them, so you can match the right guide. Guests who want a hotel pickup tell you where to collect them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Reserve your tour",
+    "description": "Pick a tour and date and we'll confirm your guide. Takes about 3 minutes.",
+    "button": "Reserve"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which tour would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Tour 1], [Number] hours"
+        },
+        {
+          "id": "b",
+          "label": "[Tour 2], [Number] hours"
+        },
+        {
+          "id": "c",
+          "label": "[Tour 3], [Number] hours"
+        },
+        {
+          "id": "d",
+          "label": "A private tour planned for us"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Which date?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which start time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early morning"
+        },
+        {
+          "id": "b",
+          "label": "Late morning"
+        },
+        {
+          "id": "c",
+          "label": "Afternoon"
+        },
+        {
+          "id": "d",
+          "label": "Evening"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which language should the guide speak?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "English"
+        },
+        {
+          "id": "b",
+          "label": "Hindi"
+        },
+        {
+          "id": "c",
+          "label": "[Local language]"
+        },
+        {
+          "id": "d",
+          "label": "French"
+        },
+        {
+          "id": "e",
+          "label": "German"
+        },
+        {
+          "id": "f",
+          "label": "Spanish"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many adults?",
+      "required": true,
+      "min": 1,
+      "max": 30,
+      "unit": "adults"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many children?",
+      "required": false,
+      "min": 0,
+      "max": 20,
+      "unit": "children"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How much walking suits your group?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short walks with regular breaks"
+        },
+        {
+          "id": "b",
+          "label": "Up to [Number] km"
+        },
+        {
+          "id": "c",
+          "label": "Long walks are fine"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything we should know to keep everyone safe and comfortable?",
+      "required": false,
+      "placeholder": "Pushchairs, a slower pace, food you can't eat on a food tour"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Where should we meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At [Meeting point]"
+        },
+        {
+          "id": "b",
+          "label": "Pick us up from our hotel (adds [Price])"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "If you'd like a pickup, which hotel and area?",
+      "required": false,
+      "placeholder": "Hotel and area"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Lead guest's name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "Phone number for your guide (WhatsApp is fine)",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your tour is reserved.",
+      "description": "We'll email your guide's name and the meeting details a day before. Payment of [Price] is taken [At the start of the tour or online].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

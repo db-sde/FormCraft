@@ -20,6 +20,7 @@ import {
   createFormFromTemplateAction,
 } from "../actions";
 import { SubmitButton } from "@/components/submit-button";
+import { templatePagePath } from "@/lib/site/pages";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FormPreviewArt } from "@/components/forms/form-preview-art";
 import { GenerateFormCard } from "@/components/dashboard/generate-form-card";
@@ -217,9 +218,9 @@ export default async function TemplatesPage({
                       Use this template
                     </SubmitButton>
                   </form>
-                  {template.slug && (
+                  {template.slug && templatePagePath(template.slug) && (
                     <Link
-                      href={`/templates/${template.slug}`}
+                      href={templatePagePath(template.slug)!}
                       className="fc-focus text-muted-foreground hover:text-foreground flex min-h-11 items-center justify-center rounded-xs text-[13.5px] font-semibold max-md:min-h-10"
                     >
                       Preview<span className="sr-only"> {template.title}</span>

@@ -1,0 +1,220 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "car-show-registration-form",
+  "title": "Car show entry form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Exhibitor entries",
+  "description": "Let owners enter a car or bike in your show: class, make and model, year, judged or display only, the story behind it, photos and how it'll arrive.",
+  "tags": [
+    "car show",
+    "car show entry",
+    "classic cars",
+    "auto show",
+    "motor show",
+    "vehicle registration",
+    "car club"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Car show entry form template | Haikuform",
+    "meta_description": "Take entries for a car or bike show: class, make, model, year, judged or display, the car's story, photos, arrival and parking next to friends.",
+    "h1": "Car show entry form template",
+    "intro": "Car clubs and show organisers can take every entry in one place. Owners pick a class, give the make, model and year, choose judged entry or display only and tell the story behind the car. Photos help you place classes, and the arrival question shows which cars come on trailers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Enter your vehicle in [Show name]",
+    "description": "The show runs on [Date] at [Venue]. Entries close on [Closing date]. Takes about 4 minutes.",
+    "button": "Enter now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which class are you entering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Classic (over [Number] years old)"
+        },
+        {
+          "id": "b",
+          "label": "Modern classic"
+        },
+        {
+          "id": "c",
+          "label": "Muscle and performance"
+        },
+        {
+          "id": "d",
+          "label": "Modified and custom"
+        },
+        {
+          "id": "e",
+          "label": "Supercar and exotic"
+        },
+        {
+          "id": "f",
+          "label": "Off-road and 4x4"
+        },
+        {
+          "id": "g",
+          "label": "Motorcycle"
+        },
+        {
+          "id": "h",
+          "label": "Electric"
+        },
+        {
+          "id": "i",
+          "label": "Club display"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Make and model",
+      "required": true,
+      "placeholder": "For example: [Make] [Model]"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "Year it was built",
+      "required": true,
+      "min": 1900,
+      "max": 2027
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How would you like to show it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Judged entry"
+        },
+        {
+          "id": "b",
+          "label": "Display only"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Tell us about the car",
+      "required": true,
+      "placeholder": "History, restoration, modifications, anything the judges should know"
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Add photos of the vehicle",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 15,
+      "description": "Front, side, interior and engine bay if you can."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How will it arrive?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Driven in"
+        },
+        {
+          "id": "b",
+          "label": "On a trailer"
+        },
+        {
+          "id": "c",
+          "label": "It needs pushing into place"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you like to park next to a friend or your club?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Who should your car be parked beside?",
+      "required": true,
+      "placeholder": "Club or owner"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'll follow the show's safety rules: no revving or burnouts, a fire extinguisher in the car, and the vehicle insured for the day."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your entry is in.",
+      "description": "We'll confirm your class and send your windscreen pass and arrival time by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

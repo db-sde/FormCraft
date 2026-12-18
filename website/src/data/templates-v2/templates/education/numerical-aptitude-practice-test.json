@@ -1,0 +1,347 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "numerical-aptitude-practice-test",
+  "title": "Numerical aptitude practice test",
+  "kind": "quiz",
+  "category": "education",
+  "subcategory": "Practice tests",
+  "description": "Ten timed-style aptitude questions on percentages, ratios, speed and interest, with the working shown after each answer.",
+  "tags": [
+    "practice test",
+    "aptitude test",
+    "maths quiz",
+    "exam practice",
+    "placement test",
+    "numerical reasoning"
+  ],
+  "estimated_minutes": 8,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Numerical aptitude practice test template | Haikuform",
+    "meta_description": "A ready practice test with 10 numerical aptitude questions, instant scores and worked answers. Use it for exam prep, coaching classes or hiring.",
+    "h1": "Numerical aptitude practice test template",
+    "intro": "Use this practice test to help students or job candidates warm up for an aptitude exam. Each question shows the working after it is answered, and the score at the end points to what to practise next. Swap in your own questions to make a practice test for any course or certification."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "welcome": {
+    "title": "Numerical aptitude practice test",
+    "description": "10 questions, about 8 minutes. Keep a pen and paper handy.",
+    "button": "Start test"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is 15% of 240?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "32"
+        },
+        {
+          "id": "b",
+          "label": "36",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "38"
+        },
+        {
+          "id": "d",
+          "label": "40"
+        }
+      ],
+      "explanation": "10% of 240 is 24 and 5% is 12, so 15% is 36."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "A train covers 180 km in 2.5 hours. What is its average speed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "70 km/h"
+        },
+        {
+          "id": "b",
+          "label": "72 km/h",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "75 km/h"
+        },
+        {
+          "id": "d",
+          "label": "80 km/h"
+        }
+      ],
+      "explanation": "180 divided by 2.5 is 72."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What comes next: 3, 6, 12, 24, ...?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "36"
+        },
+        {
+          "id": "b",
+          "label": "42"
+        },
+        {
+          "id": "c",
+          "label": "48",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "52"
+        }
+      ],
+      "explanation": "Each number doubles, so 24 becomes 48."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "An item priced at 800 is sold at 25% off. What is the sale price?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "550"
+        },
+        {
+          "id": "b",
+          "label": "600",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "625"
+        },
+        {
+          "id": "d",
+          "label": "650"
+        }
+      ],
+      "explanation": "25% of 800 is 200, and 800 minus 200 is 600."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "64 is shared in the ratio 3:5. What is the larger share?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "24"
+        },
+        {
+          "id": "b",
+          "label": "36"
+        },
+        {
+          "id": "c",
+          "label": "40",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "48"
+        }
+      ],
+      "explanation": "There are 8 parts of 8 each, so 5 parts make 40."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What is the simple interest on 10,000 at 8% a year for 3 years?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2,000"
+        },
+        {
+          "id": "b",
+          "label": "2,400",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "2,600"
+        },
+        {
+          "id": "d",
+          "label": "3,000"
+        }
+      ],
+      "explanation": "8% of 10,000 is 800 a year, and 3 years make 2,400."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is the average of 12, 18, 25 and 33?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "20"
+        },
+        {
+          "id": "b",
+          "label": "22",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "24"
+        },
+        {
+          "id": "d",
+          "label": "25"
+        }
+      ],
+      "explanation": "They add up to 88, and 88 divided by 4 is 22."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "4 workers finish a job in 6 days. How long do 8 workers take at the same pace?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2 days"
+        },
+        {
+          "id": "b",
+          "label": "3 days",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "4 days"
+        },
+        {
+          "id": "d",
+          "label": "12 days"
+        }
+      ],
+      "explanation": "Twice the workers take half the time."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which fraction equals 0.75?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2/3"
+        },
+        {
+          "id": "b",
+          "label": "3/4",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "4/5"
+        },
+        {
+          "id": "d",
+          "label": "7/8"
+        }
+      ],
+      "explanation": "0.75 is 75 hundredths, which is 3/4."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "A shirt bought for 400 is sold for 500. What is the profit percentage?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "20%"
+        },
+        {
+          "id": "b",
+          "label": "25%",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "30%"
+        },
+        {
+          "id": "d",
+          "label": "100%"
+        }
+      ],
+      "explanation": "The profit of 100 on a cost of 400 is 25%."
+    }
+  ],
+  "endings": [
+    {
+      "id": "low",
+      "title": "{{score}} out of 10. Keep practising.",
+      "description": "Go back over percentages and ratios first. They come up most often. Try the test again in a few days.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "mid",
+      "title": "{{score}} out of 10. You're getting there.",
+      "description": "You know the basics. Check the explanations for the ones you missed and time yourself on the next attempt.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "high",
+      "title": "{{score}} out of 10. Great work.",
+      "description": "You're ready for most aptitude rounds. Try a timed run to build speed.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

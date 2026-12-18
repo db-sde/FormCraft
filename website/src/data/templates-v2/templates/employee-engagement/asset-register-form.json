@@ -1,0 +1,222 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "asset-register-form",
+  "title": "Asset register form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace",
+  "description": "Add company assets to your register: type, model, asset tag, serial, value band, location, owner, condition, warranty and a photo of the receipt.",
+  "tags": [
+    "asset register",
+    "asset tracking",
+    "inventory",
+    "it assets",
+    "equipment",
+    "office admin"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Asset register form template | Haikuform",
+    "meta_description": "Record company assets with type, asset tag, serial, location, assigned owner, condition and warranty date. A simple asset register form for teams.",
+    "h1": "Asset register form template",
+    "intro": "Use this template to build an asset register one item at a time. Each entry records what the asset is, its tag and serial number, where it is, who it's assigned to, its condition and warranty date, with a photo or receipt. Responses become a sortable list you can check at audit time."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Add an asset",
+    "description": "One entry per item. About 3 minutes.",
+    "button": "Add asset"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Asset type",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Laptop"
+        },
+        {
+          "id": "b",
+          "label": "Desktop computer"
+        },
+        {
+          "id": "c",
+          "label": "Monitor"
+        },
+        {
+          "id": "d",
+          "label": "Phone"
+        },
+        {
+          "id": "e",
+          "label": "Tablet"
+        },
+        {
+          "id": "f",
+          "label": "Printer or scanner"
+        },
+        {
+          "id": "g",
+          "label": "Furniture"
+        },
+        {
+          "id": "h",
+          "label": "Vehicle"
+        },
+        {
+          "id": "i",
+          "label": "Tool or machinery"
+        },
+        {
+          "id": "j",
+          "label": "Software licence"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Make and model",
+      "required": true,
+      "placeholder": "For example: [Brand] [Model]"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Asset tag",
+      "required": true,
+      "placeholder": "[Asset tag]"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Serial number",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "Purchase date",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Purchase value",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Where is it kept?",
+      "required": true,
+      "placeholder": "Site, floor or room"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Who is it assigned to?",
+      "required": true,
+      "placeholder": "Person or team"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Condition",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New"
+        },
+        {
+          "id": "b",
+          "label": "Good"
+        },
+        {
+          "id": "c",
+          "label": "Fair"
+        },
+        {
+          "id": "d",
+          "label": "Needs repair"
+        },
+        {
+          "id": "e",
+          "label": "Retired"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "Warranty ends on",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Photo of the asset or its receipt",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Recorded by",
+      "required": true,
+      "placeholder": "Your name"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Asset added.",
+      "description": "Tag {{q3}} is now on the register. Add another, or close this page.",
+      "button": {
+        "label": "Add another",
+        "url": null
+      }
+    }
+  ]
+}

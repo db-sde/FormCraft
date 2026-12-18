@@ -1,0 +1,347 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "logic-and-sets-practice-quiz",
+  "title": "Logic and sets practice quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Practice quizzes",
+  "description": "Ten graded discrete maths questions on set operations, subsets, counting, negation, implication and De Morgan's laws, with explanations.",
+  "tags": [
+    "logic quiz",
+    "set theory",
+    "discrete maths",
+    "practice quiz",
+    "maths revision",
+    "propositional logic"
+  ],
+  "estimated_minutes": 8,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Logic and sets practice quiz template | Haikuform",
+    "meta_description": "Practise discrete maths basics: union, intersection, subsets, counting, negation, implication, contrapositive and De Morgan's laws.",
+    "h1": "Logic and sets practice quiz template",
+    "intro": "This quiz covers the first weeks of a discrete maths course: set operations, counting subsets and elements, and the basics of propositional logic. Each question explains the rule behind the answer, so students learn from mistakes as they go. Keep a pen handy for the set questions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "welcome": {
+    "title": "Logic and sets practice quiz",
+    "description": "10 questions, about 8 minutes. For questions 1 to 3, A = {1, 2, 3} and B = {2, 3, 4}.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "If A = {1, 2, 3} and B = {2, 3, 4}, what is A ∩ B?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "{1, 4}"
+        },
+        {
+          "id": "b",
+          "label": "{2, 3}",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "{1, 2, 3, 4}"
+        },
+        {
+          "id": "d",
+          "label": "{ }"
+        }
+      ],
+      "explanation": "The intersection holds only the elements in both sets: 2 and 3."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "With the same sets, what is A ∪ B?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "{2, 3}"
+        },
+        {
+          "id": "b",
+          "label": "{1, 2, 3, 4}",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "{1, 2, 2, 3, 3, 4}"
+        },
+        {
+          "id": "d",
+          "label": "{1, 4}"
+        }
+      ],
+      "explanation": "The union holds every element in either set, each listed once: 1, 2, 3 and 4."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "With the same sets, what is A \\ B (the elements of A that are not in B)?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "{1}",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "{4}"
+        },
+        {
+          "id": "c",
+          "label": "{2, 3}"
+        },
+        {
+          "id": "d",
+          "label": "{1, 4}"
+        }
+      ],
+      "explanation": "Removing 2 and 3, which are also in B, leaves just 1."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many subsets does a set with 3 elements have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "3"
+        },
+        {
+          "id": "b",
+          "label": "6"
+        },
+        {
+          "id": "c",
+          "label": "8",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "9"
+        }
+      ],
+      "explanation": "Each element is either in or out of a subset, so there are 2 × 2 × 2 = 8 subsets, including the empty set and the set itself."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which set is a subset of every set?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The universal set"
+        },
+        {
+          "id": "b",
+          "label": "The empty set",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "The set {0}"
+        },
+        {
+          "id": "d",
+          "label": "No such set exists"
+        }
+      ],
+      "explanation": "The empty set has no elements, so none of them can fall outside another set. That makes it a subset of every set."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "A has 10 elements, B has 7, and 3 elements are in both. How many elements are in A ∪ B?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "14",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "17"
+        },
+        {
+          "id": "c",
+          "label": "13"
+        },
+        {
+          "id": "d",
+          "label": "20"
+        }
+      ],
+      "explanation": "Add the sizes and subtract the overlap so it isn't counted twice: 10 + 7 - 3 = 14."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is the negation of 'All students passed the test'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No student passed the test"
+        },
+        {
+          "id": "b",
+          "label": "All students failed the test"
+        },
+        {
+          "id": "c",
+          "label": "At least one student did not pass the test",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Some students passed the test"
+        }
+      ],
+      "explanation": "To make 'all passed' false, you only need one student who didn't pass."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "When is the statement 'if p, then q' false?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "When p is false and q is true"
+        },
+        {
+          "id": "b",
+          "label": "When p is true and q is false",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "When both are false"
+        },
+        {
+          "id": "d",
+          "label": "When both are true"
+        }
+      ],
+      "explanation": "An implication only fails when the condition holds but the result doesn't. In every other case it counts as true."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What is the contrapositive of 'If it rains, the ground is wet'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "If the ground is wet, it rained"
+        },
+        {
+          "id": "b",
+          "label": "If it doesn't rain, the ground isn't wet"
+        },
+        {
+          "id": "c",
+          "label": "If the ground isn't wet, it didn't rain",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "It rains and the ground is wet"
+        }
+      ],
+      "explanation": "The contrapositive of 'if p, then q' is 'if not q, then not p', and it always has the same truth value as the original."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "By De Morgan's law, 'not (p or q)' is the same as which statement?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "not p or not q"
+        },
+        {
+          "id": "b",
+          "label": "not p and not q",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "p and q"
+        },
+        {
+          "id": "d",
+          "label": "not p and q"
+        }
+      ],
+      "explanation": "To make 'p or q' false, both must be false, so 'not (p or q)' equals 'not p and not q'."
+    }
+  ],
+  "endings": [
+    {
+      "id": "low",
+      "title": "{{score}} out of 10. Keep at it.",
+      "description": "Start with set operations and counting, then read the explanations for the logic questions and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "mid",
+      "title": "{{score}} out of 10. Nearly there.",
+      "description": "Implication and negation trip up most people. Write out truth tables for the ones you missed.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "high",
+      "title": "{{score}} out of 10. Sharp thinking.",
+      "description": "You've got the basics of logic and sets. Next, try proofs by contradiction and counting with combinations.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

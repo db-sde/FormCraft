@@ -1,0 +1,338 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "adventure-travel-survey",
+  "title": "Adventure travel survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Travel research",
+  "description": "Learn what kind of adventure travellers your audience are: activities, travel style, challenge level, trip length and budget bands.",
+  "tags": [
+    "adventure travel",
+    "travel survey",
+    "tour operator",
+    "trekking",
+    "travel research",
+    "outdoor activities"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Adventure travel survey template | Haikuform",
+    "meta_description": "Ask travellers which activities, destinations, trip styles and budget bands they prefer, and what matters when they pick an adventure tour operator.",
+    "h1": "Adventure travel survey template",
+    "intro": "Tour operators and travel startups can use this survey to plan trips people will actually book. It covers favourite activities, how tough a trip should be, guided or independent travel, length and spend per person, and the things that make someone trust an operator."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What kind of adventurer are you?",
+    "description": "Help us plan trips you'd love. Takes about 4 minutes.",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How many adventure or active trips have you taken in the last 3 years?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None yet"
+        },
+        {
+          "id": "b",
+          "label": "1"
+        },
+        {
+          "id": "c",
+          "label": "2 or 3"
+        },
+        {
+          "id": "d",
+          "label": "4 or more"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Where was your most recent one, and what did you do?",
+      "required": true,
+      "placeholder": "For example: trekking in the hills near [Place]"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which activities interest you most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Trekking and hiking"
+        },
+        {
+          "id": "b",
+          "label": "Mountain biking"
+        },
+        {
+          "id": "c",
+          "label": "Scuba diving or snorkelling"
+        },
+        {
+          "id": "d",
+          "label": "Rafting or kayaking"
+        },
+        {
+          "id": "e",
+          "label": "Wildlife safaris"
+        },
+        {
+          "id": "f",
+          "label": "Camping"
+        },
+        {
+          "id": "g",
+          "label": "Paragliding"
+        },
+        {
+          "id": "h",
+          "label": "Skiing or snowboarding"
+        },
+        {
+          "id": "i",
+          "label": "Rock climbing"
+        }
+      ],
+      "max_selected": 4,
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which travel style suits you best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Group tour with a guide throughout"
+        },
+        {
+          "id": "b",
+          "label": "Small group with a local guide"
+        },
+        {
+          "id": "c",
+          "label": "Private guided trip"
+        },
+        {
+          "id": "d",
+          "label": "Independent, with bookings made for me"
+        },
+        {
+          "id": "e",
+          "label": "Fully independent"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How challenging do you like a trip to be?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Easy going",
+        "max": "Push me hard"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which landscapes are calling you next?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mountains"
+        },
+        {
+          "id": "b",
+          "label": "Coast and islands"
+        },
+        {
+          "id": "c",
+          "label": "Forests and jungle"
+        },
+        {
+          "id": "d",
+          "label": "Deserts"
+        },
+        {
+          "id": "e",
+          "label": "Snow and glaciers"
+        },
+        {
+          "id": "f",
+          "label": "Rivers and lakes"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How long is your ideal adventure trip?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A long weekend"
+        },
+        {
+          "id": "b",
+          "label": "3 to 5 days"
+        },
+        {
+          "id": "c",
+          "label": "About a week"
+        },
+        {
+          "id": "d",
+          "label": "About two weeks"
+        },
+        {
+          "id": "e",
+          "label": "Longer"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What would you usually spend per person on a trip like this, not counting flights?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What matters most when you choose an operator?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Safety record and trained guides"
+        },
+        {
+          "id": "b",
+          "label": "Small group size"
+        },
+        {
+          "id": "c",
+          "label": "Reviews from past travellers"
+        },
+        {
+          "id": "d",
+          "label": "Low-impact, eco-friendly practices"
+        },
+        {
+          "id": "e",
+          "label": "Flexible cancellation"
+        },
+        {
+          "id": "f",
+          "label": "Clear all-in pricing"
+        },
+        {
+          "id": "g",
+          "label": "Gear provided"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How far ahead do you usually plan a trip like this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a month"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "More than 6 months"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Has anything stopped you from taking an adventure trip you wanted?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "Want early news of new trips? Leave your email",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for sharing your travel style.",
+      "description": "We'll use your answers to shape [Your company]'s next trips. If you left your email, you'll hear about them first.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

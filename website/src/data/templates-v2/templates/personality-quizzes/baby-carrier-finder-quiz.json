@@ -1,0 +1,279 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "baby-carrier-finder-quiz",
+  "title": "Baby carrier finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Baby and kids",
+  "description": "Help parents choose between a stretchy wrap, ring sling, soft structured carrier or frame carrier based on how and where they'll carry.",
+  "tags": [
+    "baby carrier",
+    "babywearing",
+    "product finder",
+    "baby shop",
+    "parents",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Baby carrier finder quiz template | Haikuform",
+    "meta_description": "Help parents choose a wrap, sling, soft structured carrier or frame carrier from how and where they'll carry. A gentle quiz for baby shops.",
+    "h1": "Baby carrier finder quiz template",
+    "intro": "This quiz helps parents and carers narrow down the type of baby carrier that fits their day: short trips, long walks, hikes or shared use. It recommends a carrier type and reminds them to follow the maker's guidance on age, weight and fit. It gives no medical advice."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "wrap",
+        "name": "Wrap"
+      },
+      {
+        "id": "sling",
+        "name": "Ring sling"
+      },
+      {
+        "id": "structured",
+        "name": "Soft structured carrier"
+      },
+      {
+        "id": "frame",
+        "name": "Frame carrier"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find a baby carrier that fits your day",
+    "description": "Seven quick questions. We'll suggest a carrier type to try. Always follow the maker's guidance on age, weight and fit.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How old is the little one you'll carry?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Newborn to a few months",
+          "outcome": "wrap"
+        },
+        {
+          "id": "b",
+          "label": "A few months to a year",
+          "outcome": "structured"
+        },
+        {
+          "id": "c",
+          "label": "Toddler who can sit up well",
+          "outcome": "frame"
+        },
+        {
+          "id": "d",
+          "label": "We're expecting, so not here yet",
+          "outcome": "wrap"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How will you use the carrier most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Snuggles and naps around the house",
+          "outcome": "wrap"
+        },
+        {
+          "id": "b",
+          "label": "Quick ups and downs on errands",
+          "outcome": "sling"
+        },
+        {
+          "id": "c",
+          "label": "Daily walks and longer outings",
+          "outcome": "structured"
+        },
+        {
+          "id": "d",
+          "label": "Trails and hikes",
+          "outcome": "frame"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long will you usually carry at a time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 30 minutes",
+          "outcome": "sling"
+        },
+        {
+          "id": "b",
+          "label": "Up to an hour or two",
+          "outcome": "structured"
+        },
+        {
+          "id": "c",
+          "label": "Long stretches through the day",
+          "outcome": "wrap"
+        },
+        {
+          "id": "d",
+          "label": "Half a day outdoors",
+          "outcome": "frame"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who will be using it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me",
+          "outcome": "wrap"
+        },
+        {
+          "id": "b",
+          "label": "Two carers of different sizes",
+          "outcome": "structured"
+        },
+        {
+          "id": "c",
+          "label": "Whoever is going out",
+          "outcome": "sling"
+        },
+        {
+          "id": "d",
+          "label": "The more outdoorsy one of us",
+          "outcome": "frame"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How do you feel about tying fabric?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Happy to learn and practise",
+          "outcome": "wrap"
+        },
+        {
+          "id": "b",
+          "label": "I'd rather adjust a ring than tie",
+          "outcome": "sling"
+        },
+        {
+          "id": "c",
+          "label": "I want buckles and straps",
+          "outcome": "structured"
+        },
+        {
+          "id": "d",
+          "label": "I need a sturdy frame and hip belt",
+          "outcome": "frame"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's the weather like where you live?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hot most of the year",
+          "outcome": "sling"
+        },
+        {
+          "id": "b",
+          "label": "Mild",
+          "outcome": "structured"
+        },
+        {
+          "id": "c",
+          "label": "Cool, I like extra layers",
+          "outcome": "wrap"
+        },
+        {
+          "id": "d",
+          "label": "Changeable, and we're often outdoors",
+          "outcome": "frame"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Anything else you'd like our team to know?",
+      "required": false,
+      "placeholder": "For example, a carrier you've tried before"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_wrap",
+      "title": "A stretchy or woven wrap suits you",
+      "description": "Wraps are soft and snug for the early months and around the house. Practise the tie with someone, keep baby's face visible and follow the maker's instructions. See our [Wrap range] or book a [Fitting session].",
+      "button": {
+        "label": "Shop wraps",
+        "url": null
+      },
+      "outcome": "wrap"
+    },
+    {
+      "id": "end_sling",
+      "title": "A ring sling suits you",
+      "description": "Ring slings go on and off quickly and fold small, which is handy for short trips and warm days. Ask us to show you how to adjust it. Browse our [Ring sling range].",
+      "button": {
+        "label": "Shop ring slings",
+        "url": null
+      },
+      "outcome": "sling"
+    },
+    {
+      "id": "end_structured",
+      "title": "A soft structured carrier suits you",
+      "description": "Buckles and padded straps make it quick to put on and easy to share between carers. Check the age and weight range on the label. Explore our [Soft structured carrier range].",
+      "button": {
+        "label": "Shop structured carriers",
+        "url": null
+      },
+      "outcome": "structured"
+    },
+    {
+      "id": "end_frame",
+      "title": "A frame carrier suits you",
+      "description": "A framed back carrier with a hip belt is built for longer outings with a child who can sit up well, as the maker states. Try one on with weight in it in store. See our [Hiking carrier range].",
+      "button": {
+        "label": "Shop frame carriers",
+        "url": null
+      },
+      "outcome": "frame"
+    }
+  ]
+}

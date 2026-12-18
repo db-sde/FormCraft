@@ -1,0 +1,29 @@
+# Haikuform
+
+> Haikuform is an online form builder for conversational forms, surveys and quizzes, with unlimited responses from $15 a month and 0% payment fees.
+
+Haikuform is made by AgentReady Labs Pvt Ltd. Contact: hello@haikuform.com.
+
+## Facts
+- Plans: Free ($0), Starter ($15/month yearly, $19 monthly), Pro ($39/$49), Business ($69/$89), Agency ($119/$149).
+- Unlimited forms and responses on every plan, with fair-use thresholds of 5,000, 10,000, 25,000 and 50,000 responses a month (Agency 150,000 shared).
+- 0% Haikuform fee on payments through Stripe, Razorpay or PayPal.
+- 30 question types, including payments, bookings, signatures and file uploads, on the Free plan.
+- 900+ free templates in 22 categories.
+- Data stored by default in Sydney, Australia, on Supabase and Vercel (SOC 2 Type 2 infrastructure). Haikuform has not completed its own SOC 2 audit.
+- Updated December 2026.
+
+## Key pages
+- [Home](https://www.haikuform.com/)
+- [Free form builder](https://www.haikuform.com/form-builder)
+- [AI form builder](https://www.haikuform.com/ai-form-builder)
+- [Survey maker](https://www.haikuform.com/survey-maker)
+- [Quiz maker](https://www.haikuform.com/quiz-maker)
+- [All features](https://www.haikuform.com/features)
+- [Pricing](https://www.haikuform.com/pricing)
+- [900+ form templates](https://www.haikuform.com/templates)
+- [Integrations](https://www.haikuform.com/integrations)
+- [Security](https://www.haikuform.com/security)
+- [Help Centre](https://www.haikuform.com/help)
+- [Developers and API](https://www.haikuform.com/developers)
+- [Comparisons](https://www.haikuform.com/compare)

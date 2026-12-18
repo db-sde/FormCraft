@@ -1,0 +1,212 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "pharmacy-service-feedback",
+  "title": "Pharmacy service feedback",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Patient experience",
+  "description": "Ask pharmacy customers about their visit: what they came for, the wait, whether items were in stock, the pharmacist's advice and a private space to talk.",
+  "tags": [
+    "pharmacy feedback",
+    "chemist",
+    "prescription collection",
+    "customer feedback",
+    "pharmacist advice",
+    "stock"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Pharmacy service feedback form template | Haikuform",
+    "meta_description": "Short pharmacy feedback form: reason for visit, wait time, stock, clarity of the pharmacist's advice, privacy and which extra services customers want.",
+    "h1": "Pharmacy service feedback form template",
+    "intro": "Put this form's QR code on the counter or bag label. Customers say what they came in for, how long they waited and whether everything was in stock; if something wasn't, they say whether you told them when it would arrive. It also asks which extra services, like delivery or refill reminders, they'd use."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was your visit to [Pharmacy name]?",
+    "description": "Two minutes, no names needed.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What did you come in for today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "To collect a prescription"
+        },
+        {
+          "id": "b",
+          "label": "To buy something over the counter"
+        },
+        {
+          "id": "c",
+          "label": "Advice from the pharmacist"
+        },
+        {
+          "id": "d",
+          "label": "A pharmacy service, like a vaccination or health check"
+        },
+        {
+          "id": "e",
+          "label": "A home delivery"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long did you wait to be served?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 5 minutes"
+        },
+        {
+          "id": "b",
+          "label": "5 to 10 minutes"
+        },
+        {
+          "id": "c",
+          "label": "10 to 20 minutes"
+        },
+        {
+          "id": "d",
+          "label": "More than 20 minutes"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Did we have everything you needed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, everything"
+        },
+        {
+          "id": "b",
+          "label": "Some items had to be ordered"
+        },
+        {
+          "id": "c",
+          "label": "No, we didn't have it"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Did we tell you when the missing items would be ready?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How clear was the advice you got about how to take or use your items?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not clear",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "If you needed to talk privately, were you offered a quiet space?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No"
+        },
+        {
+          "id": "c",
+          "label": "I didn't need one"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How helpful and friendly was the team?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which of these would you use?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Home delivery"
+        },
+        {
+          "id": "b",
+          "label": "Refill reminders by text or WhatsApp"
+        },
+        {
+          "id": "c",
+          "label": "Order ahead and collect"
+        },
+        {
+          "id": "d",
+          "label": "Longer opening hours"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What could we do better?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "The [Pharmacy name] team reads every response each week.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

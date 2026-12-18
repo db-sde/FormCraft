@@ -1,0 +1,221 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "stock-count-form",
+  "title": "Stock count form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Stock and inventory",
+  "description": "Record a full stocktake or a spot check by location and category, flag shortfalls against the system with likely reasons and attach the count sheet.",
+  "tags": [
+    "stock count",
+    "stocktake",
+    "inventory count",
+    "shortfall",
+    "cycle count",
+    "storeroom"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Stock count form template | Haikuform",
+    "meta_description": "Run stocktakes and spot checks by location and category. Record counts, flag shortfalls with likely reasons and attach the count sheet.",
+    "h1": "Stock count form template",
+    "intro": "Use this template for weekly spot checks or a full stocktake in a shop, restaurant, warehouse or storeroom. Staff record what kind of count it is, the location and category, then list counts line by line. Shortfall questions only appear when the count doesn't match."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Stock count",
+    "description": "Count first, then fill this in. Takes about 5 minutes once the count is done.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Count date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What kind of count is this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full stocktake"
+        },
+        {
+          "id": "b",
+          "label": "Weekly spot check"
+        },
+        {
+          "id": "c",
+          "label": "One category only"
+        },
+        {
+          "id": "d",
+          "label": "Recount after a mismatch"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which location or storeroom?",
+      "required": true,
+      "placeholder": "For example, back store, cold room 2"
+    },
+    {
+      "id": "q4",
+      "type": "dropdown",
+      "title": "Which category did you count?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dry goods"
+        },
+        {
+          "id": "b",
+          "label": "Chilled"
+        },
+        {
+          "id": "c",
+          "label": "Frozen"
+        },
+        {
+          "id": "d",
+          "label": "Drinks"
+        },
+        {
+          "id": "e",
+          "label": "Packaging"
+        },
+        {
+          "id": "f",
+          "label": "Cleaning supplies"
+        },
+        {
+          "id": "g",
+          "label": "Retail stock"
+        },
+        {
+          "id": "h",
+          "label": "Spare parts"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Item counts",
+      "required": true,
+      "placeholder": "One per line: item, unit, quantity counted"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Was anything short against the system or the last count?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Which items were short, and by how much?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What are the likely reasons?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Delivery not booked in yet"
+        },
+        {
+          "id": "b",
+          "label": "Damaged or expired and thrown away"
+        },
+        {
+          "id": "c",
+          "label": "Used without being recorded"
+        },
+        {
+          "id": "d",
+          "label": "Miscounted last time"
+        },
+        {
+          "id": "e",
+          "label": "Possible theft"
+        },
+        {
+          "id": "f",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload the count sheet or shelf photos",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "number",
+      "title": "How long did the count take?",
+      "required": false,
+      "min": 0,
+      "max": 600,
+      "unit": "minutes"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Who did the count?",
+      "required": true,
+      "placeholder": "Name, or names if two of you counted"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Count saved for {{q3}}.",
+      "description": "[Store manager] will check any shortfalls against deliveries and sales before the next order.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

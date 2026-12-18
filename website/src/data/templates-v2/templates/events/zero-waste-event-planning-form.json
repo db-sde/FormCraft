@@ -1,0 +1,290 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "zero-waste-event-planning-form",
+  "title": "Zero-waste event planning form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Sustainable events",
+  "description": "Plan a greener event before it happens: catering, serveware, water, decor, giveaways and waste stations, with a goal to aim for.",
+  "tags": [
+    "zero waste",
+    "sustainable event",
+    "green event",
+    "waste plan",
+    "eco-friendly",
+    "event planning",
+    "reusables"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Zero-waste event planning form template | Haikuform",
+    "meta_description": "Plan a low-waste event: catering, reusable serveware, water refills, decor, giveaways and waste stations, with a clear goal to aim for.",
+    "h1": "Zero-waste event planning form template",
+    "intro": "Use this planning form before an event, not after it. Organisers work through food, serveware, drinking water, decor, giveaways and waste stations, choose a goal and name the biggest challenge. Sustainability leads or venues can use the answers to plan support with the organiser."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan a low-waste event",
+    "description": "Answer for the event as you plan it now. You can change course later. Takes about 5 minutes.",
+    "button": "Start planning"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of event is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Conference or seminar"
+        },
+        {
+          "id": "b",
+          "label": "Festival or fair"
+        },
+        {
+          "id": "c",
+          "label": "Wedding or private party"
+        },
+        {
+          "id": "d",
+          "label": "Sports event"
+        },
+        {
+          "id": "e",
+          "label": "Community gathering"
+        },
+        {
+          "id": "f",
+          "label": "Office event"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many guests do you expect?",
+      "required": true,
+      "min": 1,
+      "max": 50000,
+      "unit": "guests"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What's the plan for food?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mostly plant-based menu"
+        },
+        {
+          "id": "b",
+          "label": "Locally sourced food"
+        },
+        {
+          "id": "c",
+          "label": "Pre-ordered meals to avoid over-catering"
+        },
+        {
+          "id": "d",
+          "label": "Smaller portions with seconds on offer"
+        },
+        {
+          "id": "e",
+          "label": "Leftovers donated"
+        },
+        {
+          "id": "f",
+          "label": "Food scraps composted"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What will food and drinks be served on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Our own reusable crockery and glasses"
+        },
+        {
+          "id": "b",
+          "label": "Hired reusables, washed off-site"
+        },
+        {
+          "id": "c",
+          "label": "Compostable plates and cups"
+        },
+        {
+          "id": "d",
+          "label": "Guests bring their own cups"
+        },
+        {
+          "id": "e",
+          "label": "Not decided"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How will drinking water be provided?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Refill stations"
+        },
+        {
+          "id": "b",
+          "label": "Jugs on tables"
+        },
+        {
+          "id": "c",
+          "label": "Bottled water"
+        },
+        {
+          "id": "d",
+          "label": "Not decided"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which of these will you do for decor and materials?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Digital tickets and programmes"
+        },
+        {
+          "id": "b",
+          "label": "Signs without dates, so they can be reused"
+        },
+        {
+          "id": "c",
+          "label": "Hired or borrowed decor"
+        },
+        {
+          "id": "d",
+          "label": "Potted plants instead of cut flowers"
+        },
+        {
+          "id": "e",
+          "label": "Only useful giveaways, or none"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which bins and stations will you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Recycling"
+        },
+        {
+          "id": "b",
+          "label": "Compost"
+        },
+        {
+          "id": "c",
+          "label": "General waste"
+        },
+        {
+          "id": "d",
+          "label": "Return point for reusables"
+        },
+        {
+          "id": "e",
+          "label": "Volunteers at the bins to help sort"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How well does the venue handle recycling and compost?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What's your main goal?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Measure our waste for the first time"
+        },
+        {
+          "id": "b",
+          "label": "Cut single-use plastic"
+        },
+        {
+          "id": "c",
+          "label": "Send most waste away from landfill"
+        },
+        {
+          "id": "d",
+          "label": "Send nothing to landfill"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What's the biggest challenge you expect?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your name and organisation",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "Where should we send your plan summary?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your plan is saved.",
+      "description": "[Sustainability team] will send you a summary with suggestions for your goal. After the event, compare how it went against this plan.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

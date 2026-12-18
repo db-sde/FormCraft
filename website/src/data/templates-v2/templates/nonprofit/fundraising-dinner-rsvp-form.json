@@ -1,0 +1,223 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fundraising-dinner-rsvp-form",
+  "title": "Fundraising dinner RSVP form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Fundraising events",
+  "description": "Take replies for a charity dinner: single seats or a full table, guest names, food needs, other ways to support the evening and interest in pledging. No payment taken.",
+  "tags": [
+    "fundraising dinner",
+    "charity gala",
+    "charity dinner",
+    "table booking",
+    "pledge",
+    "nonprofit event"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Fundraising dinner RSVP form template | Haikuform",
+    "meta_description": "RSVPs for a charity gala: seats or a full table, guest names for the table card, dietary needs, auction prizes and pledge interest, with no payment.",
+    "h1": "Fundraising dinner RSVP form template",
+    "intro": "Use this RSVP for a charity dinner or gala. Supporters book a seat, a few seats or a whole table and tell you what the table card should say. They can offer auction prizes or sponsorship and say whether they'd like pledge details, and people who can't come can still offer support. Nothing is paid on the form."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Charity name] fundraising dinner",
+    "description": "An evening in support of [Cause] on [Date] at [Venue]. Takes about 3 minutes.",
+    "button": "Reply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How would you like to join us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A single seat for me"
+        },
+        {
+          "id": "b",
+          "label": "Seats for me and a few guests"
+        },
+        {
+          "id": "c",
+          "label": "Host a full table of [Number]"
+        },
+        {
+          "id": "d",
+          "label": "I can't come, but I'd like to support"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many seats, including yours?",
+      "required": true,
+      "min": 2,
+      "max": 10,
+      "unit": "seats"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What should your table card say?",
+      "required": false,
+      "placeholder": "Your name, company or group"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Your guests' names",
+      "required": false,
+      "description": "If you know them now. You can send them later."
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Any dietary needs at your table?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Jain"
+        },
+        {
+          "id": "d",
+          "label": "Gluten-free"
+        },
+        {
+          "id": "e",
+          "label": "Nut allergy"
+        },
+        {
+          "id": "f",
+          "label": "None"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Would you like to support the evening in another way?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Donate an auction or raffle prize"
+        },
+        {
+          "id": "b",
+          "label": "Sponsor seats for [Beneficiary group]"
+        },
+        {
+          "id": "c",
+          "label": "Match funds raised on the night"
+        },
+        {
+          "id": "d",
+          "label": "Volunteer on the night"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Would you like to hear about making a pledge?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, send me pledge details"
+        },
+        {
+          "id": "b",
+          "label": "Tell me more at the dinner"
+        },
+        {
+          "id": "c",
+          "label": "Not for now"
+        }
+      ],
+      "description": "No payment is taken on this form."
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Stay in touch",
+      "required": false,
+      "text": "I'd like to hear from [Charity name] about its work and future events."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q8}}.",
+      "description": "Your reply means a lot to everyone at [Charity name]. We'll email your booking details and any pledge information you asked for.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "project-intake-form",
+  "title": "Project intake form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "One form for every new project request, from internal teams or clients: scope, goal, deadline, priority, budget band, reviewers and files.",
+  "tags": [
+    "project intake",
+    "project request",
+    "work request",
+    "creative brief",
+    "project management",
+    "agency"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Project intake form template | Haikuform",
+    "meta_description": "Collect new project requests in one place: what's needed and why, deadline, priority, budget band for client work, reviewers and attachments.",
+    "h1": "Project intake form template",
+    "intro": "Use this as the front door for new work, whether requests come from colleagues or clients. Each request arrives with a name, a clear goal, a deadline, a priority and the files the team needs, and internal requests skip the budget question. Your team can triage the queue without chasing details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a new project",
+    "description": "Give us the essentials and we'll take it from there. Takes about 4 minutes.",
+    "button": "Start request"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of project is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Website or landing page"
+        },
+        {
+          "id": "b",
+          "label": "Campaign or content"
+        },
+        {
+          "id": "c",
+          "label": "Design or branding"
+        },
+        {
+          "id": "d",
+          "label": "Software or automation"
+        },
+        {
+          "id": "e",
+          "label": "Research or report"
+        },
+        {
+          "id": "f",
+          "label": "Event"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What should we call this project?",
+      "required": true,
+      "placeholder": "A short working title"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What needs to be done, and why?",
+      "required": true,
+      "placeholder": "The background, what you need and the problem it solves"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "How will you know it went well?",
+      "required": false,
+      "placeholder": "For example: 200 sign-ups in the first month"
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When does it need to be finished?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How does it rank against other work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Critical, it's blocking something"
+        },
+        {
+          "id": "b",
+          "label": "High"
+        },
+        {
+          "id": "c",
+          "label": "Medium"
+        },
+        {
+          "id": "d",
+          "label": "Low, whenever there's time"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who is this project for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "An internal team"
+        },
+        {
+          "id": "b",
+          "label": "An existing client"
+        },
+        {
+          "id": "c",
+          "label": "A new client"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which budget band is available?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not set yet"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Who else needs to review or approve the work?",
+      "required": false,
+      "placeholder": "Names and roles"
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Attach a brief, examples or any files we'll need",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf",
+        "application/zip"
+      ],
+      "max_files": 5,
+      "max_mb": 25
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Which team or company are you from?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. {{q2}} is in the queue.",
+      "description": "[Your team] reviews new requests every [Day] and will confirm scope, owner and dates with you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sports-tournament-team-entry-form",
+  "title": "Sports tournament team entry form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Tournaments",
+  "description": "Take team entries for a one-day futsal, volleyball or kickball tournament: sport, division, squad size, kit colour, match slots, roster file and entry fee.",
+  "tags": [
+    "tournament entry",
+    "team registration",
+    "futsal",
+    "volleyball",
+    "kickball",
+    "sports day",
+    "tournament"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "payments",
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Sports tournament team entry form template | Haikuform",
+    "meta_description": "Collect team entries for a one-day tournament: sport, division, squad size, kit colour, playing slots, roster upload and the team entry fee.",
+    "h1": "Sports tournament team entry form template",
+    "intro": "Running a one-day futsal, volleyball or kickball tournament? This template gives captains one place to enter a team, pick a division and the slots they can play, flag their kit colour so you can avoid clashes and upload the squad list. The entry fee is paid at the end, after the captain's details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Enter your team for [Tournament name]",
+    "description": "Captains only, please. Have your squad list handy. Takes about 4 minutes.",
+    "button": "Enter a team"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which sport are you entering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Futsal"
+        },
+        {
+          "id": "b",
+          "label": "Volleyball"
+        },
+        {
+          "id": "c",
+          "label": "Kickball"
+        },
+        {
+          "id": "d",
+          "label": "Netball"
+        },
+        {
+          "id": "e",
+          "label": "3x3 basketball"
+        },
+        {
+          "id": "f",
+          "label": "Ultimate frisbee"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which division?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Open"
+        },
+        {
+          "id": "b",
+          "label": "Mixed"
+        },
+        {
+          "id": "c",
+          "label": "Women's"
+        },
+        {
+          "id": "d",
+          "label": "Over-35"
+        },
+        {
+          "id": "e",
+          "label": "Workplace teams"
+        },
+        {
+          "id": "f",
+          "label": "Under-18 (guardian consent needed)"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's your team called?",
+      "required": true,
+      "placeholder": "Team name as it should appear on the fixtures"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many players are in your squad, including subs?",
+      "required": true,
+      "min": 4,
+      "max": 20,
+      "unit": "players"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you describe your team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Here for fun"
+        },
+        {
+          "id": "b",
+          "label": "Play together most weeks"
+        },
+        {
+          "id": "c",
+          "label": "Competitive and here to win"
+        }
+      ],
+      "display": "buttons",
+      "description": "This helps us balance the groups."
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which match slots can your team play?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early morning"
+        },
+        {
+          "id": "b",
+          "label": "Late morning"
+        },
+        {
+          "id": "c",
+          "label": "Early afternoon"
+        },
+        {
+          "id": "d",
+          "label": "Late afternoon"
+        }
+      ],
+      "description": "Tick as many as you can. More slots means fewer gaps between games."
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What colour is your main kit?",
+      "required": true,
+      "placeholder": "For example: navy shirts, white shorts"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Can your team lend a referee or scorer for one game?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload your squad list",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*",
+        "text/csv",
+        "application/vnd.ms-excel"
+      ],
+      "max_files": 1,
+      "max_mb": 5,
+      "description": "First names and surnames are enough. You can send changes up to [Number] days before the tournament."
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's the captain's full name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's the captain's email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's the captain's phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "payment",
+      "title": "Pay the team entry fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Team entry for [Tournament name], [Date]",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Tournament rules",
+      "required": true,
+      "text": "I've shared the tournament rules with my squad, and every player under 18 has a parent or guardian's permission to play.",
+      "link_label": "Tournament rules"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "{{q3}} is in. Thanks, {{q10}}.",
+      "description": "We'll email the fixtures and your first kick-off time by [Date]. Arrive [Number] minutes early to check in at the [Desk].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

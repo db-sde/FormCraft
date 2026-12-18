@@ -1,0 +1,203 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "address-and-contact-details-form",
+  "title": "Address and contact details form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Contact details",
+  "description": "Collect or update someone's postal address, phone and email in one tidy form, with an optional separate billing address.",
+  "tags": [
+    "address",
+    "contact details",
+    "update details",
+    "mailing address",
+    "customer records"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Address and contact details form template | Haikuform",
+    "meta_description": "Collect postal addresses, phone numbers and emails, or let customers update their details, with a short form that handles billing addresses too.",
+    "h1": "Address and contact details form template",
+    "intro": "Use this template when you need a correct postal address and the best way to reach someone: new customer records, delivery details, member directories or a yearly details check. It asks what the details are for first, then collects the address with autocomplete and only asks for a billing address when it differs."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Keep your details up to date",
+    "description": "Takes about 2 minutes. We only use these details to stay in touch with you.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What are these details for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm a new customer"
+        },
+        {
+          "id": "b",
+          "label": "I'm updating my existing details"
+        },
+        {
+          "id": "c",
+          "label": "Delivery of an order"
+        },
+        {
+          "id": "d",
+          "label": "Printed letters and updates"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "How would you like us to contact you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "Phone call"
+        },
+        {
+          "id": "c",
+          "label": "WhatsApp"
+        },
+        {
+          "id": "d",
+          "label": "Text message"
+        },
+        {
+          "id": "e",
+          "label": "Post"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "When is the best time to reach you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Evening"
+        },
+        {
+          "id": "d",
+          "label": "Any time"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q5",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q6",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "What's your postal address?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Is this also your billing address?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "What's your billing address?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] can keep these details on file to contact me, as described in the privacy policy.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q4}}. Your details are saved.",
+      "description": "If anything changes, you can fill this form in again at any time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "gym-member-support-request",
+  "title": "Gym member support request",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Member support",
+  "description": "Members get help with billing, door access, class bookings, faulty equipment or pausing their plan, each with its own follow-up questions.",
+  "tags": [
+    "gym support",
+    "member support",
+    "fitness club",
+    "membership billing",
+    "class booking help",
+    "equipment fault"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Gym member support request form template | Haikuform",
+    "meta_description": "Handle gym member questions about billing, access cards, class bookings, broken equipment and freezes in one form that only asks what each topic needs.",
+    "h1": "Gym member support request form template",
+    "intro": "A help form for gyms and fitness studios. Members pick a topic and only see the questions that matter for it: the charge date for billing, the machine and spot for equipment, the class and date for bookings. Your front desk gets complete requests instead of a string of messages."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How can we help?",
+    "description": "Pick a topic and we'll ask only what we need. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What do you need help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Billing or a payment"
+        },
+        {
+          "id": "b",
+          "label": "Access card, app or door entry"
+        },
+        {
+          "id": "c",
+          "label": "Booking a class"
+        },
+        {
+          "id": "d",
+          "label": "Faulty equipment"
+        },
+        {
+          "id": "e",
+          "label": "Pausing or changing my plan"
+        },
+        {
+          "id": "f",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's the billing question about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A charge I don't recognise"
+        },
+        {
+          "id": "b",
+          "label": "Charged twice"
+        },
+        {
+          "id": "c",
+          "label": "Payment failed"
+        },
+        {
+          "id": "d",
+          "label": "I need an invoice or receipt"
+        },
+        {
+          "id": "e",
+          "label": "Refund"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "date_range",
+      "title": "Which dates would you like to pause for?",
+      "required": true,
+      "description": "If you'd rather change your plan, leave a note on the next screen."
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which machine or equipment, and where is it?",
+      "required": true,
+      "placeholder": "e.g. second treadmill from the window, upstairs"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Is it unsafe to use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, someone could get hurt"
+        },
+        {
+          "id": "b",
+          "label": "No, it just doesn't work properly"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Tell us more",
+      "required": true,
+      "placeholder": "What happened, the class or date, the amount charged, any error you saw"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Membership number",
+      "required": false,
+      "placeholder": "On your card or in the app"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "q3"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "f"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. We've got your request.",
+      "description": "[Gym name]'s front desk replies within [Number] working hours. If equipment is unsafe, we'll tape it off today.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

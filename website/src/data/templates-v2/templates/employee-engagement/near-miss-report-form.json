@@ -1,0 +1,239 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "near-miss-report-form",
+  "title": "Near miss report form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace safety",
+  "description": "Let staff report a close call where nobody was hurt, what could have happened and what would stop it, with the option to stay anonymous.",
+  "tags": [
+    "near miss",
+    "close call",
+    "safety report",
+    "workplace safety",
+    "health and safety",
+    "hazard"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Near miss report form template | Haikuform",
+    "meta_description": "Capture close calls before they turn into injuries. Staff log what happened, how bad it could have been and a fix, and can choose to stay anonymous.",
+    "h1": "Near miss report form template",
+    "intro": "A near miss is a warning you get for free. This template lets anyone report a close call in about three minutes: what happened, how serious it could have been, why it happened and whether the danger is still there. Names are optional, which makes people more likely to speak up."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report a near miss",
+    "description": "Nobody was hurt, but it could have been worse. Telling us helps keep it that way. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of close call was it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Slip, trip or fall that nearly happened"
+        },
+        {
+          "id": "b",
+          "label": "Something fell or nearly fell"
+        },
+        {
+          "id": "c",
+          "label": "Vehicle or forklift came too close"
+        },
+        {
+          "id": "d",
+          "label": "Nearly caught in or hit by machinery"
+        },
+        {
+          "id": "e",
+          "label": "Electrical shock or sparks"
+        },
+        {
+          "id": "f",
+          "label": "Chemical spill or leak"
+        },
+        {
+          "id": "g",
+          "label": "Fire, smoke or overheating"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When did it happen?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Where did it happen?",
+      "required": true,
+      "placeholder": "Site, building, floor or area"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What happened?",
+      "required": true,
+      "placeholder": "What you saw, in the order it happened"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What could have happened if things had gone differently?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How serious could it have been?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Minor scrape",
+        "max": "Life-changing"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Why do you think it happened?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Unsafe condition, like a spill, clutter or poor light"
+        },
+        {
+          "id": "b",
+          "label": "Equipment fault"
+        },
+        {
+          "id": "c",
+          "label": "Rushing or taking a shortcut"
+        },
+        {
+          "id": "d",
+          "label": "No procedure, or an unclear one"
+        },
+        {
+          "id": "e",
+          "label": "Safety equipment missing or not used"
+        },
+        {
+          "id": "f",
+          "label": "Not sure"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Has the danger been dealt with already?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What still needs doing, and is anyone at risk right now?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What would stop this happening again?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Add a photo of the area, if it's safe to take one",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Would you like to add your name?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, so you can tell me what's done"
+        },
+        {
+          "id": "b",
+          "label": "No, keep this report anonymous"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q12",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for speaking up.",
+      "description": "[Safety lead] reviews every near miss within [Number] working days and shares what changes at the next team briefing.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

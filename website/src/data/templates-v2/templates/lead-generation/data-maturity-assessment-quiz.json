@@ -1,0 +1,320 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "data-maturity-assessment-quiz",
+  "title": "Data maturity assessment",
+  "kind": "quiz",
+  "category": "lead-generation",
+  "subcategory": "Self-assessments",
+  "description": "Seven questions on where data lives, how fast reports come together and who trusts the numbers, with one of four maturity stages as the result.",
+  "tags": [
+    "data maturity",
+    "analytics",
+    "assessment",
+    "business intelligence",
+    "lead magnet",
+    "reporting"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Data maturity assessment template | Haikuform",
+    "meta_description": "A ready self-assessment that places a business at one of four data maturity stages, from reactive to data-driven, with a next step for each.",
+    "h1": "Data maturity assessment template",
+    "intro": "Use this assessment as a lead magnet for a data, analytics or reporting service. It asks about data storage, reporting speed, shared definitions, quality, decisions and access, then shows one of four stages with advice that fits. Contact details are asked for once the questions are done."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "reactive",
+        "name": "Reactive"
+      },
+      {
+        "id": "organised",
+        "name": "Organised"
+      },
+      {
+        "id": "insight",
+        "name": "Insight-led"
+      },
+      {
+        "id": "driven",
+        "name": "Data-driven"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "How mature is your use of data?",
+    "description": "7 questions, about 3 minutes. See your stage and what to work on next.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where does most of your important business data live?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In spreadsheets on people's laptops",
+          "outcome": "reactive"
+        },
+        {
+          "id": "b",
+          "label": "In a few business systems that don't connect",
+          "outcome": "organised"
+        },
+        {
+          "id": "c",
+          "label": "In connected systems with shared reports",
+          "outcome": "insight"
+        },
+        {
+          "id": "d",
+          "label": "In one central store that feeds every team's reports",
+          "outcome": "driven"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long does it take to answer \"How did we do last month?\"",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Days, and the numbers often disagree",
+          "outcome": "reactive"
+        },
+        {
+          "id": "b",
+          "label": "A day or two of pulling reports together",
+          "outcome": "organised"
+        },
+        {
+          "id": "c",
+          "label": "A few hours, from a standard report",
+          "outcome": "insight"
+        },
+        {
+          "id": "d",
+          "label": "Minutes, from a live dashboard",
+          "outcome": "driven"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Does everyone count things like \"customer\" or \"revenue\" the same way?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, each team counts differently",
+          "outcome": "reactive"
+        },
+        {
+          "id": "b",
+          "label": "Mostly, but it causes arguments",
+          "outcome": "organised"
+        },
+        {
+          "id": "c",
+          "label": "Yes, the definitions are written down",
+          "outcome": "insight"
+        },
+        {
+          "id": "d",
+          "label": "Yes, and they're built into every report",
+          "outcome": "driven"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who looks after data quality?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nobody in particular",
+          "outcome": "reactive"
+        },
+        {
+          "id": "b",
+          "label": "Whoever spots a problem fixes it",
+          "outcome": "organised"
+        },
+        {
+          "id": "c",
+          "label": "Each system has an owner",
+          "outcome": "insight"
+        },
+        {
+          "id": "d",
+          "label": "A person or team with regular checks",
+          "outcome": "driven"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How are big decisions usually made?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mostly on experience and gut feel",
+          "outcome": "reactive"
+        },
+        {
+          "id": "b",
+          "label": "With numbers, when someone brings them",
+          "outcome": "organised"
+        },
+        {
+          "id": "c",
+          "label": "With the same set of reports every time",
+          "outcome": "insight"
+        },
+        {
+          "id": "d",
+          "label": "With data first, then tested in small experiments",
+          "outcome": "driven"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How is access to personal or sensitive data handled?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Most people can see everything",
+          "outcome": "reactive"
+        },
+        {
+          "id": "b",
+          "label": "Some folders are locked",
+          "outcome": "organised"
+        },
+        {
+          "id": "c",
+          "label": "Access depends on each person's role",
+          "outcome": "insight"
+        },
+        {
+          "id": "d",
+          "label": "Access is by role, logged and reviewed often",
+          "outcome": "driven"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What would you most like your data to do next?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Give us one set of numbers we trust",
+          "outcome": "reactive"
+        },
+        {
+          "id": "b",
+          "label": "Cut the time spent on monthly reports",
+          "outcome": "organised"
+        },
+        {
+          "id": "c",
+          "label": "Explain why results go up or down",
+          "outcome": "insight"
+        },
+        {
+          "id": "d",
+          "label": "Help us forecast demand and customer behaviour",
+          "outcome": "driven"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your company called?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Where should we send your result?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_reactive",
+      "title": "Stage 1: Reactive",
+      "description": "Numbers arrive late and people don't fully trust them. Start by agreeing five key measures, writing down how each is counted and keeping them in one shared place.",
+      "button": {
+        "label": "Get help with the basics",
+        "url": null
+      },
+      "outcome": "reactive"
+    },
+    {
+      "id": "end_organised",
+      "title": "Stage 2: Organised",
+      "description": "You have the data, but pulling it together takes too long. Connecting your main systems and automating one monthly report would free up hours and settle the arguments.",
+      "button": {
+        "label": "Talk about reporting",
+        "url": null
+      },
+      "outcome": "organised"
+    },
+    {
+      "id": "end_insight",
+      "title": "Stage 3: Insight-led",
+      "description": "Reports are reliable and used. The next step is understanding the why: break results down by customer, product and channel, and give each team a dashboard it owns.",
+      "button": {
+        "label": "Plan your next step",
+        "url": null
+      },
+      "outcome": "insight"
+    },
+    {
+      "id": "end_driven",
+      "title": "Stage 4: Data-driven",
+      "description": "Data already shapes how you decide. Look at forecasting, testing more ideas in small experiments and keeping quality checks tight as data volumes grow.",
+      "button": {
+        "label": "Talk to an analyst",
+        "url": null
+      },
+      "outcome": "driven"
+    }
+  ]
+}

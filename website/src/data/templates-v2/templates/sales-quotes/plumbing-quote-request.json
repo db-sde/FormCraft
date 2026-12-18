@@ -1,0 +1,296 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "plumbing-quote-request",
+  "title": "Plumbing job quote request",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Home services",
+  "description": "Customers describe a leak, blockage, fitting or water heater job, say how urgent it is, add photos or a video and pick visit times.",
+  "tags": [
+    "plumber",
+    "plumbing quote",
+    "leak repair",
+    "blocked drain",
+    "bathroom fitting",
+    "home services"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Plumbing job quote request template | Haikuform",
+    "meta_description": "Take plumbing requests with the job type, urgency, location, photos or video and visit times, with a safety tip for active leaks.",
+    "h1": "Plumbing job quote request template",
+    "intro": "Plumbers need to know the job, how urgent it is and what they'll walk into. This template asks for the job type and urgency, shows what to do while waiting if water is leaking now, then takes a description, photos or a short video, who supplies the fittings and when a visit suits."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get a plumbing quote",
+    "description": "Tell us what's going on and we'll send someone or a price. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "What's the plumbing job?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leaking tap or pipe"
+        },
+        {
+          "id": "b",
+          "label": "Blocked drain or toilet"
+        },
+        {
+          "id": "c",
+          "label": "New bathroom or kitchen fittings"
+        },
+        {
+          "id": "d",
+          "label": "Water heater"
+        },
+        {
+          "id": "e",
+          "label": "Low water pressure"
+        },
+        {
+          "id": "f",
+          "label": "Water tank or pump"
+        },
+        {
+          "id": "g",
+          "label": "Replacing old pipework"
+        },
+        {
+          "id": "h",
+          "label": "Water purifier connection"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How urgent is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Emergency: water is leaking now"
+        },
+        {
+          "id": "b",
+          "label": "Today or tomorrow"
+        },
+        {
+          "id": "c",
+          "label": "This week"
+        },
+        {
+          "id": "d",
+          "label": "I'm planning ahead"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "statement",
+      "title": "While you wait",
+      "description": "If you can do it safely, turn off the main water valve and switch off any electrics near the water. Then finish this form so we can get to you quickly.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Tell us more about the job",
+      "required": true,
+      "placeholder": "What's happening, since when, and anything you've tried"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Where is the problem?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Kitchen"
+        },
+        {
+          "id": "b",
+          "label": "Bathroom"
+        },
+        {
+          "id": "c",
+          "label": "Utility or wash area"
+        },
+        {
+          "id": "d",
+          "label": "Outside or garden"
+        },
+        {
+          "id": "e",
+          "label": "Roof tank"
+        },
+        {
+          "id": "f",
+          "label": "Throughout the property"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What type of property is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Flat"
+        },
+        {
+          "id": "b",
+          "label": "Independent house"
+        },
+        {
+          "id": "c",
+          "label": "Shop or office"
+        },
+        {
+          "id": "d",
+          "label": "Restaurant"
+        },
+        {
+          "id": "e",
+          "label": "Building common area"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add photos or a short video of the problem",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*"
+      ],
+      "max_files": 4,
+      "max_mb": 50
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Who supplies the parts and fittings?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Please bring everything"
+        },
+        {
+          "id": "b",
+          "label": "I have the fittings already"
+        },
+        {
+          "id": "c",
+          "label": "I'd like to choose them with your advice"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "When can we visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Evening"
+        },
+        {
+          "id": "d",
+          "label": "Weekend"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "address",
+      "title": "Where is the property?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is_not",
+        "value": "a"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. We've got your request.",
+      "description": "[Your company] will call within [Number] minutes for emergencies, or within [Number] working hours for everything else.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

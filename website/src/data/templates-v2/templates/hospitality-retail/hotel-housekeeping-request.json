@@ -1,0 +1,161 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hotel-housekeeping-request",
+  "title": "Housekeeping request",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Hotel guest services",
+  "description": "Let hotel guests ask for a room clean, fresh towels, extra pillows or a cot from their phone, and pick when housekeeping should come.",
+  "tags": [
+    "housekeeping",
+    "hotel guest request",
+    "fresh towels",
+    "room cleaning",
+    "guest services",
+    "hotel"
+  ],
+  "estimated_minutes": 1,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Hotel housekeeping request form template | Haikuform",
+    "meta_description": "Guests ask for cleaning, towels, linen, toiletries or extras and choose a time. A QR-ready housekeeping request form for hotels and guesthouses.",
+    "h1": "Hotel housekeeping request form template",
+    "intro": "Put this form's QR code on the room card so guests can ask for what they need without calling the front desk. They tick the items, choose when housekeeping should come or ask not to be disturbed, and leave their room number at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What can we bring you?",
+    "description": "Ask housekeeping for anything you need. Takes under a minute.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full room clean"
+        },
+        {
+          "id": "b",
+          "label": "Fresh towels"
+        },
+        {
+          "id": "c",
+          "label": "Fresh bed linen"
+        },
+        {
+          "id": "d",
+          "label": "Toiletries top-up"
+        },
+        {
+          "id": "e",
+          "label": "Extra pillows or blanket"
+        },
+        {
+          "id": "f",
+          "label": "Baby cot"
+        },
+        {
+          "id": "g",
+          "label": "Iron and ironing board"
+        },
+        {
+          "id": "h",
+          "label": "Take away rubbish only"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "When should housekeeping come?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "At a time I choose"
+        },
+        {
+          "id": "c",
+          "label": "While I'm out today, any time"
+        },
+        {
+          "id": "d",
+          "label": "Please don't disturb me today"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "What time suits you?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Anything we should know?",
+      "required": false,
+      "placeholder": "For example, cleaning products you'd rather we didn't use, or where to leave things"
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "What's your room number?",
+      "required": true,
+      "placeholder": "e.g. 214"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's the surname on the booking?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "phone",
+      "title": "A phone number in case we need to check something",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Housekeeping has your request.",
+      "description": "We'll come at the time you chose. If anything changes, call [Front desk extension] from your room phone.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

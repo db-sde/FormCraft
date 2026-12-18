@@ -1,0 +1,326 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "dog-temperament-questionnaire",
+  "title": "Dog temperament questionnaire",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Pet care",
+  "description": "Owners describe their dog's character before daycare or boarding: how they are with dogs and people, play style, handling, time alone and past bites.",
+  "tags": [
+    "dog daycare",
+    "dog boarding",
+    "temperament",
+    "kennel",
+    "pet care",
+    "dog behaviour"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Dog temperament questionnaire template | Haikuform",
+    "meta_description": "Learn how a dog behaves with other dogs, people, handling and time alone before daycare or boarding. A clear owner questionnaire for pet care businesses.",
+    "h1": "Dog temperament questionnaire template",
+    "intro": "Send this to owners before a dog's first day at daycare or a boarding stay. It covers size and age, how the dog gets on with other dogs and new people, play style, how they feel about being handled and left alone, and any history of biting or snapping, so your team can plan groups and keep every dog safe."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your dog",
+    "description": "Honest answers help us place your dog in the right group. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How big is your dog?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Toy, under 5 kg"
+        },
+        {
+          "id": "b",
+          "label": "Small, 5 to 10 kg"
+        },
+        {
+          "id": "c",
+          "label": "Medium, 10 to 25 kg"
+        },
+        {
+          "id": "d",
+          "label": "Large, 25 to 40 kg"
+        },
+        {
+          "id": "e",
+          "label": "Giant, over 40 kg"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How old is your dog?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 months to 2 years"
+        },
+        {
+          "id": "c",
+          "label": "2 to 7 years"
+        },
+        {
+          "id": "d",
+          "label": "Over 7 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How does your dog get on with other dogs?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Loves all dogs"
+        },
+        {
+          "id": "b",
+          "label": "Fine with most dogs after an introduction"
+        },
+        {
+          "id": "c",
+          "label": "Picky, gets on with some"
+        },
+        {
+          "id": "d",
+          "label": "Prefers to be on their own"
+        },
+        {
+          "id": "e",
+          "label": "Not sure, hasn't met many"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How does your dog react to new people?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Goes straight up to say hello"
+        },
+        {
+          "id": "b",
+          "label": "Friendly once they've had a sniff"
+        },
+        {
+          "id": "c",
+          "label": "Shy, needs time"
+        },
+        {
+          "id": "d",
+          "label": "Barks or backs away"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "How does your dog like to play?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Chasing and being chased"
+        },
+        {
+          "id": "b",
+          "label": "Wrestling"
+        },
+        {
+          "id": "c",
+          "label": "Fetch and toys"
+        },
+        {
+          "id": "d",
+          "label": "Tug games"
+        },
+        {
+          "id": "e",
+          "label": "Sniffing and exploring"
+        },
+        {
+          "id": "f",
+          "label": "Doesn't really play with other dogs"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Does your dog mind any of these?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Having paws touched"
+        },
+        {
+          "id": "b",
+          "label": "Having their collar held"
+        },
+        {
+          "id": "c",
+          "label": "Being picked up"
+        },
+        {
+          "id": "d",
+          "label": "Being brushed or bathed"
+        },
+        {
+          "id": "e",
+          "label": "Someone near their food or toys"
+        },
+        {
+          "id": "f",
+          "label": "Loud noises like thunder or fireworks"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How is your dog when left alone?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Settles quickly"
+        },
+        {
+          "id": "b",
+          "label": "A bit unsettled at first"
+        },
+        {
+          "id": "c",
+          "label": "Barks, howls or tries to get out"
+        },
+        {
+          "id": "d",
+          "label": "Never been left alone"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Has your dog ever bitten or snapped at a person or another dog?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What happened, and what led up to it?",
+      "required": true,
+      "placeholder": "When it was, who was involved, and what set it off"
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which commands does your dog know reliably?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sit"
+        },
+        {
+          "id": "b",
+          "label": "Down"
+        },
+        {
+          "id": "c",
+          "label": "Stay"
+        },
+        {
+          "id": "d",
+          "label": "Come when called"
+        },
+        {
+          "id": "e",
+          "label": "Leave it"
+        },
+        {
+          "id": "f",
+          "label": "Walks nicely on a lead"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Anything else that would help us look after your dog?",
+      "required": false,
+      "placeholder": "Favourite games, fears, routines, allergies or food your dog can't have"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your dog's name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. We'd love to meet {{q12}}.",
+      "description": "[Your business] will read this before a short meet-and-greet and suggest the best group or boarding plan. We'll email you to book a time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

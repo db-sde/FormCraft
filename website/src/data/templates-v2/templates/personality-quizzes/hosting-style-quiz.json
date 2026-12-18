@@ -1,0 +1,310 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hosting-style-quiz",
+  "title": "Hosting style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Home and lifestyle",
+  "description": "Find out whether someone is a dinner party, open house, games night or theme party host, with ideas and supplies to suit.",
+  "tags": [
+    "hosting",
+    "party",
+    "dinner party",
+    "games night",
+    "entertaining",
+    "personality quiz"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Hosting style quiz template | Haikuform",
+    "meta_description": "Dinner party, open house, games night or theme party? A seven-question hosting quiz for party shops, caterers and lifestyle brands, with tips per style.",
+    "h1": "Hosting style quiz template",
+    "intro": "Help customers plan their next get-together around how they actually like to host. Seven questions reveal their hosting style, and each result suggests ideas and the kind of products from your range that make that style easy. An optional guest count helps you tailor offers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "dinner",
+        "name": "Dinner party host"
+      },
+      {
+        "id": "casual",
+        "name": "Open house host"
+      },
+      {
+        "id": "games",
+        "name": "Games night host"
+      },
+      {
+        "id": "theme",
+        "name": "Theme party planner"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your hosting style?",
+    "description": "Seven questions about how you like to have people over.",
+    "button": "Let's find out"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Guests arrive in an hour. You're...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Plating the starter and folding napkins",
+          "outcome": "dinner"
+        },
+        {
+          "id": "b",
+          "label": "Tidying a bit and ordering snacks",
+          "outcome": "casual"
+        },
+        {
+          "id": "c",
+          "label": "Setting up the board games",
+          "outcome": "games"
+        },
+        {
+          "id": "d",
+          "label": "Hanging the last of the decorations",
+          "outcome": "theme"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Your ideal guest list is...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Six friends around one table",
+          "outcome": "dinner"
+        },
+        {
+          "id": "b",
+          "label": "Whoever's free, with friends of friends welcome",
+          "outcome": "casual"
+        },
+        {
+          "id": "c",
+          "label": "Enough people to make two teams",
+          "outcome": "games"
+        },
+        {
+          "id": "d",
+          "label": "Everyone, in costume",
+          "outcome": "theme"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's on the menu?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Three courses I've planned for a week",
+          "outcome": "dinner"
+        },
+        {
+          "id": "b",
+          "label": "Snacks, takeaway and whatever people bring",
+          "outcome": "casual"
+        },
+        {
+          "id": "c",
+          "label": "Finger food that won't mess up the cards",
+          "outcome": "games"
+        },
+        {
+          "id": "d",
+          "label": "Food that matches the theme",
+          "outcome": "theme"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Pick the best compliment from a guest",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "That was the best meal I've had all year",
+          "outcome": "dinner"
+        },
+        {
+          "id": "b",
+          "label": "I always feel at home here",
+          "outcome": "casual"
+        },
+        {
+          "id": "c",
+          "label": "I can't believe that last round",
+          "outcome": "games"
+        },
+        {
+          "id": "d",
+          "label": "How did you think of all this?",
+          "outcome": "theme"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "The music is...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A soft playlist in the background",
+          "outcome": "dinner"
+        },
+        {
+          "id": "b",
+          "label": "Whatever someone puts on",
+          "outcome": "casual"
+        },
+        {
+          "id": "c",
+          "label": "Off, so we can hear the scores",
+          "outcome": "games"
+        },
+        {
+          "id": "d",
+          "label": "Picked to match the theme",
+          "outcome": "theme"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When does your party usually end?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "After coffee and dessert",
+          "outcome": "dinner"
+        },
+        {
+          "id": "b",
+          "label": "When the last person finally leaves",
+          "outcome": "casual"
+        },
+        {
+          "id": "c",
+          "label": "After the deciding round",
+          "outcome": "games"
+        },
+        {
+          "id": "d",
+          "label": "After the photos",
+          "outcome": "theme"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What do you plan first?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The menu",
+          "outcome": "dinner"
+        },
+        {
+          "id": "b",
+          "label": "Nothing much, it comes together",
+          "outcome": "casual"
+        },
+        {
+          "id": "c",
+          "label": "Which games to play",
+          "outcome": "games"
+        },
+        {
+          "id": "d",
+          "label": "The theme and dress code",
+          "outcome": "theme"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "How many guests do you usually host?",
+      "required": false,
+      "min": 1,
+      "max": 200,
+      "unit": "guests"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_dinner",
+      "title": "The dinner party host",
+      "description": "You love a set table and food made with care. Plan around one dish you're proud of and keep the rest simple. Our [Tableware set] and [Serving platters] help it look effortless.",
+      "button": {
+        "label": "Shop dinner party essentials",
+        "url": null
+      },
+      "outcome": "dinner"
+    },
+    {
+      "id": "end_casual",
+      "title": "The open house host",
+      "description": "Your door is always open and nobody needs an invitation. Keep a stock of [Snack boxes] and [Disposable or reusable plates] so you're ready whenever friends drop by.",
+      "button": {
+        "label": "Shop easy hosting",
+        "url": null
+      },
+      "outcome": "casual"
+    },
+    {
+      "id": "end_games",
+      "title": "The games night host",
+      "description": "Competition, snacks and plenty of laughing. Try our [Party game] and [Card game] for mixed groups, and set out bowls of tidy finger food.",
+      "button": {
+        "label": "Shop games night",
+        "url": null
+      },
+      "outcome": "games"
+    },
+    {
+      "id": "end_theme",
+      "title": "The theme party planner",
+      "description": "You go all in on the idea. Start with our [Theme kit] and [Decorations range], and send invitations two weeks ahead so guests can plan outfits.",
+      "button": {
+        "label": "Shop party themes",
+        "url": null
+      },
+      "outcome": "theme"
+    }
+  ]
+}

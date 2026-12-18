@@ -1,0 +1,269 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "accountability-partner-matching",
+  "title": "Accountability partner matching",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Community programmes",
+  "description": "Pair members of a community with a peer working on a similar goal, such as fitness, study or writing, matched by check-in style, schedule and commitment.",
+  "tags": [
+    "accountability partner",
+    "goal buddy",
+    "peer matching",
+    "community programme",
+    "study buddy",
+    "writing group"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Accountability partner matching form template | Haikuform",
+    "meta_description": "Match people working toward fitness, study, writing or career goals with a peer by check-in style, schedule and time zone. A peer matching form.",
+    "h1": "Accountability partner matching form template",
+    "intro": "For clubs, libraries, online communities and programmes that pair people up to keep each other going. Members describe their goal, how often and how they'd like to check in, what kind of partner helps them most and how long they'll commit, so your team can make matches that last."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find an accountability partner",
+    "description": "Tell us about your goal and how you like to check in. We'll pair you with someone working on something similar. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of goal are you working on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fitness or movement"
+        },
+        {
+          "id": "b",
+          "label": "Studying or an exam"
+        },
+        {
+          "id": "c",
+          "label": "Writing"
+        },
+        {
+          "id": "d",
+          "label": "Learning a skill or language"
+        },
+        {
+          "id": "e",
+          "label": "Career or job search"
+        },
+        {
+          "id": "f",
+          "label": "A side project or business"
+        },
+        {
+          "id": "g",
+          "label": "A daily habit"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What's your goal, in a sentence?",
+      "required": true,
+      "placeholder": "e.g. Finish the first draft of my novel by [Month]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often would you like to check in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "A few times a week"
+        },
+        {
+          "id": "c",
+          "label": "Once a week"
+        },
+        {
+          "id": "d",
+          "label": "Every two weeks"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "How would you like to check in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short messages"
+        },
+        {
+          "id": "b",
+          "label": "Video calls"
+        },
+        {
+          "id": "c",
+          "label": "Voice notes"
+        },
+        {
+          "id": "d",
+          "label": "Working side by side online"
+        },
+        {
+          "id": "e",
+          "label": "Meeting in person"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What kind of partner helps you most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A cheerleader who celebrates progress"
+        },
+        {
+          "id": "b",
+          "label": "A straight talker who keeps me honest"
+        },
+        {
+          "id": "c",
+          "label": "A quiet co-worker to work alongside"
+        },
+        {
+          "id": "d",
+          "label": "A planner who helps set targets"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Does your partner need the same kind of goal?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, the same kind"
+        },
+        {
+          "id": "b",
+          "label": "Similar is fine"
+        },
+        {
+          "id": "c",
+          "label": "Any goal, it's the habit that matters"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Your time zone or city",
+      "required": true,
+      "placeholder": "So we can match check-in times"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "When are you usually free to check in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early morning"
+        },
+        {
+          "id": "b",
+          "label": "Lunchtime"
+        },
+        {
+          "id": "c",
+          "label": "Evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How long can you commit to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "4 weeks"
+        },
+        {
+          "id": "b",
+          "label": "8 weeks"
+        },
+        {
+          "id": "c",
+          "label": "12 weeks"
+        },
+        {
+          "id": "d",
+          "label": "Ongoing"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What first name should your partner see?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your organisation] can share my first name, goal and email with the partner I'm matched with."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. You're in the matching pool.",
+      "description": "We match people every [Day]. You'll get an email introducing your partner, with a few tips for a good first check-in.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

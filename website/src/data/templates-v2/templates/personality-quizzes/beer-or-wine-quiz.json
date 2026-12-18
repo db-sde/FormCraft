@@ -1,0 +1,293 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "beer-or-wine-quiz",
+  "title": "Beer or wine quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Food and drink",
+  "description": "A light quiz for bars, pubs and bottle shops that tells guests whether they lean beer or wine, with an alcohol-free result too.",
+  "tags": [
+    "beer",
+    "wine",
+    "bar",
+    "pub",
+    "drinks",
+    "alcohol-free",
+    "fun quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "scoring"
+  ],
+  "seo": {
+    "title": "Beer or wine quiz template | Haikuform",
+    "meta_description": "Are your guests more beer or wine? A playful six-question quiz for bars and bottle shops, with drink suggestions and an alcohol-free result.",
+    "h1": "Beer or wine quiz template",
+    "intro": "Give guests a fun way to pick their next drink. Six quick questions about evenings, snacks and flavours point them to beer, wine or a bit of both, and anyone who prefers no alcohol can jump straight to alcohol-free picks from your menu."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "beer",
+        "name": "Beer person"
+      },
+      {
+        "id": "wine",
+        "name": "Wine person"
+      },
+      {
+        "id": "both",
+        "name": "A bit of both"
+      },
+      {
+        "id": "zero",
+        "name": "Alcohol-free"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Beer or wine?",
+    "description": "Six quick questions for guests of legal drinking age, with alcohol-free picks for anyone who'd rather skip alcohol.",
+    "button": "Find out"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "yes_no",
+      "title": "Would you like alcohol-free suggestions only?",
+      "required": true,
+      "description": "Choose yes and we'll take you straight to our alcohol-free picks."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Pick your perfect evening",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A barbecue in the garden with friends",
+          "outcome": "beer"
+        },
+        {
+          "id": "b",
+          "label": "A slow dinner by candlelight",
+          "outcome": "wine"
+        },
+        {
+          "id": "c",
+          "label": "Live music first, then a long dinner",
+          "outcome": "both"
+        },
+        {
+          "id": "d",
+          "label": "A cosy night in with a film",
+          "outcome": "zero"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which snack are you reaching for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Something spicy and crunchy",
+          "outcome": "beer"
+        },
+        {
+          "id": "b",
+          "label": "Cheese and crackers",
+          "outcome": "wine"
+        },
+        {
+          "id": "c",
+          "label": "A bit of everything on the table",
+          "outcome": "both"
+        },
+        {
+          "id": "d",
+          "label": "Fresh fruit and nuts",
+          "outcome": "zero"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you like your flavours?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Crisp and refreshing",
+          "outcome": "beer"
+        },
+        {
+          "id": "b",
+          "label": "Smooth and layered",
+          "outcome": "wine"
+        },
+        {
+          "id": "c",
+          "label": "Depends on the food",
+          "outcome": "both"
+        },
+        {
+          "id": "d",
+          "label": "Fizzy, fruity and a little sweet",
+          "outcome": "zero"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Where would you rather be right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A sunny terrace after a match",
+          "outcome": "beer"
+        },
+        {
+          "id": "b",
+          "label": "A vineyard in the hills",
+          "outcome": "wine"
+        },
+        {
+          "id": "c",
+          "label": "A food festival with stalls everywhere",
+          "outcome": "both"
+        },
+        {
+          "id": "d",
+          "label": "A juice bar by the sea",
+          "outcome": "zero"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Your friends would say you're...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Easy-going",
+          "outcome": "beer"
+        },
+        {
+          "id": "b",
+          "label": "Thoughtful",
+          "outcome": "wine"
+        },
+        {
+          "id": "c",
+          "label": "Up for anything",
+          "outcome": "both"
+        },
+        {
+          "id": "d",
+          "label": "The one who gets everyone home",
+          "outcome": "zero"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Pick a glass",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A tall frosted glass",
+          "outcome": "beer"
+        },
+        {
+          "id": "b",
+          "label": "A long-stemmed glass",
+          "outcome": "wine"
+        },
+        {
+          "id": "c",
+          "label": "Whatever's clean",
+          "outcome": "both"
+        },
+        {
+          "id": "d",
+          "label": "A jar with a paper straw",
+          "outcome": "zero"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "end_zero"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_beer",
+      "title": "You're a beer person",
+      "description": "Cold, crisp and best shared. Start with [Light beer style] if you like it easy, or try [Fuller beer style] when you want more flavour. Ask our team about the [Tasting flight].",
+      "button": {
+        "label": "See the beer list",
+        "url": null
+      },
+      "outcome": "beer"
+    },
+    {
+      "id": "end_wine",
+      "title": "You're a wine person",
+      "description": "You like to take your time and taste the layers. Try [House white] with lighter dishes or [House red] with something richer. Our team can suggest a glass to match your food.",
+      "button": {
+        "label": "See the wine list",
+        "url": null
+      },
+      "outcome": "wine"
+    },
+    {
+      "id": "end_both",
+      "title": "Beer or wine? Both, please",
+      "description": "You pick by the moment and the meal. Try [Beer style] with snacks and [Wine style] with dinner, or ask for our [Pairing menu].",
+      "button": {
+        "label": "See the drinks menu",
+        "url": null
+      },
+      "outcome": "both"
+    },
+    {
+      "id": "end_zero",
+      "title": "Alcohol-free is your style",
+      "description": "Fresh, fizzy and full of flavour. Try [Alcohol-free drink 1] or our [House mocktail], made with the same care as everything else on the menu.",
+      "button": {
+        "label": "See alcohol-free drinks",
+        "url": null
+      },
+      "outcome": "zero"
+    }
+  ]
+}

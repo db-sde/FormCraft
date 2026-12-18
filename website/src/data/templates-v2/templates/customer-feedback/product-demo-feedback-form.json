@@ -1,0 +1,293 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-demo-feedback-form",
+  "title": "Product demo feedback",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Sales feedback",
+  "description": "Ask prospects after a sales demo whether it matched their needs, what was useful, what's holding them back and when they plan to decide.",
+  "tags": [
+    "sales demo",
+    "demo feedback",
+    "prospect survey",
+    "b2b sales",
+    "pipeline",
+    "software demo"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Product demo feedback form template | Haikuform",
+    "meta_description": "Ask prospects how well your sales demo matched their needs, what was useful, what's holding them back and when they expect to decide.",
+    "h1": "Product demo feedback form template",
+    "intro": "Send this form within a day of a product demo. Prospects say what their role is in the decision, how well the demo fitted their needs and which parts helped. Anyone who isn't ready yet picks what's holding them back, which gives your sales team an honest view of the deal."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "rep",
+    "deal_id"
+  ],
+  "welcome": {
+    "title": "How was your demo of [Product]?",
+    "description": "Three minutes of honest feedback helps us make the next conversation more useful.",
+    "button": "Give feedback"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's your part in choosing a [Product type]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I make the final decision"
+        },
+        {
+          "id": "b",
+          "label": "I recommend options to the decision-makers"
+        },
+        {
+          "id": "c",
+          "label": "I'd use it day to day"
+        },
+        {
+          "id": "d",
+          "label": "I'm researching options"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How well did the demo match what you need?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Exactly"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which parts were most useful?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The live walkthrough"
+        },
+        {
+          "id": "b",
+          "label": "Seeing our own use case"
+        },
+        {
+          "id": "c",
+          "label": "Plans and pricing explained"
+        },
+        {
+          "id": "d",
+          "label": "Connections with tools we use"
+        },
+        {
+          "id": "e",
+          "label": "Security and data questions answered"
+        },
+        {
+          "id": "f",
+          "label": "Questions and answers"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How well did [Presenter] understand your business?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How was the length of the demo?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too short"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too long"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What questions do you still have?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Where are you now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ready to move forward"
+        },
+        {
+          "id": "b",
+          "label": "Want to try it first"
+        },
+        {
+          "id": "c",
+          "label": "Comparing other options"
+        },
+        {
+          "id": "d",
+          "label": "Need to talk it over internally"
+        },
+        {
+          "id": "e",
+          "label": "It's not a fit for us right now"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What's holding you back?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Price"
+        },
+        {
+          "id": "b",
+          "label": "Missing features"
+        },
+        {
+          "id": "c",
+          "label": "Setup effort"
+        },
+        {
+          "id": "d",
+          "label": "Timing"
+        },
+        {
+          "id": "e",
+          "label": "Waiting on approval"
+        },
+        {
+          "id": "f",
+          "label": "Happy with what we use now"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "When do you expect to decide?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "No set date"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Would you like us to set up a next step?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Which company are you with?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "[Presenter] will be in touch within [Number] working days with the next step you asked for.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

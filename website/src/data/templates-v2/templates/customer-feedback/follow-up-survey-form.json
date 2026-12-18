@@ -1,0 +1,171 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "follow-up-survey-form",
+  "title": "Service follow-up survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Follow-up",
+  "description": "A short check a few days after a service, repair or event: is everything still working out, and if not, what needs fixing and whether you should call.",
+  "tags": [
+    "follow-up survey",
+    "after service",
+    "customer check-in",
+    "service recovery",
+    "nps",
+    "feedback"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Service follow-up survey template | Haikuform",
+    "meta_description": "Check in with customers a few days after a service or event. Find out if things worked out, catch problems early and offer to fix them.",
+    "h1": "Service follow-up survey template",
+    "intro": "Send this a few days after a job, delivery, appointment or event. It starts with one question: did it all work out? Happy customers go straight to a quick rating, while anyone with a problem can say what's wrong, how urgent it is and whether they'd like a call. It catches issues before they become complaints."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How did it all work out?",
+    "description": "A quick check after your [Service]. Under 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Is everything still working out after your [Service]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, all good"
+        },
+        {
+          "id": "b",
+          "label": "Mostly, one small thing"
+        },
+        {
+          "id": "c",
+          "label": "No, something isn't right"
+        },
+        {
+          "id": "d",
+          "label": "I haven't had a chance to use it yet"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What isn't quite right?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How soon does it need sorting?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "It can wait a few days"
+        },
+        {
+          "id": "c",
+          "label": "Just letting you know"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Would you like us to contact you about it?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How well did [Service] meet what you needed?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Completely"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend us to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything we could do better next time?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Your name",
+      "required": false,
+      "description": "Please add your details if you'd like us to get in touch."
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you.",
+      "description": "If you asked us to get in touch, [Your company] will contact you within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

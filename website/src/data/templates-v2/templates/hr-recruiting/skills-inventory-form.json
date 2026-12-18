@@ -1,0 +1,251 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "skills-inventory-form",
+  "title": "Skills inventory form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Workforce planning",
+  "description": "Staff rate their key skills, list hidden talents and say what they'd like to learn, so you can plan training, projects and hiring.",
+  "tags": [
+    "skills inventory",
+    "skills matrix",
+    "workforce planning",
+    "training needs",
+    "employee development",
+    "hr"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Skills inventory form template | Haikuform",
+    "meta_description": "Build a skills matrix from your team. Staff rate core skills, share hidden talents, pick what to learn next and add certificates.",
+    "h1": "Skills inventory form template",
+    "intro": "Send this form to your team when planning training, projects or hiring. Each person rates the skills that matter to your work on a simple scale, lists other skills you may not know about and says what they'd like to learn next. Results build a skills matrix for each team."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "contact_first": "Internal staff record: the skills profile is saved against each known employee.",
+  "welcome": {
+    "title": "Your skills profile",
+    "description": "Takes about 5 minutes. Rate yourself honestly: this is for planning, not performance reviews.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which team are you in?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long have you been with [Your company]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 5 years"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How would you rate your skill in [Skill 1, e.g. data analysis]?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Beginner",
+        "max": "Expert"
+      },
+      "description": "1 means you're just starting. 5 means you could teach others."
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "[Skill 2, e.g. project management]",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Beginner",
+        "max": "Expert"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "[Skill 3, e.g. customer communication]",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Beginner",
+        "max": "Expert"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "[Skill 4, e.g. a tool your team uses]",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Beginner",
+        "max": "Expert"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which other skills do you have that we might not know about?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Another language"
+        },
+        {
+          "id": "b",
+          "label": "Training or public speaking"
+        },
+        {
+          "id": "c",
+          "label": "Design or video"
+        },
+        {
+          "id": "d",
+          "label": "Coding or automation"
+        },
+        {
+          "id": "e",
+          "label": "Writing"
+        },
+        {
+          "id": "f",
+          "label": "First aid"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which skills would you like to build next?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leadership"
+        },
+        {
+          "id": "b",
+          "label": "Data and reporting"
+        },
+        {
+          "id": "c",
+          "label": "Technical skills"
+        },
+        {
+          "id": "d",
+          "label": "Sales and negotiation"
+        },
+        {
+          "id": "e",
+          "label": "Project management"
+        },
+        {
+          "id": "f",
+          "label": "Communication"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "How do you like to learn?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short online courses"
+        },
+        {
+          "id": "b",
+          "label": "Workshops"
+        },
+        {
+          "id": "c",
+          "label": "Mentoring"
+        },
+        {
+          "id": "d",
+          "label": "Working on a new project"
+        },
+        {
+          "id": "e",
+          "label": "Shadowing a colleague"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you be open to helping on projects outside your team?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Upload any recent certificates",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}. Your skills profile is saved.",
+      "description": "[HR team] will use it when planning training and projects. You can update it any time by filling this in again.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

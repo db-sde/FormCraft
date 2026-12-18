@@ -1,0 +1,229 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "software-support-request-form",
+  "title": "Software support request",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Support tickets",
+  "description": "Let business customers raise a support ticket for your software with the product area, severity, environment, users affected, steps and logs.",
+  "tags": [
+    "software support",
+    "support ticket",
+    "saas support",
+    "helpdesk",
+    "severity",
+    "technical support"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Software support request form template | Haikuform",
+    "meta_description": "Take software support tickets with product area, severity, environment, users affected, steps, logs and permission to view the workspace.",
+    "h1": "Software support request form template",
+    "intro": "Use this template for business software where support needs to triage fast. Customers pick the product area and a severity with clear definitions, say which environment and how many users are affected, then add steps and logs. They can let your team view their workspace, and the form reminds them nobody will ask for a password."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get help with [Product]",
+    "description": "Our support team replies by severity. Takes about 4 minutes.",
+    "button": "Open a ticket"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which part of [Product] is affected?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sign-in and accounts"
+        },
+        {
+          "id": "b",
+          "label": "Billing and invoices"
+        },
+        {
+          "id": "c",
+          "label": "Dashboards and reports"
+        },
+        {
+          "id": "d",
+          "label": "Integrations"
+        },
+        {
+          "id": "e",
+          "label": "Data import and export"
+        },
+        {
+          "id": "f",
+          "label": "Notifications"
+        },
+        {
+          "id": "g",
+          "label": "Mobile app"
+        },
+        {
+          "id": "h",
+          "label": "Admin settings"
+        },
+        {
+          "id": "i",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How serious is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Critical: it's down or unusable for everyone"
+        },
+        {
+          "id": "b",
+          "label": "High: a key feature is broken and there's no workaround"
+        },
+        {
+          "id": "c",
+          "label": "Medium: something's broken but there's a workaround"
+        },
+        {
+          "id": "d",
+          "label": "Low: a question or a minor issue"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which environment?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Live (production)"
+        },
+        {
+          "id": "b",
+          "label": "Test or staging"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "Roughly how many users are affected?",
+      "required": true,
+      "min": 1,
+      "max": 100000,
+      "unit": "users"
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Give the request a one-line summary",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What steps lead to the problem?",
+      "required": true,
+      "placeholder": "1. Open ... 2. Click ... 3. See error ..."
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What have you tried already?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add screenshots, logs or a screen recording",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*",
+        "application/pdf",
+        "text/plain"
+      ],
+      "max_files": 5,
+      "max_mb": 25
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "May our support team view your workspace to troubleshoot?",
+      "required": true,
+      "description": "Read-only and for this ticket only. We'll never ask for your password."
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Workspace or account ID",
+      "required": true,
+      "placeholder": "Found under [Settings location]"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "Phone number for critical issues",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your ticket is open.",
+      "description": "We'll reply to {{q12}} within [Response time] for this severity. Critical issues are also shown on [Status page name].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

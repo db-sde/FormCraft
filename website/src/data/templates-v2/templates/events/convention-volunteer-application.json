@@ -1,0 +1,264 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "convention-volunteer-application",
+  "title": "Convention volunteer application",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Volunteers",
+  "description": "Recruit crew for a fan, comic or game convention: days, areas like registration or the gaming hall, past experience, skills and shirt size.",
+  "tags": [
+    "convention volunteer",
+    "con crew",
+    "fan convention",
+    "gaming event",
+    "volunteer application",
+    "event staff"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Convention volunteer application template | Haikuform",
+    "meta_description": "Recruit crew for your fan or game convention. Volunteers choose days and areas, share past con experience and skills, and agree to the crew code.",
+    "h1": "Convention volunteer application template",
+    "intro": "Use this template to build a convention crew. Applicants pick the days and hours they can give and the areas they'd enjoy, from badge pickup to cosplay photo zones, and those who've crewed before can tell you where. Emergency contact and the crew code of conduct come at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Crew [Convention name]",
+    "description": "Volunteers keep the con running. Crew must be [Minimum age] or older. Takes about 4 minutes.",
+    "button": "Apply to crew"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which days can you volunteer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Setup day"
+        },
+        {
+          "id": "b",
+          "label": "Day 1"
+        },
+        {
+          "id": "c",
+          "label": "Day 2"
+        },
+        {
+          "id": "d",
+          "label": "Day 3"
+        },
+        {
+          "id": "e",
+          "label": "Teardown"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which areas would you like to help in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Registration and badge pickup"
+        },
+        {
+          "id": "b",
+          "label": "Queues and crowd flow"
+        },
+        {
+          "id": "c",
+          "label": "Panel and stage rooms"
+        },
+        {
+          "id": "d",
+          "label": "Gaming hall and tournaments"
+        },
+        {
+          "id": "e",
+          "label": "Cosplay and photo areas"
+        },
+        {
+          "id": "f",
+          "label": "Accessibility help desk"
+        },
+        {
+          "id": "g",
+          "label": "Info booth"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many hours a day can you give?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to 4 hours"
+        },
+        {
+          "id": "b",
+          "label": "4 to 6 hours"
+        },
+        {
+          "id": "c",
+          "label": "A full day"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Have you volunteered at a convention or big event before?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Where, and what did you do?",
+      "required": true,
+      "placeholder": "Event, year and role"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Do you have any of these skills?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Languages other than English"
+        },
+        {
+          "id": "b",
+          "label": "First aid training"
+        },
+        {
+          "id": "c",
+          "label": "Tech or AV"
+        },
+        {
+          "id": "d",
+          "label": "Photography"
+        },
+        {
+          "id": "e",
+          "label": "Customer service"
+        },
+        {
+          "id": "f",
+          "label": "Tabletop or video game know-how"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What crew shirt size do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Who should we contact in an emergency, and how?",
+      "required": true,
+      "placeholder": "Emergency contact and their phone number"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'll follow the [Convention name] crew code of conduct and respect every attendee.",
+      "link_label": "Crew code of conduct"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your crew application is in.",
+      "description": "Our volunteer team will email shift offers by [Date]. Crew get [Crew perks] as a thank-you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

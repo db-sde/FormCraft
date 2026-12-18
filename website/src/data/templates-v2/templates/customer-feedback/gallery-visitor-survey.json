@@ -1,0 +1,282 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "gallery-visitor-survey",
+  "title": "Gallery visitor survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Arts and culture",
+  "description": "Ask gallery and museum visitors what they came for, which exhibitions they saw, how labels and wayfinding worked and what would bring them back.",
+  "tags": [
+    "gallery",
+    "museum",
+    "visitor survey",
+    "exhibition feedback",
+    "arts",
+    "culture",
+    "visitor experience"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Gallery visitor survey template | Haikuform",
+    "meta_description": "Learn why people visited your gallery or museum, which exhibitions they saw, how useful labels and signs were and what would bring them back.",
+    "h1": "Gallery visitor survey template",
+    "intro": "Put this survey on a QR code at the exit or send it after an online booking. Visitors say who they came with, what drew them in and which shows they saw, then rate labels, wayfinding and the visit overall. Only people who want exhibition news are asked for an email."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your visit",
+    "description": "Your answers help us plan future exhibitions. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who did you visit with today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "On my own"
+        },
+        {
+          "id": "b",
+          "label": "With a partner or friend"
+        },
+        {
+          "id": "c",
+          "label": "With family and children"
+        },
+        {
+          "id": "d",
+          "label": "With a school or tour group"
+        },
+        {
+          "id": "e",
+          "label": "For work or research"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What made you come today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A particular exhibition"
+        },
+        {
+          "id": "b",
+          "label": "Someone recommended it"
+        },
+        {
+          "id": "c",
+          "label": "Saw it on social media"
+        },
+        {
+          "id": "d",
+          "label": "I was passing by"
+        },
+        {
+          "id": "e",
+          "label": "I'm a member or regular"
+        },
+        {
+          "id": "f",
+          "label": "A review or listing"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What did you see or do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Exhibition 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Exhibition 2]"
+        },
+        {
+          "id": "c",
+          "label": "The permanent collection"
+        },
+        {
+          "id": "d",
+          "label": "A talk or guided tour"
+        },
+        {
+          "id": "e",
+          "label": "A workshop or family activity"
+        },
+        {
+          "id": "f",
+          "label": "The shop or café"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How long did you stay?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 30 minutes"
+        },
+        {
+          "id": "b",
+          "label": "30 minutes to an hour"
+        },
+        {
+          "id": "c",
+          "label": "1 to 2 hours"
+        },
+        {
+          "id": "d",
+          "label": "More than 2 hours"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate your visit overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How helpful were the labels and wall texts?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not helpful",
+        "max": "Very helpful"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How easy was it to find your way around?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Which work stayed with you most?",
+      "required": false,
+      "placeholder": "Title, artist or room"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What would make your next visit better?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "More places to sit"
+        },
+        {
+          "id": "b",
+          "label": "Longer opening hours"
+        },
+        {
+          "id": "c",
+          "label": "An audio guide"
+        },
+        {
+          "id": "d",
+          "label": "More talks and events"
+        },
+        {
+          "id": "e",
+          "label": "Better food and drink"
+        },
+        {
+          "id": "f",
+          "label": "Clearer signs"
+        },
+        {
+          "id": "g",
+          "label": "Labels in [Language]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend a visit to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you like to hear about new exhibitions and events?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for visiting.",
+      "description": "We hope to see you again soon. Our next exhibition, [Exhibition name], opens on [Date].",
+      "button": {
+        "label": "See what's on",
+        "url": null
+      }
+    }
+  ]
+}

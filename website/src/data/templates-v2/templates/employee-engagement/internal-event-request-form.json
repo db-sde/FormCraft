@@ -1,0 +1,257 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "internal-event-request-form",
+  "title": "Internal event request form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Internal events",
+  "description": "Staff ask the events or admin team to organise an event: purpose, date, numbers, format, budget band, what support they need and who approves it.",
+  "tags": [
+    "internal event",
+    "event request",
+    "team event",
+    "town hall",
+    "offsite",
+    "events team",
+    "approval"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Internal event request form template | Haikuform",
+    "meta_description": "Let staff request a team event, town hall or offsite: purpose, date, headcount, format, budget band, cost centre, support needed and approver.",
+    "h1": "Internal event request form template",
+    "intro": "Give teams one way to ask for an event instead of a chain of chat messages. The form captures the purpose, timing, numbers and budget band, which budget pays and what the events team should handle, and it asks who approves the spend so nothing gets booked without sign-off."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Request an event",
+    "description": "Tell [Events team] what you have in mind. Requests need at least [Number] weeks' notice. Takes about 3 minutes.",
+    "button": "Start request"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of event?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Team celebration"
+        },
+        {
+          "id": "b",
+          "label": "Town hall or all-hands"
+        },
+        {
+          "id": "c",
+          "label": "Training day"
+        },
+        {
+          "id": "d",
+          "label": "Client or partner event"
+        },
+        {
+          "id": "e",
+          "label": "Offsite"
+        },
+        {
+          "id": "f",
+          "label": "Festival celebration"
+        },
+        {
+          "id": "g",
+          "label": "Farewell or milestone"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What's the purpose of the event?",
+      "required": true,
+      "placeholder": "What should people take away from it?"
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "Preferred date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many people will attend?",
+      "required": true,
+      "min": 2,
+      "max": 2000,
+      "unit": "people"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Where should it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In the office"
+        },
+        {
+          "id": "b",
+          "label": "At an outside venue"
+        },
+        {
+          "id": "c",
+          "label": "Online"
+        },
+        {
+          "id": "d",
+          "label": "Hybrid"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's the budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "No budget agreed yet"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Which team budget or cost centre will pay?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What do you need from [Events team]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Venue booking"
+        },
+        {
+          "id": "b",
+          "label": "Food and drinks"
+        },
+        {
+          "id": "c",
+          "label": "AV and tech"
+        },
+        {
+          "id": "d",
+          "label": "Invitations and RSVPs"
+        },
+        {
+          "id": "e",
+          "label": "Decor"
+        },
+        {
+          "id": "f",
+          "label": "Gifts or awards"
+        },
+        {
+          "id": "g",
+          "label": "Travel"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Who approves this spend?",
+      "required": true,
+      "placeholder": "Approver and their role"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Have they approved it already?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Not yet, I'll ask them"
+        },
+        {
+          "id": "c",
+          "label": "I'd like [Events team] to ask them"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Your team",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your request is with [Events team].",
+      "description": "We'll check dates and budget and come back to you within [Number] working days. Nothing is booked until the approver signs off.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

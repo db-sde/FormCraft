@@ -1,0 +1,183 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "ask-a-question-form",
+  "title": "Ask a question form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Contact forms",
+  "description": "A simple question box that routes each question by topic, asks for an order or product only when needed, and can add good questions to your FAQ.",
+  "tags": [
+    "ask a question",
+    "question form",
+    "faq",
+    "customer questions",
+    "website enquiry",
+    "contact form"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Ask a question form template | Haikuform",
+    "meta_description": "Let visitors ask a question, pick a topic so it reaches the right person, and agree to have it answered in your FAQ. A simple question box for any site.",
+    "h1": "Ask a question form template",
+    "intro": "Put this on product pages, help pages or course pages. Visitors pick a topic so the question reaches the right person, add an order number or product only when it's relevant, and can say whether you may answer it publicly in your FAQ without their name."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Ask us anything",
+    "description": "We answer every question, usually within [Number] working hours.",
+    "button": "Ask a question"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's your question about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A product or service"
+        },
+        {
+          "id": "b",
+          "label": "Prices and plans"
+        },
+        {
+          "id": "c",
+          "label": "An order or delivery"
+        },
+        {
+          "id": "d",
+          "label": "My account"
+        },
+        {
+          "id": "e",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which product or service?",
+      "required": true,
+      "placeholder": "Name or link text from the page"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's the order number?",
+      "required": true,
+      "placeholder": "Shown in your confirmation email"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What would you like to ask?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How soon do you need an answer?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Whenever you can"
+        },
+        {
+          "id": "b",
+          "label": "In the next day or two"
+        },
+        {
+          "id": "c",
+          "label": "Today, please"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Can we answer your question in our public FAQ, without your name?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Where should we send the answer?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q3"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your question is with the right person.",
+      "description": "You'll get an answer by email from [Your company]. Most questions are answered within [Number] working hours.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

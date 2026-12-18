@@ -1,0 +1,311 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "study-group-sign-up-form",
+  "title": "Study group sign-up",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Study groups",
+  "description": "Match college students and adult learners into study groups by subject, level, online or in-person preference, free times, group size and study style.",
+  "tags": [
+    "study group",
+    "study buddy",
+    "peer learning",
+    "student sign-up",
+    "exam prep",
+    "college"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Study group sign-up form template | Haikuform",
+    "meta_description": "Sign students up for study groups by subject, course, online or in person, available days and times, group size and preferred way of studying.",
+    "h1": "Study group sign-up form template",
+    "intro": "Colleges, coaching centres and student societies can use this form to put learners into groups that actually meet. It collects the subject and course, online or in-person preference, free days and times, ideal group size and study style, so you can match people who fit. It's written for college students and adult learners."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find your study group",
+    "description": "Tell us what you're studying and when you're free. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which subject do you want a group for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mathematics"
+        },
+        {
+          "id": "b",
+          "label": "Physics"
+        },
+        {
+          "id": "c",
+          "label": "Chemistry"
+        },
+        {
+          "id": "d",
+          "label": "Biology"
+        },
+        {
+          "id": "e",
+          "label": "Economics"
+        },
+        {
+          "id": "f",
+          "label": "Accounting"
+        },
+        {
+          "id": "g",
+          "label": "Computer science"
+        },
+        {
+          "id": "h",
+          "label": "English"
+        },
+        {
+          "id": "i",
+          "label": "History"
+        },
+        {
+          "id": "j",
+          "label": "A language"
+        },
+        {
+          "id": "k",
+          "label": "Law"
+        },
+        {
+          "id": "l",
+          "label": "Another subject"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which course, module or exam is it for?",
+      "required": true,
+      "placeholder": "For example: [Course code] or [Exam name]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What level are you studying at?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Undergraduate"
+        },
+        {
+          "id": "b",
+          "label": "Postgraduate"
+        },
+        {
+          "id": "c",
+          "label": "Professional certification"
+        },
+        {
+          "id": "d",
+          "label": "Competitive exam preparation"
+        },
+        {
+          "id": "e",
+          "label": "Learning for myself"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online"
+        },
+        {
+          "id": "b",
+          "label": "In person at [Venue]"
+        },
+        {
+          "id": "c",
+          "label": "Either works"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which days suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        },
+        {
+          "id": "f",
+          "label": "Saturday"
+        },
+        {
+          "id": "g",
+          "label": "Sunday"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which times suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Evening"
+        },
+        {
+          "id": "d",
+          "label": "Late evening"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What size of group would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2 or 3 people"
+        },
+        {
+          "id": "b",
+          "label": "4 to 6 people"
+        },
+        {
+          "id": "c",
+          "label": "7 to 10 people"
+        },
+        {
+          "id": "d",
+          "label": "Any size"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you like the group to study?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Work through problems together"
+        },
+        {
+          "id": "b",
+          "label": "Take turns explaining topics"
+        },
+        {
+          "id": "c",
+          "label": "Quiz each other"
+        },
+        {
+          "id": "d",
+          "label": "Quiet study together, with breaks to talk"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How confident do you feel in this subject right now?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Lost",
+        "max": "Very confident"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "When is your exam or main deadline?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number, for the group chat?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. You're on the list.",
+      "description": "We'll match you with people studying {{q2}} and share your group details by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lost-and-found-report-form",
+  "title": "Lost and found report form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Lost and found",
+  "description": "Let visitors report something they lost or found at your venue, event or vehicle, with a description, place, time and photo.",
+  "tags": [
+    "lost and found",
+    "lost property",
+    "found item",
+    "venue",
+    "events",
+    "transport"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Lost and found report form template | Haikuform",
+    "meta_description": "Collect lost and found reports for venues, events, schools and transport: item type, description, place, time and a photo. Free template.",
+    "h1": "Lost and found report form template",
+    "intro": "Use this template at venues, events, campuses, gyms and transport services. Visitors report a lost or found item with a description, where and when, and a photo, and people who found something say where they left it, so items get matched and returned faster."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Lost or found something?",
+    "description": "Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Did you lose or find something?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I lost something"
+        },
+        {
+          "id": "b",
+          "label": "I found something"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "What kind of item is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone"
+        },
+        {
+          "id": "b",
+          "label": "Wallet or purse"
+        },
+        {
+          "id": "c",
+          "label": "Bag"
+        },
+        {
+          "id": "d",
+          "label": "Keys"
+        },
+        {
+          "id": "e",
+          "label": "Jewellery or watch"
+        },
+        {
+          "id": "f",
+          "label": "Clothing"
+        },
+        {
+          "id": "g",
+          "label": "Cards or documents"
+        },
+        {
+          "id": "h",
+          "label": "Laptop or tablet"
+        },
+        {
+          "id": "i",
+          "label": "Glasses"
+        },
+        {
+          "id": "j",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Describe it",
+      "required": true,
+      "placeholder": "Colour, brand, size and anything that makes it stand out"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Where was it lost or found?",
+      "required": true,
+      "placeholder": "Area, room, seat or vehicle"
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When was it lost or found?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Add a photo, if you have one",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Where is the item now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Handed in at [Front desk]"
+        },
+        {
+          "id": "b",
+          "label": "Still with me"
+        },
+        {
+          "id": "c",
+          "label": "Left where I found it"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your report is logged.",
+      "description": "We'll contact you if we find a match. Items are kept for [Number] days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

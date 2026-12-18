@@ -1,0 +1,211 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-details-form",
+  "title": "Employee details and emergency contact form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Employee records",
+  "description": "Collect a team member's personal details, start date, role and emergency contact for your HR records in one form.",
+  "tags": [
+    "employee details",
+    "emergency contact",
+    "employee information",
+    "hr records",
+    "new joiner",
+    "staff details"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Employee details and emergency contact form | Haikuform",
+    "meta_description": "Collect each employee's contact details, date of birth, role, start date and emergency contact. A free employee information form for HR teams.",
+    "h1": "Employee details and emergency contact form template",
+    "intro": "Use this template to build or refresh your staff records. New joiners and existing team members give their contact details, role and start date, and name someone to call in an emergency. It does not ask for any government ID numbers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "contact_first": "Internal staff record: the person filling it in is a known employee and the form is their record.",
+  "welcome": {
+    "title": "Your employee details",
+    "description": "This keeps your HR record up to date. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What would you like to be called at work?",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "email",
+      "title": "What's your personal email?",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q5",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "What's your date of birth?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "What's your home address?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "What's your start date?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q9",
+      "type": "dropdown",
+      "title": "Which department are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Department 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Department 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Department 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Department 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Department 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Department 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Department 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Department 8]"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your job title?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Who should we contact in an emergency?",
+      "required": true,
+      "placeholder": "Their full name"
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "How are they related to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spouse or partner"
+        },
+        {
+          "id": "b",
+          "label": "Parent"
+        },
+        {
+          "id": "c",
+          "label": "Sibling"
+        },
+        {
+          "id": "d",
+          "label": "Child"
+        },
+        {
+          "id": "e",
+          "label": "Friend"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's their phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] can keep these details in my HR record and contact the person above in an emergency."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}. Your record is updated.",
+      "description": "Let HR know if any of these details change.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

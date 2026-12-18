@@ -1,0 +1,246 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "executive-search-client-survey",
+  "title": "Executive search client survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Professional services",
+  "description": "Ask hiring clients to rate a search engagement: understanding of the brief, research, shortlist quality, updates, candidate care and timing.",
+  "tags": [
+    "executive search",
+    "headhunting",
+    "recruitment",
+    "client survey",
+    "retained search",
+    "professional services"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Executive search client survey template | Haikuform",
+    "meta_description": "Ask clients to rate your executive search: understanding of the brief, market research, shortlist quality, updates, candidate care and timing.",
+    "h1": "Executive search client survey template",
+    "intro": "Send this survey when a search closes, whether you placed someone or not. Clients rate each stage, from understanding the brief to how you treated candidates, and say whether you kept to the timeline. Those happy to act as a reference for future clients can leave their details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How did the search go?",
+    "description": "Your view of this engagement helps us improve every search. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What level was the role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Board or non-executive"
+        },
+        {
+          "id": "b",
+          "label": "CEO or managing director"
+        },
+        {
+          "id": "c",
+          "label": "Other C-suite"
+        },
+        {
+          "id": "d",
+          "label": "Director or vice president"
+        },
+        {
+          "id": "e",
+          "label": "Senior specialist"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How did the search end?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "We hired our first-choice candidate"
+        },
+        {
+          "id": "b",
+          "label": "We hired, but not our first choice"
+        },
+        {
+          "id": "c",
+          "label": "The search is still open"
+        },
+        {
+          "id": "d",
+          "label": "It closed without a hire"
+        },
+        {
+          "id": "e",
+          "label": "It's on hold"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How well did the team understand the role and our culture?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How thorough were the market research and long list?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Thin",
+        "max": "Very thorough"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How well did the shortlist match the brief?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How useful were the progress updates?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not useful",
+        "max": "Very useful"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How well were candidates treated, including confidentiality?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How did the timeline compare with what was agreed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Faster"
+        },
+        {
+          "id": "b",
+          "label": "On time"
+        },
+        {
+          "id": "c",
+          "label": "A little slower"
+        },
+        {
+          "id": "d",
+          "label": "Much slower"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What went particularly well?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What should we do differently next time?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend us to a peer?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q12",
+      "type": "yes_no",
+      "title": "Would you be willing to act as a reference for future clients?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name and role?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's the best email to reach you?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q12",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for working with us.",
+      "description": "[Partner name] reads every survey and may get in touch to talk through your answers.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

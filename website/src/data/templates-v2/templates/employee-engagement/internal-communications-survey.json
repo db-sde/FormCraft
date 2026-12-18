@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "internal-communications-survey",
+  "title": "Internal communications survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Internal communications",
+  "description": "Learn which channels staff use for company news, whether they read the newsletter, how much is too much, and what they want to hear more about.",
+  "tags": [
+    "internal communications",
+    "employee newsletter",
+    "company news",
+    "internal comms",
+    "employee survey",
+    "town hall"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Internal communications survey template | Haikuform",
+    "meta_description": "Find out which channels staff rely on for company news, how they rate the newsletter, how much is too much and what they want to hear more about.",
+    "h1": "Internal communications survey template",
+    "intro": "Run this survey to tune your internal comms. It maps the channels people actually use, how often they read the newsletter and which sections, whether they hear about changes in time, and the right channel for urgent news and big announcements. People who don't read the newsletter skip the rating."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How do you hear about what's going on?",
+    "description": "Help us keep you informed without filling your inbox. Takes about 4 minutes. Anonymous.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Where do you get company news today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email newsletter"
+        },
+        {
+          "id": "b",
+          "label": "Team chat channels"
+        },
+        {
+          "id": "c",
+          "label": "Town halls or all-hands"
+        },
+        {
+          "id": "d",
+          "label": "My manager"
+        },
+        {
+          "id": "e",
+          "label": "Intranet"
+        },
+        {
+          "id": "f",
+          "label": "Notice boards"
+        },
+        {
+          "id": "g",
+          "label": "Messaging groups"
+        },
+        {
+          "id": "h",
+          "label": "Colleagues, informally"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How often do you read [Newsletter name]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every issue"
+        },
+        {
+          "id": "b",
+          "label": "Most issues"
+        },
+        {
+          "id": "c",
+          "label": "Now and then"
+        },
+        {
+          "id": "d",
+          "label": "Rarely"
+        },
+        {
+          "id": "e",
+          "label": "I didn't know we had one"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How would you rate [Newsletter name]?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which parts do you read?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leadership updates"
+        },
+        {
+          "id": "b",
+          "label": "Team news"
+        },
+        {
+          "id": "c",
+          "label": "New joiners"
+        },
+        {
+          "id": "d",
+          "label": "Wins and milestones"
+        },
+        {
+          "id": "e",
+          "label": "Policy changes"
+        },
+        {
+          "id": "f",
+          "label": "Events"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "I hear about changes before they affect my work.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Leaders explain the reasons behind decisions, not just the decisions.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How do you feel about the amount of internal messages?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too many"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too few"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What's the best way to reach you with urgent news?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "Team chat"
+        },
+        {
+          "id": "c",
+          "label": "Text message"
+        },
+        {
+          "id": "d",
+          "label": "My manager tells me"
+        },
+        {
+          "id": "e",
+          "label": "Notice in the workplace"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "And for big announcements?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Town hall or all-hands"
+        },
+        {
+          "id": "b",
+          "label": "Video from a leader"
+        },
+        {
+          "id": "c",
+          "label": "Email"
+        },
+        {
+          "id": "d",
+          "label": "Team meeting with my manager"
+        },
+        {
+          "id": "e",
+          "label": "Intranet article"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What do you wish you heard more about?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Where do you mostly work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In an office"
+        },
+        {
+          "id": "b",
+          "label": "Remotely"
+        },
+        {
+          "id": "c",
+          "label": "Hybrid"
+        },
+        {
+          "id": "d",
+          "label": "On site, in a store or in the field"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for telling us.",
+      "description": "The [Internal comms team] will share what's changing in the next [Newsletter name].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

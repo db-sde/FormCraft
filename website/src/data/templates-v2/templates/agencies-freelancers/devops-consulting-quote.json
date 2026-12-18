@@ -1,0 +1,320 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "devops-consulting-quote",
+  "title": "DevOps consulting quote",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Quote requests",
+  "description": "Engineering teams describe their hosting, stack, release pace and biggest pain points so you can propose an assessment, project or monthly support.",
+  "tags": [
+    "devops",
+    "cloud consulting",
+    "ci cd",
+    "infrastructure",
+    "consulting quote",
+    "sre"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "DevOps consulting quote template | Haikuform",
+    "meta_description": "Collect hosting setup, stack, release frequency, team size and top pain points so your DevOps consultancy can scope and quote the right engagement.",
+    "h1": "DevOps consulting quote template",
+    "intro": "Before you propose anything you need to know how a team ships today. This template asks what they want help with, where and how they host, their main stack, how often they release and the three things hurting most, then lets them pick an assessment, a fixed project, monthly support or training."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "ref"
+  ],
+  "welcome": {
+    "title": "Tell us about your setup",
+    "description": "A quick look at how you build and ship today. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What would you like help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Build and release pipelines"
+        },
+        {
+          "id": "b",
+          "label": "Cloud migration"
+        },
+        {
+          "id": "c",
+          "label": "Containers and orchestration"
+        },
+        {
+          "id": "d",
+          "label": "Infrastructure as code"
+        },
+        {
+          "id": "e",
+          "label": "Monitoring and alerting"
+        },
+        {
+          "id": "f",
+          "label": "Cutting cloud costs"
+        },
+        {
+          "id": "g",
+          "label": "Access and security reviews"
+        },
+        {
+          "id": "h",
+          "label": "On-call and incident process"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Where do you host today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One public cloud"
+        },
+        {
+          "id": "b",
+          "label": "More than one cloud"
+        },
+        {
+          "id": "c",
+          "label": "Our own servers or data centre"
+        },
+        {
+          "id": "d",
+          "label": "A mix of cloud and our own servers"
+        },
+        {
+          "id": "e",
+          "label": "Shared or managed hosting"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's your main stack?",
+      "required": true,
+      "placeholder": "Languages, frameworks, databases and tools"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What hurts most right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Slow or risky releases"
+        },
+        {
+          "id": "b",
+          "label": "Frequent outages"
+        },
+        {
+          "id": "c",
+          "label": "High cloud bills"
+        },
+        {
+          "id": "d",
+          "label": "Manual, repetitive work"
+        },
+        {
+          "id": "e",
+          "label": "No one owns the infrastructure"
+        },
+        {
+          "id": "f",
+          "label": "Hard to scale"
+        },
+        {
+          "id": "g",
+          "label": "Audit or compliance pressure"
+        }
+      ],
+      "max_selected": 3,
+      "description": "Pick up to three."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How often do you release to production?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Several times a day"
+        },
+        {
+          "id": "b",
+          "label": "Weekly"
+        },
+        {
+          "id": "c",
+          "label": "Monthly"
+        },
+        {
+          "id": "d",
+          "label": "Less often than monthly"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How big is the engineering team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 to 5"
+        },
+        {
+          "id": "b",
+          "label": "6 to 20"
+        },
+        {
+          "id": "c",
+          "label": "21 to 50"
+        },
+        {
+          "id": "d",
+          "label": "More than 50"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What kind of engagement suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A short assessment with recommendations"
+        },
+        {
+          "id": "b",
+          "label": "A fixed-scope project"
+        },
+        {
+          "id": "c",
+          "label": "Monthly hands-on support"
+        },
+        {
+          "id": "d",
+          "label": "Training for our team"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "When would you like to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "Within a month"
+        },
+        {
+          "id": "c",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "Just exploring"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name and role?",
+      "required": true,
+      "placeholder": "Name, role"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Which company are you from?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We'll be in touch soon.",
+      "description": "An engineer from [Your company] will reply within [Number] working days to set up a short call about your setup.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

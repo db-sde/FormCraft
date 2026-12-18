@@ -1,0 +1,224 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "instructor-evaluation-form",
+  "title": "Instructor evaluation form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Course feedback",
+  "description": "Learners rate one trainer or instructor across a course: subject knowledge, clear explanations, useful feedback, patience and use of time. Anonymous.",
+  "tags": [
+    "instructor evaluation",
+    "trainer feedback",
+    "course feedback",
+    "teaching quality",
+    "anonymous",
+    "training"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Instructor evaluation form template | Haikuform",
+    "meta_description": "Learners rate a trainer or instructor on subject knowledge, clear explanations, feedback, patience and time use, plus what to keep and change.",
+    "h1": "Instructor evaluation form template",
+    "intro": "Use this anonymous form at the end of a course to evaluate the person who taught it, whether that's a skills trainer, a fitness instructor or a software tutor. Learners agree or disagree with short statements, rate the pace and say what the instructor should keep doing and do differently."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Rate your instructor",
+    "description": "Your answers are anonymous and help [Instructor name] improve. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which course did you take?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Course 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Course 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Course 3]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Who was your instructor?",
+      "required": true,
+      "placeholder": "[Instructor name]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much of the course did you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "All of it"
+        },
+        {
+          "id": "b",
+          "label": "Most of it"
+        },
+        {
+          "id": "c",
+          "label": "About half"
+        },
+        {
+          "id": "d",
+          "label": "Less than half"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "The instructor knew the subject well.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "Things were explained in a way I could follow.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "I got useful feedback on my work or practice.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "The instructor was patient and easy to ask questions.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "Sessions started on time and the time was used well.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How was the pace?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too slow"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too fast"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What should the instructor keep doing?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "What should the instructor do differently?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "rating",
+      "title": "Overall, how would you rate this instructor?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "title": "Would you take another course with this instructor?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Maybe"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "[Training team] shares results with instructors only after the course ends, and never with names attached.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

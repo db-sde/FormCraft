@@ -1,0 +1,294 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "board-advisory-enquiry-form",
+  "title": "Board advisory enquiry",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Advisory services",
+  "description": "For board advisors and governance firms: learn a company's stage, the help it wants, its current board, expertise gaps and timing.",
+  "tags": [
+    "board advisory",
+    "non-executive director",
+    "advisory board",
+    "governance",
+    "founders",
+    "enquiry"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Board advisory enquiry form template | Haikuform",
+    "meta_description": "Take enquiries for board seats, advisory boards and governance help. Learn company stage, revenue band, current board, gaps and timing.",
+    "h1": "Board advisory enquiry form template",
+    "intro": "Use this form if you offer non-executive, advisory board or governance services. Founders and chief executives describe their stage, the kind of help they want and the expertise they're missing, and those without a formal board skip the meeting questions. You can match the right advisor before the first call."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find the right board support",
+    "description": "Takes about 4 minutes. Everything you share stays confidential.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What stage is your company at?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Idea or pre-revenue"
+        },
+        {
+          "id": "b",
+          "label": "Early revenue"
+        },
+        {
+          "id": "c",
+          "label": "Growing steadily"
+        },
+        {
+          "id": "d",
+          "label": "Established and profitable"
+        },
+        {
+          "id": "e",
+          "label": "Preparing for a sale or listing"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What kind of help are you looking for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "An independent board member"
+        },
+        {
+          "id": "b",
+          "label": "An advisory board"
+        },
+        {
+          "id": "c",
+          "label": "Setting up board governance"
+        },
+        {
+          "id": "d",
+          "label": "Mentoring for the founder or chief executive"
+        },
+        {
+          "id": "e",
+          "label": "Getting ready for investors"
+        },
+        {
+          "id": "f",
+          "label": "Succession planning"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Do you already have a formal board?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often does your board meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monthly"
+        },
+        {
+          "id": "b",
+          "label": "Quarterly"
+        },
+        {
+          "id": "c",
+          "label": "Twice a year or less"
+        },
+        {
+          "id": "d",
+          "label": "Only when needed"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your annual revenue band?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pre-revenue"
+        },
+        {
+          "id": "b",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which expertise would add the most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Finance and fundraising"
+        },
+        {
+          "id": "b",
+          "label": "Sales and go-to-market"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Technology"
+        },
+        {
+          "id": "e",
+          "label": "International expansion"
+        },
+        {
+          "id": "f",
+          "label": "Governance and risk"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How much time would you expect from an advisor?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A few hours a month"
+        },
+        {
+          "id": "b",
+          "label": "About a day a month"
+        },
+        {
+          "id": "c",
+          "label": "One meeting each quarter"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "When would you like someone in place?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "No fixed date"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your job title?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}.",
+      "description": "[Your firm] will review your answers and suggest a confidential conversation within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cybersecurity-discovery-questionnaire",
+  "title": "Cybersecurity discovery questionnaire",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Discovery questionnaires",
+  "description": "Learn a prospect's size, systems, current protections, past incidents and compliance needs before a security consultation.",
+  "tags": [
+    "cybersecurity",
+    "security assessment",
+    "it security",
+    "discovery",
+    "msp",
+    "b2b sales"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Cybersecurity discovery questionnaire template | Haikuform",
+    "meta_description": "Scope a security engagement before the first call: team size, where data lives, protections in place, past incidents, standards and urgency.",
+    "h1": "Cybersecurity discovery questionnaire template",
+    "intro": "Send this questionnaire to prospects before a security review or consultation. It builds a general picture of their systems and the protections already in place, asks about past incidents only in general terms and never asks for passwords or settings. You arrive at the first call knowing where to focus."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your security today",
+    "description": "A general picture is all we need. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Before you start",
+      "description": "Please don't share passwords, network addresses or other sensitive settings here. Rough answers are fine.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What made you look at security now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A recent incident or scare"
+        },
+        {
+          "id": "b",
+          "label": "A customer or partner asked us to"
+        },
+        {
+          "id": "c",
+          "label": "An audit or compliance need"
+        },
+        {
+          "id": "d",
+          "label": "The team is growing or going remote"
+        },
+        {
+          "id": "e",
+          "label": "General peace of mind"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many people use devices for work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 to 10"
+        },
+        {
+          "id": "b",
+          "label": "11 to 50"
+        },
+        {
+          "id": "c",
+          "label": "51 to 200"
+        },
+        {
+          "id": "d",
+          "label": "201 to 1,000"
+        },
+        {
+          "id": "e",
+          "label": "More than 1,000"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Where do your systems and data live?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cloud email and file storage"
+        },
+        {
+          "id": "b",
+          "label": "Business apps in the cloud"
+        },
+        {
+          "id": "c",
+          "label": "Servers in our office"
+        },
+        {
+          "id": "d",
+          "label": "Staff laptops and phones"
+        },
+        {
+          "id": "e",
+          "label": "Space in a rented data centre"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which of these do you already have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Antivirus or endpoint protection"
+        },
+        {
+          "id": "b",
+          "label": "A firewall"
+        },
+        {
+          "id": "c",
+          "label": "Two-step sign-in for email"
+        },
+        {
+          "id": "d",
+          "label": "Backups we've tested"
+        },
+        {
+          "id": "e",
+          "label": "Email filtering"
+        },
+        {
+          "id": "f",
+          "label": "Staff security training"
+        },
+        {
+          "id": "g",
+          "label": "None of these"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Have you had a security incident in the last two years?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What happened, in general terms?",
+      "required": false,
+      "placeholder": "For example: a fake invoice email led to a compromised mailbox"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Do you need to meet any security standard or regulation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A recognised information security standard"
+        },
+        {
+          "id": "b",
+          "label": "Payment card security rules"
+        },
+        {
+          "id": "c",
+          "label": "Data protection law"
+        },
+        {
+          "id": "d",
+          "label": "Security questionnaires from customers"
+        },
+        {
+          "id": "e",
+          "label": "Not that we know of"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How worried are you about a security incident right now?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not worried",
+        "max": "Very worried"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "When would you like to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "Within 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Just researching"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We have what we need for a first look.",
+      "description": "[Your company] will review your answers and suggest a time to talk within [Number] working days.",
+      "button": {
+        "label": "Book a call",
+        "url": null
+      }
+    }
+  ]
+}

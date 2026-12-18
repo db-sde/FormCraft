@@ -1,0 +1,248 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "massage-client-intake",
+  "title": "Massage therapy client intake",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Therapy intake",
+  "description": "Plan a client's massage before they arrive: massage type, length, pressure, focus and no-go areas, oil allergies and a safety note.",
+  "tags": [
+    "massage therapy",
+    "massage intake",
+    "pressure preference",
+    "massage therapist",
+    "oil allergies",
+    "client intake"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Massage therapy client intake form template | Haikuform",
+    "meta_description": "Plan each massage before it starts: type, length, pressure, focus areas, areas to avoid, oil allergies and a free-text safety note.",
+    "h1": "Massage therapy client intake form template",
+    "intro": "Use this template for a massage therapist's own practice. Clients choose the massage and length, set their pressure on a scale, tick where to focus and say where to avoid. Oil and product allergies, how chatty the session should be and an optional safety question help you plan before they're on the table."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan your massage",
+    "description": "So your therapist is ready when you arrive. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which massage would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Relaxation"
+        },
+        {
+          "id": "b",
+          "label": "Deep tissue"
+        },
+        {
+          "id": "c",
+          "label": "Sports massage"
+        },
+        {
+          "id": "d",
+          "label": "Aromatherapy"
+        },
+        {
+          "id": "e",
+          "label": "Hot stone"
+        },
+        {
+          "id": "f",
+          "label": "Not sure, I'd like advice"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "30 minutes"
+        },
+        {
+          "id": "b",
+          "label": "60 minutes"
+        },
+        {
+          "id": "c",
+          "label": "90 minutes"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "What pressure do you prefer?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very light",
+        "max": "Very firm"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Where should your therapist focus?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Neck and shoulders"
+        },
+        {
+          "id": "b",
+          "label": "Upper back"
+        },
+        {
+          "id": "c",
+          "label": "Lower back"
+        },
+        {
+          "id": "d",
+          "label": "Legs"
+        },
+        {
+          "id": "e",
+          "label": "Feet"
+        },
+        {
+          "id": "f",
+          "label": "Arms and hands"
+        },
+        {
+          "id": "g",
+          "label": "Head and scalp"
+        },
+        {
+          "id": "h",
+          "label": "Full body, evenly"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Are there any areas you'd like avoided?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Are you allergic to any oils or products?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nut oils"
+        },
+        {
+          "id": "b",
+          "label": "Essential oils or fragrance"
+        },
+        {
+          "id": "c",
+          "label": "Lanolin"
+        },
+        {
+          "id": "d",
+          "label": "Latex"
+        },
+        {
+          "id": "e",
+          "label": "None that I know of"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How would you like the session to feel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quiet"
+        },
+        {
+          "id": "b",
+          "label": "Some chat is fine"
+        },
+        {
+          "id": "c",
+          "label": "Talk me through what you're doing"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe during your massage?",
+      "required": false,
+      "placeholder": "In your own words. Share only what you're comfortable with."
+    },
+    {
+      "id": "q9",
+      "type": "statement",
+      "title": "If you're unsure, check first",
+      "description": "If you're not sure whether massage is right for you, please check with your doctor before your first session. You can ask your therapist to change the pressure or stop at any time.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}.",
+      "description": "Your therapist will read this before your appointment. Arrive [Number] minutes early to settle in.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lawn-feed-finder-quiz",
+  "title": "Lawn feed finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Home and garden",
+  "description": "Suggest a growth feed, cool-season feed, weed and feed, moss control or new-lawn starter feed from the season, lawn condition and goals.",
+  "tags": [
+    "lawn feed",
+    "lawn care",
+    "fertiliser",
+    "garden centre",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "scoring"
+  ],
+  "seo": {
+    "title": "Lawn feed finder quiz template | Haikuform",
+    "meta_description": "Recommend the right type of lawn feed from season, lawn condition and goals, with new lawns sent straight to a starter feed. For garden centres.",
+    "h1": "Lawn feed finder quiz template",
+    "intro": "This quiz helps garden centre customers choose a lawn feed type. Anyone with a newly sown or laid lawn goes straight to a starter feed; everyone else answers questions on season, weeds, moss and goals. Each result reminds them to follow the pack instructions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "starter",
+        "name": "New-lawn starter feed"
+      },
+      {
+        "id": "growth",
+        "name": "Growing-season feed"
+      },
+      {
+        "id": "weed",
+        "name": "Weed and feed"
+      },
+      {
+        "id": "moss",
+        "name": "Moss control feed"
+      },
+      {
+        "id": "cool",
+        "name": "Cooler-season feed"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find the right feed for your lawn",
+    "description": "Up to six quick questions. About 2 minutes.",
+    "button": "Find my feed"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Is your lawn newly sown or laid in the last few weeks?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, it's brand new",
+          "outcome": "starter"
+        },
+        {
+          "id": "b",
+          "label": "No, it's established",
+          "outcome": "growth"
+        },
+        {
+          "id": "c",
+          "label": "I'm about to sow or lay it",
+          "outcome": "starter"
+        },
+        {
+          "id": "d",
+          "label": "I'm repairing bare patches",
+          "outcome": "starter"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What time of year is it where you are?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Start of the growing season",
+          "outcome": "growth"
+        },
+        {
+          "id": "b",
+          "label": "Peak growing season",
+          "outcome": "weed"
+        },
+        {
+          "id": "c",
+          "label": "End of the growing season, as it cools",
+          "outcome": "cool"
+        },
+        {
+          "id": "d",
+          "label": "Damp, shady months",
+          "outcome": "moss"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's the lawn's biggest problem?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Thin and pale",
+          "outcome": "growth"
+        },
+        {
+          "id": "b",
+          "label": "Full of weeds like dandelions or clover",
+          "outcome": "weed"
+        },
+        {
+          "id": "c",
+          "label": "Spongy with moss",
+          "outcome": "moss"
+        },
+        {
+          "id": "d",
+          "label": "Worn out after a busy summer",
+          "outcome": "cool"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much of the lawn is in shade?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Almost none",
+          "outcome": "growth"
+        },
+        {
+          "id": "b",
+          "label": "A little",
+          "outcome": "weed"
+        },
+        {
+          "id": "c",
+          "label": "A lot, and it stays damp",
+          "outcome": "moss"
+        },
+        {
+          "id": "d",
+          "label": "It changes with the season",
+          "outcome": "cool"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your main goal?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A deep green colour fast",
+          "outcome": "growth"
+        },
+        {
+          "id": "b",
+          "label": "Fewer weeds without extra work",
+          "outcome": "weed"
+        },
+        {
+          "id": "c",
+          "label": "Clearing moss so grass can thicken",
+          "outcome": "moss"
+        },
+        {
+          "id": "d",
+          "label": "Stronger roots before the cooler months",
+          "outcome": "cool"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you prefer to apply it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Granules with a spreader",
+          "outcome": "cool"
+        },
+        {
+          "id": "b",
+          "label": "Liquid feed from a hose-end bottle",
+          "outcome": "growth"
+        },
+        {
+          "id": "c",
+          "label": "An all-in-one pack that does several jobs",
+          "outcome": "weed"
+        },
+        {
+          "id": "d",
+          "label": "Whatever's simplest for moss",
+          "outcome": "moss"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "end_starter"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_starter",
+      "title": "A new-lawn starter feed suits you",
+      "description": "A starter feed made for new and repaired lawns helps young grass get going. Apply it at sowing or laying time as the pack says. See our [Starter feed range].",
+      "button": {
+        "label": "Shop starter feeds",
+        "url": null
+      },
+      "outcome": "starter"
+    },
+    {
+      "id": "end_growth",
+      "title": "A growing-season lawn feed suits you",
+      "description": "A feed for the growing season greens the grass and encourages thicker growth. Water it in if the pack says so, and keep children and pets off for as long as the label states. Browse our [Lawn feed range].",
+      "button": {
+        "label": "Shop lawn feeds",
+        "url": null
+      },
+      "outcome": "growth"
+    },
+    {
+      "id": "end_weed",
+      "title": "A weed and feed suits you",
+      "description": "A combined weed and feed tackles common broadleaf weeds while feeding the grass. Don't use it on new lawns, and follow the label on timing and mowing. See our [Weed and feed range].",
+      "button": {
+        "label": "Shop weed and feed",
+        "url": null
+      },
+      "outcome": "weed"
+    },
+    {
+      "id": "end_moss",
+      "title": "A moss control feed suits you",
+      "description": "A feed with moss control clears moss while helping grass grow back. Rake out the dead moss afterwards, as the pack describes. Explore our [Moss control range].",
+      "button": {
+        "label": "Shop moss control",
+        "url": null
+      },
+      "outcome": "moss"
+    },
+    {
+      "id": "end_cool",
+      "title": "A cooler-season lawn feed suits you",
+      "description": "A feed made for the end of the growing season supports roots and toughness rather than fast top growth. Follow the pack for timing. See our [Seasonal feed range].",
+      "button": {
+        "label": "Shop seasonal feeds",
+        "url": null
+      },
+      "outcome": "cool"
+    }
+  ]
+}

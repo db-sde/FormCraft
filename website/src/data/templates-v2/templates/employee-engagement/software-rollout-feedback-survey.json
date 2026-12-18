@@ -1,0 +1,292 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "software-rollout-feedback-survey",
+  "title": "Software rollout feedback",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Change and IT",
+  "description": "Ask staff how a new system such as an ERP or CRM is working after launch: training, everyday tasks, time taken, sticking points and support.",
+  "tags": [
+    "software rollout",
+    "erp",
+    "crm",
+    "system launch",
+    "change management",
+    "it feedback",
+    "adoption"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Software rollout feedback survey template | Haikuform",
+    "meta_description": "Ask staff how a new ERP, CRM or internal system is working after launch: training, ease of daily tasks, time saved, sticking points and support.",
+    "h1": "Software rollout feedback survey template",
+    "intro": "Send this survey four to six weeks after a new system goes live. Staff say how often they use it, rate their training and everyday tasks, compare the time taken with the old way and tick where they get stuck. The answers tell your project team what to fix first and who needs more training."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How is [New system] working for you?",
+    "description": "Your answers go to the [New system] project team. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How often do you use [New system]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "A few times a week"
+        },
+        {
+          "id": "c",
+          "label": "Now and then"
+        },
+        {
+          "id": "d",
+          "label": "I haven't started using it yet"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What training did you get?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A live session"
+        },
+        {
+          "id": "b",
+          "label": "Videos or guides"
+        },
+        {
+          "id": "c",
+          "label": "A colleague showed me"
+        },
+        {
+          "id": "d",
+          "label": "None yet"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How well did the training prepare you?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How easy is it to do your everyday tasks?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Compared with the old way, your usual tasks take...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Much less time"
+        },
+        {
+          "id": "b",
+          "label": "A bit less time"
+        },
+        {
+          "id": "c",
+          "label": "About the same"
+        },
+        {
+          "id": "d",
+          "label": "A bit more time"
+        },
+        {
+          "id": "e",
+          "label": "Much more time"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Where do you get stuck?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Signing in"
+        },
+        {
+          "id": "b",
+          "label": "Finding records"
+        },
+        {
+          "id": "c",
+          "label": "Data from the old system missing or wrong"
+        },
+        {
+          "id": "d",
+          "label": "Reports"
+        },
+        {
+          "id": "e",
+          "label": "Approvals"
+        },
+        {
+          "id": "f",
+          "label": "Slow screens"
+        },
+        {
+          "id": "g",
+          "label": "Using it on my phone"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Have you asked the support desk for help with it?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How well was your request handled?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How confident do you feel using [New system] now?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very confident"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What's the one thing we should fix or explain first?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "dropdown",
+      "title": "Which team are you in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Team 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Team 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Team 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Team 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Team 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Team 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Team 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Team 8]"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the feedback.",
+      "description": "The project team will share the top fixes and any extra training sessions by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

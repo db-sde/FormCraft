@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "marketing-personality-quiz",
+  "title": "Marketing personality quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Workplace",
+  "description": "A team quiz that shows whether each marketer is a strategist, storyteller, analyst or connector, with a strength to lean on and a tip.",
+  "tags": [
+    "marketing",
+    "team building",
+    "marketing team",
+    "personality quiz",
+    "workshop",
+    "strengths"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Marketing personality quiz template | Haikuform",
+    "meta_description": "Strategist, storyteller, analyst or connector? A seven-question marketing personality quiz for agencies, teams and courses, with strengths and tips.",
+    "h1": "Marketing personality quiz template",
+    "intro": "Run this at a team day, in a marketing course or as a fun piece of content for your audience. Seven questions about campaigns, meetings and what people enjoy show each person's marketing personality, the strength they bring and one habit to try."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "strategist",
+        "name": "Strategist"
+      },
+      {
+        "id": "storyteller",
+        "name": "Storyteller"
+      },
+      {
+        "id": "analyst",
+        "name": "Analyst"
+      },
+      {
+        "id": "connector",
+        "name": "Connector"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your marketing personality?",
+    "description": "Seven questions about how you like to work on campaigns.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "A new campaign brief arrives. You first...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ask what the business goal is",
+          "outcome": "strategist"
+        },
+        {
+          "id": "b",
+          "label": "Imagine the story the customer should hear",
+          "outcome": "storyteller"
+        },
+        {
+          "id": "c",
+          "label": "Pull last year's numbers",
+          "outcome": "analyst"
+        },
+        {
+          "id": "d",
+          "label": "Think about who could help spread the word",
+          "outcome": "connector"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Your favourite part of a launch is...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The plan coming together",
+          "outcome": "strategist"
+        },
+        {
+          "id": "b",
+          "label": "Writing the hero message",
+          "outcome": "storyteller"
+        },
+        {
+          "id": "c",
+          "label": "Watching the dashboard on launch day",
+          "outcome": "analyst"
+        },
+        {
+          "id": "d",
+          "label": "Partners and fans sharing it",
+          "outcome": "connector"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "In a brainstorm, you're the one who...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keeps everyone on the goal",
+          "outcome": "strategist"
+        },
+        {
+          "id": "b",
+          "label": "Pitches the boldest creative idea",
+          "outcome": "storyteller"
+        },
+        {
+          "id": "c",
+          "label": "Asks how we'll measure it",
+          "outcome": "analyst"
+        },
+        {
+          "id": "d",
+          "label": "Suggests a collaboration",
+          "outcome": "connector"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Pick a tool you'd keep",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A planning board",
+          "outcome": "strategist"
+        },
+        {
+          "id": "b",
+          "label": "A blank document",
+          "outcome": "storyteller"
+        },
+        {
+          "id": "c",
+          "label": "A spreadsheet",
+          "outcome": "analyst"
+        },
+        {
+          "id": "d",
+          "label": "Your contacts list",
+          "outcome": "connector"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "A campaign underperforms. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Revisit the positioning",
+          "outcome": "strategist"
+        },
+        {
+          "id": "b",
+          "label": "Rewrite the message",
+          "outcome": "storyteller"
+        },
+        {
+          "id": "c",
+          "label": "Dig into the data to find out why",
+          "outcome": "analyst"
+        },
+        {
+          "id": "d",
+          "label": "Ask customers and partners what they think",
+          "outcome": "connector"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which compliment would mean most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "You always see the big picture",
+          "outcome": "strategist"
+        },
+        {
+          "id": "b",
+          "label": "Your words stay with people",
+          "outcome": "storyteller"
+        },
+        {
+          "id": "c",
+          "label": "You found the insight nobody else saw",
+          "outcome": "analyst"
+        },
+        {
+          "id": "d",
+          "label": "Everyone knows and trusts you",
+          "outcome": "connector"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Pick a book you'd read on holiday",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A business strategy classic",
+          "outcome": "strategist"
+        },
+        {
+          "id": "b",
+          "label": "A great novel",
+          "outcome": "storyteller"
+        },
+        {
+          "id": "c",
+          "label": "Something on behavioural science",
+          "outcome": "analyst"
+        },
+        {
+          "id": "d",
+          "label": "A biography of a famous networker",
+          "outcome": "connector"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_strategist",
+      "title": "The strategist",
+      "description": "You keep marketing tied to real business goals. Strength: clear plans and priorities. Tip: share the 'why' early so creative teams can run with it.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "strategist"
+    },
+    {
+      "id": "end_storyteller",
+      "title": "The storyteller",
+      "description": "You find the words and ideas people remember. Strength: messages with feeling. Tip: test two versions of a headline and let the results surprise you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "storyteller"
+    },
+    {
+      "id": "end_analyst",
+      "title": "The analyst",
+      "description": "You turn numbers into decisions. Strength: spotting what's really working. Tip: pair every chart with one plain-language takeaway.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "analyst"
+    },
+    {
+      "id": "end_connector",
+      "title": "The connector",
+      "description": "You grow reach through people. Strength: partnerships and community. Tip: keep a simple log of who you've spoken to and what you agreed.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "connector"
+    }
+  ]
+}

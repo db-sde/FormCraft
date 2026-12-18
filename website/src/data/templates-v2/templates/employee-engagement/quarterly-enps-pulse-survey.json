@@ -1,0 +1,264 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "quarterly-enps-pulse-survey",
+  "title": "Quarterly eNPS pulse survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Engagement pulse",
+  "description": "An anonymous quarterly eNPS check with score-based follow-ups, a list of what needs fixing for detractors and a trend question against last quarter.",
+  "tags": [
+    "enps",
+    "employee net promoter score",
+    "pulse survey",
+    "quarterly survey",
+    "anonymous",
+    "engagement"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Quarterly eNPS pulse survey template | Haikuform",
+    "meta_description": "Run an anonymous eNPS every quarter, with follow-ups by score band, the areas detractors want fixed and a trend question against last quarter.",
+    "h1": "Quarterly eNPS pulse survey template",
+    "intro": "Send this short anonymous pulse every quarter to track your employee net promoter score over time. Each score band gets its own follow-up, detractors pick the areas that most need work, and a trend question shows whether things feel better or worse than three months ago."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Quarterly pulse",
+    "description": "Anonymous, five questions for most people, about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Your answers are anonymous",
+      "description": "We don't collect names or emails, and we only report results for groups of [Number] or more people.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Your company] as a place to work?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What keeps you here?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What would make it a 9 or a 10?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which areas most need work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Workload"
+        },
+        {
+          "id": "b",
+          "label": "Support from my manager"
+        },
+        {
+          "id": "c",
+          "label": "Growth and learning"
+        },
+        {
+          "id": "d",
+          "label": "Pay and benefits"
+        },
+        {
+          "id": "e",
+          "label": "Recognition"
+        },
+        {
+          "id": "f",
+          "label": "Team culture"
+        },
+        {
+          "id": "g",
+          "label": "Tools and processes"
+        },
+        {
+          "id": "h",
+          "label": "Communication from leadership"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Compared with three months ago, working here feels...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Better"
+        },
+        {
+          "id": "b",
+          "label": "About the same"
+        },
+        {
+          "id": "c",
+          "label": "Worse"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend our products or services to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q8",
+      "type": "dropdown",
+      "title": "Which team are you in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Team 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Team 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Team 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Team 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Team 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Team 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Team 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Team 8]"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How long have you worked here?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 5 years"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Is there anything leadership should hear this quarter?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "lte",
+        "value": 6
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "lte",
+        "value": 8
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for taking part.",
+      "description": "[People team] shares the quarter's results and what we'll do about them by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "feedback-giving-style-quiz",
+  "title": "Feedback giving style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Workplace",
+  "description": "Help managers and teams see how they give feedback, direct, encouraging, coaching or considered, with a tip to make it land well.",
+  "tags": [
+    "feedback",
+    "managers",
+    "leadership",
+    "team building",
+    "communication",
+    "training"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Feedback giving style quiz template | Haikuform",
+    "meta_description": "How do you give feedback? A seven-question quiz for managers, teams and trainers with four styles and a practical tip for each.",
+    "h1": "Feedback giving style quiz template",
+    "intro": "Use this quiz in manager training or a team workshop to start a useful conversation about feedback. Seven everyday situations show whether someone tends to be direct, encouraging, coaching or considered, and each result comes with one habit that helps feedback land well."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "direct",
+        "name": "Direct"
+      },
+      {
+        "id": "encourager",
+        "name": "Encourager"
+      },
+      {
+        "id": "coach",
+        "name": "Coach"
+      },
+      {
+        "id": "considered",
+        "name": "Considered"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "How do you give feedback?",
+    "description": "Seven everyday situations. Pick the answer that sounds most like you.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "A colleague's report has several mistakes. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tell them straight away what needs fixing",
+          "outcome": "direct"
+        },
+        {
+          "id": "b",
+          "label": "Start with what's good, then mention the fixes",
+          "outcome": "encourager"
+        },
+        {
+          "id": "c",
+          "label": "Ask how they think it went",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "Make notes and find a quiet time to talk",
+          "outcome": "considered"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "When do you usually give feedback?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In the moment",
+          "outcome": "direct"
+        },
+        {
+          "id": "b",
+          "label": "When there's something to praise",
+          "outcome": "encourager"
+        },
+        {
+          "id": "c",
+          "label": "In regular one-to-ones",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "Once I've thought it through",
+          "outcome": "considered"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which phrase sounds most like you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "'This part needs to change'",
+          "outcome": "direct"
+        },
+        {
+          "id": "b",
+          "label": "'Great work, and one small thing...'",
+          "outcome": "encourager"
+        },
+        {
+          "id": "c",
+          "label": "'What would you do differently?'",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "'I've been thinking about the project, can we talk?'",
+          "outcome": "considered"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Someone disagrees with your feedback. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Explain your point again, clearly",
+          "outcome": "direct"
+        },
+        {
+          "id": "b",
+          "label": "Reassure them it's not a big deal",
+          "outcome": "encourager"
+        },
+        {
+          "id": "c",
+          "label": "Ask them to walk you through their view",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "Suggest you both take a day and revisit it",
+          "outcome": "considered"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Your feedback is usually...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short and specific",
+          "outcome": "direct"
+        },
+        {
+          "id": "b",
+          "label": "Positive and kind",
+          "outcome": "encourager"
+        },
+        {
+          "id": "c",
+          "label": "Mostly questions",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "Carefully worded",
+          "outcome": "considered"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What worries you most about giving feedback?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wasting time by being vague",
+          "outcome": "direct"
+        },
+        {
+          "id": "b",
+          "label": "Upsetting someone",
+          "outcome": "encourager"
+        },
+        {
+          "id": "c",
+          "label": "Solving it for them instead of letting them learn",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "Getting the facts wrong",
+          "outcome": "considered"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Feedback goes best when...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Everyone knows exactly what to change",
+          "outcome": "direct"
+        },
+        {
+          "id": "b",
+          "label": "People feel valued",
+          "outcome": "encourager"
+        },
+        {
+          "id": "c",
+          "label": "People find the answer themselves",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "It's fair and well prepared",
+          "outcome": "considered"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_direct",
+      "title": "The direct giver",
+      "description": "You're clear and quick, so people always know where they stand. Tip: add one sentence about what went well, so your feedback feels balanced as well as useful.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "direct"
+    },
+    {
+      "id": "end_encourager",
+      "title": "The encourager",
+      "description": "You make people feel valued. Tip: be specific about the one change you'd like, so it doesn't get lost among the praise.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "encourager"
+    },
+    {
+      "id": "end_coach",
+      "title": "The coach",
+      "description": "You help people find their own answers. Tip: when time is short or the stakes are high, it's fine to say plainly what needs to happen.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "coach"
+    },
+    {
+      "id": "end_considered",
+      "title": "The considered giver",
+      "description": "Your feedback is fair and well prepared. Tip: don't wait too long. Small, timely comments are often easier for everyone than one big conversation.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "considered"
+    }
+  ]
+}

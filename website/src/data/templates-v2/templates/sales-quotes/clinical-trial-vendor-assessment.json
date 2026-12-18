@@ -1,0 +1,282 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "clinical-trial-vendor-assessment",
+  "title": "Clinical trial vendor assessment",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Clinical research",
+  "description": "Score a clinical trial vendor's capability before you contract them: experience, quality systems, data protection, capacity, communication and documents seen.",
+  "tags": [
+    "vendor assessment",
+    "clinical trial",
+    "vendor qualification",
+    "cro",
+    "central lab",
+    "quality audit",
+    "procurement"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Clinical trial vendor assessment template | Haikuform",
+    "meta_description": "Assess clinical trial vendors on experience, quality systems, data protection, capacity and communication, log documents seen and record a decision.",
+    "h1": "Clinical trial vendor assessment template",
+    "intro": "Study teams use this form to qualify a central lab, data system, courier or recruitment vendor in a consistent way. Assessors score five areas, tick the documents they've reviewed and record any critical findings before making a recommendation. Teams that score every vendor the same way can compare them side by side."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Vendor capability assessment",
+    "description": "Fill this in after reviewing the vendor's documents or audit. Takes about 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "What kind of vendor is this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Central laboratory"
+        },
+        {
+          "id": "b",
+          "label": "Electronic data capture"
+        },
+        {
+          "id": "c",
+          "label": "Patient-reported outcomes platform"
+        },
+        {
+          "id": "d",
+          "label": "Randomisation and supply system"
+        },
+        {
+          "id": "e",
+          "label": "Imaging core lab"
+        },
+        {
+          "id": "f",
+          "label": "Specialist courier"
+        },
+        {
+          "id": "g",
+          "label": "Patient recruitment"
+        },
+        {
+          "id": "h",
+          "label": "Site network"
+        },
+        {
+          "id": "i",
+          "label": "Translation services"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which vendor are you assessing?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What stage is this assessment?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "First look"
+        },
+        {
+          "id": "b",
+          "label": "Formal qualification"
+        },
+        {
+          "id": "c",
+          "label": "Re-qualification"
+        },
+        {
+          "id": "d",
+          "label": "For-cause review"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "Relevant experience in this phase and therapeutic area",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "None",
+        "max": "Extensive"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "Quality system: written procedures, training records and handling of deviations",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Weak",
+        "max": "Strong"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Data protection and system validation",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Weak",
+        "max": "Strong"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "Capacity to meet our timelines",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not able",
+        "max": "Fully able"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "Communication and project management",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which documents have you reviewed?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quality manual"
+        },
+        {
+          "id": "b",
+          "label": "System validation summary"
+        },
+        {
+          "id": "c",
+          "label": "Most recent audit report"
+        },
+        {
+          "id": "d",
+          "label": "Insurance certificate"
+        },
+        {
+          "id": "e",
+          "label": "Draft data protection agreement"
+        },
+        {
+          "id": "f",
+          "label": "Key staff CVs"
+        },
+        {
+          "id": "g",
+          "label": "Business continuity plan"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Were there any critical findings?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Describe the critical findings and what the vendor proposed",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "What's your recommendation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Approve"
+        },
+        {
+          "id": "b",
+          "label": "Approve with conditions"
+        },
+        {
+          "id": "c",
+          "label": "Reassess after fixes"
+        },
+        {
+          "id": "d",
+          "label": "Do not approve"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "long_text",
+      "title": "Conditions or notes for the study team",
+      "required": false
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "Assessor name and role",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Assessment saved.",
+      "description": "[Quality lead] will review your recommendation and update the approved vendor list.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

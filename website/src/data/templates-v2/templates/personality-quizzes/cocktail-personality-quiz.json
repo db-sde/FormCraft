@@ -1,0 +1,350 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cocktail-personality-quiz",
+  "title": "Cocktail personality quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Food and drink",
+  "description": "Match guests to a cocktail style, from bold classics to tropical, zesty, sparkling or alcohol-free, with a drink from your menu.",
+  "tags": [
+    "cocktail",
+    "mocktail",
+    "bar",
+    "drinks menu",
+    "personality quiz",
+    "fun quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Cocktail personality quiz template | Haikuform",
+    "meta_description": "What's your guests' cocktail personality? A seven-question quiz for bars and restaurants with five results, including a mocktail.",
+    "h1": "Cocktail personality quiz template",
+    "intro": "Turn your drinks menu into a conversation starter. Seven questions about holidays, flavours and Friday nights match each guest with a cocktail style: bold classic, tropical, zesty sour, sparkling or mocktail, each linked to a drink you serve."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "classic",
+        "name": "Bold classic"
+      },
+      {
+        "id": "tropical",
+        "name": "Tropical"
+      },
+      {
+        "id": "sour",
+        "name": "Zesty sour"
+      },
+      {
+        "id": "fizz",
+        "name": "Sparkling"
+      },
+      {
+        "id": "mocktail",
+        "name": "Mocktail"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your cocktail personality?",
+    "description": "Seven quick questions. For guests of legal drinking age, with a mocktail result for anyone who prefers no alcohol.",
+    "button": "Mix my result"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Pick a holiday",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A jazz bar in an old city",
+          "outcome": "classic"
+        },
+        {
+          "id": "b",
+          "label": "A beach hut with hammocks",
+          "outcome": "tropical"
+        },
+        {
+          "id": "c",
+          "label": "A street food tour",
+          "outcome": "sour"
+        },
+        {
+          "id": "d",
+          "label": "A rooftop party",
+          "outcome": "fizz"
+        },
+        {
+          "id": "e",
+          "label": "A spa weekend",
+          "outcome": "mocktail"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Pick a flavour",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Smoky and rich",
+          "outcome": "classic"
+        },
+        {
+          "id": "b",
+          "label": "Coconut and pineapple",
+          "outcome": "tropical"
+        },
+        {
+          "id": "c",
+          "label": "Lime and ginger",
+          "outcome": "sour"
+        },
+        {
+          "id": "d",
+          "label": "Elderflower and berries",
+          "outcome": "fizz"
+        },
+        {
+          "id": "e",
+          "label": "Mint and cucumber",
+          "outcome": "mocktail"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Your Friday night looks like...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A quiet drink somewhere with good chairs",
+          "outcome": "classic"
+        },
+        {
+          "id": "b",
+          "label": "Dancing until late",
+          "outcome": "tropical"
+        },
+        {
+          "id": "c",
+          "label": "Trying the new place everyone's talking about",
+          "outcome": "sour"
+        },
+        {
+          "id": "d",
+          "label": "Celebrating anything at all",
+          "outcome": "fizz"
+        },
+        {
+          "id": "e",
+          "label": "Dinner, then home early",
+          "outcome": "mocktail"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Pick a soundtrack",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Old jazz records",
+          "outcome": "classic"
+        },
+        {
+          "id": "b",
+          "label": "Summer pop",
+          "outcome": "tropical"
+        },
+        {
+          "id": "c",
+          "label": "Indie and alternative",
+          "outcome": "sour"
+        },
+        {
+          "id": "d",
+          "label": "Disco classics",
+          "outcome": "fizz"
+        },
+        {
+          "id": "e",
+          "label": "Calm acoustic",
+          "outcome": "mocktail"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Pick a garnish",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "An orange twist",
+          "outcome": "classic"
+        },
+        {
+          "id": "b",
+          "label": "A paper umbrella",
+          "outcome": "tropical"
+        },
+        {
+          "id": "c",
+          "label": "A salted rim",
+          "outcome": "sour"
+        },
+        {
+          "id": "d",
+          "label": "A single raspberry",
+          "outcome": "fizz"
+        },
+        {
+          "id": "e",
+          "label": "A sprig of fresh herbs",
+          "outcome": "mocktail"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "At a new bar, you...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Order the thing you always order",
+          "outcome": "classic"
+        },
+        {
+          "id": "b",
+          "label": "Pick the most colourful drink on the menu",
+          "outcome": "tropical"
+        },
+        {
+          "id": "c",
+          "label": "Ask the bartender to surprise you",
+          "outcome": "sour"
+        },
+        {
+          "id": "d",
+          "label": "Order a round for the table",
+          "outcome": "fizz"
+        },
+        {
+          "id": "e",
+          "label": "Ask what they make without alcohol",
+          "outcome": "mocktail"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How do you like your drink to feel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bold and slow to sip",
+          "outcome": "classic"
+        },
+        {
+          "id": "b",
+          "label": "Sweet and easy",
+          "outcome": "tropical"
+        },
+        {
+          "id": "c",
+          "label": "Bright and tangy",
+          "outcome": "sour"
+        },
+        {
+          "id": "d",
+          "label": "Light and bubbly",
+          "outcome": "fizz"
+        },
+        {
+          "id": "e",
+          "label": "Fresh, with no alcohol",
+          "outcome": "mocktail"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_classic",
+      "title": "The bold classic",
+      "description": "You like a drink with character, stirred and sipped slowly. Try our [Classic cocktail], or ask for [Spirit-forward cocktail] if you want something stronger in flavour.",
+      "button": {
+        "label": "See classics",
+        "url": null
+      },
+      "outcome": "classic"
+    },
+    {
+      "id": "end_tropical",
+      "title": "The tropical one",
+      "description": "Sunshine in a glass. Try our [Tropical cocktail] with fresh fruit, or the [Frozen cocktail] on a warm evening.",
+      "button": {
+        "label": "See tropical drinks",
+        "url": null
+      },
+      "outcome": "tropical"
+    },
+    {
+      "id": "end_sour",
+      "title": "The zesty sour fan",
+      "description": "Citrus, a little salt and a lot of zing. Try our [Sour cocktail] or ask the bar team for their [Seasonal sour].",
+      "button": {
+        "label": "See sours",
+        "url": null
+      },
+      "outcome": "sour"
+    },
+    {
+      "id": "end_fizz",
+      "title": "The sparkling one",
+      "description": "You bring the celebration. Try our [Sparkling cocktail], or share a [Sharing pitcher] with the table.",
+      "button": {
+        "label": "See sparkling drinks",
+        "url": null
+      },
+      "outcome": "fizz"
+    },
+    {
+      "id": "end_mocktail",
+      "title": "The mocktail fan",
+      "description": "All the flavour, none of the alcohol. Try our [Signature mocktail] or the [Herb and citrus cooler], made as carefully as any cocktail.",
+      "button": {
+        "label": "See mocktails",
+        "url": null
+      },
+      "outcome": "mocktail"
+    }
+  ]
+}

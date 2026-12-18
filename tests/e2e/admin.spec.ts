@@ -744,6 +744,42 @@ test.describe("Super Admin portal", () => {
     ).toBe("ops.sentry_test_sent");
   });
 
+  test("website inbox: a support message is listed, emailed state shown, and marked handled", async ({
+    page,
+  }) => {
+    const stamp = `inbox-${Date.now()}`;
+    const id = sql(
+      `insert into public.site_submissions (kind, email, fields) values ('support', '${stamp}@example.com', '{"topic":"Responses","message":"Export stalled ${stamp}"}') returning id;`,
+    );
+    try {
+      await signIn(page, owner);
+      await portalNav(page)
+        .getByRole("link", { name: "Website inbox", exact: true })
+        .click();
+      await expect(page.getByRole("heading", { name: "Website inbox" })).toBeVisible();
+      const card = page
+        .getByRole("article")
+        .filter({ hasText: `Export stalled ${stamp}` });
+      await expect(card.getByText("Not emailed")).toBeVisible();
+      await card.getByRole("button", { name: "Mark handled" }).click();
+      await page.getByText("Marked handled.").waitFor();
+      // Open is the default view: a handled message leaves it.
+      await expect(card).toHaveCount(0);
+      await page.getByRole("link", { name: /^Support/ }).click();
+      await expect(
+        page
+          .getByRole("article")
+          .filter({ hasText: `Export stalled ${stamp}` })
+          .getByText(/^Handled by/),
+      ).toBeVisible();
+      expect(
+        sql(`select action from private.platform_audit_log where target_id = '${id}';`),
+      ).toBe("site.submission_handled");
+    } finally {
+      sql(`delete from public.site_submissions where id = '${id}';`);
+    }
+  });
+
   test("flagged custom code: staff see what matched and turn a form's code off (P2 spec 7)", async ({
     page,
   }) => {

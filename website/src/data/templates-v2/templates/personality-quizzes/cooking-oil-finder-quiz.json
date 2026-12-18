@@ -1,0 +1,316 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cooking-oil-finder-quiz",
+  "title": "Cooking oil finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Food and grocery",
+  "description": "Recommend a type of cooking oil from how someone cooks and the flavour they like: neutral refined, cold-pressed, extra virgin olive, coconut or finishing oils.",
+  "tags": [
+    "cooking oil",
+    "grocery",
+    "kitchen",
+    "food shop",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Cooking oil finder quiz template | Haikuform",
+    "meta_description": "Match home cooks to a cooking oil type by cooking method and flavour: neutral, cold-pressed, olive, coconut or finishing oils. No health claims.",
+    "h1": "Cooking oil finder quiz template",
+    "intro": "This quiz helps grocery and speciality food shoppers choose an oil for the way they cook. It asks about frying, tempering, baking and dressings, and about flavour, then suggests an oil type from your range. It talks about cooking and taste only and makes no health claims."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "neutral",
+        "name": "Neutral refined oil"
+      },
+      {
+        "id": "coldpressed",
+        "name": "Cold-pressed oil"
+      },
+      {
+        "id": "olive",
+        "name": "Extra virgin olive oil"
+      },
+      {
+        "id": "coconut",
+        "name": "Coconut oil"
+      },
+      {
+        "id": "finishing",
+        "name": "Finishing oil"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which cooking oil suits your kitchen?",
+    "description": "Six quick questions about how you cook. About 2 minutes.",
+    "button": "Find my oil"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How do you cook most often?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Deep frying and high-heat stir fries",
+          "outcome": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Tempering, pickles and traditional dishes",
+          "outcome": "coldpressed"
+        },
+        {
+          "id": "c",
+          "label": "Salads, dips and gentle sautéing",
+          "outcome": "olive"
+        },
+        {
+          "id": "d",
+          "label": "Coastal curries and baking",
+          "outcome": "coconut"
+        },
+        {
+          "id": "e",
+          "label": "Drizzling over finished dishes",
+          "outcome": "finishing"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How should the oil taste?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Of nothing, so the food shines",
+          "outcome": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Bold and nutty or pungent",
+          "outcome": "coldpressed"
+        },
+        {
+          "id": "c",
+          "label": "Fruity and peppery",
+          "outcome": "olive"
+        },
+        {
+          "id": "d",
+          "label": "Lightly sweet and coconutty",
+          "outcome": "coconut"
+        },
+        {
+          "id": "e",
+          "label": "Toasty and rich, in small amounts",
+          "outcome": "finishing"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which cuisine do you cook most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A bit of everything",
+          "outcome": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Regional Indian home cooking",
+          "outcome": "coldpressed"
+        },
+        {
+          "id": "c",
+          "label": "Mediterranean",
+          "outcome": "olive"
+        },
+        {
+          "id": "d",
+          "label": "South Indian or Southeast Asian",
+          "outcome": "coconut"
+        },
+        {
+          "id": "e",
+          "label": "East Asian noodles and dressings",
+          "outcome": "finishing"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much oil do you go through?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A lot, we cook for a big family",
+          "outcome": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "A steady amount every day",
+          "outcome": "coldpressed"
+        },
+        {
+          "id": "c",
+          "label": "A bottle lasts a few weeks",
+          "outcome": "olive"
+        },
+        {
+          "id": "d",
+          "label": "A jar now and then",
+          "outcome": "coconut"
+        },
+        {
+          "id": "e",
+          "label": "A small bottle lasts months",
+          "outcome": "finishing"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What matters most when you buy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Large packs that handle high heat",
+          "outcome": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Traditionally pressed oil",
+          "outcome": "coldpressed"
+        },
+        {
+          "id": "c",
+          "label": "Freshness and harvest date",
+          "outcome": "olive"
+        },
+        {
+          "id": "d",
+          "label": "Something that also works in baking",
+          "outcome": "coconut"
+        },
+        {
+          "id": "e",
+          "label": "A special bottle for flavour",
+          "outcome": "finishing"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you store oil?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Big tin by the stove",
+          "outcome": "neutral"
+        },
+        {
+          "id": "b",
+          "label": "Steel or glass dispenser",
+          "outcome": "coldpressed"
+        },
+        {
+          "id": "c",
+          "label": "Dark bottle away from the heat",
+          "outcome": "olive"
+        },
+        {
+          "id": "d",
+          "label": "A jar in the cupboard",
+          "outcome": "coconut"
+        },
+        {
+          "id": "e",
+          "label": "In the fridge door or pantry shelf",
+          "outcome": "finishing"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_neutral",
+      "title": "A neutral refined oil suits you",
+      "description": "Refined oils such as sunflower or groundnut have a mild taste and handle high heat, so they suit frying and stir fries. See our [Refined oil range].",
+      "button": {
+        "label": "Shop refined oils",
+        "url": null
+      },
+      "outcome": "neutral"
+    },
+    {
+      "id": "end_coldpressed",
+      "title": "A cold-pressed oil suits you",
+      "description": "Cold-pressed oils such as mustard, sesame or groundnut bring bold, traditional flavour to tempering, pickles and everyday cooking. Browse our [Cold-pressed range].",
+      "button": {
+        "label": "Shop cold-pressed oils",
+        "url": null
+      },
+      "outcome": "coldpressed"
+    },
+    {
+      "id": "end_olive",
+      "title": "Extra virgin olive oil suits you",
+      "description": "Its fruity, peppery taste shines in dressings, dips and gentle cooking. Store it away from light and heat. See our [Olive oil range].",
+      "button": {
+        "label": "Shop olive oils",
+        "url": null
+      },
+      "outcome": "olive"
+    },
+    {
+      "id": "end_coconut",
+      "title": "Coconut oil suits you",
+      "description": "Coconut oil adds a gentle coconut flavour to curries and baking. It turns solid when it's cool, so a jar is easier than a bottle. Explore our [Coconut oil range].",
+      "button": {
+        "label": "Shop coconut oils",
+        "url": null
+      },
+      "outcome": "coconut"
+    },
+    {
+      "id": "end_finishing",
+      "title": "A finishing oil suits you",
+      "description": "Toasted sesame and flavoured oils add rich taste in small amounts at the end of cooking. See our [Finishing oil range].",
+      "button": {
+        "label": "Shop finishing oils",
+        "url": null
+      },
+      "outcome": "finishing"
+    }
+  ]
+}

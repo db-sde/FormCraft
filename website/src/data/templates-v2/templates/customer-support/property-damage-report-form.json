@@ -1,0 +1,243 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "property-damage-report-form",
+  "title": "Property damage report form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Damage claims",
+  "description": "Let customers report damage to their home, belongings or goods during a service visit, delivery, move or storage, with photos and the fix they'd like.",
+  "tags": [
+    "property damage",
+    "damage claim",
+    "damage report",
+    "service visit",
+    "removals",
+    "claims"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Property damage report form template | Haikuform",
+    "meta_description": "Collect damage reports from customers with photos, a repair quote, the job number and the outcome they want, so claims are quick and fair.",
+    "h1": "Property damage report form template",
+    "intro": "Use this template if your team works in people's homes, moves or stores their things, or hosts them at your premises. Customers say what was damaged, how they think it happened and what they'd like you to do, with photos and any repair quote, so your claims team starts with the full picture."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report damage",
+    "description": "We're sorry something was damaged. Tell us what happened and we'll look into it. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What was damaged?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Part of my home or building"
+        },
+        {
+          "id": "b",
+          "label": "Furniture or fittings"
+        },
+        {
+          "id": "c",
+          "label": "An appliance or electronics"
+        },
+        {
+          "id": "d",
+          "label": "A vehicle"
+        },
+        {
+          "id": "e",
+          "label": "Personal belongings"
+        },
+        {
+          "id": "f",
+          "label": "Goods I bought or stored with you"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you think it happened?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "During a service visit or installation"
+        },
+        {
+          "id": "b",
+          "label": "During a delivery or move"
+        },
+        {
+          "id": "c",
+          "label": "While stored with [Your company]"
+        },
+        {
+          "id": "d",
+          "label": "While at our premises"
+        },
+        {
+          "id": "e",
+          "label": "I'm not sure"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When did it happen, or when did you notice it?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Describe the damage",
+      "required": true,
+      "placeholder": "What's damaged, where, and how badly"
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Job, booking or order number",
+      "required": false,
+      "placeholder": "[Reference]"
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Add photos of the damage",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 8,
+      "max_mb": 15
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you have a repair quote or receipt?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload the quote or receipt",
+      "required": true,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What would you like us to do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Repair it"
+        },
+        {
+          "id": "b",
+          "label": "Replace it"
+        },
+        {
+          "id": "c",
+          "label": "Pay towards the repair"
+        },
+        {
+          "id": "d",
+          "label": "Nothing yet, I just want it on record"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "address",
+      "title": "Where is the damaged property, if we need to see it?",
+      "required": false,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "The details and photos I've given are accurate, and [Your company] can contact me about this report."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. We've logged your report.",
+      "description": "You'll get a reference by email. [Claims team] usually replies within [Number] working days and may arrange a visit to see the damage.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

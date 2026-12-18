@@ -1,0 +1,228 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "group-trip-traveller-details-form",
+  "title": "Group trip traveller details",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Group travel",
+  "description": "Travellers on a group trip or retreat share room sharing wishes, dietary needs, allergies, T-shirt size and an emergency contact.",
+  "tags": [
+    "group trip",
+    "traveller details",
+    "retreat",
+    "room sharing",
+    "dietary needs",
+    "emergency contact",
+    "tour"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Group trip traveller details form template | Haikuform",
+    "meta_description": "Collect room sharing, dietary needs, food allergies, T-shirt sizes and emergency contacts from everyone on a group trip or retreat.",
+    "h1": "Group trip traveller details form template",
+    "intro": "Use this template before a team offsite, school or college trip, retreat or group tour. Travellers say who they'd like to share with, what they can't eat and who to call in an emergency. It asks for no passport or ID numbers, and the roommate question shows only to people who picked someone."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get ready for [Trip name]",
+    "description": "Help us plan rooms and meals. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which trip are you joining?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Trip 1] on [Dates]"
+        },
+        {
+          "id": "b",
+          "label": "[Trip 2] on [Dates]"
+        },
+        {
+          "id": "c",
+          "label": "[Trip 3] on [Dates]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you like to room?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Happy to share with anyone"
+        },
+        {
+          "id": "b",
+          "label": "Sharing with someone specific"
+        },
+        {
+          "id": "c",
+          "label": "A single room (extra charge may apply)"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Who would you like to share with?",
+      "required": true,
+      "placeholder": "Their full name"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Any dietary needs?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Jain"
+        },
+        {
+          "id": "d",
+          "label": "Halal"
+        },
+        {
+          "id": "e",
+          "label": "No pork"
+        },
+        {
+          "id": "f",
+          "label": "No beef"
+        },
+        {
+          "id": "g",
+          "label": "Gluten-free"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Any food allergies the kitchen should know about?",
+      "required": false,
+      "placeholder": "For example, peanuts or shellfish"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "T-shirt size for the trip kit",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Emergency contact's name and relationship to you",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "Emergency contact's phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Organiser] can share my dietary needs, allergies and emergency contact with the trip's hotels, caterers and guides, only for this trip."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "All set, {{q7}}.",
+      "description": "We'll send the room list and day-by-day plan for {{q1}} closer to the date.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

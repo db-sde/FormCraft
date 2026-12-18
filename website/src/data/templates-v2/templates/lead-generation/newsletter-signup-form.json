@@ -1,0 +1,159 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "newsletter-signup-form",
+  "title": "Newsletter sign-up form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Newsletters",
+  "description": "Grow your mailing list with a short sign-up that asks which topics and how often, so every subscriber gets the emails they want.",
+  "tags": [
+    "newsletter",
+    "email sign up",
+    "mailing list",
+    "subscribe",
+    "email list",
+    "opt in"
+  ],
+  "estimated_minutes": 1,
+  "featured": false,
+  "requires": [
+    "hidden_fields",
+    "recall"
+  ],
+  "seo": {
+    "title": "Newsletter sign-up form template | Haikuform",
+    "meta_description": "Grow your email list with a friendly newsletter sign-up. Subscribers pick topics and how often they hear from you, then give their email.",
+    "h1": "Newsletter sign-up form template",
+    "intro": "Embed this template on your website, blog or link-in-bio page. Subscribers pick the topics and frequency first, which makes the sign-up feel useful, then give their first name and email with a clear opt-in. Hidden fields record where each sign-up came from."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "Get the [Newsletter name]",
+    "description": "Useful updates, no spam. Takes 30 seconds.",
+    "button": "Subscribe"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What would you like to hear about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Topic 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Topic 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Topic 3]"
+        },
+        {
+          "id": "d",
+          "label": "Offers and early access"
+        },
+        {
+          "id": "e",
+          "label": "Events"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How often?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekly"
+        },
+        {
+          "id": "b",
+          "label": "Every two weeks"
+        },
+        {
+          "id": "c",
+          "label": "Monthly"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which best describes you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Customer"
+        },
+        {
+          "id": "b",
+          "label": "Thinking about buying"
+        },
+        {
+          "id": "c",
+          "label": "Partner or supplier"
+        },
+        {
+          "id": "d",
+          "label": "Just curious"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q6",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "Send me the [Newsletter name] by email. I can unsubscribe at any time.",
+      "link_label": "Privacy policy"
+    },
+    {
+      "id": "q7",
+      "type": "statement",
+      "title": "One last thing",
+      "description": "Check your inbox for a confirmation email and click the link inside to start receiving the newsletter.",
+      "button": "Finish",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're in, {{q4}}.",
+      "description": "Your first issue arrives with the next {{q2}} send.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

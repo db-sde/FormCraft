@@ -1,0 +1,208 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "event-emergency-contact-form",
+  "title": "Event emergency contact form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Event safety",
+  "description": "Attendees of a corporate event, offsite or trip give an emergency contact and say what support would help them take part. No health details asked.",
+  "tags": [
+    "emergency contact",
+    "offsite",
+    "company trip",
+    "event safety",
+    "duty of care",
+    "access needs"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Event emergency contact form template | Haikuform",
+    "meta_description": "Collect emergency contacts and access needs for an offsite, conference trip or team event, without asking for any health details.",
+    "h1": "Event emergency contact form template",
+    "intro": "Before an offsite, conference trip or team away day, collect who to call if something goes wrong and what support would help each person take part, from step-free rooms to a quiet space. It deliberately asks no health questions, and the details are kept only for the event."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Before [Event or trip name]",
+    "description": "We ask everyone for an emergency contact so we can look after the group. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which event or trip is this for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Event or trip 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Event or trip 2]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How are you travelling?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "With the group transport"
+        },
+        {
+          "id": "b",
+          "label": "Making my own way"
+        },
+        {
+          "id": "c",
+          "label": "Flying in separately"
+        },
+        {
+          "id": "d",
+          "label": "I'm local"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Emergency contact's full name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "How are they related to you?",
+      "required": true,
+      "placeholder": "Partner, parent, friend..."
+    },
+    {
+      "id": "q5",
+      "type": "phone",
+      "title": "Emergency contact's phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q6",
+      "type": "phone",
+      "title": "A second number for your emergency contact",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Is there any support that would help you take part fully?",
+      "required": true,
+      "description": "Things like step-free rooms, a quiet space or seating near exits. No health details needed."
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would help?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Any food needs for the group meals?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Jain (no onion or garlic)"
+        },
+        {
+          "id": "d",
+          "label": "Gluten-free"
+        },
+        {
+          "id": "e",
+          "label": "Dairy-free"
+        },
+        {
+          "id": "f",
+          "label": "Nut allergy"
+        },
+        {
+          "id": "g",
+          "label": "No special needs"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "Your mobile number during the event",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "Your work email",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] will keep these details only for this event and delete them within [Number] days after it ends."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. You're all set.",
+      "description": "[Event lead] holds these details for the event only. If anything changes before you travel, fill in the form again.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

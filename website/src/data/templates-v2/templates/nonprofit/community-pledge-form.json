@@ -1,0 +1,202 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-pledge-form",
+  "title": "Community pledge form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Campaigns",
+  "description": "Invite people to commit to small actions for Earth Day or any cause, alone or as a household, class or team, with a check-in reminder.",
+  "tags": [
+    "pledge",
+    "earth day",
+    "campaign",
+    "sustainability",
+    "community action",
+    "commitment"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Community pledge form template for campaigns | Haikuform",
+    "meta_description": "Run an Earth Day or cause pledge. People pick actions, choose how long, pledge as a group and get a reminder halfway through.",
+    "h1": "Community pledge form template",
+    "intro": "Use this template for Earth Day, a clean-up month or any cause where people commit to everyday actions. They choose actions from a list, how long they'll keep them up and whether they're pledging as a household, class or team, and can add their first name to your pledge wall."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Take the [Campaign name] pledge",
+    "description": "Small actions add up. Takes about 2 minutes.",
+    "button": "Make my pledge"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which actions will you commit to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Carry a reusable bag and bottle"
+        },
+        {
+          "id": "b",
+          "label": "Walk, cycle or use public transport twice a week"
+        },
+        {
+          "id": "c",
+          "label": "Cut food waste at home"
+        },
+        {
+          "id": "d",
+          "label": "Separate wet and dry waste"
+        },
+        {
+          "id": "e",
+          "label": "Switch off lights and plugs when not in use"
+        },
+        {
+          "id": "f",
+          "label": "Plant or care for a tree"
+        },
+        {
+          "id": "g",
+          "label": "Join one local clean-up"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long will you keep your pledge?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One week"
+        },
+        {
+          "id": "b",
+          "label": "One month"
+        },
+        {
+          "id": "c",
+          "label": "Three months"
+        },
+        {
+          "id": "d",
+          "label": "The whole year"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Who are you pledging for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "My household"
+        },
+        {
+          "id": "c",
+          "label": "My class or school"
+        },
+        {
+          "id": "d",
+          "label": "My workplace team"
+        },
+        {
+          "id": "e",
+          "label": "My housing society"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many people are pledging with you, including you?",
+      "required": true,
+      "min": 2,
+      "max": 500,
+      "unit": "people"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Put your pledge in your own words",
+      "required": false,
+      "placeholder": "This year I will..."
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Can we add your first name to our public pledge wall?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "First name"
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Where should we send your pledge card and halfway reminder?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Which city or neighbourhood are you in?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Updates",
+      "required": false,
+      "text": "Send me news about [Campaign name] and future events."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q7}}. Your pledge is counted.",
+      "description": "Your pledge card is on its way. We'll check in halfway through to see how it's going.",
+      "button": {
+        "label": "Share the pledge",
+        "url": null
+      }
+    }
+  ]
+}

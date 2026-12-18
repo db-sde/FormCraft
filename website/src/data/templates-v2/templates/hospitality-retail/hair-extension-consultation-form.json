@@ -1,0 +1,308 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hair-extension-consultation-form",
+  "title": "Hair extension consultation form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Hair salons",
+  "description": "Match clients to the right extensions: current length and thickness, the length and fullness they want, method, upkeep and a budget band.",
+  "tags": [
+    "hair extensions",
+    "extension consultation",
+    "clip in",
+    "tape in",
+    "hair salon",
+    "colour match"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Hair extension consultation form template | Haikuform",
+    "meta_description": "Collect current hair length and thickness, goal length, preferred method, upkeep, sensitivities, colour-match photos and a budget band.",
+    "h1": "Hair extension consultation form template",
+    "intro": "Use this template before an extensions appointment. Clients describe their hair now and the length or fullness they want, choose a method or ask for advice, and upload daylight photos for colour matching. Upkeep and adhesive questions are skipped for clip-ins, which they put in themselves."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan your extensions",
+    "description": "Takes about 3 minutes. Have a daylight photo of your hair ready.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What would you like extensions for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More length"
+        },
+        {
+          "id": "b",
+          "label": "More volume"
+        },
+        {
+          "id": "c",
+          "label": "Length and volume"
+        },
+        {
+          "id": "d",
+          "label": "A streak of colour without dyeing"
+        },
+        {
+          "id": "e",
+          "label": "A one-off event"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long is your hair now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Above the chin"
+        },
+        {
+          "id": "b",
+          "label": "Chin to shoulders"
+        },
+        {
+          "id": "c",
+          "label": "Shoulders to mid-back"
+        },
+        {
+          "id": "d",
+          "label": "Past mid-back"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How thick is your hair?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fine"
+        },
+        {
+          "id": "b",
+          "label": "Medium"
+        },
+        {
+          "id": "c",
+          "label": "Thick"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How long would you like it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Shoulder length"
+        },
+        {
+          "id": "b",
+          "label": "Mid-back"
+        },
+        {
+          "id": "c",
+          "label": "Waist length"
+        },
+        {
+          "id": "d",
+          "label": "Just a little longer than now"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which method interests you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clip-in, put in by me"
+        },
+        {
+          "id": "b",
+          "label": "Tape-in"
+        },
+        {
+          "id": "c",
+          "label": "Bonded keratin tips"
+        },
+        {
+          "id": "d",
+          "label": "Micro-rings or beads"
+        },
+        {
+          "id": "e",
+          "label": "Sewn-in weft"
+        },
+        {
+          "id": "f",
+          "label": "Help me choose"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How often could you come in for maintenance?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every 6 to 8 weeks"
+        },
+        {
+          "id": "b",
+          "label": "Every 2 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "As rarely as possible"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Are you sensitive to any of these?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Adhesives or tape"
+        },
+        {
+          "id": "b",
+          "label": "Metal rings or beads"
+        },
+        {
+          "id": "c",
+          "label": "Fragranced hair products"
+        },
+        {
+          "id": "d",
+          "label": "None that I know of"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload a photo of your hair in daylight",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10,
+      "description": "We use it to match colour and texture."
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload a photo of the look you want",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What's your budget band?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We'll be in touch.",
+      "description": "Your stylist will suggest a method and a price range, then book a colour-match appointment with you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

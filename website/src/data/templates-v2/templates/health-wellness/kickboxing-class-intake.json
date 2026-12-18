@@ -1,0 +1,286 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "kickboxing-class-intake",
+  "title": "Kickboxing class intake",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Fitness classes",
+  "description": "Learn a new kickboxer's experience, goals, kit and interest in sparring, so coaches can start them in the right class.",
+  "tags": [
+    "kickboxing",
+    "martial arts",
+    "combat fitness",
+    "sparring",
+    "gym intake",
+    "class sign-up"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Kickboxing class intake form template | Haikuform",
+    "meta_description": "Find out a new member's kickboxing experience, goals, kit and sparring interest before their first class. Free intake template for combat gyms.",
+    "h1": "Kickboxing class intake form template",
+    "intro": "Use this template for anyone joining your kickboxing classes. It asks about past training, what they want from it and whether they'd like to spar one day, so your coaches can start them in fundamentals, mixed level or a no-contact fitness class."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Start kickboxing with us",
+    "description": "Tell us where you're starting from. Takes about 3 minutes.",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's your kickboxing or martial arts experience?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None, I'm completely new"
+        },
+        {
+          "id": "b",
+          "label": "I've done a few classes"
+        },
+        {
+          "id": "c",
+          "label": "I trained regularly in the past"
+        },
+        {
+          "id": "d",
+          "label": "I train now and want a new gym"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What brings you to kickboxing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fitness and conditioning"
+        },
+        {
+          "id": "b",
+          "label": "Learning proper technique"
+        },
+        {
+          "id": "c",
+          "label": "Self-defence skills"
+        },
+        {
+          "id": "d",
+          "label": "Letting off steam"
+        },
+        {
+          "id": "e",
+          "label": "Competing one day"
+        },
+        {
+          "id": "f",
+          "label": "Building confidence"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which class sounds right for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fundamentals"
+        },
+        {
+          "id": "b",
+          "label": "Mixed level"
+        },
+        {
+          "id": "c",
+          "label": "Advanced technique"
+        },
+        {
+          "id": "d",
+          "label": "Fitness kickboxing with no partner contact"
+        },
+        {
+          "id": "e",
+          "label": "Not sure, coach can decide"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you feel about sparring?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not for me"
+        },
+        {
+          "id": "b",
+          "label": "Maybe later, once I know the basics"
+        },
+        {
+          "id": "c",
+          "label": "Yes, light technical sparring"
+        },
+        {
+          "id": "d",
+          "label": "Yes, and I'd like to work towards competing"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which kit do you already have?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gloves"
+        },
+        {
+          "id": "b",
+          "label": "Hand wraps"
+        },
+        {
+          "id": "c",
+          "label": "Shin guards"
+        },
+        {
+          "id": "d",
+          "label": "Mouth guard"
+        },
+        {
+          "id": "e",
+          "label": "Head guard"
+        },
+        {
+          "id": "f",
+          "label": "None yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How many classes a week are you aiming for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1"
+        },
+        {
+          "id": "b",
+          "label": "2"
+        },
+        {
+          "id": "c",
+          "label": "3"
+        },
+        {
+          "id": "d",
+          "label": "4 or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "When can you train?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday early morning"
+        },
+        {
+          "id": "b",
+          "label": "Weekday mid-morning"
+        },
+        {
+          "id": "c",
+          "label": "Weekday lunchtime"
+        },
+        {
+          "id": "d",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "e",
+          "label": "Weekend morning"
+        },
+        {
+          "id": "f",
+          "label": "Weekend afternoon"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe during training?",
+      "required": false,
+      "placeholder": "In your own words. Share only what you're comfortable with."
+    },
+    {
+      "id": "q9",
+      "type": "statement",
+      "title": "If you're unsure, check first",
+      "description": "If you're not sure whether kickboxing is right for you, please check with your doctor before your first session. Nobody spars until a coach says they're ready.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "See you on the mat, {{q10}}.",
+      "description": "[Coach name] will confirm your first class and let you know if you can borrow gloves and wraps until you get your own.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

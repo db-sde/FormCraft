@@ -1,0 +1,203 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "bakery-order-form",
+  "title": "Bakery order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Food orders",
+  "description": "Take orders for loaves, pastries and bakes with quantities, dietary needs, slicing and a pickup time, so everything is ready when customers arrive.",
+  "tags": [
+    "bakery order",
+    "bread order",
+    "pastry order",
+    "pickup order",
+    "bakery",
+    "food order"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Bakery order form template | Haikuform",
+    "meta_description": "Let customers order breads, pastries and savoury bakes ahead, with quantities, eggless or vegan choices, slicing and a pickup time. Free bakery order form.",
+    "h1": "Bakery order form template",
+    "intro": "Use this template so regulars and new customers can order loaves, croissants and bakes before they come in. It asks what they want and how many, any dietary needs, how to slice or pack it and when they'll collect. Payment happens at the counter, so the form stays short."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Order from [Your bakery]",
+    "description": "Tell us what you'd like and when you'll collect. Takes about 3 minutes.",
+    "button": "Start my order"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What would you like to order?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sourdough loaf"
+        },
+        {
+          "id": "b",
+          "label": "Multigrain or whole wheat loaf"
+        },
+        {
+          "id": "c",
+          "label": "Croissants and pastries"
+        },
+        {
+          "id": "d",
+          "label": "Cookies and biscuits"
+        },
+        {
+          "id": "e",
+          "label": "Muffins or cupcakes"
+        },
+        {
+          "id": "f",
+          "label": "Savoury bakes like puffs or quiche"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "How many of each?",
+      "required": true,
+      "placeholder": "For example: 2 sourdough loaves, 6 butter croissants"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Any dietary needs for this order?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No special needs"
+        },
+        {
+          "id": "b",
+          "label": "Eggless"
+        },
+        {
+          "id": "c",
+          "label": "Vegan"
+        },
+        {
+          "id": "d",
+          "label": "No nuts please"
+        },
+        {
+          "id": "e",
+          "label": "Lower sugar"
+        }
+      ],
+      "allow_other": true,
+      "description": "We bake in a kitchen that handles nuts, wheat and dairy, so we can't promise a bake is free of them."
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "How should we slice or pack it?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Slice the loaves"
+        },
+        {
+          "id": "b",
+          "label": "Leave the loaves whole"
+        },
+        {
+          "id": "c",
+          "label": "Gift box for pastries"
+        },
+        {
+          "id": "d",
+          "label": "Paper bags are fine"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When will you pick it up?",
+      "required": true,
+      "include_time": true,
+      "description": "Please give us [Notice period] notice. We open at [Opening time]."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How often do you need this order?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just this once"
+        },
+        {
+          "id": "b",
+          "label": "Every week"
+        },
+        {
+          "id": "c",
+          "label": "Every two weeks"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false,
+      "placeholder": "Names for a birthday tray, extra butter, a note for the team"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Name for the order"
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Your email for the order confirmation",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your order is in.",
+      "description": "We'll confirm by message and have it ready for pickup at {{q5}}. You pay at the counter when you collect.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

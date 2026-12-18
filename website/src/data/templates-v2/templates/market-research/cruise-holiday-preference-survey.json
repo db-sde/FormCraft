@@ -1,0 +1,395 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cruise-holiday-preference-survey",
+  "title": "Cruise holiday survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Travel research",
+  "description": "Ask travellers which cruise regions, trip lengths, cabin types and onboard activities appeal, who they'd sail with, their budget band and what puts others off.",
+  "tags": [
+    "cruise",
+    "cruise holiday",
+    "travel survey",
+    "travel agency",
+    "holiday preferences",
+    "cabin types"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Cruise holiday survey template | Haikuform",
+    "meta_description": "Find out which cruise destinations, cabin types, trip lengths and onboard activities travellers want, their budget bands, and what puts others off.",
+    "h1": "Cruise holiday survey template",
+    "intro": "Travel agents and cruise sellers can use this survey to match packages to their customers. It covers regions, length, cabin type, activities on board, travel companions, budget per person and booking lead time. People who aren't interested in cruising tell you why instead, which is useful in its own way."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your kind of cruise",
+    "description": "Tell us what would make a cruise holiday perfect for you. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Have you been on a cruise before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, several times"
+        },
+        {
+          "id": "b",
+          "label": "Yes, once"
+        },
+        {
+          "id": "c",
+          "label": "Not yet, but I'm curious"
+        },
+        {
+          "id": "d",
+          "label": "No, and it's not for me"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which regions appeal to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Southeast Asia"
+        },
+        {
+          "id": "b",
+          "label": "Mediterranean"
+        },
+        {
+          "id": "c",
+          "label": "Middle East and Gulf"
+        },
+        {
+          "id": "d",
+          "label": "Along the Indian coast"
+        },
+        {
+          "id": "e",
+          "label": "Northern Europe and fjords"
+        },
+        {
+          "id": "f",
+          "label": "Caribbean"
+        },
+        {
+          "id": "g",
+          "label": "European rivers"
+        },
+        {
+          "id": "h",
+          "label": "Polar regions"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long would your ideal cruise be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2 or 3 nights"
+        },
+        {
+          "id": "b",
+          "label": "4 or 5 nights"
+        },
+        {
+          "id": "c",
+          "label": "About a week"
+        },
+        {
+          "id": "d",
+          "label": "10 to 14 nights"
+        },
+        {
+          "id": "e",
+          "label": "Longer"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which cabin would you choose?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Inside cabin, best value"
+        },
+        {
+          "id": "b",
+          "label": "Ocean view window"
+        },
+        {
+          "id": "c",
+          "label": "Balcony"
+        },
+        {
+          "id": "d",
+          "label": "Suite"
+        },
+        {
+          "id": "e",
+          "label": "Whatever gets the best itinerary"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What would you enjoy most on board?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Shows and live music"
+        },
+        {
+          "id": "b",
+          "label": "Pools and sun decks"
+        },
+        {
+          "id": "c",
+          "label": "Spa"
+        },
+        {
+          "id": "d",
+          "label": "Speciality dining"
+        },
+        {
+          "id": "e",
+          "label": "Kids' club"
+        },
+        {
+          "id": "f",
+          "label": "Gym and sports"
+        },
+        {
+          "id": "g",
+          "label": "Talks and classes"
+        },
+        {
+          "id": "h",
+          "label": "Quiet spaces to read"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "And on shore?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Guided city tours"
+        },
+        {
+          "id": "b",
+          "label": "Beaches"
+        },
+        {
+          "id": "c",
+          "label": "Food and market tours"
+        },
+        {
+          "id": "d",
+          "label": "Adventure activities"
+        },
+        {
+          "id": "e",
+          "label": "Exploring on my own"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who would you travel with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Partner"
+        },
+        {
+          "id": "b",
+          "label": "Family with children"
+        },
+        {
+          "id": "c",
+          "label": "Friends"
+        },
+        {
+          "id": "d",
+          "label": "Parents or older relatives"
+        },
+        {
+          "id": "e",
+          "label": "On my own"
+        },
+        {
+          "id": "f",
+          "label": "A large group"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What would you expect to spend per person for the whole cruise?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How far ahead do you usually book a holiday like this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a month"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "6 months or more"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What would make a cruise unforgettable for you?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "opinion_scale",
+      "title": "How likely are you to book a cruise in the next 12 months?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unlikely",
+        "max": "Very likely"
+      }
+    },
+    {
+      "id": "q12",
+      "type": "checkboxes",
+      "title": "What puts you off cruising?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Worried about seasickness"
+        },
+        {
+          "id": "b",
+          "label": "Feels crowded"
+        },
+        {
+          "id": "c",
+          "label": "Cost"
+        },
+        {
+          "id": "d",
+          "label": "Too much time at sea"
+        },
+        {
+          "id": "e",
+          "label": "Unsure what's included"
+        },
+        {
+          "id": "f",
+          "label": "Environmental concerns"
+        },
+        {
+          "id": "g",
+          "label": "Prefer to plan my own days"
+        }
+      ],
+      "allow_other": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q12"
+    },
+    {
+      "from": "q11",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for sharing your travel wishes.",
+      "description": "[Your company] will use your answers to put together trips that suit travellers like you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

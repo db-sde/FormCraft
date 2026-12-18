@@ -1,0 +1,261 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "takeaway-menu-order-form",
+  "title": "Takeaway menu order",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Orders",
+  "description": "Take takeaway orders from your menu by section, with quantities, spice level, allergies, extras and a pickup time.",
+  "tags": [
+    "takeaway order",
+    "food order",
+    "restaurant order",
+    "pickup order",
+    "menu order",
+    "takeout"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Takeaway menu order form template | Haikuform",
+    "meta_description": "Take takeaway orders by menu section with quantities, spice level, allergies, cutlery and a pickup time, paid at pickup. Free takeaway order form.",
+    "h1": "Takeaway menu order form template",
+    "intro": "Use this template for restaurants and cloud kitchens that take pickup orders. Your menu is laid out by section on one page, so customers tick dishes, add quantities and choose a spice level, then give a pickup time and a name for the order. Payment happens at the counter."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Order takeaway from [Your restaurant]",
+    "description": "Tick your dishes and choose a pickup time.",
+    "button": "Start order"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Starters",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Starter 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Starter 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Starter 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Starter 4]"
+        }
+      ],
+      "description": "Prices are on our menu: [Price] and up."
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Mains",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Main 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Main 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Main 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Main 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Main 5]"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Breads and rice",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Bread 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Bread 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Rice dish 1]"
+        },
+        {
+          "id": "d",
+          "label": "Plain rice"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Desserts and drinks",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Dessert 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Dessert 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Drink 1]"
+        },
+        {
+          "id": "d",
+          "label": "[Drink 2]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "How many of each?",
+      "required": true,
+      "placeholder": "For example: 2 [Main 1], 4 [Bread 1]"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How spicy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mild"
+        },
+        {
+          "id": "b",
+          "label": "Medium"
+        },
+        {
+          "id": "c",
+          "label": "Hot"
+        },
+        {
+          "id": "d",
+          "label": "Extra hot"
+        },
+        {
+          "id": "e",
+          "label": "Different for some dishes (add a note)"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Any allergies or dietary needs?",
+      "required": false,
+      "placeholder": "Nuts, dairy, no onion or garlic"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Extras",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cutlery"
+        },
+        {
+          "id": "b",
+          "label": "Napkins"
+        },
+        {
+          "id": "c",
+          "label": "Extra chutney or sauces"
+        },
+        {
+          "id": "d",
+          "label": "No plastic, please"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "Pickup time",
+      "required": true,
+      "include_time": true,
+      "description": "Please allow at least [Minutes] minutes."
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Name for the order",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "How will you pay at pickup?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cash"
+        },
+        {
+          "id": "b",
+          "label": "UPI"
+        },
+        {
+          "id": "c",
+          "label": "Card"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your order is in.",
+      "description": "We'll message {{q11}} to confirm the total of [Price]. Your food will be ready at {{q9}}.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

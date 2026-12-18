@@ -1,0 +1,257 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "mystery-diner-evaluation-form",
+  "title": "Mystery diner evaluation",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Quality checks",
+  "description": "A restaurant-specific report for mystery diners: booking, welcome, server checklist, food temperature and taste, ticket times, cleanliness and the bill.",
+  "tags": [
+    "mystery diner",
+    "restaurant audit",
+    "secret diner",
+    "service standards",
+    "quality check",
+    "restaurant"
+  ],
+  "estimated_minutes": 8,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Mystery diner evaluation form template | Haikuform",
+    "meta_description": "Give mystery diners a restaurant report: booking, welcome, server checklist, food quality, kitchen timing, washrooms and bill accuracy.",
+    "h1": "Mystery diner evaluation form template",
+    "intro": "Brief your mystery diners with this report before a visit. It follows the meal in order, from the booking and welcome to the server checklist, food temperature and taste, ticket times and the bill. Diners upload the receipt and photos, so each branch is judged against the same standards."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Mystery diner report",
+    "description": "Fill this in within [Number] hours of your visit, while it's fresh. About 8 minutes.",
+    "button": "Start report"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your evaluator code?",
+      "required": true,
+      "placeholder": "[Code from your brief]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which outlet did you visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Outlet 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Outlet 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Outlet 3]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When did you arrive?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Did you book a table?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How smoothly was the booking handled?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poorly",
+        "max": "Very smoothly"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How long until you were greeted and seated?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 2 minutes"
+        },
+        {
+          "id": "b",
+          "label": "2 to 5 minutes"
+        },
+        {
+          "id": "c",
+          "label": "5 to 10 minutes"
+        },
+        {
+          "id": "d",
+          "label": "Over 10 minutes"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which of these did your server do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Introduced themselves"
+        },
+        {
+          "id": "b",
+          "label": "Explained the specials"
+        },
+        {
+          "id": "c",
+          "label": "Suggested a drink or starter"
+        },
+        {
+          "id": "d",
+          "label": "Asked about allergies or dietary needs"
+        },
+        {
+          "id": "e",
+          "label": "Checked back soon after the food arrived"
+        },
+        {
+          "id": "f",
+          "label": "Offered dessert or coffee"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How long from ordering to your main course?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 15 minutes"
+        },
+        {
+          "id": "b",
+          "label": "15 to 25 minutes"
+        },
+        {
+          "id": "c",
+          "label": "25 to 40 minutes"
+        },
+        {
+          "id": "d",
+          "label": "Over 40 minutes"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How were the food's temperature and presentation?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "How well did the taste match the menu description?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Exactly"
+      }
+    },
+    {
+      "id": "q11",
+      "type": "opinion_scale",
+      "title": "How clean were the table, dining room and washrooms?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Dirty",
+        "max": "Spotless"
+      }
+    },
+    {
+      "id": "q12",
+      "type": "yes_no",
+      "title": "Was the bill correct and brought promptly?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "long_text",
+      "title": "Describe the visit in your own words",
+      "required": true,
+      "placeholder": "Names on badges, standout moments, anything that fell short"
+    },
+    {
+      "id": "q14",
+      "type": "file_upload",
+      "title": "Upload your receipt and any photos",
+      "required": true,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 6,
+      "max_mb": 10
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Report received. Thank you.",
+      "description": "[Quality team] will review it and confirm your visit fee within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

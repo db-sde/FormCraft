@@ -1,0 +1,299 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "event-planning-enquiry-form",
+  "title": "Event planning enquiry form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Event services",
+  "description": "For event planners: a client says how much help they need, which services, guest numbers, budget band and what success looks like, before the first call.",
+  "tags": [
+    "event planner",
+    "event planning",
+    "event management",
+    "enquiry",
+    "party planner",
+    "corporate events",
+    "quote"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Event planning enquiry form template | Haikuform",
+    "meta_description": "Let clients tell you the event type, level of planning help, services, date, guest count, budget band and goals before your first call.",
+    "h1": "Event planning enquiry form template",
+    "intro": "Event planners can use this form to understand the scope of a job before quoting. It separates full planning from partial planning or coordination on the day, lists the services the client wants, and asks what would make the event a success. Inspiration images and the best way to talk come last."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your event",
+    "description": "A few details help us come back with the right plan and a realistic quote. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What are you planning?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wedding or engagement"
+        },
+        {
+          "id": "b",
+          "label": "Birthday or anniversary"
+        },
+        {
+          "id": "c",
+          "label": "Corporate event"
+        },
+        {
+          "id": "d",
+          "label": "Conference or seminar"
+        },
+        {
+          "id": "e",
+          "label": "Product launch"
+        },
+        {
+          "id": "f",
+          "label": "Festival or community event"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How much help do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full planning, start to finish"
+        },
+        {
+          "id": "b",
+          "label": "Partial planning, I've already started"
+        },
+        {
+          "id": "c",
+          "label": "Coordination on the day only"
+        },
+        {
+          "id": "d",
+          "label": "Just recommendations for venues and suppliers"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which services would you like us to handle?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Venue finding"
+        },
+        {
+          "id": "b",
+          "label": "Catering"
+        },
+        {
+          "id": "c",
+          "label": "Decor and styling"
+        },
+        {
+          "id": "d",
+          "label": "Sound, light and stage"
+        },
+        {
+          "id": "e",
+          "label": "Entertainment"
+        },
+        {
+          "id": "f",
+          "label": "Photography and video"
+        },
+        {
+          "id": "g",
+          "label": "Invitations and RSVPs"
+        },
+        {
+          "id": "h",
+          "label": "Guest travel and stays"
+        },
+        {
+          "id": "i",
+          "label": "Permits and logistics"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When is the event?",
+      "required": false,
+      "include_time": false,
+      "description": "Leave blank if the date isn't fixed yet."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Roughly how many guests?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to 25"
+        },
+        {
+          "id": "b",
+          "label": "26-100"
+        },
+        {
+          "id": "c",
+          "label": "101-300"
+        },
+        {
+          "id": "d",
+          "label": "301-1,000"
+        },
+        {
+          "id": "e",
+          "label": "More than 1,000"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Which city or area?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's your budget for the whole event?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would make this event a success for you?",
+      "required": true,
+      "placeholder": "The feeling, the moments, the results you want"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Share inspiration pictures or a mood board",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 15
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How would you like to talk it through?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone call"
+        },
+        {
+          "id": "b",
+          "label": "Video call"
+        },
+        {
+          "id": "c",
+          "label": "Meet in person"
+        },
+        {
+          "id": "d",
+          "label": "Email is fine"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We're on it.",
+      "description": "[Your company] will review your enquiry and get back to you within [Number] working days to set up a call.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

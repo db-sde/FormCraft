@@ -1,0 +1,215 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "office-hours-question-form",
+  "title": "Office hours question form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Classroom",
+  "description": "Students send questions before office hours, with the course, topic, what they've tried and their working attached, so time is spent well.",
+  "tags": [
+    "office hours",
+    "student questions",
+    "teaching assistant",
+    "college",
+    "tutorial",
+    "classroom"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Office hours question form template | Haikuform",
+    "meta_description": "Let students submit questions before office hours: course, topic, what they've tried, attachments and whether it can be answered in a group.",
+    "h1": "Office hours question form template",
+    "intro": "Use this template so students can send their questions before office hours. Teachers and teaching assistants see the course, the topic, the question and what the student has tried, plus any working or screenshots, and can group similar questions. Questions about grades skip the group question and stay one-to-one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Send your question before office hours",
+    "description": "It helps us prepare a good answer. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which course is this for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Course 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Course 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Course 3]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which office hours session?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Day and time 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Day and time 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Day and time 3]"
+        },
+        {
+          "id": "d",
+          "label": "Any session"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's it about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A concept I don't understand"
+        },
+        {
+          "id": "b",
+          "label": "Homework or an assignment"
+        },
+        {
+          "id": "c",
+          "label": "Exam preparation"
+        },
+        {
+          "id": "d",
+          "label": "My grade or feedback"
+        },
+        {
+          "id": "e",
+          "label": "A project idea"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What's your question?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What have you tried so far?",
+      "required": false,
+      "placeholder": "Notes, steps or where you got stuck"
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Attach your working or a screenshot",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Can we answer your question in front of the group?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, others might have the same question"
+        },
+        {
+          "id": "b",
+          "label": "I'd prefer one-to-one"
+        },
+        {
+          "id": "c",
+          "label": "I don't mind"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How will you join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        },
+        {
+          "id": "c",
+          "label": "I can't make it, please reply in writing"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Your student email",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Your question is in.",
+      "description": "[Teacher name] will go through it at the session, or reply in writing if you can't come.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "small-business-coaching-intake",
+  "title": "Small business coaching intake",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Coaching intakes",
+  "description": "Prepare business coaching for owners: business stage, team size, type, the biggest challenges, a 12-month goal and time available between sessions.",
+  "tags": [
+    "small business coaching",
+    "business coach",
+    "coaching intake",
+    "business owner",
+    "entrepreneur",
+    "growth"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Small business coaching intake template | Haikuform",
+    "meta_description": "Prepare small business coaching with stage, team size, business type, top challenges, a 12-month goal and an optional business plan upload.",
+    "h1": "Small business coaching intake template",
+    "intro": "Use this intake with business owners before the first coaching session. It records the stage of the business, team size and type, and asks the owner to pick their three biggest challenges and say where they want to be in a year. Owners still at the idea stage skip the team size question, and anyone can attach a plan or recent report."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's grow your business",
+    "description": "About 5 minutes. Rough answers are fine.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What stage is your business at?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Still an idea"
+        },
+        {
+          "id": "b",
+          "label": "First year of trading"
+        },
+        {
+          "id": "c",
+          "label": "Established, 1 to 3 years"
+        },
+        {
+          "id": "d",
+          "label": "Growing and hiring"
+        },
+        {
+          "id": "e",
+          "label": "Mature and steady"
+        },
+        {
+          "id": "f",
+          "label": "Thinking about selling or stepping back"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many people work in the business, including you?",
+      "required": true,
+      "min": 1,
+      "max": 500,
+      "unit": "people"
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "What kind of business is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Retail shop"
+        },
+        {
+          "id": "b",
+          "label": "Food and hospitality"
+        },
+        {
+          "id": "c",
+          "label": "Professional services"
+        },
+        {
+          "id": "d",
+          "label": "Trades and home services"
+        },
+        {
+          "id": "e",
+          "label": "Online shop"
+        },
+        {
+          "id": "f",
+          "label": "Health and beauty services"
+        },
+        {
+          "id": "g",
+          "label": "Education and training"
+        },
+        {
+          "id": "h",
+          "label": "Creative and media"
+        },
+        {
+          "id": "i",
+          "label": "Manufacturing"
+        },
+        {
+          "id": "j",
+          "label": "Other"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What are your biggest challenges right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Finding customers"
+        },
+        {
+          "id": "b",
+          "label": "Pricing"
+        },
+        {
+          "id": "c",
+          "label": "Cash flow"
+        },
+        {
+          "id": "d",
+          "label": "Hiring"
+        },
+        {
+          "id": "e",
+          "label": "Managing a team"
+        },
+        {
+          "id": "f",
+          "label": "Systems and admin"
+        },
+        {
+          "id": "g",
+          "label": "My own time"
+        },
+        {
+          "id": "h",
+          "label": "Deciding what to focus on"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Where would you like the business to be in 12 months?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How much time can you give to coaching tasks between sessions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than an hour a week"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 hours a week"
+        },
+        {
+          "id": "c",
+          "label": "More than 3 hours a week"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload a business plan or recent report, if you'd like to share one",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ],
+      "max_files": 3,
+      "max_mb": 20
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your business called?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}.",
+      "description": "Your coach will look at your answers before the first session and come with a few questions about your top challenge.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

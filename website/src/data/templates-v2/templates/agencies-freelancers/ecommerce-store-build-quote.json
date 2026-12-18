@@ -1,0 +1,325 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "ecommerce-store-build-quote",
+  "title": "E-commerce store build quote",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Quote requests",
+  "description": "Scope a new online store or a rebuild: what's sold, catalogue size, platform preference, integrations, features, content readiness and launch date.",
+  "tags": [
+    "ecommerce",
+    "online store",
+    "store build",
+    "web development",
+    "shop website",
+    "agency quote"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "E-commerce store build quote template | Haikuform",
+    "meta_description": "Scope an online store build with catalogue size, platform, payment and shipping integrations, features, launch date and budget band.",
+    "h1": "E-commerce store build quote template",
+    "intro": "Store builds vary hugely with catalogue size and integrations. This template asks whether it's a new store, a rebuild or a move between platforms, what's sold and how many products, which integrations and features are needed and whether photos and descriptions are ready. The current store's address is asked only for rebuilds."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan your online store",
+    "description": "Tell us what you sell and what the store needs to do. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Is this a new store or a rebuild?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A brand new store"
+        },
+        {
+          "id": "b",
+          "label": "A rebuild of our current store"
+        },
+        {
+          "id": "c",
+          "label": "Moving from another platform"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's the current store's web address?",
+      "required": true,
+      "placeholder": "[yourstore].com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What do you sell?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clothing and accessories"
+        },
+        {
+          "id": "b",
+          "label": "Beauty and personal care"
+        },
+        {
+          "id": "c",
+          "label": "Food and drink"
+        },
+        {
+          "id": "d",
+          "label": "Home and furniture"
+        },
+        {
+          "id": "e",
+          "label": "Electronics"
+        },
+        {
+          "id": "f",
+          "label": "Digital products"
+        },
+        {
+          "id": "g",
+          "label": "Handmade or crafts"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many products will you list?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 50"
+        },
+        {
+          "id": "b",
+          "label": "50 to 500"
+        },
+        {
+          "id": "c",
+          "label": "500 to 5,000"
+        },
+        {
+          "id": "d",
+          "label": "Over 5,000"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Do you have a platform in mind?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A hosted store builder"
+        },
+        {
+          "id": "b",
+          "label": "An open-source platform"
+        },
+        {
+          "id": "c",
+          "label": "A custom build"
+        },
+        {
+          "id": "d",
+          "label": "Please recommend one"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which integrations do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Payment gateway"
+        },
+        {
+          "id": "b",
+          "label": "Shipping and courier"
+        },
+        {
+          "id": "c",
+          "label": "Accounting or invoicing"
+        },
+        {
+          "id": "d",
+          "label": "Inventory or ERP"
+        },
+        {
+          "id": "e",
+          "label": "Marketplace listings"
+        },
+        {
+          "id": "f",
+          "label": "Email marketing"
+        },
+        {
+          "id": "g",
+          "label": "Product reviews"
+        },
+        {
+          "id": "h",
+          "label": "Chat or WhatsApp"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which features matter to you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Multiple languages or currencies"
+        },
+        {
+          "id": "b",
+          "label": "Wholesale or trade pricing"
+        },
+        {
+          "id": "c",
+          "label": "Subscriptions"
+        },
+        {
+          "id": "d",
+          "label": "Gift cards"
+        },
+        {
+          "id": "e",
+          "label": "Product customiser"
+        },
+        {
+          "id": "f",
+          "label": "Cash on delivery"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Are product photos and descriptions ready?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When would you like to launch?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Share designs, stores you like or a product sheet",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf",
+        "text/csv",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ],
+      "max_files": 5,
+      "max_mb": 20
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. We'll scope your store.",
+      "description": "We'll come back within [Number] working days with questions or a quote and a rough timeline.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

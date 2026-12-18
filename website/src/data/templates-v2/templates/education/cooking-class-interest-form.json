@@ -1,0 +1,274 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cooking-class-interest-form",
+  "title": "Cooking class interest form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Classes",
+  "description": "Find out which cooking classes people want before you schedule them: cuisines, skill level, format, group size, days, diet and budget band.",
+  "tags": [
+    "cooking class",
+    "cookery school",
+    "interest form",
+    "baking class",
+    "culinary workshop",
+    "class planning"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Cooking class interest form template | Haikuform",
+    "meta_description": "Plan cooking classes people want: cuisines, skill level, hands-on or online format, private groups, best days, dietary needs and budget band.",
+    "h1": "Cooking class interest form template",
+    "intro": "Before you fix a timetable, ask. This template collects which cuisines people want to cook, their level, the format and days that suit them, their diet and what they'd spend. Private groups say how many would come, so you can quote for parties and team events too."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What would you love to cook?",
+    "description": "Help us plan the next classes at [Your kitchen]. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which cuisines or topics interest you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Regional Indian"
+        },
+        {
+          "id": "b",
+          "label": "Italian"
+        },
+        {
+          "id": "c",
+          "label": "East Asian"
+        },
+        {
+          "id": "d",
+          "label": "Middle Eastern"
+        },
+        {
+          "id": "e",
+          "label": "Mexican"
+        },
+        {
+          "id": "f",
+          "label": "Baking and desserts"
+        },
+        {
+          "id": "g",
+          "label": "Everyday healthy meals"
+        },
+        {
+          "id": "h",
+          "label": "Plant-based cooking"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you describe your cooking?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I can barely boil an egg"
+        },
+        {
+          "id": "b",
+          "label": "I cook simple meals"
+        },
+        {
+          "id": "c",
+          "label": "I cook most days and want new skills"
+        },
+        {
+          "id": "d",
+          "label": "I'm confident and want advanced technique"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which format appeals most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hands-on in your kitchen"
+        },
+        {
+          "id": "b",
+          "label": "Watch a demonstration and taste"
+        },
+        {
+          "id": "c",
+          "label": "Live online class"
+        },
+        {
+          "id": "d",
+          "label": "Private class for my group"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many people would be in your group?",
+      "required": true,
+      "min": 2,
+      "max": 40,
+      "unit": "people"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "When could you come?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "c",
+          "label": "Saturday"
+        },
+        {
+          "id": "d",
+          "label": "Sunday"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Do you follow any of these diets?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Eggless"
+        },
+        {
+          "id": "d",
+          "label": "No onion or garlic"
+        },
+        {
+          "id": "e",
+          "label": "Gluten-free"
+        },
+        {
+          "id": "f",
+          "label": "None of these"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Any food allergies we should plan around?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What would you expect to spend on a single class?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Class news",
+      "required": false,
+      "text": "Email me when classes I'm interested in are open for booking."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is_not",
+        "value": "d"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. That really helps.",
+      "description": "We'll use your answers to plan [Season] classes and email you first when matching dates go live.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

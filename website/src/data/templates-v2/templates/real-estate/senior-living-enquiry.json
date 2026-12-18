@@ -1,0 +1,298 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "senior-living-enquiry",
+  "title": "Senior living community enquiry",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Enquiries",
+  "description": "Families or older adults ask about living options, room type, timing, budget band and a tour. Asks nothing about health.",
+  "tags": [
+    "senior living",
+    "retirement community",
+    "assisted living",
+    "enquiry",
+    "tour booking",
+    "real estate"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Senior living community enquiry form template | Haikuform",
+    "meta_description": "Let families and older adults ask about living options, room types, timing, budget and tours at your senior living community. No health questions.",
+    "h1": "Senior living community enquiry form template",
+    "intro": "Use this template on your senior living website. It asks who the move is for, which living options and room types interest them, when, what matters most day to day and their budget band, then offers an in-person or video tour. It asks nothing about health, so families can enquire without sharing medical details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find out about living with us",
+    "description": "A few questions so we can send the right information. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who are you enquiring for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Myself"
+        },
+        {
+          "id": "b",
+          "label": "My parent or parents"
+        },
+        {
+          "id": "c",
+          "label": "Another relative"
+        },
+        {
+          "id": "d",
+          "label": "A friend"
+        },
+        {
+          "id": "e",
+          "label": "A couple moving together"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which options interest you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Independent apartment"
+        },
+        {
+          "id": "b",
+          "label": "Living with help for daily tasks"
+        },
+        {
+          "id": "c",
+          "label": "Short stay"
+        },
+        {
+          "id": "d",
+          "label": "Day programme"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "When are you thinking of moving?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Just planning ahead"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which room type?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Studio"
+        },
+        {
+          "id": "b",
+          "label": "One bedroom"
+        },
+        {
+          "id": "c",
+          "label": "Two bedrooms"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What matters most day to day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Meals provided"
+        },
+        {
+          "id": "b",
+          "label": "Social activities"
+        },
+        {
+          "id": "c",
+          "label": "Garden and outdoor space"
+        },
+        {
+          "id": "d",
+          "label": "Close to family"
+        },
+        {
+          "id": "e",
+          "label": "Pets allowed"
+        },
+        {
+          "id": "f",
+          "label": "Transport into town"
+        },
+        {
+          "id": "g",
+          "label": "A quiet setting"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What monthly budget are you planning?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "Above [Band 2]"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like a tour?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What kind of tour?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Video tour"
+        },
+        {
+          "id": "c",
+          "label": "Either"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "Preferred date for the tour",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any questions for us?",
+      "required": false,
+      "description": "There's no need to share medical information here."
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Community name] can contact me about this enquiry and send information.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q11}}.",
+      "description": "Our [Team name] team will contact you within [Number] working days to answer questions and arrange a tour.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "caregiver-support-group-sign-up",
+  "title": "Carer support group sign-up",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Carers",
+  "description": "Let unpaid carers join a support group: who they care for, how they'd like to meet, which times work, cover while they attend and what they hope to get.",
+  "tags": [
+    "carer support",
+    "caregiver group",
+    "support group",
+    "unpaid carers",
+    "family carers",
+    "peer support"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Carer support group sign-up form template | Haikuform",
+    "meta_description": "Sign carers up to a support group: meeting format, times, cover while they attend and what they want from the group. No health details asked.",
+    "h1": "Carer support group sign-up form template",
+    "intro": "Carers often can't attend unless the meeting fits around caring. This sign-up asks how they'd like to meet, in person, online or by phone, which times work and whether they need cover while they're away. It asks about the caring relationship only, never anyone's health, and finishes with the group's simple agreement on confidentiality."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join the [Group name] carers' group",
+    "description": "A friendly group for people who look after someone. Takes about 3 minutes.",
+    "button": "Join"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who do you look after?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A parent"
+        },
+        {
+          "id": "b",
+          "label": "A partner"
+        },
+        {
+          "id": "c",
+          "label": "A child"
+        },
+        {
+          "id": "d",
+          "label": "Another relative"
+        },
+        {
+          "id": "e",
+          "label": "A friend or neighbour"
+        },
+        {
+          "id": "f",
+          "label": "More than one person"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you been caring?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "3 to 10 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 10 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person at [Venue]"
+        },
+        {
+          "id": "b",
+          "label": "Online video call"
+        },
+        {
+          "id": "c",
+          "label": "Phone-in group"
+        },
+        {
+          "id": "d",
+          "label": "Walk and talk outdoors"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which times could you usually make?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Would you need someone to cover your caring while you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Maybe, sometimes"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What would you like from the group?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Meeting people who understand"
+        },
+        {
+          "id": "b",
+          "label": "Practical tips and information"
+        },
+        {
+          "id": "c",
+          "label": "Time for myself"
+        },
+        {
+          "id": "d",
+          "label": "Talks from guest speakers on topics like benefits or respite"
+        },
+        {
+          "id": "e",
+          "label": "Help planning for the future"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Is there anything that would make it easier for you to attend?",
+      "required": false,
+      "placeholder": "For example: step-free access, a quiet room, help with travel"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Group agreement",
+      "required": true,
+      "text": "I agree to keep what others share in the group private."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Welcome to the group, {{q8}}.",
+      "description": "[Group lead] will send you the next meeting details. If caring gets too much in the meantime, [Support contact] can help.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "welfare-check-report-form",
+  "title": "Welfare check report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Lone working and care",
+  "description": "Record a welfare check on a resident, guest, tenant or lone worker: why it was done, how contact was made, what was found and who was told.",
+  "tags": [
+    "welfare check",
+    "lone worker",
+    "resident check",
+    "duty of care",
+    "guest welfare",
+    "safeguarding"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Welfare check report template | Haikuform",
+    "meta_description": "Record welfare checks on residents, guests and lone workers: reason, contact made, what you found, help given, who you told and any follow-up.",
+    "h1": "Welfare check report template",
+    "intro": "Use this template whenever staff check on someone: a resident who hasn't been seen, a guest a family member is worried about, or a lone worker who missed a check-in. It records facts, not opinions about anyone's health, and skips questions that don't apply when all is well."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Welfare check report",
+    "description": "Record what you saw and did. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who did you check on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A resident"
+        },
+        {
+          "id": "b",
+          "label": "A hotel or venue guest"
+        },
+        {
+          "id": "c",
+          "label": "A tenant"
+        },
+        {
+          "id": "d",
+          "label": "A lone worker"
+        },
+        {
+          "id": "e",
+          "label": "A visitor"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which room, unit or person was it?",
+      "required": true,
+      "placeholder": "Room or unit number, or their name"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Why was the check done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Scheduled check"
+        },
+        {
+          "id": "b",
+          "label": "Missed a check-in call"
+        },
+        {
+          "id": "c",
+          "label": "A family member or colleague was worried"
+        },
+        {
+          "id": "d",
+          "label": "Not seen for a while"
+        },
+        {
+          "id": "e",
+          "label": "Something unusual was reported"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When did you do the check?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How did you make contact?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Face to face"
+        },
+        {
+          "id": "b",
+          "label": "Spoke through the door"
+        },
+        {
+          "id": "c",
+          "label": "By phone"
+        },
+        {
+          "id": "d",
+          "label": "Couldn't make contact"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What did you find?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "All well, no help needed"
+        },
+        {
+          "id": "b",
+          "label": "Needed some help, which I gave"
+        },
+        {
+          "id": "c",
+          "label": "Needed more help, which I passed on"
+        },
+        {
+          "id": "d",
+          "label": "Couldn't make contact"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What help was needed, and what did you do?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Who have you told?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Duty manager"
+        },
+        {
+          "id": "b",
+          "label": "Their family or named contact"
+        },
+        {
+          "id": "c",
+          "label": "Emergency services"
+        },
+        {
+          "id": "d",
+          "label": "Care or support team"
+        },
+        {
+          "id": "e",
+          "label": "Nobody yet"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything else to note?",
+      "required": false,
+      "placeholder": "Facts only: what you saw and heard"
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Is a follow-up check needed?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "date",
+      "title": "When should the follow-up happen?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. The welfare check is recorded.",
+      "description": "If you couldn't make contact and you're worried, follow [Your organisation]'s escalation steps now rather than waiting.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

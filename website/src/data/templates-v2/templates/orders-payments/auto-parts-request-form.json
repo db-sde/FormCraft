@@ -1,0 +1,217 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "auto-parts-request-form",
+  "title": "Auto parts request form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Parts orders",
+  "description": "Customers ask for a car or bike part with the vehicle details, a photo of the old part and whether new, used or reconditioned is fine.",
+  "tags": [
+    "auto parts",
+    "spare parts",
+    "car parts",
+    "parts order",
+    "used parts",
+    "parts enquiry"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Auto parts request form template | Haikuform",
+    "meta_description": "Take spare part requests with the vehicle, part number, photo of the old part and condition wanted, then reply with stock and [Price].",
+    "h1": "Auto parts request form template",
+    "intro": "Getting the wrong part is costly for everyone. This template asks which part is needed, for which vehicle and variant, whether new, used or reconditioned is fine, and takes a photo of the old part or its label. Delivery details are asked only when the customer wants it delivered."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find the part you need",
+    "description": "Give us as much detail as you can and we'll check stock. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which part do you need?",
+      "required": true,
+      "placeholder": "For example: front brake pads, left headlamp"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Part number, if you know it",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many do you need?",
+      "required": true,
+      "min": 1,
+      "max": 100,
+      "unit": "pieces"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which condition are you happy with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New, original maker's part"
+        },
+        {
+          "id": "b",
+          "label": "New, compatible part"
+        },
+        {
+          "id": "c",
+          "label": "Used, in good working order"
+        },
+        {
+          "id": "d",
+          "label": "Reconditioned"
+        },
+        {
+          "id": "e",
+          "label": "Whichever fits and costs least"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "What's the make, model and year of the vehicle?",
+      "required": true,
+      "placeholder": "For example: [Make] [Model], 2017"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Engine size or variant",
+      "required": false,
+      "placeholder": "For example: 1.2 petrol, manual"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Chassis or VIN number, if you have it",
+      "required": false,
+      "description": "It helps us match the exact part."
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add a photo of the old part or its label",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 4,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How would you like to get it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Collect from the shop"
+        },
+        {
+          "id": "b",
+          "label": "Deliver to me"
+        },
+        {
+          "id": "c",
+          "label": "Fit it at your workshop"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "address",
+      "title": "Where should we deliver it?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "date",
+      "title": "When do you need it by?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q11"
+    },
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. We're checking stock.",
+      "description": "We'll reply within [Number] hours with availability and [Price] for {{q1}}. Nothing is charged until you confirm the order.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

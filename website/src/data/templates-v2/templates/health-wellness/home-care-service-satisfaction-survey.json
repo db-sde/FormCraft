@@ -1,0 +1,241 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-care-service-satisfaction-survey",
+  "title": "Home care service satisfaction",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Home care",
+  "description": "Ask clients and families how home care visits are going: punctuality, respect, kindness, carer continuity and how well the office keeps them informed.",
+  "tags": [
+    "home care",
+    "carer feedback",
+    "elder care",
+    "family survey",
+    "domiciliary care",
+    "client satisfaction"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Home care service satisfaction survey template | Haikuform",
+    "meta_description": "Ask clients and families to rate home care visits: punctuality, respect, kindness, seeing the same carers and updates from the office.",
+    "h1": "Home care service satisfaction survey template",
+    "intro": "Send this survey every few months to people who receive care and their families. It asks about the visits, not anyone's health: whether carers arrive on time, respect the home and routines, and whether the office keeps everyone informed. People who want a call from the care manager can leave a name and number."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How is your home care going?",
+    "description": "Please tell us about the care visits, not about anyone's health. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is filling in this survey?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I receive the care"
+        },
+        {
+          "id": "b",
+          "label": "A family member"
+        },
+        {
+          "id": "c",
+          "label": "A friend or neighbour"
+        },
+        {
+          "id": "d",
+          "label": "A guardian or representative"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How often do carers visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Live-in care"
+        },
+        {
+          "id": "b",
+          "label": "Several times a day"
+        },
+        {
+          "id": "c",
+          "label": "Once a day"
+        },
+        {
+          "id": "d",
+          "label": "A few times a week"
+        },
+        {
+          "id": "e",
+          "label": "Once a week or less"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How punctual are the visits?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Often late",
+        "max": "Always on time"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How well do carers respect the home, privacy and daily routines?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How kind and patient are the carers?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Always"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Do you usually see the same carers?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mostly the same"
+        },
+        {
+          "id": "b",
+          "label": "A mix"
+        },
+        {
+          "id": "c",
+          "label": "Often someone new"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How well does the office tell you about changes, like a new carer or a late visit?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Have you raised a concern with us in the last [Number] months?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How well was your concern handled?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What do our carers do especially well?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "What one thing should we improve?",
+      "required": false,
+      "description": "Please leave out medical details. The care manager can talk those through with you."
+    },
+    {
+      "id": "q12",
+      "type": "yes_no",
+      "title": "Would you like a call from the care manager?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name, and who receives the care?",
+      "required": true,
+      "placeholder": "Your name, and the client's name if different"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q12",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your feedback.",
+      "description": "If you asked for a call, the care manager will ring within [Number] working days. If you're worried about someone's safety right now, call [Care office number] or [Local emergency number].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

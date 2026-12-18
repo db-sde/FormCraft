@@ -1,0 +1,290 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "delegation-style-quiz",
+  "title": "Delegation style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Small business",
+  "description": "For small business owners: see whether you're hands-on, a close checker, a coach or a trusting delegator, with a tip to free up time.",
+  "tags": [
+    "delegation",
+    "small business",
+    "business owner",
+    "management",
+    "productivity",
+    "coaching"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "scoring"
+  ],
+  "seo": {
+    "title": "Delegation style quiz template | Haikuform",
+    "meta_description": "How do small business owners delegate? A seven-question quiz for coaches and business communities with four styles and a time-saving tip for each.",
+    "h1": "Delegation style quiz template",
+    "intro": "Business coaches, accountants and owner communities can use this quiz to start a conversation about handing work over. Seven questions show whether an owner is hands-on, a close checker, a coach or a trusting delegator. Owners who work alone skip the team question, and every result ends with one practical next step."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "hands",
+        "name": "Hands-on owner"
+      },
+      {
+        "id": "checker",
+        "name": "Close checker"
+      },
+      {
+        "id": "coach",
+        "name": "Coach"
+      },
+      {
+        "id": "trust",
+        "name": "Trusting delegator"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your delegation style?",
+    "description": "Seven questions for business owners. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "A task lands that someone else could do. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Do it yourself, it's quicker",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "Hand it over but check every step",
+          "outcome": "checker"
+        },
+        {
+          "id": "c",
+          "label": "Show someone how, then let them try",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "Hand it over with a deadline and trust them",
+          "outcome": "trust"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which tasks do you find hardest to let go of?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Almost everything",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "Anything a customer sees",
+          "outcome": "checker"
+        },
+        {
+          "id": "c",
+          "label": "Things I haven't written down yet",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "Very few",
+          "outcome": "trust"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Do you work with staff, freelancers or helpers right now?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Someone on your team makes a mistake. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fix it yourself and take the task back",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "Check their work more closely next time",
+          "outcome": "checker"
+        },
+        {
+          "id": "c",
+          "label": "Go through what happened together",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "Let them fix it and move on",
+          "outcome": "trust"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How do you explain a task?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I don't, I usually just do it",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "A detailed list of steps",
+          "outcome": "checker"
+        },
+        {
+          "id": "c",
+          "label": "A quick demo and a checklist",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "The outcome I want and the deadline",
+          "outcome": "trust"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How many hours a week go on tasks someone else could do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More than I'd like to admit",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "A fair few, mostly checking",
+          "outcome": "checker"
+        },
+        {
+          "id": "c",
+          "label": "Fewer each month",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "Hardly any",
+          "outcome": "trust"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What would free you up most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Someone I trust with the basics",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "A simple way to check work quickly",
+          "outcome": "checker"
+        },
+        {
+          "id": "c",
+          "label": "Written guides for repeat tasks",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "Regular check-ins rather than daily ones",
+          "outcome": "trust"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_hands",
+      "title": "The hands-on owner",
+      "description": "You know every part of the business, and that's a strength. Next step: list everything you did last week and pick one repeat task to hand over this month.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "hands"
+    },
+    {
+      "id": "end_checker",
+      "title": "The close checker",
+      "description": "Quality matters to you. Next step: agree what 'done' looks like up front, then check the result rather than every step.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "checker"
+    },
+    {
+      "id": "end_coach",
+      "title": "The coach",
+      "description": "You build people up. Next step: turn your demos into short written guides or recordings so new helpers can learn without you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "coach"
+    },
+    {
+      "id": "end_trust",
+      "title": "The trusting delegator",
+      "description": "You give people room to own their work. Next step: set a short weekly check-in so small issues surface early.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "trust"
+    }
+  ]
+}

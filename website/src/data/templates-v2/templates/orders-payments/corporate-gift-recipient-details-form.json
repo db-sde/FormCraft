@@ -1,0 +1,237 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "corporate-gift-recipient-details-form",
+  "title": "Corporate gift recipient details form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Corporate gifting",
+  "description": "Send to employees or clients so each person picks their gift, size and dietary needs and tells you where to deliver it.",
+  "tags": [
+    "corporate gifting",
+    "gift recipients",
+    "employee gifts",
+    "client gifts",
+    "delivery address",
+    "festive gifting"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Corporate gift recipient details form template | Haikuform",
+    "meta_description": "Let each gift recipient choose their gift, size and dietary needs and give a delivery address, so festive and thank-you gifts arrive right.",
+    "h1": "Corporate gift recipient details form template",
+    "intro": "Send this form to the people your company is thanking, whether employees, clients or partners. Each person picks a gift, adds a size only when the gift is clothing and notes any dietary needs. Office deliveries and collections skip the home address, so you only hold addresses you need."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "A thank-you from [Your company]",
+    "description": "Pick your gift and tell us where to send it. Takes about 3 minutes.",
+    "button": "Choose my gift"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which gift would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Clothing gift, e.g. branded hoodie]"
+        },
+        {
+          "id": "b",
+          "label": "[Gift option 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Gift option 3]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which size should we send?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Any dietary needs we should know for food items?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "No nuts"
+        },
+        {
+          "id": "d",
+          "label": "No eggs"
+        },
+        {
+          "id": "e",
+          "label": "Gluten free"
+        },
+        {
+          "id": "f",
+          "label": "Low sugar"
+        },
+        {
+          "id": "g",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which team or office are you part of?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q7",
+      "type": "phone",
+      "title": "What phone number can the courier call?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where should we deliver it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "To my home"
+        },
+        {
+          "id": "b",
+          "label": "To my office"
+        },
+        {
+          "id": "c",
+          "label": "I'll collect it"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "What's the delivery address?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] will use my address and phone number only to deliver this gift."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is_not",
+        "value": "a"
+      },
+      "go_to": "q3"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q5}}. Your gift is on its list.",
+      "description": "We'll send it by [Delivery date]. The courier may call {{q7}} before delivery.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

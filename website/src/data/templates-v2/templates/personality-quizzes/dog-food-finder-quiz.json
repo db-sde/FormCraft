@@ -1,0 +1,311 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "dog-food-finder-quiz",
+  "title": "Dog food finder",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Product finders",
+  "description": "A short quiz that suggests a type of dog food by life stage, size, activity and feeding style, ready for pet shops to link to their own range.",
+  "tags": [
+    "dog food",
+    "pet food finder",
+    "product finder",
+    "pet shop",
+    "dog owners",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Dog food finder quiz template | Haikuform",
+    "meta_description": "Help shoppers pick a dog food type by life stage, size, activity and feeding style. A product finder quiz for pet shops and pet food brands.",
+    "h1": "Dog food finder quiz template",
+    "intro": "Turn 'which food should I buy?' into a quick quiz. Owners answer six easy questions about their dog's age, size, energy and how they like to feed, and get a food type with what to look for on the label, linked to your own range. It makes no health claims and suggests checking with a vet before any big change."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "puppy",
+        "name": "Puppy food"
+      },
+      {
+        "id": "small",
+        "name": "Small breed food"
+      },
+      {
+        "id": "everyday",
+        "name": "Everyday adult food"
+      },
+      {
+        "id": "active",
+        "name": "Active dog food"
+      },
+      {
+        "id": "senior",
+        "name": "Senior dog food"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find a food that fits your dog",
+    "description": "Six quick questions about your dog's age, size and day. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How old is your dog?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under a year",
+          "outcome": "puppy"
+        },
+        {
+          "id": "b",
+          "label": "1 to 7 years, small breed",
+          "outcome": "small"
+        },
+        {
+          "id": "c",
+          "label": "1 to 7 years, medium or large breed",
+          "outcome": "everyday"
+        },
+        {
+          "id": "d",
+          "label": "Over 7 years",
+          "outcome": "senior"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How big will your dog be fully grown?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small enough to carry easily",
+          "outcome": "small"
+        },
+        {
+          "id": "b",
+          "label": "Medium, about knee height",
+          "outcome": "everyday"
+        },
+        {
+          "id": "c",
+          "label": "Large and still growing",
+          "outcome": "puppy"
+        },
+        {
+          "id": "d",
+          "label": "Large and sporty",
+          "outcome": "active"
+        },
+        {
+          "id": "e",
+          "label": "They've slowed down, whatever their size",
+          "outcome": "senior"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's a normal day like for your dog?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hours of running, hiking or working",
+          "outcome": "active"
+        },
+        {
+          "id": "b",
+          "label": "A couple of good walks",
+          "outcome": "everyday"
+        },
+        {
+          "id": "c",
+          "label": "Short strolls and long naps",
+          "outcome": "senior"
+        },
+        {
+          "id": "d",
+          "label": "Zoomies, chewing and learning everything",
+          "outcome": "puppy"
+        },
+        {
+          "id": "e",
+          "label": "Lap time and short bursts of play",
+          "outcome": "small"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How does your dog eat?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wolfs it down and wants more",
+          "outcome": "active"
+        },
+        {
+          "id": "b",
+          "label": "Steady eater, finishes the bowl",
+          "outcome": "everyday"
+        },
+        {
+          "id": "c",
+          "label": "Small mouth, likes small bites",
+          "outcome": "small"
+        },
+        {
+          "id": "d",
+          "label": "Eats little and often",
+          "outcome": "puppy"
+        },
+        {
+          "id": "e",
+          "label": "Prefers softer food these days",
+          "outcome": "senior"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you like to feed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dry food, easy to measure",
+          "outcome": "everyday"
+        },
+        {
+          "id": "b",
+          "label": "Mix of dry and wet",
+          "outcome": "senior"
+        },
+        {
+          "id": "c",
+          "label": "Small kibble or mini portions",
+          "outcome": "small"
+        },
+        {
+          "id": "d",
+          "label": "High-energy portions on busy days",
+          "outcome": "active"
+        },
+        {
+          "id": "e",
+          "label": "Scheduled meals while they're growing",
+          "outcome": "puppy"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What matters most to you in a food?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Supporting steady growth",
+          "outcome": "puppy"
+        },
+        {
+          "id": "b",
+          "label": "Fuel for an active lifestyle",
+          "outcome": "active"
+        },
+        {
+          "id": "c",
+          "label": "A simple, balanced everyday meal",
+          "outcome": "everyday"
+        },
+        {
+          "id": "d",
+          "label": "A size that suits a small mouth",
+          "outcome": "small"
+        },
+        {
+          "id": "e",
+          "label": "Gentle portions for an older dog",
+          "outcome": "senior"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_puppy",
+      "outcome": "puppy",
+      "title": "Try a puppy food",
+      "description": "Growing dogs do well on food made for their life stage. Look at [Puppy food range] and follow the feeding guide by expected adult size. Ask your vet before any big change.",
+      "button": {
+        "label": "See puppy foods",
+        "url": null
+      }
+    },
+    {
+      "id": "end_small",
+      "outcome": "small",
+      "title": "Try a small breed food",
+      "description": "Smaller kibble and portion sizes suit little dogs. Have a look at [Small breed range] and use the guide on the pack. Ask your vet before any big change.",
+      "button": {
+        "label": "See small breed foods",
+        "url": null
+      }
+    },
+    {
+      "id": "end_everyday",
+      "outcome": "everyday",
+      "title": "Try a complete everyday food",
+      "description": "A balanced complete food for adult dogs fits your routine. Start with [Adult food range] and adjust portions to your dog's weight. Ask your vet before any big change.",
+      "button": {
+        "label": "See adult foods",
+        "url": null
+      }
+    },
+    {
+      "id": "end_active",
+      "outcome": "active",
+      "title": "Try an active dog food",
+      "description": "Busy, sporty dogs often need more energy on active days. Browse [Active dog range] and match portions to how much they do. Ask your vet before any big change.",
+      "button": {
+        "label": "See active foods",
+        "url": null
+      }
+    },
+    {
+      "id": "end_senior",
+      "outcome": "senior",
+      "title": "Try a senior dog food",
+      "description": "Older dogs often suit food made for their stage of life, in softer textures if they prefer. See [Senior food range]. Ask your vet before any big change.",
+      "button": {
+        "label": "See senior foods",
+        "url": null
+      }
+    }
+  ]
+}

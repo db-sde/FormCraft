@@ -1,0 +1,272 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hr-service-feedback-survey",
+  "title": "HR service feedback survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "HR service",
+  "description": "Ask staff how well HR handled their recent requests: speed, clarity, respect and resolution, with an optional follow-up from the HR team.",
+  "tags": [
+    "hr feedback",
+    "hr service",
+    "employee survey",
+    "hr helpdesk",
+    "people team",
+    "internal service"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "HR service feedback survey template | Haikuform",
+    "meta_description": "Ask employees how HR handled their requests: reply speed, clarity, respect and whether it was resolved, with an optional follow-up from HR.",
+    "h1": "HR service feedback survey template",
+    "intro": "Use this survey to see HR the way employees do. Staff say what they contacted HR about, how they got in touch, how quickly and clearly HR replied, and whether the matter was resolved. It's anonymous unless someone asks for a follow-up, and people who haven't contacted HR skip to general questions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How did HR do?",
+    "description": "Tell us about your recent experience with [HR team name]. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What have you contacted HR about in the last [Time period]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leave or time off"
+        },
+        {
+          "id": "b",
+          "label": "A pay query"
+        },
+        {
+          "id": "c",
+          "label": "Benefits"
+        },
+        {
+          "id": "d",
+          "label": "Policies"
+        },
+        {
+          "id": "e",
+          "label": "Letters or documents"
+        },
+        {
+          "id": "f",
+          "label": "Onboarding"
+        },
+        {
+          "id": "g",
+          "label": "A workplace concern"
+        },
+        {
+          "id": "h",
+          "label": "Training"
+        },
+        {
+          "id": "i",
+          "label": "I haven't contacted HR"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How did you get in touch?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "Helpdesk ticket"
+        },
+        {
+          "id": "c",
+          "label": "Chat"
+        },
+        {
+          "id": "d",
+          "label": "In person"
+        },
+        {
+          "id": "e",
+          "label": "Phone"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How quickly did you hear back?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Same day"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 working days"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 working days"
+        },
+        {
+          "id": "d",
+          "label": "Longer"
+        },
+        {
+          "id": "e",
+          "label": "I'm still waiting"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How satisfied are you with how your request was handled?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "The answer I got was clear.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "I was treated with respect and discretion.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Was the matter resolved?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, fully"
+        },
+        {
+          "id": "b",
+          "label": "Partly"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What could HR have done better?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "I know where to find HR policies and forms.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "I'd feel comfortable going to HR with a concern.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you like someone from HR to follow up with you?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "contains",
+        "value": "i"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for the feedback.",
+      "description": "[HR team name] looks at these answers every [Time period]. If you asked for a follow-up, we'll be in touch within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

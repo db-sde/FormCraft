@@ -30,6 +30,7 @@ const NAV: { label: string; items: Item[] }[] = [
         permission: "ops.read",
         badge: "alerts",
       },
+      { href: "/admin/website", label: "Website inbox", permission: "ops.read" },
     ],
   },
   {

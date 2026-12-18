@@ -1,0 +1,183 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "brand-strategy-workshop-pre-work",
+  "title": "Brand strategy workshop pre-work",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Workshops",
+  "description": "Each stakeholder answers before a brand workshop: their role, the brand today and tomorrow, customers, rivals, challenges and what must not change.",
+  "tags": [
+    "brand strategy",
+    "workshop",
+    "pre-work",
+    "stakeholder survey",
+    "branding",
+    "agency"
+  ],
+  "estimated_minutes": 7,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Brand strategy workshop pre-work template | Haikuform",
+    "meta_description": "Collect each stakeholder's view before a brand strategy workshop: the brand today and in future, customers, competitors, challenges and red lines.",
+    "h1": "Brand strategy workshop pre-work template",
+    "intro": "Send this to everyone joining a brand strategy workshop, from founders to sales and service. Comparing their answers shows where people agree and where views split before you're in the room. It asks for words for the brand today and in three years, why customers choose you, what rivals do better and the one question the workshop must answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Before the workshop",
+    "description": "Answer on your own, not as a group. There are no wrong answers. About 7 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's your role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Founder or leadership"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Sales"
+        },
+        {
+          "id": "d",
+          "label": "Product"
+        },
+        {
+          "id": "e",
+          "label": "Operations"
+        },
+        {
+          "id": "f",
+          "label": "Customer service"
+        },
+        {
+          "id": "g",
+          "label": "Board member or adviser"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Three words that describe the brand today",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Three words you'd like it to stand for in three years",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Who is our ideal customer?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Why do customers choose us over the alternatives?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What do competitors do better than us?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How consistent does the brand feel across our website, sales and service?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very mixed",
+        "max": "Very consistent"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What are the brand's biggest challenges?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The message is unclear"
+        },
+        {
+          "id": "b",
+          "label": "It looks dated"
+        },
+        {
+          "id": "c",
+          "label": "It's inconsistent"
+        },
+        {
+          "id": "d",
+          "label": "We get confused with competitors"
+        },
+        {
+          "id": "e",
+          "label": "It doesn't reflect what we've become"
+        },
+        {
+          "id": "f",
+          "label": "It attracts the wrong customers"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What must not change?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What's the one question this workshop must answer?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "description": "So the facilitator can follow up on your answers."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. See you at the workshop.",
+      "description": "[Facilitator] will share a summary of everyone's answers before [Workshop date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "vehicle-inspection-checklist",
+  "title": "Vehicle inspection checklist",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Fleet and drivers",
+  "description": "A pre-trip check for drivers: exterior, cab and safety kit, fluids, faults with photos, and a clear safe-to-drive verdict.",
+  "tags": [
+    "vehicle inspection",
+    "pre-trip check",
+    "driver checklist",
+    "fleet",
+    "daily vehicle check",
+    "van",
+    "truck"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Vehicle inspection checklist template | Haikuform",
+    "meta_description": "A pre-trip vehicle check for drivers: tyres, lights, brakes, fluids and safety kit, with fault photos and a safe-to-drive decision.",
+    "h1": "Vehicle inspection checklist template",
+    "intro": "Use this template for daily or pre-trip checks on vans, trucks, cars and buses. Drivers tick what passed in each area, describe any fault with photos, and give a final verdict. A vehicle marked unsafe ends on a screen telling the driver not to set off."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Pre-trip check",
+    "description": "Walk round the vehicle before you start. Takes about 4 minutes.",
+    "button": "Start check"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Vehicle registration or fleet number",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "Odometer reading",
+      "required": true,
+      "min": 0,
+      "max": 2000000,
+      "unit": "km"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Fuel or charge level",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full"
+        },
+        {
+          "id": "b",
+          "label": "Three quarters"
+        },
+        {
+          "id": "c",
+          "label": "Half"
+        },
+        {
+          "id": "d",
+          "label": "Quarter"
+        },
+        {
+          "id": "e",
+          "label": "Nearly empty"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Outside: tick everything that passed",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tyres and tread"
+        },
+        {
+          "id": "b",
+          "label": "Lights and indicators"
+        },
+        {
+          "id": "c",
+          "label": "Mirrors"
+        },
+        {
+          "id": "d",
+          "label": "Windscreen and wipers"
+        },
+        {
+          "id": "e",
+          "label": "No new body damage"
+        },
+        {
+          "id": "f",
+          "label": "Number plates clean"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Cab and safety kit: tick everything that passed",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Brakes"
+        },
+        {
+          "id": "b",
+          "label": "Horn"
+        },
+        {
+          "id": "c",
+          "label": "Seat belts"
+        },
+        {
+          "id": "d",
+          "label": "No warning lights on the dashboard"
+        },
+        {
+          "id": "e",
+          "label": "First aid kit"
+        },
+        {
+          "id": "f",
+          "label": "Fire extinguisher"
+        },
+        {
+          "id": "g",
+          "label": "Warning triangle"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Fluids: tick everything at the right level",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Engine oil"
+        },
+        {
+          "id": "b",
+          "label": "Coolant"
+        },
+        {
+          "id": "c",
+          "label": "Brake fluid"
+        },
+        {
+          "id": "d",
+          "label": "Washer fluid"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Did anything fail or need attention?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What's the problem?",
+      "required": true,
+      "placeholder": "Which part, what you saw or heard"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add photos of the problem",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Is the vehicle safe to drive?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but it needs a repair soon"
+        },
+        {
+          "id": "c",
+          "label": "No, it should not be driven"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "end_unsafe"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Check done. Drive safely, {{q10}}.",
+      "description": "Your check for {{q1}} is recorded. Report anything that changes on the road to [Fleet manager].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_unsafe",
+      "title": "Don't drive {{q1}}.",
+      "description": "Tell [Fleet manager] now, leave the keys with them and wait for a replacement vehicle or a repair.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

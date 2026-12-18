@@ -1,0 +1,347 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "subscription-box-business-intake",
+  "title": "Subscription box business intake",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Client intake",
+  "description": "For consultants and agencies working with subscription box brands: the box, subscriber band, billing, cancellations, fulfilment and goals.",
+  "tags": [
+    "subscription box",
+    "client intake",
+    "ecommerce consultant",
+    "churn",
+    "retention",
+    "dtc"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Subscription box business intake template | Haikuform",
+    "meta_description": "Onboard subscription box clients: what's in the box, subscribers, billing, cancellation worries, fulfilment and budget, before your first call.",
+    "h1": "Subscription box business intake template",
+    "intro": "Send this to a subscription box founder before your first consulting call. It covers what the box is, how long it has run, subscriber and cancellation bands, billing options and fulfilment, then what worries them most. Pre-launch brands skip the subscriber questions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your box",
+    "description": "This helps us come to the first call with ideas. About 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Where would you like help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Growing subscribers"
+        },
+        {
+          "id": "b",
+          "label": "Reducing cancellations"
+        },
+        {
+          "id": "c",
+          "label": "Pricing and plans"
+        },
+        {
+          "id": "d",
+          "label": "Choosing what goes in the box"
+        },
+        {
+          "id": "e",
+          "label": "Packing and shipping"
+        },
+        {
+          "id": "f",
+          "label": "Website and checkout"
+        },
+        {
+          "id": "g",
+          "label": "Marketing and social"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Describe your box",
+      "required": true,
+      "placeholder": "What's inside, who it's for and how often it ships"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long has it been running?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not launched yet"
+        },
+        {
+          "id": "b",
+          "label": "Under 6 months"
+        },
+        {
+          "id": "c",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "d",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "e",
+          "label": "Over 3 years"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many active subscribers do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Over [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which billing options do you offer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monthly only"
+        },
+        {
+          "id": "b",
+          "label": "Monthly and quarterly"
+        },
+        {
+          "id": "c",
+          "label": "Prepaid plans as well"
+        },
+        {
+          "id": "d",
+          "label": "Gift subscriptions as well"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Roughly what share of subscribers cancel each month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [Percent 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Percent 1] to [Percent 2]"
+        },
+        {
+          "id": "c",
+          "label": "Over [Percent 2]"
+        },
+        {
+          "id": "d",
+          "label": "Not sure, we don't track it"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What worries you most right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "People cancel after the first box"
+        },
+        {
+          "id": "b",
+          "label": "Lots of skips and pauses"
+        },
+        {
+          "id": "c",
+          "label": "Failed renewals"
+        },
+        {
+          "id": "d",
+          "label": "Shipping costs rising"
+        },
+        {
+          "id": "e",
+          "label": "The box feels repetitive"
+        },
+        {
+          "id": "f",
+          "label": "Finding new subscribers"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Who packs and ships the boxes?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "We do it ourselves"
+        },
+        {
+          "id": "b",
+          "label": "A fulfilment partner"
+        },
+        {
+          "id": "c",
+          "label": "A mix of both"
+        },
+        {
+          "id": "d",
+          "label": "Not decided yet"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What budget do you have in mind for this work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "Above [Band 2]"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "When would you like to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "Within a month"
+        },
+        {
+          "id": "c",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "Just exploring"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Share any numbers or a deck",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*",
+        "text/csv"
+      ],
+      "max_files": 3,
+      "max_mb": 20
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Your name and the box's name",
+      "required": true,
+      "placeholder": "Name, brand"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. We've got your details.",
+      "description": "[Your company] will review this and reply within [Number] working days with times for a first call.",
+      "button": {
+        "label": "Book a call",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "childcare-programme-evaluation",
+  "title": "Childcare programme evaluation",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Early years",
+  "description": "Ask parents and guardians how their child's nursery or daycare is going: settling, safety, activities, meals, daily updates and the key carer.",
+  "tags": [
+    "childcare",
+    "nursery",
+    "daycare",
+    "parent survey",
+    "early years",
+    "preschool"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Childcare programme evaluation template | Haikuform",
+    "meta_description": "Ask parents how their child is settling at nursery or daycare, and to rate safety, activities, meals, daily updates and the key carer.",
+    "h1": "Childcare programme evaluation template",
+    "intro": "Send this survey to parents and guardians once or twice a year. It asks only which group their child is in, then covers how settled the child seems, safety at drop-off and pick-up, activities, meals and how well staff keep families updated. Parents who'd like to talk to the manager can leave their details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How is [Setting name] working for your family?",
+    "description": "For parents and guardians. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which group is your child in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Babies"
+        },
+        {
+          "id": "b",
+          "label": "Toddlers"
+        },
+        {
+          "id": "c",
+          "label": "Pre-school"
+        },
+        {
+          "id": "d",
+          "label": "After-school club"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long has your child been with us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 3 months"
+        },
+        {
+          "id": "b",
+          "label": "3 to 12 months"
+        },
+        {
+          "id": "c",
+          "label": "1 to 2 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 2 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How happy and settled does your child seem when arriving?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unsettled",
+        "max": "Very happy"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How safe and secure do drop-off and pick-up feel?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Completely"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How happy are you with the activities and play?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unhappy",
+        "max": "Very happy"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How happy are you with meals and snacks?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unhappy",
+        "max": "Very happy"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How well do we keep you updated on your child's day?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How well do you know your child's key carer?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What does your child talk about enjoying?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Outdoor play"
+        },
+        {
+          "id": "b",
+          "label": "Art and messy play"
+        },
+        {
+          "id": "c",
+          "label": "Songs and stories"
+        },
+        {
+          "id": "d",
+          "label": "Friends"
+        },
+        {
+          "id": "e",
+          "label": "Building and puzzles"
+        },
+        {
+          "id": "f",
+          "label": "Pretend play"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What could we do better?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend us to another family?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q12",
+      "type": "yes_no",
+      "title": "Would you like to talk to the manager about anything?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q12",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your feedback.",
+      "description": "[Manager name] reads every response. If you asked to talk, we'll be in touch within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

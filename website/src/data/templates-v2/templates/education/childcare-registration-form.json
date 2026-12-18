@@ -1,0 +1,192 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "childcare-registration-form",
+  "title": "Childcare registration",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Childcare",
+  "description": "Register a child at a nursery, crèche or daycare: days and sessions needed, start date, routines, a plain allergy field and authorised pick-ups.",
+  "tags": [
+    "childcare",
+    "daycare",
+    "nursery",
+    "creche",
+    "child registration",
+    "pick-up",
+    "preschool"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Childcare registration form template | Haikuform",
+    "meta_description": "Register children for daycare or nursery: days and sessions, start date, routines, allergies, authorised pick-ups and parent contacts.",
+    "h1": "Childcare registration form template",
+    "intro": "This template gives a nursery, crèche or daycare what it needs before a child's first day: the days and sessions booked, a start date, routines that help the child settle and who may collect them. It keeps the child's details to the essentials and is filled in by a parent or guardian."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Register your child at [Your centre]",
+    "description": "For parents and guardians. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which days do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        },
+        {
+          "id": "f",
+          "label": "Saturday"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which session?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full day"
+        },
+        {
+          "id": "b",
+          "label": "Mornings"
+        },
+        {
+          "id": "c",
+          "label": "Afternoons"
+        },
+        {
+          "id": "d",
+          "label": "After school only"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When would you like to start?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What's your child's full name?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "What's your child's date of birth?",
+      "required": true,
+      "include_time": false,
+      "description": "So we can place your child in the right room."
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Does your child have any allergies or dietary needs?",
+      "required": false,
+      "placeholder": "For example: no nuts, vegetarian"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything about your child's routine that helps them settle?",
+      "required": false,
+      "placeholder": "Naps, comfort toys, words they use, what they love"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Who else may collect your child?",
+      "required": true,
+      "placeholder": "Names and how they're related to your child",
+      "description": "We'll only hand your child to you or the people listed here, and we'll check who they are the first time."
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Second emergency contact's name and phone number",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "The details above are correct, and I'll tell [Your centre] if anything changes."
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Photos",
+      "required": false,
+      "text": "[Your centre] may share photos of activities with parents of children in the same room."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. We've got {{q4}}'s registration.",
+      "description": "We'll call you within [Number] working days to confirm the start date and arrange a settling-in visit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

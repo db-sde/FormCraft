@@ -1,0 +1,248 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "job-description-request-form",
+  "title": "Job description request",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Hiring requests",
+  "description": "Let a hiring manager give HR what it needs to write a job description: purpose, responsibilities, success after six months, skills and setup.",
+  "tags": [
+    "job description",
+    "jd request",
+    "hiring manager",
+    "role profile",
+    "recruiting",
+    "hr request"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Job description request form template | Haikuform",
+    "meta_description": "Hiring managers share a role's purpose, responsibilities, six-month goals, skills and work setup so HR can write an accurate job description.",
+    "h1": "Job description request form template",
+    "intro": "Writing a job description goes faster when HR has the manager's answers in one place. This template asks for the role's purpose, main responsibilities, what success looks like after six months and which skills are essential. For replacement roles, it asks for the current description so HR can start from it."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a job description",
+    "description": "HR will turn your answers into a draft for you to review. Takes about 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's the job title?",
+      "required": true,
+      "placeholder": "Use the title you'd like to advertise"
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which department is it in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sales"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Finance"
+        },
+        {
+          "id": "e",
+          "label": "Technology"
+        },
+        {
+          "id": "f",
+          "label": "Product"
+        },
+        {
+          "id": "g",
+          "label": "Customer support"
+        },
+        {
+          "id": "h",
+          "label": "People and HR"
+        },
+        {
+          "id": "i",
+          "label": "Leadership"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Is this a new role or a replacement?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New role"
+        },
+        {
+          "id": "b",
+          "label": "Replacement for someone leaving"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "file_upload",
+      "title": "Upload the current job description, if there is one",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "max_files": 1,
+      "max_mb": 10
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Why does this role exist, in a sentence or two?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What are the five main things this person will do?",
+      "required": true,
+      "placeholder": "One per line, most important first"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What will success look like after six months?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Which skills and experience are essential, and which are nice to have?",
+      "required": true,
+      "description": "Keep the essentials short. Long lists put good people off applying."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What level is the role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Entry level"
+        },
+        {
+          "id": "b",
+          "label": "Experienced"
+        },
+        {
+          "id": "c",
+          "label": "Senior"
+        },
+        {
+          "id": "d",
+          "label": "Lead or manager"
+        },
+        {
+          "id": "e",
+          "label": "Head of team"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Where will they work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "On site"
+        },
+        {
+          "id": "b",
+          "label": "Hybrid"
+        },
+        {
+          "id": "c",
+          "label": "Remote"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Who will they report to, and who's in the team?",
+      "required": true,
+      "placeholder": "Manager's role, team size"
+    },
+    {
+      "id": "q12",
+      "type": "date",
+      "title": "When do you need the job description by?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q13}}. HR has your request.",
+      "description": "You'll get a draft job description for {{q1}} to review before {{q12}}. Pay and budget are agreed separately through the [Approval process].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

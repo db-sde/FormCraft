@@ -1,0 +1,225 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "beauty-school-model-sign-up",
+  "title": "Beauty school model sign-up",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Practice clients",
+  "description": "Sign up volunteers to be practice models for beauty and hair students: services, days, time of day, allergies to products and photo consent.",
+  "tags": [
+    "beauty school",
+    "practice model",
+    "hair model",
+    "beauty academy",
+    "student salon",
+    "volunteer model"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Beauty school model sign-up form template | Haikuform",
+    "meta_description": "Find practice models for hair, skin, nail and makeup students: services, available days, product allergies and photo consent in one form.",
+    "h1": "Beauty school model sign-up form template",
+    "intro": "Beauty and hair students need real people to practise on. This template lets volunteers choose the services they're happy to have, the days that suit them and whether photos can go in student portfolios. It explains up front that students work under supervision and take longer, so expectations are clear."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Be a model for our students",
+    "description": "Get treatments at [Price band] while our students build their skills. Takes about 3 minutes.",
+    "button": "Sign up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which services would you be happy to have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Haircut"
+        },
+        {
+          "id": "b",
+          "label": "Hair colour"
+        },
+        {
+          "id": "c",
+          "label": "Blow-dry and styling"
+        },
+        {
+          "id": "d",
+          "label": "Facial"
+        },
+        {
+          "id": "e",
+          "label": "Manicure or pedicure"
+        },
+        {
+          "id": "f",
+          "label": "Makeup"
+        },
+        {
+          "id": "g",
+          "label": "Eyebrow shaping"
+        },
+        {
+          "id": "h",
+          "label": "Waxing"
+        }
+      ],
+      "min_selected": 1
+    },
+    {
+      "id": "q2",
+      "type": "statement",
+      "title": "What to expect",
+      "description": "Treatments are done by students and checked by a qualified trainer at every step. They take longer than in a salon, often [Number] to [Number] hours, and cost [Price band].",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which days could you come in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        },
+        {
+          "id": "f",
+          "label": "Saturday"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What time of day suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Either"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "What's the earliest date you could come?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Anything about your hair, skin or nails we should know before we plan your visit?",
+      "required": false,
+      "placeholder": "For example: recently coloured, very short nails"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you have any allergies or reactions to beauty or hair products?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Which products or ingredients, and what happens?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Can we photograph your finished look for student portfolios?",
+      "required": true,
+      "description": "Faces are only shown if you say yes. You can change your mind on the day."
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that treatments are done by students under supervision, take longer than in a salon, and that a patch test may be needed for some services."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. You're on our model list.",
+      "description": "We'll message you when a class needs someone for one of the services you chose. Please arrive [Number] minutes early for a quick consultation.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

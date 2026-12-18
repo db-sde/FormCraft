@@ -1,0 +1,145 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lost-child-report-form",
+  "title": "Lost child report form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Event safety",
+  "description": "A quick staff form for the moment a child is reported missing at a venue or event: description, where they were last seen and how to reach the carer.",
+  "tags": [
+    "lost child",
+    "missing child",
+    "event safety",
+    "venue safety",
+    "child safety",
+    "security"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Lost child report form template | Haikuform",
+    "meta_description": "Help event and venue staff act fast when a child goes missing: what they look like, where they were last seen and where the carer is waiting.",
+    "h1": "Lost child report form template",
+    "intro": "Use this template when a parent or carer tells a member of staff their child is missing. It fits on one screen and asks only what the search team needs: the child's first name, age, clothing, where and when they were last seen, and how to reach the carer. Share the answers with event control by radio straight away."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Lost child report",
+    "description": "For staff. Keep it short: the first minutes matter most.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's the child's first name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "About how old are they?",
+      "required": true,
+      "min": 0,
+      "max": 17,
+      "unit": "years"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What are they wearing?",
+      "required": true,
+      "placeholder": "Top, bottoms, shoes, hat, bag. Colours help most."
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What do they look like?",
+      "required": true,
+      "placeholder": "Height next to an adult, hair, glasses, anything that stands out"
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When were they last seen?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Where were they last seen?",
+      "required": true,
+      "placeholder": "Stage, gate, stall, toilets..."
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's the parent or carer's name?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "What's the parent or carer's mobile number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Where is the parent or carer waiting?",
+      "required": true,
+      "placeholder": "[Meeting point]"
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Who has been told so far?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Event control"
+        },
+        {
+          "id": "b",
+          "label": "Security team"
+        },
+        {
+          "id": "c",
+          "label": "Gate and exit staff"
+        },
+        {
+          "id": "d",
+          "label": "Police"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Report saved. Keep looking for {{q1}}.",
+      "description": "Read the description to [Event control] by radio now. When {{q1}} is found, record the time and who they were handed to.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

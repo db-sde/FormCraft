@@ -1,0 +1,225 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "purchase-request-form",
+  "title": "Purchase request form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Requests and approvals",
+  "description": "Ask for approval to buy equipment, software, services or supplies, with the reason, a rough cost band, quotes and who approves.",
+  "tags": [
+    "purchase request",
+    "purchase approval",
+    "procurement",
+    "spend request",
+    "buying request",
+    "internal approval"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Purchase request form template | Haikuform",
+    "meta_description": "Let staff ask for approval before they buy. Capture what, why, a rough cost band, repeat charges, quotes and the approver in one short form.",
+    "h1": "Purchase request form template",
+    "intro": "Use this template so every purchase request reaches the approver with the same details: what's being bought, why, roughly how much and how soon. It asks about billing frequency only for repeat charges and asks for quotes only when the person has one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a purchase",
+    "description": "Takes about 4 minutes. Nothing is bought until it's approved.",
+    "button": "Start request"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What do you want to buy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Equipment or tools"
+        },
+        {
+          "id": "b",
+          "label": "Software or a subscription"
+        },
+        {
+          "id": "c",
+          "label": "Office supplies"
+        },
+        {
+          "id": "d",
+          "label": "A service or contractor"
+        },
+        {
+          "id": "e",
+          "label": "Training or an event"
+        },
+        {
+          "id": "f",
+          "label": "Furniture"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Describe the item or service",
+      "required": true,
+      "placeholder": "Make, model, plan or scope"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Why is it needed?",
+      "required": true,
+      "placeholder": "The problem it solves or the work it supports"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Roughly how much will it cost in total?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Is this a one-off purchase?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How often will it be charged?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monthly"
+        },
+        {
+          "id": "b",
+          "label": "Every quarter"
+        },
+        {
+          "id": "c",
+          "label": "Yearly"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you already have a quote or preferred supplier?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Attach the quote or a screenshot of the product",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When do you need it by?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Who should approve this?",
+      "required": true,
+      "placeholder": "[Manager or budget holder]"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Cost centre or budget code",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request sent, {{q12}}.",
+      "description": "{{q10}} will review it. You'll get an email when it's approved, declined or needs more detail.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

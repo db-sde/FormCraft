@@ -1,0 +1,203 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-membership-application",
+  "title": "Community membership application",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Membership",
+  "description": "Take applications to join a local society, guild or residents' group that reviews new members, with how they'll take part and a supporting member.",
+  "tags": [
+    "membership application",
+    "join our group",
+    "society",
+    "guild",
+    "community group",
+    "new members"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Community membership application template | Haikuform",
+    "meta_description": "Let people apply to join your society, guild or local group. Ask why they want to join, how they'll take part and who supports them.",
+    "h1": "Community membership application template",
+    "intro": "Use this template when new members are approved by a committee rather than signing up on the spot. Applicants say why they'd like to join, how they want to take part and what they could bring, and can name a current member who supports them. Fees are left until someone is accepted."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Apply to join [Your group]",
+    "description": "Tell us a little about yourself. Our committee reads every application. Takes about 4 minutes.",
+    "button": "Start application"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which membership are you applying for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full member"
+        },
+        {
+          "id": "b",
+          "label": "Associate member"
+        },
+        {
+          "id": "c",
+          "label": "Young member (under 25)"
+        },
+        {
+          "id": "d",
+          "label": "Household membership"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How did you come across [Your group]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I've been to one of our events"
+        },
+        {
+          "id": "b",
+          "label": "A member told me about it"
+        },
+        {
+          "id": "c",
+          "label": "Social media"
+        },
+        {
+          "id": "d",
+          "label": "Notice board or newsletter"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Why would you like to join?",
+      "required": true,
+      "placeholder": "What draws you to the group and what you hope to get from it"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "How would you like to take part?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Come to regular meetings"
+        },
+        {
+          "id": "b",
+          "label": "Help at events"
+        },
+        {
+          "id": "c",
+          "label": "Join a working group"
+        },
+        {
+          "id": "d",
+          "label": "Share a skill or run a session"
+        },
+        {
+          "id": "e",
+          "label": "Mainly keep up with news"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What skills or experience could you bring?",
+      "required": false,
+      "placeholder": "Anything from organising and cooking to accounts or design"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Do you know a current member who supports your application?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What is the supporting member's name?",
+      "required": true,
+      "placeholder": "Their full name"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which town or neighbourhood do you live in?",
+      "required": true,
+      "placeholder": "Area or locality"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I've read [Your group]'s rules and will follow them if my application is accepted.",
+      "link_label": "Group rules"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your application is with our committee.",
+      "description": "The committee meets [How often] and will email you the outcome. Membership fees are only due once you're accepted.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

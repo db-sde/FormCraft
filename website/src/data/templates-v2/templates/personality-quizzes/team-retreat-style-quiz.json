@@ -1,0 +1,292 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "team-retreat-style-quiz",
+  "title": "Team retreat style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Workplace",
+  "description": "Ask each team member which retreat suits them, adventure, workshop, unwind or culture, and see how much free time they'd like.",
+  "tags": [
+    "team retreat",
+    "offsite",
+    "team building",
+    "company retreat",
+    "event planning",
+    "hr"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Team retreat style quiz template | Haikuform",
+    "meta_description": "Plan an offsite people will enjoy. A seven-question team retreat quiz for HR teams and retreat planners: adventure, workshop, unwind or culture.",
+    "h1": "Team retreat style quiz template",
+    "intro": "Send this to your team before you book anything. Each person gets a retreat style, adventure, workshop, unwind or culture, and you get a quick read on how much free time people want and anything they'd like the organisers to know. Count the results to plan an offsite most people will love."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "adventure",
+        "name": "Adventure"
+      },
+      {
+        "id": "workshop",
+        "name": "Workshop"
+      },
+      {
+        "id": "unwind",
+        "name": "Unwind"
+      },
+      {
+        "id": "culture",
+        "name": "Culture"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What kind of team retreat suits you?",
+    "description": "Seven quick questions. Your answers help [Organiser team] plan the offsite.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Pick a retreat morning",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A guided hike or kayaking",
+          "outcome": "adventure"
+        },
+        {
+          "id": "b",
+          "label": "A hands-on session on next year's plans",
+          "outcome": "workshop"
+        },
+        {
+          "id": "c",
+          "label": "A slow breakfast and a walk in the garden",
+          "outcome": "unwind"
+        },
+        {
+          "id": "d",
+          "label": "A guided tour of the old town",
+          "outcome": "culture"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What would make the trip worth it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Trying something new together",
+          "outcome": "adventure"
+        },
+        {
+          "id": "b",
+          "label": "Leaving with clear decisions",
+          "outcome": "workshop"
+        },
+        {
+          "id": "c",
+          "label": "Coming back rested",
+          "outcome": "unwind"
+        },
+        {
+          "id": "d",
+          "label": "Learning about a new place",
+          "outcome": "culture"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Pick an evening activity",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A bonfire after a long day outdoors",
+          "outcome": "adventure"
+        },
+        {
+          "id": "b",
+          "label": "A quiz with mixed teams",
+          "outcome": "workshop"
+        },
+        {
+          "id": "c",
+          "label": "A quiet dinner and an early night",
+          "outcome": "unwind"
+        },
+        {
+          "id": "d",
+          "label": "A local music or food night",
+          "outcome": "culture"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where would you like to go?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hills, forests or the coast",
+          "outcome": "adventure"
+        },
+        {
+          "id": "b",
+          "label": "A venue with good meeting rooms",
+          "outcome": "workshop"
+        },
+        {
+          "id": "c",
+          "label": "A resort with space to relax",
+          "outcome": "unwind"
+        },
+        {
+          "id": "d",
+          "label": "A city with history and food",
+          "outcome": "culture"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How do you get to know colleagues best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Facing a challenge together",
+          "outcome": "adventure"
+        },
+        {
+          "id": "b",
+          "label": "Solving a real problem together",
+          "outcome": "workshop"
+        },
+        {
+          "id": "c",
+          "label": "Long conversations over meals",
+          "outcome": "unwind"
+        },
+        {
+          "id": "d",
+          "label": "Exploring somewhere new together",
+          "outcome": "culture"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What would you pack first?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Trainers and a rain jacket",
+          "outcome": "adventure"
+        },
+        {
+          "id": "b",
+          "label": "A notebook",
+          "outcome": "workshop"
+        },
+        {
+          "id": "c",
+          "label": "A good book",
+          "outcome": "unwind"
+        },
+        {
+          "id": "d",
+          "label": "A camera",
+          "outcome": "culture"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How much free time would you like on the retreat?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Keep us busy",
+        "max": "Lots of free time"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything the organisers should know?",
+      "required": false,
+      "placeholder": "Food preferences, accessibility needs, dates to avoid"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_adventure",
+      "title": "The adventure retreat",
+      "description": "You'd love an active offsite: a guided outdoor day, a team challenge and a bonfire in the evening. Organisers: offer a gentler option alongside each activity so everyone can join.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "adventure"
+    },
+    {
+      "id": "end_workshop",
+      "title": "The workshop retreat",
+      "description": "You want to come back with real decisions. A focused session each morning, a free afternoon and a team quiz in the evening would suit you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "workshop"
+    },
+    {
+      "id": "end_unwind",
+      "title": "The unwind retreat",
+      "description": "You'd like time to rest and talk properly. Think a calm venue, long meals, optional walks and plenty of free time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "unwind"
+    },
+    {
+      "id": "end_culture",
+      "title": "The culture retreat",
+      "description": "You'd enjoy exploring somewhere new: a guided tour, local food and an evening of music. Organisers: book a local guide and leave time to wander.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "culture"
+    }
+  ]
+}

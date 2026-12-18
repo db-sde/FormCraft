@@ -1,0 +1,328 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "scheduling-software-finder-quiz",
+  "title": "Appointment scheduling software finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Software",
+  "description": "Point service businesses to a solo booking page, team scheduling, class booking, multi-location or paid-booking tool by team size, payments and reminders.",
+  "tags": [
+    "scheduling software",
+    "booking software",
+    "appointments",
+    "service business",
+    "software finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Scheduling software finder quiz template | Haikuform",
+    "meta_description": "Show service businesses which type of appointment scheduling software fits their team size, payments and reminders. Software types, not brands.",
+    "h1": "Appointment scheduling software finder quiz template",
+    "intro": "Use this quiz on a software review site, consultancy or reseller page. It asks how a business takes bookings, how big the team is, whether clients pay upfront and how reminders should go out, then recommends a type of scheduling tool and features to look for."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "solo",
+        "name": "Personal booking page"
+      },
+      {
+        "id": "team",
+        "name": "Team scheduling"
+      },
+      {
+        "id": "classes",
+        "name": "Class and group booking"
+      },
+      {
+        "id": "multi",
+        "name": "Multi-location scheduling"
+      },
+      {
+        "id": "paid",
+        "name": "Booking with payments"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which scheduling tool fits your business?",
+    "description": "Seven quick questions about how you take bookings. About 2 minutes.",
+    "button": "Find my fit"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of bookings do you take?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-to-one calls or meetings",
+          "outcome": "solo"
+        },
+        {
+          "id": "b",
+          "label": "Appointments shared across a team",
+          "outcome": "team"
+        },
+        {
+          "id": "c",
+          "label": "Classes, workshops or group sessions",
+          "outcome": "classes"
+        },
+        {
+          "id": "d",
+          "label": "Appointments at several branches or rooms",
+          "outcome": "multi"
+        },
+        {
+          "id": "e",
+          "label": "Paid sessions or consultations",
+          "outcome": "paid"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many people take bookings?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me",
+          "outcome": "solo"
+        },
+        {
+          "id": "b",
+          "label": "2 to 10",
+          "outcome": "team"
+        },
+        {
+          "id": "c",
+          "label": "Instructors who each run sessions",
+          "outcome": "classes"
+        },
+        {
+          "id": "d",
+          "label": "More than 10, across locations",
+          "outcome": "multi"
+        },
+        {
+          "id": "e",
+          "label": "A small team where every booking is paid",
+          "outcome": "paid"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How should clients pay?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "They don't pay through the booking",
+          "outcome": "solo"
+        },
+        {
+          "id": "b",
+          "label": "Pay later, in person",
+          "outcome": "team"
+        },
+        {
+          "id": "c",
+          "label": "Buy a pass or class pack",
+          "outcome": "classes"
+        },
+        {
+          "id": "d",
+          "label": "A deposit to hold the slot",
+          "outcome": "paid"
+        },
+        {
+          "id": "e",
+          "label": "Depends on the branch",
+          "outcome": "multi"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How should reminders reach clients?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A simple email is enough",
+          "outcome": "solo"
+        },
+        {
+          "id": "b",
+          "label": "Email and text message",
+          "outcome": "team"
+        },
+        {
+          "id": "c",
+          "label": "Messages to everyone in a class",
+          "outcome": "classes"
+        },
+        {
+          "id": "d",
+          "label": "Branded reminders from each location",
+          "outcome": "multi"
+        },
+        {
+          "id": "e",
+          "label": "Reminders with a link to pay any balance",
+          "outcome": "paid"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your biggest headache now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Back-and-forth emails to find a time",
+          "outcome": "solo"
+        },
+        {
+          "id": "b",
+          "label": "Double bookings between staff",
+          "outcome": "team"
+        },
+        {
+          "id": "c",
+          "label": "Keeping track of who's in which session",
+          "outcome": "classes"
+        },
+        {
+          "id": "d",
+          "label": "Rooms and equipment clashing",
+          "outcome": "multi"
+        },
+        {
+          "id": "e",
+          "label": "No-shows",
+          "outcome": "paid"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Where do people book?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A link in my email signature",
+          "outcome": "solo"
+        },
+        {
+          "id": "b",
+          "label": "Our website",
+          "outcome": "team"
+        },
+        {
+          "id": "c",
+          "label": "A timetable page",
+          "outcome": "classes"
+        },
+        {
+          "id": "d",
+          "label": "A page for each branch",
+          "outcome": "multi"
+        },
+        {
+          "id": "e",
+          "label": "Social media and messaging apps",
+          "outcome": "paid"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How comfortable is your team with new software?",
+      "required": false,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very comfortable"
+      }
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_solo",
+      "title": "A personal booking page suits you",
+      "description": "A shareable booking link that syncs with your calendar and sends email reminders ends the back-and-forth. Look for buffer times and time zone handling. See [Booking page options].",
+      "button": {
+        "label": "See booking pages",
+        "url": null
+      },
+      "outcome": "solo"
+    },
+    {
+      "id": "end_team",
+      "title": "Team scheduling software suits you",
+      "description": "Shared calendars, round-robin assignment and text reminders stop double bookings across staff. See [Team scheduling options].",
+      "button": {
+        "label": "See team scheduling",
+        "url": null
+      },
+      "outcome": "team"
+    },
+    {
+      "id": "end_classes",
+      "title": "Class and group booking software suits you",
+      "description": "A timetable with capacity limits, waitlists and passes keeps group sessions organised. Explore [Class booking options].",
+      "button": {
+        "label": "See class booking",
+        "url": null
+      },
+      "outcome": "classes"
+    },
+    {
+      "id": "end_multi",
+      "title": "Multi-location scheduling software suits you",
+      "description": "Per-branch pages, resource and room booking, and admin roles keep larger operations running smoothly. Talk to [Your company] about a demo.",
+      "button": {
+        "label": "Book a demo",
+        "url": null
+      },
+      "outcome": "multi"
+    },
+    {
+      "id": "end_paid",
+      "title": "Booking software with payments suits you",
+      "description": "Deposits or full payment at booking, cancellation rules and reminders help cut no-shows. See [Paid booking options].",
+      "button": {
+        "label": "See paid booking tools",
+        "url": null
+      },
+      "outcome": "paid"
+    }
+  ]
+}

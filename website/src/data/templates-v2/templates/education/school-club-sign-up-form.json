@@ -1,0 +1,220 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "school-club-sign-up-form",
+  "title": "School club sign-up",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Clubs and activities",
+  "description": "Let parents and guardians sign their child up for up to three school clubs, with a plan if a club is full, the way home and guardian contacts.",
+  "tags": [
+    "school clubs",
+    "extracurricular",
+    "club sign-up",
+    "after school",
+    "activities",
+    "parents"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "School club sign-up form template | Haikuform",
+    "meta_description": "Sign students up for school clubs: up to three choices, what to do if a club is full, the way home after club, allergies and guardian contacts.",
+    "h1": "School club sign-up form template",
+    "intro": "Use this form each term to fill school clubs fairly. Parents and guardians choose up to three clubs with their child, say what to do if one is full and how their child gets home afterwards. The school gets a guardian contact for every club list."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Term] clubs at [Your school]",
+    "description": "Please fill this in with your child. Places are given in order of sign-up. Takes about 3 minutes.",
+    "button": "Choose clubs"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which year group is your child in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Year group 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Year group 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Year group 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Year group 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Year group 5]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which clubs would your child like to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Robotics"
+        },
+        {
+          "id": "b",
+          "label": "Drama"
+        },
+        {
+          "id": "c",
+          "label": "Chess"
+        },
+        {
+          "id": "d",
+          "label": "Art"
+        },
+        {
+          "id": "e",
+          "label": "Choir"
+        },
+        {
+          "id": "f",
+          "label": "Coding"
+        },
+        {
+          "id": "g",
+          "label": "Debate"
+        },
+        {
+          "id": "h",
+          "label": "Football"
+        },
+        {
+          "id": "i",
+          "label": "Gardening"
+        },
+        {
+          "id": "j",
+          "label": "Science"
+        }
+      ],
+      "max_selected": 3,
+      "description": "Pick up to three. Each club meets once a week."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "If a club is full, what should we do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Put my child on the waiting list"
+        },
+        {
+          "id": "b",
+          "label": "Offer another club with space"
+        },
+        {
+          "id": "c",
+          "label": "Ask me first"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How will your child get home after club?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Collected by a parent or guardian"
+        },
+        {
+          "id": "b",
+          "label": "Late school bus"
+        },
+        {
+          "id": "c",
+          "label": "Walks home on their own, with my permission"
+        },
+        {
+          "id": "d",
+          "label": "Another arrangement I'll tell the school about"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Any allergies or dietary needs for club snacks?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's your child's full name?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Class or section",
+      "required": true,
+      "placeholder": "For example: 6B"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Parent or guardian's full name",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Parent or guardian's email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "Parent or guardian's phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Club commitment",
+      "required": true,
+      "text": "My child will attend the clubs they're given for the whole term, or I'll let the school know if that changes."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. {{q6}}'s choices are in.",
+      "description": "Club lists go out by [Date]. We'll email you which clubs {{q6}} got and the day each one meets.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "parcel-shipping-order-form",
+  "title": "Parcel shipping order",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Shipping",
+  "description": "Book a parcel to be sent with contents, size, destination, speed and pickup or drop-off, plus sender and receiver details.",
+  "tags": [
+    "parcel",
+    "courier booking",
+    "shipping order",
+    "send a parcel",
+    "courier",
+    "delivery"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Parcel shipping order form template | Haikuform",
+    "meta_description": "Let customers book a parcel with size, contents, speed, pickup or drop-off and both addresses. Free parcel shipping order form for couriers.",
+    "h1": "Parcel shipping order form template",
+    "intro": "Use this template at a courier counter or online so customers can book a parcel before you collect it. It asks about the contents and size first, adds a customs list only for parcels going abroad and skips the pickup date for drop-offs. The quote is sent before anything is collected."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Send a parcel",
+    "description": "Tell us what you're sending and where. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What are you sending?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Documents"
+        },
+        {
+          "id": "b",
+          "label": "Clothes or textiles"
+        },
+        {
+          "id": "c",
+          "label": "Electronics"
+        },
+        {
+          "id": "d",
+          "label": "Sealed, non-perishable food"
+        },
+        {
+          "id": "e",
+          "label": "Gifts or household items"
+        }
+      ],
+      "allow_other": true,
+      "description": "We can't carry [Restricted items list]."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How big is the parcel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Envelope, up to 0.5 kg"
+        },
+        {
+          "id": "b",
+          "label": "Small box, up to 2 kg"
+        },
+        {
+          "id": "c",
+          "label": "Medium box, up to 5 kg"
+        },
+        {
+          "id": "d",
+          "label": "Large box, up to 15 kg"
+        },
+        {
+          "id": "e",
+          "label": "Bigger or heavier than this"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Where is it going?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within the country"
+        },
+        {
+          "id": "b",
+          "label": "Abroad"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "List the contents and their total value",
+      "required": true,
+      "placeholder": "For example: 2 cotton shirts, 1 book. Total value [Amount]",
+      "description": "Needed for customs on parcels going abroad."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How fast should it arrive?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Economy, [Days] days"
+        },
+        {
+          "id": "b",
+          "label": "Standard, [Days] days"
+        },
+        {
+          "id": "c",
+          "label": "Express, next working day"
+        },
+        {
+          "id": "d",
+          "label": "Same day within the city"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Pickup or drop-off?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pick it up from me"
+        },
+        {
+          "id": "b",
+          "label": "I'll drop it at [Branch name]"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "Which day should we pick it up?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Receiver's full name",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Receiver's address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "Receiver's phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Your email for the quote and tracking",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "address",
+      "title": "Your pickup or return address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your parcel is booked in.",
+      "description": "We'll email a quote of [Price], including any insurance you'd like, and confirm before we collect. Tracking details follow once it's on its way.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

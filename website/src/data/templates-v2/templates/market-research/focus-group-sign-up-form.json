@@ -1,0 +1,256 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "focus-group-sign-up-form",
+  "title": "Focus group sign-up form",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Research recruitment",
+  "description": "Screen and sign up participants for in-person or online focus groups, with session choices, access needs and recording consent.",
+  "tags": [
+    "focus group",
+    "research recruitment",
+    "screener",
+    "market research",
+    "participants",
+    "qualitative research"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Focus group sign-up form template | Haikuform",
+    "meta_description": "Recruit focus group participants with a short screener, session choices and recording consent. People who don't match are thanked straight away.",
+    "h1": "Focus group sign-up form template",
+    "intro": "Use this form to fill group discussion sessions for product, brand or service research. A short screener checks age group, how often people use the product and whether they work in a related industry, then people choose the sessions they can attend. Those who don't match are thanked without giving any details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join a [Topic] discussion group",
+    "description": "A [Length]-minute group conversation, with [Incentive] as a thank-you. Takes 3 minutes to sign up.",
+    "button": "See if I match"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which age group are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "18 to 24"
+        },
+        {
+          "id": "b",
+          "label": "25 to 34"
+        },
+        {
+          "id": "c",
+          "label": "35 to 44"
+        },
+        {
+          "id": "d",
+          "label": "45 to 54"
+        },
+        {
+          "id": "e",
+          "label": "55 or older"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How often do you [buy or use the product type]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every week"
+        },
+        {
+          "id": "b",
+          "label": "Every month"
+        },
+        {
+          "id": "c",
+          "label": "A few times a year"
+        },
+        {
+          "id": "d",
+          "label": "Rarely"
+        },
+        {
+          "id": "e",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Do you or anyone in your household work in any of these?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Market research"
+        },
+        {
+          "id": "b",
+          "label": "Advertising or marketing"
+        },
+        {
+          "id": "c",
+          "label": "Journalism or media"
+        },
+        {
+          "id": "d",
+          "label": "[Industry being studied]"
+        },
+        {
+          "id": "e",
+          "label": "None of these"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Have you taken part in a focus group in the last six months?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which sessions could you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Session 1: day, date and time]"
+        },
+        {
+          "id": "b",
+          "label": "[Session 2: day, date and time]"
+        },
+        {
+          "id": "c",
+          "label": "[Session 3: day, date and time]"
+        },
+        {
+          "id": "d",
+          "label": "[Online session: day, date and time]"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How comfortable are you sharing opinions in a group?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not very",
+        "max": "Very comfortable"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Do you need anything to take part comfortably?",
+      "required": false,
+      "placeholder": "Access needs, language support, help with travel"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's the best number to confirm your place?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'm happy for the session to be recorded for research only. My name won't appear in any report."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "end_not_fit"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "contains",
+        "value": "a"
+      },
+      "go_to": "end_not_fit"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "contains",
+        "value": "b"
+      },
+      "go_to": "end_not_fit"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "contains",
+        "value": "d"
+      },
+      "go_to": "end_not_fit"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. You're on our list.",
+      "description": "If you match a session, we'll call to confirm your place, the venue or link, and the [Incentive] thank-you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_not_fit",
+      "title": "Thanks for your interest",
+      "description": "This study is looking for a particular group of people, and your answers don't match it this time. We appreciate you taking a moment.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

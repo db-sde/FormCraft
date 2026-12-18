@@ -1,0 +1,411 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "creator-economy-survey",
+  "title": "Creator survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Creator research",
+  "description": "Ask content creators which platforms they use, what they make, how they earn (no amounts), the tools they rely on and what gets in the way.",
+  "tags": [
+    "creator survey",
+    "creator economy",
+    "influencers",
+    "content creators",
+    "creator tools",
+    "monetisation"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Creator survey template | Haikuform",
+    "meta_description": "Survey content creators about platforms, niche, audience size, income sources (no amounts), tools and challenges. Built for creator tools and agencies.",
+    "h1": "Creator survey template",
+    "intro": "Built for creator tools, agencies and communities that want to understand the people they serve. Creators share their platforms, niche, audience size, where their income comes from without naming amounts, which tools they use and what makes the work hard. Those who don't earn yet skip the income question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your creator life",
+    "description": "Takes about 4 minutes. We never ask how much you earn.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which platforms do you publish on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short-video apps"
+        },
+        {
+          "id": "b",
+          "label": "Long-form video platforms"
+        },
+        {
+          "id": "c",
+          "label": "Photo-sharing apps"
+        },
+        {
+          "id": "d",
+          "label": "Blog or website"
+        },
+        {
+          "id": "e",
+          "label": "Email newsletter"
+        },
+        {
+          "id": "f",
+          "label": "Podcast platforms"
+        },
+        {
+          "id": "g",
+          "label": "Live-streaming"
+        },
+        {
+          "id": "h",
+          "label": "Professional networks"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "What do you mostly create about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lifestyle"
+        },
+        {
+          "id": "b",
+          "label": "Beauty and fashion"
+        },
+        {
+          "id": "c",
+          "label": "Food"
+        },
+        {
+          "id": "d",
+          "label": "Travel"
+        },
+        {
+          "id": "e",
+          "label": "Personal finance"
+        },
+        {
+          "id": "f",
+          "label": "Technology"
+        },
+        {
+          "id": "g",
+          "label": "Education"
+        },
+        {
+          "id": "h",
+          "label": "Gaming"
+        },
+        {
+          "id": "i",
+          "label": "Fitness"
+        },
+        {
+          "id": "j",
+          "label": "Comedy"
+        },
+        {
+          "id": "k",
+          "label": "Parenting"
+        },
+        {
+          "id": "l",
+          "label": "Business"
+        },
+        {
+          "id": "m",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How big is your audience across all platforms?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 1,000"
+        },
+        {
+          "id": "b",
+          "label": "1,000 to 10,000"
+        },
+        {
+          "id": "c",
+          "label": "10,000 to 100,000"
+        },
+        {
+          "id": "d",
+          "label": "100,000 to 1 million"
+        },
+        {
+          "id": "e",
+          "label": "Over 1 million"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What is creating for you right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A hobby"
+        },
+        {
+          "id": "b",
+          "label": "A side income"
+        },
+        {
+          "id": "c",
+          "label": "My main job"
+        },
+        {
+          "id": "d",
+          "label": "A side project I want to grow into my main job"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Where does your creator income come from?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Brand collaborations"
+        },
+        {
+          "id": "b",
+          "label": "Platform ad revenue share"
+        },
+        {
+          "id": "c",
+          "label": "Affiliate links"
+        },
+        {
+          "id": "d",
+          "label": "Memberships or subscriptions"
+        },
+        {
+          "id": "e",
+          "label": "Selling my own products"
+        },
+        {
+          "id": "f",
+          "label": "Courses or workshops"
+        },
+        {
+          "id": "g",
+          "label": "Tips and gifts"
+        },
+        {
+          "id": "h",
+          "label": "I don't earn from it yet"
+        }
+      ],
+      "description": "Just the sources, no amounts."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which of these brings in the most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Brand collaborations"
+        },
+        {
+          "id": "b",
+          "label": "Platform ad revenue share"
+        },
+        {
+          "id": "c",
+          "label": "Affiliate links"
+        },
+        {
+          "id": "d",
+          "label": "Memberships or subscriptions"
+        },
+        {
+          "id": "e",
+          "label": "Selling my own products"
+        },
+        {
+          "id": "f",
+          "label": "Courses or workshops"
+        },
+        {
+          "id": "g",
+          "label": "Tips and gifts"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which tools do you use regularly?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Video editing"
+        },
+        {
+          "id": "b",
+          "label": "Graphic design"
+        },
+        {
+          "id": "c",
+          "label": "Post scheduling"
+        },
+        {
+          "id": "d",
+          "label": "Analytics"
+        },
+        {
+          "id": "e",
+          "label": "Link-in-bio page"
+        },
+        {
+          "id": "f",
+          "label": "Email newsletter tool"
+        },
+        {
+          "id": "g",
+          "label": "AI writing or editing"
+        },
+        {
+          "id": "h",
+          "label": "Invoicing and contracts"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How many hours a week do you spend creating?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 5"
+        },
+        {
+          "id": "b",
+          "label": "5 to 15"
+        },
+        {
+          "id": "c",
+          "label": "15 to 30"
+        },
+        {
+          "id": "d",
+          "label": "30 to 45"
+        },
+        {
+          "id": "e",
+          "label": "More than 45"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What are your biggest challenges?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keeping up with platform changes"
+        },
+        {
+          "id": "b",
+          "label": "Growing my audience"
+        },
+        {
+          "id": "c",
+          "label": "Finding brand deals"
+        },
+        {
+          "id": "d",
+          "label": "Getting paid on time"
+        },
+        {
+          "id": "e",
+          "label": "Making time to create"
+        },
+        {
+          "id": "f",
+          "label": "Staying motivated"
+        },
+        {
+          "id": "g",
+          "label": "Pricing my work"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What tool or service do you wish existed for creators?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "Want a copy of the results? Leave your email",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "contains",
+        "value": "h"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for sharing your creator journey.",
+      "description": "We'll publish the anonymised findings from [Your company] once the survey closes.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

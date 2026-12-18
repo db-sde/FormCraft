@@ -1,0 +1,196 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "media-release-consent-form",
+  "title": "Photo and video release consent form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Media and photography",
+  "description": "Get clear permission to use photos, video, audio or quotes from an event, class or programme, for adults or for a child in someone's care.",
+  "tags": [
+    "media release",
+    "photo consent",
+    "video consent",
+    "model release",
+    "photography",
+    "consent form"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Photo and video release consent form template | Haikuform",
+    "meta_description": "Ask permission to use photos, video and quotes from your event or class. People choose each use, where it appears and for how long. Free template.",
+    "h1": "Photo and video release consent form template",
+    "intro": "Use this template before an event, shoot, class or programme where you'll take photos or video. People choose exactly which uses they agree to, where the media can appear and for how long, and a parent or guardian can give consent for a child."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Photos and video at [Event name]",
+    "description": "Choose what you're happy for us to use. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who are you giving consent for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Myself"
+        },
+        {
+          "id": "b",
+          "label": "My child or someone in my care"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's their full name?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What can we use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Photos"
+        },
+        {
+          "id": "b",
+          "label": "Video"
+        },
+        {
+          "id": "c",
+          "label": "Audio recordings"
+        },
+        {
+          "id": "d",
+          "label": "Quotes from me or them"
+        },
+        {
+          "id": "e",
+          "label": "Name in captions"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Where can we use it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Our website"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "Printed materials"
+        },
+        {
+          "id": "d",
+          "label": "Newsletters"
+        },
+        {
+          "id": "e",
+          "label": "Press and media"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "For how long?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "This event only"
+        },
+        {
+          "id": "b",
+          "label": "Up to one year"
+        },
+        {
+          "id": "c",
+          "label": "Until I withdraw consent"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Is there anything we should avoid?",
+      "required": false,
+      "placeholder": "For example, no close-ups or no full names"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Consent",
+      "required": true,
+      "text": "I give [Your organisation] permission to use the media chosen above, in the places and for the time chosen. I can withdraw this consent at any time by contacting [Contact details]."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q7}}. Your choices are saved.",
+      "description": "We'll only use media in the ways you chose. Contact [Contact details] to change them.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "test-prep-discovery-form",
+  "title": "Test prep discovery form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Test preparation",
+  "description": "Learn about a new test prep student before you plan: which test, when, latest score, target band, weak areas, study time, format and a discovery call.",
+  "tags": [
+    "test prep",
+    "exam coaching",
+    "entrance exam",
+    "discovery call",
+    "score improvement",
+    "coaching enquiry"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "bookings",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Test prep discovery form template | Haikuform",
+    "meta_description": "Plan test prep for a new student: test and date, latest score, target score band, weak areas, weekly study hours, preferred format and a call.",
+    "h1": "Test prep discovery form template",
+    "intro": "Use this template before a student's first test prep session. It records which test they're taking and when, their latest score and the band they need, the sections that trip them up and how much time they can give each week. They then book a short discovery call."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's plan your prep",
+    "description": "Answer a few questions and book a short call. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which test are you preparing for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "University entrance test"
+        },
+        {
+          "id": "b",
+          "label": "Engineering entrance exam"
+        },
+        {
+          "id": "c",
+          "label": "Medical entrance exam"
+        },
+        {
+          "id": "d",
+          "label": "Business school admissions test"
+        },
+        {
+          "id": "e",
+          "label": "Graduate admissions test"
+        },
+        {
+          "id": "f",
+          "label": "English language test"
+        },
+        {
+          "id": "g",
+          "label": "Government or bank job exam"
+        },
+        {
+          "id": "h",
+          "label": "School board exam"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When is your test?",
+      "required": false,
+      "include_time": false,
+      "description": "Leave blank if you haven't booked it yet."
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Have you taken a full practice test, or the real test, yet?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What was your most recent score?",
+      "required": true,
+      "placeholder": "Score and section scores if you have them"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What score band are you aiming for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Score band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Score band 1] to [Score band 2]"
+        },
+        {
+          "id": "c",
+          "label": "Above [Score band 2]"
+        },
+        {
+          "id": "d",
+          "label": "Not sure what I need yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which areas feel weakest?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Maths and quantitative"
+        },
+        {
+          "id": "b",
+          "label": "Reading and verbal"
+        },
+        {
+          "id": "c",
+          "label": "Writing and essays"
+        },
+        {
+          "id": "d",
+          "label": "Logical reasoning"
+        },
+        {
+          "id": "e",
+          "label": "Listening and speaking"
+        },
+        {
+          "id": "f",
+          "label": "Timing"
+        },
+        {
+          "id": "g",
+          "label": "Nerves on the day"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "How many hours a week can you study?",
+      "required": true,
+      "min": 1,
+      "max": 40,
+      "unit": "hours"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which format suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-to-one"
+        },
+        {
+          "id": "b",
+          "label": "Small group"
+        },
+        {
+          "id": "c",
+          "label": "Self-paced with weekly check-ins"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "booking",
+      "title": "Book a 20-minute discovery call",
+      "required": true,
+      "duration_minutes": 20,
+      "buffer_minutes": 10,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "See you on the call, {{q10}}.",
+      "description": "We'll look over your answers before we talk and come with a draft study plan.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

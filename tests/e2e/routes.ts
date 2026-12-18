@@ -29,6 +29,7 @@ export const ADMIN_PAGE_ROUTES = [
   "/admin/privacy",
   "/admin/privacy/[id]",
   "/admin/messages",
+  "/admin/website",
   "/admin/staff/review",
   "/admin/join/[token]",
   "/admin/forgot-password",
@@ -36,11 +37,10 @@ export const ADMIN_PAGE_ROUTES = [
   "/admin/[...missing]",
 ];
 
+// The marketing website's pages (home, pricing, security, developers,
+// templates' own pages, ...) are static files, not routes: website.spec.ts
+// covers them.
 export const PAGE_ROUTES = [
-  "/",
-  "/pricing",
-  "/developers",
-  "/security",
   "/legal/subprocessors",
   "/legal/privacy",
   "/legal/terms",
@@ -61,7 +61,6 @@ export const PAGE_ROUTES = [
   "/templates",
   "/gallery",
   "/gallery/[id]",
-  "/templates/[slug]",
   "/blocks",
   "/blocks/[id]",
   "/lists",
@@ -150,6 +149,14 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/embed/events": "phase3.spec.ts",
   "/api/embed/config/[slug]": "exit-intent.spec.ts",
   "/api/oembed": "wordpress.spec.ts",
+  // The marketing website (18 Dec 2026): its forms and "Use this template".
+  "/api/newsletter": "website.spec.ts",
+  "/api/contact": "website.spec.ts",
+  "/api/support": "website.spec.ts",
+  "/api/report-abuse": "website.spec.ts",
+  "/api/feature-request": "website.spec.ts",
+  "/templates/[slug]/use": "website.spec.ts",
+  "/forms/from-template/[slug]": "website.spec.ts",
   "/api/v1/workspaces": "client-workspaces.spec.ts",
   "/api/cron/digests": "api-contract.spec.ts",
   "/api/forms/[id]/responses/[responseId]/documents/[kind]": "phase3.spec.ts",

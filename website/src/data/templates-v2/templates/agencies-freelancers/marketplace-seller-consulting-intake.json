@@ -1,0 +1,327 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "marketplace-seller-consulting-intake",
+  "title": "Online marketplace seller intake",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Client intake",
+  "description": "For consultants helping online marketplace sellers: where they sell, categories, listings, order bands, fulfilment, ads and goals.",
+  "tags": [
+    "marketplace seller",
+    "ecommerce consultant",
+    "client intake",
+    "online selling",
+    "listings",
+    "account management"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Online marketplace seller intake template | Haikuform",
+    "meta_description": "Onboard marketplace sellers: where they sell, product categories, listings, monthly orders, fulfilment, ad spend band, challenges and goals.",
+    "h1": "Online marketplace seller intake template",
+    "intro": "Use this template to onboard a seller who wants help growing on online marketplaces. It covers where they sell, what categories, how many listings and orders, how orders are shipped, their main problems and goals. The ad budget question only shows to sellers who run marketplace ads."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's look at your store",
+    "description": "A few questions about where and how you sell. About 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Where do you sell today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Large general marketplaces"
+        },
+        {
+          "id": "b",
+          "label": "Handmade and craft marketplaces"
+        },
+        {
+          "id": "c",
+          "label": "Fashion marketplaces"
+        },
+        {
+          "id": "d",
+          "label": "Quick-commerce and grocery apps"
+        },
+        {
+          "id": "e",
+          "label": "B2B wholesale marketplaces"
+        },
+        {
+          "id": "f",
+          "label": "Our own website"
+        },
+        {
+          "id": "g",
+          "label": "Social media shops"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "What's your main product category?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fashion and accessories"
+        },
+        {
+          "id": "b",
+          "label": "Home and kitchen"
+        },
+        {
+          "id": "c",
+          "label": "Beauty and personal care"
+        },
+        {
+          "id": "d",
+          "label": "Electronics and accessories"
+        },
+        {
+          "id": "e",
+          "label": "Books and stationery"
+        },
+        {
+          "id": "f",
+          "label": "Toys and baby"
+        },
+        {
+          "id": "g",
+          "label": "Packaged food and grocery"
+        },
+        {
+          "id": "h",
+          "label": "Handmade and crafts"
+        },
+        {
+          "id": "i",
+          "label": "Sports and fitness"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "Roughly how many products do you list?",
+      "required": true,
+      "min": 1,
+      "unit": "listings"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many orders do you get in a typical month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Over [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How are orders shipped?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "We pack and ship ourselves"
+        },
+        {
+          "id": "b",
+          "label": "The marketplace's fulfilment service"
+        },
+        {
+          "id": "c",
+          "label": "A third-party warehouse"
+        },
+        {
+          "id": "d",
+          "label": "A mix"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What's holding sales back?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hard to find in search"
+        },
+        {
+          "id": "b",
+          "label": "Returns eating into margin"
+        },
+        {
+          "id": "c",
+          "label": "Low ratings or reviews"
+        },
+        {
+          "id": "d",
+          "label": "Running out of stock"
+        },
+        {
+          "id": "e",
+          "label": "Fees and pricing"
+        },
+        {
+          "id": "f",
+          "label": "Listings blocked or suspended"
+        },
+        {
+          "id": "g",
+          "label": "Ads not paying back"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you run ads on the marketplaces?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What do you spend on marketplace ads each month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "Above [Band 2]"
+        },
+        {
+          "id": "d",
+          "label": "It varies a lot"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What are your goals for the next 6 months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More sales"
+        },
+        {
+          "id": "b",
+          "label": "Better margins"
+        },
+        {
+          "id": "c",
+          "label": "Selling on a new marketplace"
+        },
+        {
+          "id": "d",
+          "label": "Building our own brand"
+        },
+        {
+          "id": "e",
+          "label": "Fewer returns"
+        },
+        {
+          "id": "f",
+          "label": "Selling abroad"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your name and store name",
+      "required": true,
+      "placeholder": "Name, store"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. We'll look at your store before we talk.",
+      "description": "Expect a reply from [Your company] within [Number] working days.",
+      "button": {
+        "label": "Book a call",
+        "url": null
+      }
+    }
+  ]
+}

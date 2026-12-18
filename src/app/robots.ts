@@ -1,29 +1,46 @@
 import type { MetadataRoute } from "next";
+import { SITE_ORIGIN } from "@/lib/site/pages";
 
-/** robots.txt (QA FC4-30): the marketing and sign-in pages may be
- * indexed, and so may the template gallery and its pages (/templates,
- * public to visitors); signed-in areas, the API and invitation links may not.
- * Published forms decide for themselves (their own robots meta). */
+/** Search and AI crawlers the website welcomes by name (website/src/build.py). */
+const AI_CRAWLERS = [
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "Claude-SearchBot",
+  "PerplexityBot",
+  "Google-Extended",
+  "Applebot-Extended",
+  "Bingbot",
+];
+
+/** Signed-in areas, the API, sign-in pages and invitation links. */
+const PRIVATE = [
+  "/api/",
+  "/login",
+  "/signup",
+  "/dashboard",
+  "/forms",
+  "/leads",
+  "/settings",
+  "/bookings",
+  "/blocks",
+  "/trash",
+  "/invite/",
+  "/auth/",
+  "/booking/",
+  "/site/",
+];
+
+/** robots.txt (QA FC4-30, website 18 Dec 2026): the website's pages and
+ * published forms may be indexed (forms decide for themselves with their
+ * own robots meta); the app's private areas may not. */
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_APP_URL;
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: [
-        "/api/",
-        "/dashboard",
-        "/forms",
-        "/leads",
-        "/settings",
-        "/bookings",
-        "/blocks",
-        "/trash",
-        "/invite/",
-        "/auth/",
-        "/booking/",
-      ],
-    },
-    ...(base ? { sitemap: `${base}/sitemap.xml` } : {}),
+    rules: [
+      { userAgent: "*", allow: "/", disallow: PRIVATE },
+      { userAgent: AI_CRAWLERS, allow: "/", disallow: PRIVATE },
+    ],
+    sitemap: `${SITE_ORIGIN}/sitemap.xml`,
   };
 }

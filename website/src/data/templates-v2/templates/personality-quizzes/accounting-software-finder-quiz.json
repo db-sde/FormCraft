@@ -1,0 +1,347 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "accounting-software-finder-quiz",
+  "title": "Accounting software finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Software",
+  "description": "Help a business see which type of accounting software fits: invoicing app, bookkeeping software, accounting with payroll, inventory accounting or multi-entity.",
+  "tags": [
+    "accounting software",
+    "bookkeeping",
+    "payroll",
+    "small business",
+    "software finder",
+    "quiz"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "scoring"
+  ],
+  "seo": {
+    "title": "Accounting software finder quiz template | Haikuform",
+    "meta_description": "Show businesses which type of accounting software fits their size, invoicing, payroll and stock needs, then capture the lead. Types, not brands.",
+    "h1": "Accounting software finder quiz template",
+    "intro": "Accountants, software resellers and comparison sites can use this quiz to point a business to the right kind of accounting software. It asks about size, invoicing, payroll and stock, skips the payroll question for people with no staff, and asks for a business email before the result."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "invoicing",
+        "name": "Invoicing app"
+      },
+      {
+        "id": "bookkeeping",
+        "name": "Bookkeeping software"
+      },
+      {
+        "id": "payroll",
+        "name": "Accounting with payroll"
+      },
+      {
+        "id": "inventory",
+        "name": "Inventory accounting"
+      },
+      {
+        "id": "multi",
+        "name": "Multi-entity accounting"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which accounting software fits your business?",
+    "description": "Up to eight quick questions. About 3 minutes.",
+    "button": "Find my fit"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which best describes your business?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Freelancer or sole trader",
+          "outcome": "invoicing"
+        },
+        {
+          "id": "b",
+          "label": "Small business with a few customers a week",
+          "outcome": "bookkeeping"
+        },
+        {
+          "id": "c",
+          "label": "Shop or business that sells physical products",
+          "outcome": "inventory"
+        },
+        {
+          "id": "d",
+          "label": "Growing team with several departments",
+          "outcome": "payroll"
+        },
+        {
+          "id": "e",
+          "label": "A group with more than one company or branch",
+          "outcome": "multi"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you send invoices today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A word processor or spreadsheet",
+          "outcome": "invoicing"
+        },
+        {
+          "id": "b",
+          "label": "From my current accounting tool",
+          "outcome": "bookkeeping"
+        },
+        {
+          "id": "c",
+          "label": "From the till or online shop",
+          "outcome": "inventory"
+        },
+        {
+          "id": "d",
+          "label": "Our team sends hundreds a month",
+          "outcome": "multi"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Do you pay staff through payroll?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, a team on payroll",
+          "outcome": "payroll"
+        },
+        {
+          "id": "b",
+          "label": "Yes, a couple of people",
+          "outcome": "bookkeeping"
+        },
+        {
+          "id": "c",
+          "label": "No, it's just me",
+          "outcome": "invoicing"
+        },
+        {
+          "id": "d",
+          "label": "We pay staff in several companies or branches",
+          "outcome": "multi"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you run payroll now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A separate payroll tool",
+          "outcome": "bookkeeping"
+        },
+        {
+          "id": "b",
+          "label": "Our accountant does it",
+          "outcome": "invoicing"
+        },
+        {
+          "id": "c",
+          "label": "By hand in a spreadsheet",
+          "outcome": "payroll"
+        },
+        {
+          "id": "d",
+          "label": "Each branch does its own",
+          "outcome": "multi"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Do you need to track stock?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No stock to track",
+          "outcome": "invoicing"
+        },
+        {
+          "id": "b",
+          "label": "A few items",
+          "outcome": "bookkeeping"
+        },
+        {
+          "id": "c",
+          "label": "Yes, across products and suppliers",
+          "outcome": "inventory"
+        },
+        {
+          "id": "d",
+          "label": "Yes, in several locations",
+          "outcome": "multi"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Who will use the software?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Only me",
+          "outcome": "invoicing"
+        },
+        {
+          "id": "b",
+          "label": "Me and my accountant",
+          "outcome": "bookkeeping"
+        },
+        {
+          "id": "c",
+          "label": "A finance person and managers",
+          "outcome": "payroll"
+        },
+        {
+          "id": "d",
+          "label": "Shop staff and a bookkeeper",
+          "outcome": "inventory"
+        },
+        {
+          "id": "e",
+          "label": "Finance teams across companies",
+          "outcome": "multi"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What would make the biggest difference?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Getting paid faster",
+          "outcome": "invoicing"
+        },
+        {
+          "id": "b",
+          "label": "Tidy books at tax time",
+          "outcome": "bookkeeping"
+        },
+        {
+          "id": "c",
+          "label": "Payroll and expenses in one place",
+          "outcome": "payroll"
+        },
+        {
+          "id": "d",
+          "label": "Knowing stock levels and margins",
+          "outcome": "inventory"
+        },
+        {
+          "id": "e",
+          "label": "Combined reports across companies",
+          "outcome": "multi"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your business email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_invoicing",
+      "title": "An invoicing app suits you",
+      "description": "Simple invoices, payment reminders and expense tracking will cover most of what you need. Share it with your accountant at year end. Explore [Invoicing app options].",
+      "button": {
+        "label": "See invoicing options",
+        "url": null
+      },
+      "outcome": "invoicing"
+    },
+    {
+      "id": "end_bookkeeping",
+      "title": "Small business bookkeeping software suits you",
+      "description": "Bank feeds, invoices, bills and tax-ready reports in one place keep your books tidy. Look for accountant access and add-ons for later. See [Bookkeeping options].",
+      "button": {
+        "label": "See bookkeeping options",
+        "url": null
+      },
+      "outcome": "bookkeeping"
+    },
+    {
+      "id": "end_payroll",
+      "title": "Accounting with built-in payroll suits you",
+      "description": "One system for books, payroll and expenses saves double entry as your team grows. Check that payroll covers your local rules. Explore [Payroll suite options].",
+      "button": {
+        "label": "See payroll suites",
+        "url": null
+      },
+      "outcome": "payroll"
+    },
+    {
+      "id": "end_inventory",
+      "title": "Inventory-aware accounting suits you",
+      "description": "Accounting that tracks stock, cost of goods and supplier bills, and links to your till or online shop, shows true margins. See [Inventory accounting options].",
+      "button": {
+        "label": "See inventory options",
+        "url": null
+      },
+      "outcome": "inventory"
+    },
+    {
+      "id": "end_multi",
+      "title": "Multi-entity accounting suits you",
+      "description": "Software that handles several companies or branches, with combined reports and user roles, keeps group finances clear. Talk to [Your company] about a guided demo.",
+      "button": {
+        "label": "Book a demo",
+        "url": null
+      },
+      "outcome": "multi"
+    }
+  ]
+}

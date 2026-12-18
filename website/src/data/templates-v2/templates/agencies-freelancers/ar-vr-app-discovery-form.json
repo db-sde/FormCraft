@@ -1,0 +1,306 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "ar-vr-app-discovery-form",
+  "title": "AR and VR app discovery form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "For immersive studios: scope an augmented or virtual reality project, from concept and use case to hardware, 3D assets, features and budget band.",
+  "tags": [
+    "augmented reality",
+    "virtual reality",
+    "ar app",
+    "vr app",
+    "immersive",
+    "xr studio"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "AR and VR app discovery form template | Haikuform",
+    "meta_description": "Scope augmented and virtual reality projects: experience type, use case, audience, hardware, 3D assets, features, budget band and timeline.",
+    "h1": "AR and VR app discovery form template",
+    "intro": "Use this form if your studio builds augmented, virtual or mixed reality experiences. Clients describe the experience and who it's for, say how people will get the hardware and whether 3D assets exist, and pick the features they need. Questions about headsets and files only appear when they apply."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your AR or VR idea",
+    "description": "Rough ideas are welcome. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of experience do you have in mind?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Augmented reality on phones or tablets"
+        },
+        {
+          "id": "b",
+          "label": "Augmented reality in a web browser"
+        },
+        {
+          "id": "c",
+          "label": "Virtual reality on headsets"
+        },
+        {
+          "id": "d",
+          "label": "Mixed reality"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet, please advise"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's it for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Training or simulation"
+        },
+        {
+          "id": "b",
+          "label": "Trying on or placing products"
+        },
+        {
+          "id": "c",
+          "label": "Property or venue tours"
+        },
+        {
+          "id": "d",
+          "label": "Education or museums"
+        },
+        {
+          "id": "e",
+          "label": "Events and brand activations"
+        },
+        {
+          "id": "f",
+          "label": "Games and entertainment"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Describe the experience in a few sentences",
+      "required": true,
+      "placeholder": "What does someone see and do from the moment they start?"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Who will use it?",
+      "required": true,
+      "placeholder": "For example: new factory staff, shoppers at home, museum visitors"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How will people get the hardware?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "They'll use their own phones"
+        },
+        {
+          "id": "b",
+          "label": "We'll provide headsets or devices"
+        },
+        {
+          "id": "c",
+          "label": "A mix of both"
+        },
+        {
+          "id": "d",
+          "label": "Not decided"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Roughly how many headsets or devices will you provide?",
+      "required": true,
+      "min": 1,
+      "max": 10000,
+      "unit": "devices"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you already have 3D models, scans or designs?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload models, sketches or reference images",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf",
+        "application/zip"
+      ],
+      "max_files": 5,
+      "max_mb": 50
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which features will it need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hand or controller interaction"
+        },
+        {
+          "id": "b",
+          "label": "Several people in one session"
+        },
+        {
+          "id": "c",
+          "label": "Voice narration"
+        },
+        {
+          "id": "d",
+          "label": "Progress tracking or scoring"
+        },
+        {
+          "id": "e",
+          "label": "Works offline"
+        },
+        {
+          "id": "f",
+          "label": "Usage analytics"
+        },
+        {
+          "id": "g",
+          "label": "Connections to our systems"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Which budget band are you working with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not set yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "When do you need the first version?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within 3 months"
+        },
+        {
+          "id": "b",
+          "label": "3 to 6 months"
+        },
+        {
+          "id": "c",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "d",
+          "label": "Flexible"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Company or project name",
+      "required": false
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. We love a new idea.",
+      "description": "[Your studio] will review your concept and reply within [Number] working days with questions and a suggested first step.",
+      "button": {
+        "label": "See our work",
+        "url": null
+      }
+    }
+  ]
+}

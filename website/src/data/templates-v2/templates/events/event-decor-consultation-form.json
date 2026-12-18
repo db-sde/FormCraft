@@ -1,0 +1,277 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "event-decor-consultation-form",
+  "title": "Event decor consultation form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Event planning",
+  "description": "Gather an event's type, date, guest count, venue, theme, colours, areas to decorate, venue rules and a budget band before a decor consultation.",
+  "tags": [
+    "event decor",
+    "decoration enquiry",
+    "wedding decor",
+    "party decor",
+    "stage decoration",
+    "event stylist"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Event decor consultation form template | Haikuform",
+    "meta_description": "Plan event decor with the occasion, date, guests, venue, theme, colours, areas to decorate, venue rules, mood boards and a budget band.",
+    "h1": "Event decor consultation form template",
+    "intro": "Use this template for decor enquiries for weddings, birthdays, launches and festivals. Clients tell you the venue, theme and colours and tick the areas they want decorated, from the entrance to the stage. Venue rules and mood boards arrive with the enquiry, so your first idea board is close to what they want."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan your event decor",
+    "description": "Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's the event?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wedding or reception"
+        },
+        {
+          "id": "b",
+          "label": "Birthday"
+        },
+        {
+          "id": "c",
+          "label": "Baby shower or naming ceremony"
+        },
+        {
+          "id": "d",
+          "label": "Engagement"
+        },
+        {
+          "id": "e",
+          "label": "Corporate event or launch"
+        },
+        {
+          "id": "f",
+          "label": "Festival or puja"
+        },
+        {
+          "id": "g",
+          "label": "Anniversary"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When is it?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many guests are you expecting?",
+      "required": true,
+      "min": 1,
+      "max": 5000,
+      "unit": "guests"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of venue is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Banquet hall"
+        },
+        {
+          "id": "b",
+          "label": "Hotel"
+        },
+        {
+          "id": "c",
+          "label": "Lawn or garden"
+        },
+        {
+          "id": "d",
+          "label": "Home"
+        },
+        {
+          "id": "e",
+          "label": "Restaurant or cafe"
+        },
+        {
+          "id": "f",
+          "label": "Office"
+        },
+        {
+          "id": "g",
+          "label": "Not booked yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Which venue, and where?",
+      "required": true,
+      "placeholder": "Venue and area"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Is there a theme?",
+      "required": false,
+      "placeholder": "For example, floral garden, retro, all white"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Which colours would you like?",
+      "required": true,
+      "placeholder": "For example, ivory and gold"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What should we decorate?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Entrance and welcome"
+        },
+        {
+          "id": "b",
+          "label": "Stage or backdrop"
+        },
+        {
+          "id": "c",
+          "label": "Tables and centrepieces"
+        },
+        {
+          "id": "d",
+          "label": "Ceiling and lighting"
+        },
+        {
+          "id": "e",
+          "label": "Photo corner"
+        },
+        {
+          "id": "f",
+          "label": "Cake or dessert table"
+        },
+        {
+          "id": "g",
+          "label": "Seating"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Any venue rules we should know?",
+      "required": false,
+      "placeholder": "Set-up times, no open flames, nothing fixed to walls"
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Share mood boards or photos you love",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 8,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What's your decor budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "g"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}.",
+      "description": "We'll put together a first idea board and send it with a quote within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

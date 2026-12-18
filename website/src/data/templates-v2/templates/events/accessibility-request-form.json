@@ -1,0 +1,180 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "accessibility-request-form",
+  "title": "Accessibility and access needs form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Access needs",
+  "description": "Ask guests what would make an event or visit work for them, from step-free access and captions to a quiet space or a companion ticket.",
+  "tags": [
+    "accessibility",
+    "access needs",
+    "reasonable adjustments",
+    "inclusive events",
+    "wheelchair access",
+    "accommodation request"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Accessibility and access needs form template | Haikuform",
+    "meta_description": "Plan inclusive events and visits. Guests choose the support that helps, from step-free access and captions to a quiet room or companion ticket.",
+    "h1": "Accessibility and access needs form template",
+    "intro": "Send this template to registered guests, students or visitors before an event or visit. They pick the support that would help, add a note in their own words, and say whether a companion is coming. You only ask what you need to plan, and every answer is optional to explain."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Access needs for [Event name]",
+    "description": "Tell us what would make your visit easier. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which event or visit is this for?",
+      "required": true,
+      "placeholder": "[Event name] on [Date]"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What would help you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Step-free access"
+        },
+        {
+          "id": "b",
+          "label": "Wheelchair space"
+        },
+        {
+          "id": "c",
+          "label": "Accessible parking"
+        },
+        {
+          "id": "d",
+          "label": "Sign language interpreter"
+        },
+        {
+          "id": "e",
+          "label": "Live captions"
+        },
+        {
+          "id": "f",
+          "label": "Large print or digital materials"
+        },
+        {
+          "id": "g",
+          "label": "Quiet space"
+        },
+        {
+          "id": "h",
+          "label": "Seat near the front"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Is there anything else we should know to plan for you?",
+      "required": false
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Will a companion or carer come with you?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "What's their name?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How should we confirm the arrangements?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "Phone call"
+        },
+        {
+          "id": "c",
+          "label": "WhatsApp"
+        },
+        {
+          "id": "d",
+          "label": "Text message"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your organisation] can use this information only to arrange support for this event or visit."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q7}}. We'll plan for you.",
+      "description": "We'll confirm the arrangements before [Event name] by your chosen method.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

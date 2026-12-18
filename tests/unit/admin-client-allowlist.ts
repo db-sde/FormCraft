@@ -400,4 +400,6 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "AI chat-agent forms (P3 spec 51): a respondent's chat on their own response (write secret checked); sessions and messages are server-written, found by the hash of the chat's token, rate limited per address and chat.",
   "src/app/(form)/forms/[id]/(sections)/settings/chat-actions.ts":
     "AI chat-agent forms (P3 spec 51): after the publisher check, reads whether the form is encrypted and runs the settings' test chat (server-written sessions, the member's own on this form only).",
+  "src/app/api/site-form.ts":
+    "the marketing website's forms (newsletter, contact, support, abuse reports, suggestions; 18 Dec 2026): anonymous visitors, so the service role saves to site_submissions (no member policies) after the honeypot and a per-address rate limit",
 };

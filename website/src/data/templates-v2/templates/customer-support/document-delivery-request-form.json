@@ -1,0 +1,215 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "document-delivery-request-form",
+  "title": "Document delivery request",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Document requests",
+  "description": "Customers ask for statements, invoices, certificates or contract copies by email, courier or collection, with the delivery details only when needed.",
+  "tags": [
+    "document request",
+    "courier documents",
+    "certificate copy",
+    "invoice copy",
+    "statement request",
+    "document delivery"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Document delivery request form template | Haikuform",
+    "meta_description": "Let customers ask for invoices, statements, certificates or contract copies by email, courier or collection, with a needed-by date.",
+    "h1": "Document delivery request form template",
+    "intro": "Use this template when customers, students or members need copies of their documents. They choose the documents and how to receive them; only courier requests are asked about originals, speed and a delivery address, so email and collection requests stay short."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request your documents",
+    "description": "Takes about 3 minutes. We'll confirm by email before we send anything.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which documents do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Statement"
+        },
+        {
+          "id": "b",
+          "label": "Invoice copies"
+        },
+        {
+          "id": "c",
+          "label": "Certificate"
+        },
+        {
+          "id": "d",
+          "label": "Contract or agreement copy"
+        },
+        {
+          "id": "e",
+          "label": "Transcript or mark sheet"
+        },
+        {
+          "id": "f",
+          "label": "Policy or plan document"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Your customer, order or student reference",
+      "required": false,
+      "placeholder": "[Reference]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How would you like to receive them?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "By email as a PDF"
+        },
+        {
+          "id": "b",
+          "label": "By courier"
+        },
+        {
+          "id": "c",
+          "label": "I'll collect them in person"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Do you need originals or copies?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Original"
+        },
+        {
+          "id": "b",
+          "label": "Copy"
+        },
+        {
+          "id": "c",
+          "label": "Attested or certified copy"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How fast?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Standard courier"
+        },
+        {
+          "id": "b",
+          "label": "Express courier (extra charges may apply)"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "address",
+      "title": "Where should we courier them?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "When do you need them by?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false,
+      "placeholder": "For example, the period a statement should cover"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] can check my identity before releasing these documents and may charge for courier delivery."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request received, {{q9}}.",
+      "description": "We'll email you within [Number] working days to confirm the documents and any charges before we send them.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

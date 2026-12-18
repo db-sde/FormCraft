@@ -1,0 +1,285 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "coworking-day-pass-survey",
+  "title": "Coworking day pass survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Workspaces",
+  "description": "Ask day pass visitors how the desk, Wi-Fi, noise and front desk worked for them, whether the pass felt fair and if a membership would suit them.",
+  "tags": [
+    "coworking",
+    "day pass",
+    "workspace feedback",
+    "hot desk",
+    "flexible office",
+    "membership"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Coworking day pass survey template | Haikuform",
+    "meta_description": "Find out how day pass visitors rated your Wi-Fi, desks, noise and front desk, whether the pass felt fair value and who might want a membership.",
+    "h1": "Coworking day pass survey template",
+    "intro": "Send this survey the evening after someone uses a day pass. They rate the basics that decide a working day, like Wi-Fi, seating and noise, and say whether the pass was worth it. Visitors who show interest in a membership pick the kind they'd want, so your team knows what to offer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was your day at [Space name]?",
+    "description": "Two minutes of feedback helps us get the basics right.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What brought you in today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A change from working at home"
+        },
+        {
+          "id": "b",
+          "label": "Travelling for work"
+        },
+        {
+          "id": "c",
+          "label": "Meeting a client or my team"
+        },
+        {
+          "id": "d",
+          "label": "Trying the space before joining"
+        },
+        {
+          "id": "e",
+          "label": "My usual place was closed"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What did you use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hot desk"
+        },
+        {
+          "id": "b",
+          "label": "Meeting room"
+        },
+        {
+          "id": "c",
+          "label": "Phone booth"
+        },
+        {
+          "id": "d",
+          "label": "Kitchen and coffee"
+        },
+        {
+          "id": "e",
+          "label": "Printing"
+        },
+        {
+          "id": "f",
+          "label": "A community event"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How fast and reliable was the Wi-Fi?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How comfortable were your desk and chair?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very uncomfortable",
+        "max": "Very comfortable"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How did the noise level suit your work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too noisy"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too quiet"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How welcoming were check-in and the front desk?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not welcoming",
+        "max": "Very welcoming"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How did the day pass feel for the price?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Great value"
+        },
+        {
+          "id": "b",
+          "label": "Fair"
+        },
+        {
+          "id": "c",
+          "label": "A bit pricey"
+        },
+        {
+          "id": "d",
+          "label": "Too expensive"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Would a membership suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'd like details"
+        },
+        {
+          "id": "b",
+          "label": "Maybe later"
+        },
+        {
+          "id": "c",
+          "label": "No, a day pass now and then is enough"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which kind of membership interests you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A few days a month"
+        },
+        {
+          "id": "b",
+          "label": "Part-time"
+        },
+        {
+          "id": "c",
+          "label": "Full-time hot desk"
+        },
+        {
+          "id": "d",
+          "label": "Dedicated desk"
+        },
+        {
+          "id": "e",
+          "label": "Private office for a team"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What one thing would make you come back?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you like us to get in touch about membership or your feedback?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is_not",
+        "value": "a"
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for working with us today.",
+      "description": "Your feedback goes straight to the [Space name] team. We hope to see you again soon.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

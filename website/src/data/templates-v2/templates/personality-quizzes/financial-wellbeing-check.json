@@ -1,0 +1,313 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "financial-wellbeing-check",
+  "title": "Money confidence self-check",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Coaching self-checks",
+  "description": "A friendly self-check on everyday money habits that suggests one area to focus on first, with a small habit to try. No amounts, not advice.",
+  "tags": [
+    "money confidence",
+    "financial wellbeing",
+    "self-check",
+    "money coaching",
+    "habits",
+    "quiz"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Money confidence self-check template | Haikuform",
+    "meta_description": "A seven-question self-check on money habits that suggests one area to focus on first. No amounts asked and no advice given. For money coaches.",
+    "h1": "Money confidence self-check template",
+    "intro": "Money coaches and workplace wellbeing teams can use this self-check to start a calm conversation about money. Seven everyday situations point to one area to focus on first, such as seeing where money goes or building a cushion for surprises. It never asks for amounts and gives a habit to try, not financial advice."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "picture",
+        "name": "Get a clear picture"
+      },
+      {
+        "id": "cushion",
+        "name": "Build a cushion"
+      },
+      {
+        "id": "direction",
+        "name": "Give your money a direction"
+      },
+      {
+        "id": "ease",
+        "name": "Feel more at ease with money"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "How confident do you feel about money?",
+    "description": "Seven quick questions about habits, not amounts. Just a starting point, not financial advice.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which of these feels most true for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm not always sure where my money goes each month",
+          "outcome": "picture"
+        },
+        {
+          "id": "b",
+          "label": "An unexpected bill would throw me off",
+          "outcome": "cushion"
+        },
+        {
+          "id": "c",
+          "label": "I manage day to day, but I'm not working towards anything",
+          "outcome": "direction"
+        },
+        {
+          "id": "d",
+          "label": "I avoid thinking about money if I can",
+          "outcome": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you keep track of spending?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I don't, really",
+          "outcome": "picture"
+        },
+        {
+          "id": "b",
+          "label": "I check my balance and hope for the best",
+          "outcome": "cushion"
+        },
+        {
+          "id": "c",
+          "label": "I track it, but don't do much with what I see",
+          "outcome": "direction"
+        },
+        {
+          "id": "d",
+          "label": "I'd rather not look too closely",
+          "outcome": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "If an unexpected cost came up next week, you'd...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Have to work out where the money could come from",
+          "outcome": "picture"
+        },
+        {
+          "id": "b",
+          "label": "Need to borrow or put off something important",
+          "outcome": "cushion"
+        },
+        {
+          "id": "c",
+          "label": "Cover it, though it would set back longer-term plans",
+          "outcome": "direction"
+        },
+        {
+          "id": "d",
+          "label": "Cover it, but worry about it for days",
+          "outcome": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which money task do you put off most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Looking at statements",
+          "outcome": "picture"
+        },
+        {
+          "id": "b",
+          "label": "Setting money aside for surprises",
+          "outcome": "cushion"
+        },
+        {
+          "id": "c",
+          "label": "Setting goals and making a plan",
+          "outcome": "direction"
+        },
+        {
+          "id": "d",
+          "label": "Talking about money with people close to me",
+          "outcome": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "When you think about the next five years, you...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Aren't sure what you could afford to plan",
+          "outcome": "picture"
+        },
+        {
+          "id": "b",
+          "label": "Focus on getting through this month first",
+          "outcome": "cushion"
+        },
+        {
+          "id": "c",
+          "label": "Have ideas, but no plan to pay for them",
+          "outcome": "direction"
+        },
+        {
+          "id": "d",
+          "label": "Would rather not think about it yet",
+          "outcome": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Payday arrives. What usually happens?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It's gone before I quite notice where",
+          "outcome": "picture"
+        },
+        {
+          "id": "b",
+          "label": "Most of it goes on bills, with little left over",
+          "outcome": "cushion"
+        },
+        {
+          "id": "c",
+          "label": "Some is left, but without a particular job",
+          "outcome": "direction"
+        },
+        {
+          "id": "d",
+          "label": "I feel tense until the bills are paid",
+          "outcome": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which would make the biggest difference to you right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Knowing where my money goes",
+          "outcome": "picture"
+        },
+        {
+          "id": "b",
+          "label": "A small cushion for surprises",
+          "outcome": "cushion"
+        },
+        {
+          "id": "c",
+          "label": "A clear goal to work towards",
+          "outcome": "direction"
+        },
+        {
+          "id": "d",
+          "label": "Feeling calmer when money comes up",
+          "outcome": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Where should we send a copy of your result?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_picture",
+      "title": "Your focus: get a clear picture",
+      "description": "The first step is simply seeing where money goes. Habit to try: for two weeks, jot down everything you spend, without judging it. Patterns usually show up quickly. This is a starting point, not financial advice.",
+      "button": {
+        "label": "Book a session with [Your practice]",
+        "url": null
+      },
+      "outcome": "picture"
+    },
+    {
+      "id": "end_cushion",
+      "title": "Your focus: build a cushion",
+      "description": "Surprises seem to hit hardest right now. Habit to try: pick a small, regular amount that feels easy and set it aside on payday, even if it's tiny. Consistency matters more than size. This is a starting point, not financial advice.",
+      "button": {
+        "label": "Book a session with [Your practice]",
+        "url": null
+      },
+      "outcome": "cushion"
+    },
+    {
+      "id": "end_direction",
+      "title": "Your focus: give your money a direction",
+      "description": "Day to day is under control, so the next step is a goal. Habit to try: write down one thing you'd like money to do for you in the next year and give it a date. This is a starting point, not financial advice.",
+      "button": {
+        "label": "Book a session with [Your practice]",
+        "url": null
+      },
+      "outcome": "direction"
+    },
+    {
+      "id": "end_ease",
+      "title": "Your focus: feel more at ease with money",
+      "description": "Money seems to bring some tension, which is very common. Habit to try: set a short, regular slot each week to look at money with a cup of tea, and stop when the time is up. This is a starting point, not financial advice.",
+      "button": {
+        "label": "Book a session with [Your practice]",
+        "url": null
+      },
+      "outcome": "ease"
+    }
+  ]
+}

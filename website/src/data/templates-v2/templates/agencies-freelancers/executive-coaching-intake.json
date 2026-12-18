@@ -1,0 +1,287 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "executive-coaching-intake",
+  "title": "Executive coaching intake",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Coaching intakes",
+  "description": "Set up an executive coaching engagement: role, organisation, key stakeholders, focus areas and, when the organisation pays, how the sponsor is involved.",
+  "tags": [
+    "executive coaching",
+    "coaching intake",
+    "leadership",
+    "stakeholders",
+    "sponsor",
+    "c-suite"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Executive coaching intake template | Haikuform",
+    "meta_description": "Start executive coaching with role, organisation size and sector, stakeholders, focus areas and sponsor involvement agreed from the outset.",
+    "h1": "Executive coaching intake template",
+    "intro": "Use this intake at the start of an executive coaching engagement. It covers the leader's role, organisation and key stakeholders, the two or three things they want to work on and what's changing around them. When the organisation is paying, it records who the sponsor is and how they'd like them involved; self-funded clients skip those questions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Setting up our work together",
+    "description": "About 6 minutes. What you write here stays confidential to you and your coach.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your role, and how long have you held it?",
+      "required": true,
+      "placeholder": "For example: chief operating officer, 18 months"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many people work in your organisation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fewer than 50"
+        },
+        {
+          "id": "b",
+          "label": "50 to 250"
+        },
+        {
+          "id": "c",
+          "label": "250 to 1,000"
+        },
+        {
+          "id": "d",
+          "label": "1,000 to 5,000"
+        },
+        {
+          "id": "e",
+          "label": "More than 5,000"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Which sector are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Technology"
+        },
+        {
+          "id": "b",
+          "label": "Financial services"
+        },
+        {
+          "id": "c",
+          "label": "Manufacturing"
+        },
+        {
+          "id": "d",
+          "label": "Healthcare"
+        },
+        {
+          "id": "e",
+          "label": "Education"
+        },
+        {
+          "id": "f",
+          "label": "Retail and consumer"
+        },
+        {
+          "id": "g",
+          "label": "Professional services"
+        },
+        {
+          "id": "h",
+          "label": "Public sector"
+        },
+        {
+          "id": "i",
+          "label": "Nonprofit"
+        },
+        {
+          "id": "j",
+          "label": "Energy and infrastructure"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Who are your key stakeholders?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Board or investors"
+        },
+        {
+          "id": "b",
+          "label": "CEO or my manager"
+        },
+        {
+          "id": "c",
+          "label": "Peers on the leadership team"
+        },
+        {
+          "id": "d",
+          "label": "My direct reports"
+        },
+        {
+          "id": "e",
+          "label": "Customers or partners"
+        },
+        {
+          "id": "f",
+          "label": "Regulators or public bodies"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What are the two or three things you'd most like to work on?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What's changing in your organisation that coaching should take into account?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Is your organisation sponsoring this coaching?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, my organisation is paying"
+        },
+        {
+          "id": "b",
+          "label": "No, I'm funding it myself"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Who is your sponsor?",
+      "required": true,
+      "placeholder": "Their name and role",
+      "description": "Usually your manager or someone in HR or talent."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How would you like your sponsor involved?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A three-way meeting at the start and end"
+        },
+        {
+          "id": "b",
+          "label": "Short updates on themes, never content"
+        },
+        {
+          "id": "c",
+          "label": "Only at the start"
+        },
+        {
+          "id": "d",
+          "label": "Not involved beyond the contract"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Video call"
+        },
+        {
+          "id": "b",
+          "label": "Phone call"
+        },
+        {
+          "id": "c",
+          "label": "In person"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions. Nothing I share is passed to my sponsor unless I agree.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We're ready to begin.",
+      "description": "[Your practice] will send the coaching agreement and suggest dates for the first session within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

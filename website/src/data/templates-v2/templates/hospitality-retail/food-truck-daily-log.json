@@ -1,0 +1,239 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "food-truck-daily-log",
+  "title": "Food truck daily operations log",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Kitchen and production",
+  "description": "One log for a food truck's whole day: opening checks, trading spot, orders and takings, sold-out items, problems and closing checks.",
+  "tags": [
+    "food truck",
+    "daily log",
+    "opening checklist",
+    "closing checklist",
+    "street food",
+    "mobile kitchen"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Food truck daily operations log template | Haikuform",
+    "meta_description": "Run your food truck day from one log: opening and closing checks, where you traded, orders, takings, sell-outs and problems. Free template.",
+    "h1": "Food truck daily operations log template",
+    "intro": "Use this template to close out each trading day on a food truck or street food stall. The crew ticks the opening and closing safety checks, records where they traded and how it went, and notes what to restock. Problems only get a follow-up question when there were some."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Today's truck log",
+    "description": "Start at opening and finish at close. Takes about 4 minutes in total.",
+    "button": "Start log"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Trading date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Where did you trade today?",
+      "required": true,
+      "placeholder": "Street, market, office park or event"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Opening checks done",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gas lines and power connections checked"
+        },
+        {
+          "id": "b",
+          "label": "Fridges at a safe temperature"
+        },
+        {
+          "id": "c",
+          "label": "Handwash station filled and stocked"
+        },
+        {
+          "id": "d",
+          "label": "Fire extinguisher in place"
+        },
+        {
+          "id": "e",
+          "label": "Prep surfaces sanitised"
+        },
+        {
+          "id": "f",
+          "label": "Trading permit on display"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How busy was it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quiet"
+        },
+        {
+          "id": "b",
+          "label": "Steady"
+        },
+        {
+          "id": "c",
+          "label": "Busy"
+        },
+        {
+          "id": "d",
+          "label": "Sold out early"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many orders did you serve?",
+      "required": true,
+      "min": 0,
+      "max": 5000,
+      "unit": "orders"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Total takings for the day",
+      "required": true,
+      "description": "Cash, card and UPI together.",
+      "min": 0,
+      "unit": "[Currency]"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which items sold out?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Menu item 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Menu item 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Menu item 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Menu item 4]"
+        },
+        {
+          "id": "e",
+          "label": "Nothing sold out"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What do we need to restock before the next shift?",
+      "required": false,
+      "placeholder": "Item and rough quantity"
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Were there any problems today?",
+      "required": true,
+      "description": "Equipment, customers, permits, neighbours or anything else"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What happened, and is anything still unresolved?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "checkboxes",
+      "title": "Closing checks done",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gas turned off at the cylinder"
+        },
+        {
+          "id": "b",
+          "label": "Fridges and freezers on power"
+        },
+        {
+          "id": "c",
+          "label": "Waste and oil disposed of properly"
+        },
+        {
+          "id": "d",
+          "label": "Grey water emptied"
+        },
+        {
+          "id": "e",
+          "label": "Cash counted and secured"
+        },
+        {
+          "id": "f",
+          "label": "Truck locked"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Who's filling in this log?",
+      "required": true,
+      "placeholder": "Your name"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Day logged for {{q2}}.",
+      "description": "Thanks, {{q12}}. Anything you flagged goes to [Owner] tonight.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

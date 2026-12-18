@@ -1,0 +1,222 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-workshop-rsvp-form",
+  "title": "Community workshop RSVP",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Workshops",
+  "description": "RSVP form for a free local workshop: attending or not, session, group size, what people want from it, materials, children and access needs.",
+  "tags": [
+    "workshop rsvp",
+    "community event",
+    "free workshop",
+    "local event",
+    "rsvp",
+    "neighbourhood"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Community workshop RSVP template | Haikuform",
+    "meta_description": "RSVP form for free community workshops: session choice, numbers, what people hope to learn, materials kits, children coming and access needs.",
+    "h1": "Community workshop RSVP template",
+    "intro": "Use this RSVP for free local workshops like repair cafés, gardening mornings or craft sessions. It tells you how many are coming to each session, who needs a materials kit, whether children are joining and what would help people take part. People who can't come leave in one tap."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Workshop name] on [Date]",
+    "description": "Free to attend. Places are limited, so please let us know. Takes about 2 minutes.",
+    "button": "RSVP"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Will you be coming?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Maybe"
+        },
+        {
+          "id": "c",
+          "label": "No, not this time"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which session?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning, [Time]"
+        },
+        {
+          "id": "b",
+          "label": "Afternoon, [Time]"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many adults, including you?",
+      "required": true,
+      "min": 1,
+      "max": 6,
+      "unit": "people"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What are you hoping to get from it?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hands-on practice"
+        },
+        {
+          "id": "b",
+          "label": "Something to take home"
+        },
+        {
+          "id": "c",
+          "label": "Meeting neighbours"
+        },
+        {
+          "id": "d",
+          "label": "Learning to teach others"
+        },
+        {
+          "id": "e",
+          "label": "Hearing about future sessions"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Do you need a materials kit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, please set one aside"
+        },
+        {
+          "id": "b",
+          "label": "No, I'll bring my own [Materials]"
+        },
+        {
+          "id": "c",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Are you bringing children?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "How many children, and how old are they?",
+      "required": true,
+      "placeholder": "For example: 2, aged 6 and 9"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything that would make it easier for you to join in?",
+      "required": false,
+      "placeholder": "Step-free entry, a seat near the front, a quiet corner..."
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Future workshops",
+      "required": false,
+      "text": "Send me news about future workshops from [Your group]."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "end_no"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. See you there.",
+      "description": "We'll send a reminder with the address and what to bring a day before.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_no",
+      "title": "Thanks for letting us know.",
+      "description": "We hope to see you at the next one. Keep an eye on [Your group]'s noticeboard for dates.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "writing-centre-feedback-survey",
+  "title": "Writing centre feedback",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Student services",
+  "description": "Ask students to rate a writing tutoring session: what they brought, what they worked on, how the tutor helped and whether they'd come back.",
+  "tags": [
+    "writing centre",
+    "writing tutoring",
+    "academic support",
+    "session feedback",
+    "student services",
+    "tutor feedback"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Writing centre feedback survey template | Haikuform",
+    "meta_description": "Collect quick feedback after writing tutoring sessions: the assignment, what was covered, tutor rating and whether students know their next step.",
+    "h1": "Writing centre feedback survey template",
+    "intro": "Send this after each writing centre appointment. Students say what they brought in and at what stage, what you worked on together and whether they left knowing what to do next. It also checks that tutors guide the writing rather than rewriting it, which is the point of the session."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How was your writing session?",
+    "description": "Takes about 2 minutes. Your tutor sees the answers without your name unless you add it.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of session did you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-to-one in person"
+        },
+        {
+          "id": "b",
+          "label": "One-to-one online"
+        },
+        {
+          "id": "c",
+          "label": "Drop-in"
+        },
+        {
+          "id": "d",
+          "label": "Group workshop"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What were you working on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Essay or assignment"
+        },
+        {
+          "id": "b",
+          "label": "Lab or project report"
+        },
+        {
+          "id": "c",
+          "label": "Dissertation or thesis chapter"
+        },
+        {
+          "id": "d",
+          "label": "Personal statement or application"
+        },
+        {
+          "id": "e",
+          "label": "CV or cover letter"
+        },
+        {
+          "id": "f",
+          "label": "Presentation or speech"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What stage was it at?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just an idea or a plan"
+        },
+        {
+          "id": "b",
+          "label": "A rough first draft"
+        },
+        {
+          "id": "c",
+          "label": "A full draft"
+        },
+        {
+          "id": "d",
+          "label": "Final checks before handing in"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What did you work on together?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Getting started and planning"
+        },
+        {
+          "id": "b",
+          "label": "Structure and flow"
+        },
+        {
+          "id": "c",
+          "label": "Making the argument clearer"
+        },
+        {
+          "id": "d",
+          "label": "Using and citing sources"
+        },
+        {
+          "id": "e",
+          "label": "Grammar and punctuation"
+        },
+        {
+          "id": "f",
+          "label": "Academic tone"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate your tutor overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "I left knowing what to do next with my writing.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "My tutor helped me improve the writing myself rather than fixing it for me.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you book another session?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What was most helpful?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What could we do better?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your tutor's name",
+      "required": false,
+      "description": "Optional, so we can pass on thanks."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the feedback.",
+      "description": "It goes to [Writing centre] each week. You can book your next session at the front desk or on [Booking page].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

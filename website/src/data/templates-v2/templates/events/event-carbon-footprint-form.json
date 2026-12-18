@@ -1,0 +1,300 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "event-carbon-footprint-form",
+  "title": "Event carbon footprint form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Sustainability",
+  "description": "Event organisers estimate an event's footprint from attendee travel, flights, venue power, generator fuel, catering and waste.",
+  "tags": [
+    "carbon footprint",
+    "sustainable events",
+    "event emissions",
+    "green events",
+    "net zero",
+    "event planning"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Event carbon footprint form template | Haikuform",
+    "meta_description": "Gather the numbers behind an event's carbon footprint: travel, flights, venue power, generator fuel, catering, waste and supporting files.",
+    "h1": "Event carbon footprint form template",
+    "intro": "Use this template after a conference, festival, wedding or offsite to gather the figures needed for a carbon estimate. Organisers answer in rough numbers, flight questions only appear when many people flew, and fuel use is asked only when generators were used. Bills and travel data can be uploaded for a closer estimate."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your event's footprint",
+    "description": "Rough numbers are fine. Takes about 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of event was it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Conference"
+        },
+        {
+          "id": "b",
+          "label": "Festival or concert"
+        },
+        {
+          "id": "c",
+          "label": "Wedding"
+        },
+        {
+          "id": "d",
+          "label": "Corporate offsite"
+        },
+        {
+          "id": "e",
+          "label": "Sports event"
+        },
+        {
+          "id": "f",
+          "label": "Exhibition or trade show"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many people attended?",
+      "required": true,
+      "description": "Include staff and crew",
+      "min": 1,
+      "max": 200000,
+      "unit": "people"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many days did it run?",
+      "required": true,
+      "min": 1,
+      "max": 60,
+      "unit": "days"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How did most people get there?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Walked, cycled or public transport"
+        },
+        {
+          "id": "b",
+          "label": "Mostly by car"
+        },
+        {
+          "id": "c",
+          "label": "A mix of car, train and bus"
+        },
+        {
+          "id": "d",
+          "label": "Many flew in"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "Roughly how many domestic flights were taken?",
+      "required": false,
+      "description": "Count each return trip as one",
+      "min": 0,
+      "unit": "flights"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "And how many international flights?",
+      "required": false,
+      "min": 0,
+      "unit": "flights"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How was the venue powered?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Grid electricity"
+        },
+        {
+          "id": "b",
+          "label": "Grid plus a backup generator"
+        },
+        {
+          "id": "c",
+          "label": "Mostly diesel generators"
+        },
+        {
+          "id": "d",
+          "label": "Renewable tariff or solar"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "How much generator fuel was used?",
+      "required": false,
+      "min": 0,
+      "unit": "litres"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What was the catering like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mostly meat dishes"
+        },
+        {
+          "id": "b",
+          "label": "A mix"
+        },
+        {
+          "id": "c",
+          "label": "Mostly vegetarian"
+        },
+        {
+          "id": "d",
+          "label": "Fully vegetarian or vegan"
+        },
+        {
+          "id": "e",
+          "label": "No catering"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which waste measures were in place?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Separate recycling bins"
+        },
+        {
+          "id": "b",
+          "label": "Food waste composted"
+        },
+        {
+          "id": "c",
+          "label": "Reusable cups and plates"
+        },
+        {
+          "id": "d",
+          "label": "No single-use plastic"
+        },
+        {
+          "id": "e",
+          "label": "Leftover food donated"
+        },
+        {
+          "id": "f",
+          "label": "None yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "number",
+      "title": "Roughly how much waste went to landfill?",
+      "required": false,
+      "min": 0,
+      "unit": "kg"
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Upload energy bills, fuel receipts or travel data",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*",
+        "text/csv",
+        "application/vnd.ms-excel"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name and organisation?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "Where should we send the estimate?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is_not",
+        "value": "d"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q13}}.",
+      "description": "We'll work out the footprint for {{q2}} people over {{q3}} days and email it to you, with the biggest areas to cut next time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

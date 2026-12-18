@@ -1,0 +1,237 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "swimming-lessons-registration",
+  "title": "Swimming lessons registration",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Classes",
+  "description": "Place children and adults in the right swimming lessons by water confidence and ability, lesson type and time, with guardian and poolside contacts.",
+  "tags": [
+    "swimming lessons",
+    "learn to swim",
+    "swim school",
+    "kids swimming",
+    "adult swimming",
+    "class registration"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Swimming lessons registration template | Haikuform",
+    "meta_description": "Register swimmers by ability and water confidence, choose group or one-to-one lessons and times, and collect guardian and poolside contacts.",
+    "h1": "Swimming lessons registration template",
+    "intro": "This template helps a swim school put every swimmer in a class they can enjoy. It asks what the swimmer can do in the water, how confident they feel, which lesson type and time suits, and who to call at the poolside. Parents or guardians register children."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Swimming lessons at [Your pool]",
+    "description": "Parents or guardians register children. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who are the lessons for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "My child"
+        },
+        {
+          "id": "b",
+          "label": "Myself (adult)"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What can the swimmer do now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not yet comfortable in the water"
+        },
+        {
+          "id": "b",
+          "label": "Floats and kicks with support"
+        },
+        {
+          "id": "c",
+          "label": "Swims 10 metres without help"
+        },
+        {
+          "id": "d",
+          "label": "Swims 25 metres in one stroke"
+        },
+        {
+          "id": "e",
+          "label": "Swims several strokes and wants better technique"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How confident does the swimmer feel in the water?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very nervous",
+        "max": "Totally at home"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which lesson type?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Group lesson"
+        },
+        {
+          "id": "b",
+          "label": "Small group (up to 4)"
+        },
+        {
+          "id": "c",
+          "label": "One-to-one"
+        },
+        {
+          "id": "d",
+          "label": "Parent and baby water confidence"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which times could work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday after school"
+        },
+        {
+          "id": "b",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "c",
+          "label": "Saturday"
+        },
+        {
+          "id": "d",
+          "label": "Sunday"
+        },
+        {
+          "id": "e",
+          "label": "School holiday crash course"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which age group is the swimmer in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 4"
+        },
+        {
+          "id": "b",
+          "label": "4 to 7"
+        },
+        {
+          "id": "c",
+          "label": "8 to 12"
+        },
+        {
+          "id": "d",
+          "label": "13 to 17"
+        },
+        {
+          "id": "e",
+          "label": "18 and over"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything the instructor should know to keep the swimmer safe?",
+      "required": false,
+      "placeholder": "In your own words"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's the swimmer's first name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "description": "Parent or guardian if the swimmer is under 18."
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Poolside emergency contact's name and phone, if different",
+      "required": false
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Pool rules",
+      "required": true,
+      "text": "I've read the pool rules, and children under [Age] will have an adult on site during lessons.",
+      "link_label": "Pool rules"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. {{q8}} is on our list.",
+      "description": "We'll match {{q8}} to a class and email the start date and what to bring within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

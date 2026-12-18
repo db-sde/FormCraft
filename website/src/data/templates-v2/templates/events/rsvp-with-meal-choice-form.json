@@ -1,0 +1,253 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "rsvp-with-meal-choice-form",
+  "title": "RSVP with meal choice form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Formal dinners",
+  "description": "A formal RSVP for awards nights, anniversary dinners and receptions, with a starter, main and dessert choice for you and a main course for your guest.",
+  "tags": [
+    "rsvp",
+    "meal choice",
+    "formal dinner",
+    "menu selection",
+    "awards dinner",
+    "reception",
+    "place cards"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "RSVP with meal choice form template | Haikuform",
+    "meta_description": "A formal dinner RSVP where each guest picks a starter, main and dessert, adds a guest with their own main course and shares dietary needs.",
+    "h1": "RSVP with meal choice form template",
+    "intro": "For any seated dinner where the kitchen needs numbers in advance: awards nights, anniversary dinners, receptions and society dinners. Guests accept or decline, choose each course, and add one guest with their own main course and place-card name. Seating requests and dietary needs come at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "You're invited to [Dinner name]",
+    "description": "Please reply by [RSVP date] so the kitchen can plan. Takes about 3 minutes.",
+    "button": "Reply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Will you attend on [Date]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Accept with pleasure"
+        },
+        {
+          "id": "b",
+          "label": "Decline with regret"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Will you bring a guest?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "Me and one guest"
+        }
+      ],
+      "description": "Your invitation is for [Number] seats."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Your starter",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Starter 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Starter 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Vegetarian starter]"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Your main course",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Main 1, for example chicken]"
+        },
+        {
+          "id": "b",
+          "label": "[Main 2, for example fish]"
+        },
+        {
+          "id": "c",
+          "label": "[Vegetarian main]"
+        },
+        {
+          "id": "d",
+          "label": "[Vegan main]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Your dessert",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Dessert 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Dessert 2]"
+        },
+        {
+          "id": "c",
+          "label": "Fresh fruit"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Your guest's full name, for their place card",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Your guest's main course",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Main 1, for example chicken]"
+        },
+        {
+          "id": "b",
+          "label": "[Main 2, for example fish]"
+        },
+        {
+          "id": "c",
+          "label": "[Vegetarian main]"
+        },
+        {
+          "id": "d",
+          "label": "[Vegan main]"
+        }
+      ],
+      "description": "Your guest gets the same starter and dessert as you. Tell us below if they need something different."
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Any allergies or dietary needs for you or your guest?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nut allergy"
+        },
+        {
+          "id": "b",
+          "label": "Shellfish allergy"
+        },
+        {
+          "id": "c",
+          "label": "Gluten-free"
+        },
+        {
+          "id": "d",
+          "label": "Dairy-free"
+        },
+        {
+          "id": "e",
+          "label": "No alcohol in the food"
+        },
+        {
+          "id": "f",
+          "label": "None"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Anyone you'd like to be seated near?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your full name, as it should appear on your place card",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q10}}.",
+      "description": "We've saved your reply. If you're joining us, a confirmation with your menu choices will reach your inbox before [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

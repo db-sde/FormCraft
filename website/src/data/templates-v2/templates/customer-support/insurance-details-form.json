@@ -1,0 +1,227 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "insurance-details-form",
+  "title": "Insurance details form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Customer records",
+  "description": "Clients share who insures them, the cover type and renewal date, and can upload the policy schedule, so you can keep records and remind them before it expires.",
+  "tags": [
+    "insurance details",
+    "policy details",
+    "proof of insurance",
+    "insurance renewal",
+    "customer records",
+    "vehicle insurance"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Insurance details form template | Haikuform",
+    "meta_description": "Collect clients' insurer, cover type, start and expiry dates and policy schedule, and offer renewal reminders. No full policy or ID numbers needed.",
+    "h1": "Insurance details form template",
+    "intro": "Use this template when you need proof of a client's insurance: rentals, vehicle servicing, contractors, landlords or brokers keeping records. It asks for the insurer, cover type and dates, only the last few characters of the policy number, and an optional schedule upload, then offers a reminder before renewal."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Share your insurance details",
+    "description": "Takes about 3 minutes. Have your policy schedule handy.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is the insurance for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vehicle"
+        },
+        {
+          "id": "b",
+          "label": "Home or building"
+        },
+        {
+          "id": "c",
+          "label": "Contents"
+        },
+        {
+          "id": "d",
+          "label": "Business or public liability"
+        },
+        {
+          "id": "e",
+          "label": "Travel"
+        },
+        {
+          "id": "f",
+          "label": "Equipment or gadget"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Who is the insurer?",
+      "required": true,
+      "placeholder": "[Insurer]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What type of cover is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Comprehensive"
+        },
+        {
+          "id": "b",
+          "label": "Third party only"
+        },
+        {
+          "id": "c",
+          "label": "Third party, fire and theft"
+        },
+        {
+          "id": "d",
+          "label": "Specific risks only"
+        },
+        {
+          "id": "e",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Last 4 characters of the policy number",
+      "required": false,
+      "max_length": 4,
+      "description": "We only need enough to match the policy. Please don't share the full number."
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "Policy start date",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "Expiry or renewal date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Are you the policyholder?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Who is the policyholder, and how are they related to you?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload the policy schedule or certificate",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 2,
+      "max_mb": 10,
+      "description": "Please cover any bank or card details before you upload."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Shall we remind you before it expires?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, 30 days before"
+        },
+        {
+          "id": "b",
+          "label": "Yes, 7 days before"
+        },
+        {
+          "id": "c",
+          "label": "No thanks"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] can keep these insurance details on file for [Purpose] and contact me about them.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your insurance details are saved.",
+      "description": "We have {{q6}} as the renewal date. Fill this in again whenever your policy changes.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

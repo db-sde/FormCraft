@@ -1,0 +1,284 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "supplier-rfq-form",
+  "title": "Request for quotation (RFQ) form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "B2B quotes",
+  "description": "Buyers send suppliers an item list or specification with delivery, payment terms and a quote deadline, typed in or uploaded as a file.",
+  "tags": [
+    "rfq",
+    "request for quotation",
+    "procurement",
+    "supplier quote",
+    "b2b",
+    "purchasing"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Request for quotation (RFQ) form template | Haikuform",
+    "meta_description": "Receive RFQs with item lists, quantities, delivery date and place, payment terms and a quote deadline, uploaded as a file or typed in.",
+    "h1": "Request for quotation (RFQ) form template",
+    "intro": "Put this on your sales page so business buyers can send a complete RFQ. They choose to upload an item list or type it in, then set delivery date and place, preferred payment terms, who handles delivery and when they need your quote. Repeat buyers can say whether it's a one-time order or regular supply."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Send us your RFQ",
+    "description": "Share your items and terms and we'll reply with a full quotation. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What are you buying?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Raw materials"
+        },
+        {
+          "id": "b",
+          "label": "Components or parts"
+        },
+        {
+          "id": "c",
+          "label": "Finished goods"
+        },
+        {
+          "id": "d",
+          "label": "Packaging"
+        },
+        {
+          "id": "e",
+          "label": "Office or facility supplies"
+        },
+        {
+          "id": "f",
+          "label": "Services"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you like to share the item list?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Upload a file"
+        },
+        {
+          "id": "b",
+          "label": "Type it here"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "file_upload",
+      "title": "Upload your item list or specification",
+      "required": true,
+      "accept": [
+        "text/csv",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 20
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "List the items, quantities and specifications",
+      "required": true,
+      "placeholder": "One item per line: item, quantity, unit, specification"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Do you need any of these?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Samples before ordering"
+        },
+        {
+          "id": "b",
+          "label": "Quality certificates"
+        },
+        {
+          "id": "c",
+          "label": "Test reports"
+        },
+        {
+          "id": "d",
+          "label": "Custom packaging or labelling"
+        },
+        {
+          "id": "e",
+          "label": "Delivery in batches"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "When do you need delivery?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Delivery city and postcode",
+      "required": true,
+      "placeholder": "City, postcode"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which payment terms would you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full advance"
+        },
+        {
+          "id": "b",
+          "label": "Part advance, balance on delivery"
+        },
+        {
+          "id": "c",
+          "label": "Payment on delivery"
+        },
+        {
+          "id": "d",
+          "label": "30 days' credit"
+        },
+        {
+          "id": "e",
+          "label": "60 days' credit or more"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Who arranges delivery?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Supplier delivers to our site"
+        },
+        {
+          "id": "b",
+          "label": "We collect from the supplier"
+        },
+        {
+          "id": "c",
+          "label": "Open to discuss"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Is this a one-time buy or regular supply?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-time"
+        },
+        {
+          "id": "b",
+          "label": "Monthly"
+        },
+        {
+          "id": "c",
+          "label": "Quarterly"
+        },
+        {
+          "id": "d",
+          "label": "Yearly contract"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "date",
+      "title": "Please send your quote by",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name and company?",
+      "required": true,
+      "placeholder": "Name, company"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. Your RFQ has reached us.",
+      "description": "[Your company] will send a quotation with prices as [Price], lead times and validity before your deadline of {{q11}}.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

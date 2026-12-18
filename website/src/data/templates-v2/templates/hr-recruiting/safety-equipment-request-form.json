@@ -1,0 +1,197 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "safety-equipment-request-form",
+  "title": "Safety equipment request form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Safety equipment",
+  "description": "Staff ask for the safety equipment they need, with sizes, the reason and how soon, and a photo when an item is worn out or damaged.",
+  "tags": [
+    "ppe request",
+    "safety equipment",
+    "safety boots",
+    "workwear",
+    "stores request",
+    "health and safety"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Safety equipment request form template | Haikuform",
+    "meta_description": "Let staff request boots, gloves, hard hats, hi-vis and other safety equipment with sizes, reason and urgency, plus a photo of damaged items.",
+    "h1": "Safety equipment request form template",
+    "intro": "Use this template so nobody works without the safety equipment they need. Staff pick the items, give their sizes and say why: new starter, worn out, lost or a new task. Damaged items come with a photo, and anyone who can't work safely today is told to speak to their supervisor straight away."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request safety equipment",
+    "description": "Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Safety boots"
+        },
+        {
+          "id": "b",
+          "label": "Hard hat"
+        },
+        {
+          "id": "c",
+          "label": "Hi-vis vest or jacket"
+        },
+        {
+          "id": "d",
+          "label": "Gloves"
+        },
+        {
+          "id": "e",
+          "label": "Safety glasses or goggles"
+        },
+        {
+          "id": "f",
+          "label": "Ear defenders or plugs"
+        },
+        {
+          "id": "g",
+          "label": "Dust mask"
+        },
+        {
+          "id": "h",
+          "label": "Overalls"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Why do you need it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm new and don't have any yet"
+        },
+        {
+          "id": "b",
+          "label": "Mine is worn out or damaged"
+        },
+        {
+          "id": "c",
+          "label": "Mine was lost"
+        },
+        {
+          "id": "d",
+          "label": "I'm starting a task that needs it"
+        },
+        {
+          "id": "e",
+          "label": "Mine doesn't fit properly"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "file_upload",
+      "title": "Add a photo of the worn or damaged item",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which sizes do you need?",
+      "required": true,
+      "placeholder": "For example: boots 9, gloves L, overalls M"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How soon do you need it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Today: I can't work safely without it"
+        },
+        {
+          "id": "b",
+          "label": "This week"
+        },
+        {
+          "id": "c",
+          "label": "This month"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false,
+      "placeholder": "Prescription safety glasses, fit problems, a specific standard"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Which team or site are you based at?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your request is in.",
+      "description": "[Stores team] will tell you when it's ready to collect. If you can't work safely today, speak to your supervisor now rather than waiting.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

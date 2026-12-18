@@ -1,0 +1,300 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "beginner-guitar-finder-quiz",
+  "title": "Beginner guitar finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Music",
+  "description": "Point new players to a classical, steel-string acoustic, electric or smaller-size guitar from the music they love and who will be playing.",
+  "tags": [
+    "guitar",
+    "beginner guitar",
+    "music shop",
+    "product finder",
+    "learn guitar",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Beginner guitar finder quiz template | Haikuform",
+    "meta_description": "Help new players pick a classical, acoustic, electric or smaller-size guitar from the music they like and who will play. For music shops.",
+    "h1": "Beginner guitar finder quiz template",
+    "intro": "Choosing a first guitar is confusing, especially for a parent buying for a child. This quiz asks who will play, what music they love and where they'll practise, then recommends a guitar type and starter kit. Your staff can then help with size and setup in store."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "classical",
+        "name": "Classical guitar"
+      },
+      {
+        "id": "acoustic",
+        "name": "Steel-string acoustic"
+      },
+      {
+        "id": "electric",
+        "name": "Electric guitar"
+      },
+      {
+        "id": "small",
+        "name": "Smaller-size guitar"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which first guitar is right for you?",
+    "description": "Seven questions for new players, or the parent of one. About 2 minutes.",
+    "button": "Find my guitar"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who will be playing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A young child",
+          "outcome": "small"
+        },
+        {
+          "id": "b",
+          "label": "An older child or teenager",
+          "outcome": "electric"
+        },
+        {
+          "id": "c",
+          "label": "An adult beginner",
+          "outcome": "acoustic"
+        },
+        {
+          "id": "d",
+          "label": "An adult coming back after years away",
+          "outcome": "classical"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What music do they want to play?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Rock, indie or metal",
+          "outcome": "electric"
+        },
+        {
+          "id": "b",
+          "label": "Pop and singalong songs",
+          "outcome": "acoustic"
+        },
+        {
+          "id": "c",
+          "label": "Classical, flamenco or Bollywood instrumentals",
+          "outcome": "classical"
+        },
+        {
+          "id": "d",
+          "label": "Simple tunes and nursery songs",
+          "outcome": "small"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which kind of strings appeals to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Soft nylon strings that are kind to fingertips",
+          "outcome": "classical"
+        },
+        {
+          "id": "b",
+          "label": "Bright steel strings",
+          "outcome": "acoustic"
+        },
+        {
+          "id": "c",
+          "label": "Light strings and an amp to shape the sound",
+          "outcome": "electric"
+        },
+        {
+          "id": "d",
+          "label": "Whatever is easiest for small hands",
+          "outcome": "small"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where will most practice happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In a bedroom, often with headphones",
+          "outcome": "electric"
+        },
+        {
+          "id": "b",
+          "label": "Around the house or with friends",
+          "outcome": "acoustic"
+        },
+        {
+          "id": "c",
+          "label": "At lessons with a teacher",
+          "outcome": "classical"
+        },
+        {
+          "id": "d",
+          "label": "A school music class",
+          "outcome": "small"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Are lessons planned?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, classical or school lessons",
+          "outcome": "classical"
+        },
+        {
+          "id": "b",
+          "label": "Online videos and apps",
+          "outcome": "acoustic"
+        },
+        {
+          "id": "c",
+          "label": "Band practice with friends",
+          "outcome": "electric"
+        },
+        {
+          "id": "d",
+          "label": "A beginners' class for kids",
+          "outcome": "small"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What should the starter kit include?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Amp, cable and headphones",
+          "outcome": "electric"
+        },
+        {
+          "id": "b",
+          "label": "Gig bag, tuner and picks",
+          "outcome": "acoustic"
+        },
+        {
+          "id": "c",
+          "label": "Footstool and music stand",
+          "outcome": "classical"
+        },
+        {
+          "id": "d",
+          "label": "A light, smaller case and tuner",
+          "outcome": "small"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's the budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]",
+          "outcome": "small"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]",
+          "outcome": "classical"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]",
+          "outcome": "acoustic"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3], kit included",
+          "outcome": "electric"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_classical",
+      "title": "A classical guitar is a great start",
+      "description": "Nylon strings are gentle on fingertips and suit classical, fingerstyle and many lesson books. Our [Classical guitar range] comes in full size for adults.",
+      "button": {
+        "label": "Shop classical guitars",
+        "url": null
+      },
+      "outcome": "classical"
+    },
+    {
+      "id": "end_acoustic",
+      "title": "A steel-string acoustic suits you",
+      "description": "Bright and full-sounding, it's ideal for strumming songs and singing along. Ask us to set up the strings low for easier playing. See our [Acoustic starter packs].",
+      "button": {
+        "label": "Shop acoustic guitars",
+        "url": null
+      },
+      "outcome": "acoustic"
+    },
+    {
+      "id": "end_electric",
+      "title": "An electric guitar starter pack suits you",
+      "description": "Light strings and a slim neck make chords easier, and headphones keep practice quiet. Our [Electric starter pack] includes an amp and cable.",
+      "button": {
+        "label": "Shop electric guitars",
+        "url": null
+      },
+      "outcome": "electric"
+    },
+    {
+      "id": "end_small",
+      "title": "A smaller-size guitar suits your young player",
+      "description": "Guitars come in smaller sizes such as 1/2 and 3/4 for younger players. Bring them in and we'll check the fit. Browse our [Junior guitar range].",
+      "button": {
+        "label": "Shop junior guitars",
+        "url": null
+      },
+      "outcome": "small"
+    }
+  ]
+}

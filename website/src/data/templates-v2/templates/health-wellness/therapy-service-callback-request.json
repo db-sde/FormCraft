@@ -1,0 +1,212 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "therapy-service-callback-request",
+  "title": "Therapy service callback request",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Therapy practices",
+  "description": "A discreet callback request for a therapy service: who it's for, the best days and times, language and what to say if someone else answers. No reasons asked.",
+  "tags": [
+    "callback request",
+    "therapy service",
+    "counselling",
+    "call me back",
+    "discreet contact",
+    "voicemail"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Therapy service callback request template | Haikuform",
+    "meta_description": "A discreet callback form for therapy services: best days and times, language, voicemail wishes and what to say if someone else picks up. No reasons needed.",
+    "h1": "Therapy service callback request template",
+    "intro": "Some people find it easier to talk than to write. This short form lets them ask for a call for themselves or a family member, choose when it's safe to ring, and say whether you may leave a message or mention your service if someone else answers. It asks for no reasons and gives an urgent help contact up front."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Request a call back",
+    "description": "You don't need to tell us why. If you need urgent help, contact [Support contact] now.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is the call about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Me"
+        },
+        {
+          "id": "b",
+          "label": "A family member"
+        },
+        {
+          "id": "c",
+          "label": "Someone I support in my work"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which days suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        },
+        {
+          "id": "f",
+          "label": "Saturday"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What time of day is best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Lunchtime"
+        },
+        {
+          "id": "c",
+          "label": "Afternoon"
+        },
+        {
+          "id": "d",
+          "label": "Early evening"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "dropdown",
+      "title": "Which language should we speak?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Language 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Language 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Language 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Language 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Language 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Language 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Language 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Language 8]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "If you don't answer, may we leave a voicemail?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "If someone else answers, what should we say?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just ask for me by name"
+        },
+        {
+          "id": "b",
+          "label": "Say it's [Practice name]"
+        },
+        {
+          "id": "c",
+          "label": "Say it's a personal call and we'll try later"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What name should we ask for?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "What number should we call?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Practice name] can call me on this number about its services."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. We'll call you back.",
+      "description": "Expect a call on one of the days you chose within [Number] working days. If you need urgent help before then, contact [Support contact].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

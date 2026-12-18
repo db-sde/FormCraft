@@ -1,0 +1,268 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "recognition-and-rewards-survey",
+  "title": "Recognition and rewards survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Engagement surveys",
+  "description": "An anonymous survey on how recognised people feel, where thanks comes from, how fair rewards seem and which gifts and rewards matter.",
+  "tags": [
+    "recognition survey",
+    "rewards survey",
+    "employee recognition",
+    "bonus fairness",
+    "engagement survey",
+    "anonymous survey"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Recognition and rewards survey template | Haikuform",
+    "meta_description": "Ask staff anonymously how recognised they feel, how fair rewards and bonuses seem and which kinds of thanks matter most to them.",
+    "h1": "Recognition and rewards survey template",
+    "intro": "Run this anonymous survey before you redesign awards, festival gifts or bonus schemes. It asks how often people feel thanked, who the thanks comes from, how fair and clear rewards feel and which kinds of recognition they value most. It never asks about pay figures, so people can answer honestly."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How recognised do you feel?",
+    "description": "This survey is anonymous and doesn't ask about pay figures. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "opinion_scale",
+      "title": "I feel recognised when I do good work.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How often does someone thank you for your work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Most weeks"
+        },
+        {
+          "id": "b",
+          "label": "Once or twice a month"
+        },
+        {
+          "id": "c",
+          "label": "A few times a year"
+        },
+        {
+          "id": "d",
+          "label": "Hardly ever"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Where does recognition usually come from?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "My manager"
+        },
+        {
+          "id": "b",
+          "label": "Teammates"
+        },
+        {
+          "id": "c",
+          "label": "Senior leaders"
+        },
+        {
+          "id": "d",
+          "label": "Customers or clients"
+        },
+        {
+          "id": "e",
+          "label": "Other teams"
+        },
+        {
+          "id": "f",
+          "label": "It rarely comes"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which kinds of recognition mean the most to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A personal thank-you"
+        },
+        {
+          "id": "b",
+          "label": "Praise in a meeting or team channel"
+        },
+        {
+          "id": "c",
+          "label": "A written note"
+        },
+        {
+          "id": "d",
+          "label": "Extra time off"
+        },
+        {
+          "id": "e",
+          "label": "A gift or voucher"
+        },
+        {
+          "id": "f",
+          "label": "A bonus or reward payment"
+        },
+        {
+          "id": "g",
+          "label": "New responsibilities or projects"
+        },
+        {
+          "id": "h",
+          "label": "Learning opportunities"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "The way rewards and bonuses are decided feels fair.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "I understand what I need to do to earn a reward or bonus.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How do you feel about the gifts given at festivals and milestones?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I really value them"
+        },
+        {
+          "id": "b",
+          "label": "They're nice but not essential"
+        },
+        {
+          "id": "c",
+          "label": "I'd prefer a different kind of gift"
+        },
+        {
+          "id": "d",
+          "label": "I'd rather the budget went elsewhere"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Should colleagues be able to nominate each other for awards?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, every month"
+        },
+        {
+          "id": "b",
+          "label": "Yes, a few times a year"
+        },
+        {
+          "id": "c",
+          "label": "Only for big achievements"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Tell us about a time you felt really recognised here.",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What's one change that would make recognition better?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "How long have you worked here?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 5 years"
+        }
+      ],
+      "description": "Optional. We only report groups of [Number] or more people."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your honest answers.",
+      "description": "[People team] will share what we heard and what we'll change by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

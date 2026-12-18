@@ -1,0 +1,221 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "brand-discovery-questionnaire",
+  "title": "Brand discovery questionnaire",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "Get a new branding client's goals, audience, personality and must-avoids before the first call, with their existing files attached.",
+  "tags": [
+    "brand discovery",
+    "branding questionnaire",
+    "client intake",
+    "design brief",
+    "rebrand",
+    "agency"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Brand discovery questionnaire template | Haikuform",
+    "meta_description": "Learn a client's business, audience, brand personality and budget before kickoff. Free brand discovery questionnaire for designers and agencies.",
+    "h1": "Brand discovery questionnaire template",
+    "intro": "Send this to a new branding client before the first workshop. It covers what they need, who their customers are, how the brand should feel on two simple scales and what to avoid, and it only asks about the current brand when they already have one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's get to know your brand",
+    "description": "Your answers shape the first concepts. Takes about 6 minutes.",
+    "button": "Begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What would you like help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New logo"
+        },
+        {
+          "id": "b",
+          "label": "Full brand identity"
+        },
+        {
+          "id": "c",
+          "label": "Rebrand of an existing brand"
+        },
+        {
+          "id": "d",
+          "label": "Brand guidelines"
+        },
+        {
+          "id": "e",
+          "label": "Packaging"
+        },
+        {
+          "id": "f",
+          "label": "Website look and feel"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Describe your business in a sentence or two",
+      "required": true,
+      "placeholder": "What you do and who you do it for"
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Do you already have a logo or brand you're changing?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What isn't working about the current brand?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Who are your best customers?",
+      "required": true,
+      "placeholder": "Age, location, what they care about"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Which three words should people use to describe your brand?",
+      "required": true,
+      "placeholder": "For example: warm, trusted, bold"
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "Where should the brand sit between classic and modern?",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "min": "Classic",
+        "max": "Modern"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "And between playful and serious?",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "min": "Playful",
+        "max": "Serious"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Which brands do you admire, and what do you like about them?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Is there anything we should avoid?",
+      "required": false,
+      "placeholder": "Colours, styles or ideas you don't want"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload any current logos, photos or brand files",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf",
+        "application/zip"
+      ],
+      "max_files": 10,
+      "max_mb": 25
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "What's your budget for this project?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name and business name?",
+      "required": true,
+      "placeholder": "Name, business"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. We'll read this before our first call.",
+      "description": "Expect a reply from [Your studio] within [Number] working days with a time to talk.",
+      "button": {
+        "label": "Book a call",
+        "url": null
+      }
+    }
+  ]
+}

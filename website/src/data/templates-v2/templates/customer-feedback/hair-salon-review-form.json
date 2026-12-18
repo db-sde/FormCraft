@@ -1,0 +1,253 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hair-salon-review-form",
+  "title": "Hair salon review",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Beauty and wellness",
+  "description": "Ask hair clients whether their stylist listened, how the cut or colour turned out against what they asked for, and invite a photo of the new look.",
+  "tags": [
+    "hair salon",
+    "salon review",
+    "stylist feedback",
+    "haircut",
+    "hair colour",
+    "beauty"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Hair salon review form template | Haikuform",
+    "meta_description": "Ask clients how well their stylist listened, how the cut or colour matched what they wanted, how booking went and whether they'd book again.",
+    "h1": "Hair salon review form template",
+    "intro": "Send this review form after a hair appointment. Clients rate the consultation and say how close the result came to what they asked for, and anyone who isn't fully happy can tell you what to change. They can also share a photo of their new look and choose whether you may post it."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How's your new look?",
+    "description": "Tell us about your visit to [Salon name]. About 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What did you have done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cut"
+        },
+        {
+          "id": "b",
+          "label": "Colour"
+        },
+        {
+          "id": "c",
+          "label": "Highlights or balayage"
+        },
+        {
+          "id": "d",
+          "label": "Blow-dry or styling"
+        },
+        {
+          "id": "e",
+          "label": "Smoothing treatment"
+        },
+        {
+          "id": "f",
+          "label": "Hair or scalp treatment"
+        },
+        {
+          "id": "g",
+          "label": "Beard trim"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Who was your stylist?",
+      "required": false,
+      "placeholder": "[Stylist name]"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How well did your stylist listen to what you wanted?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Completely"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How close was the result to what you asked for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Exactly what I wanted"
+        },
+        {
+          "id": "b",
+          "label": "Close, with small differences"
+        },
+        {
+          "id": "c",
+          "label": "Quite different"
+        },
+        {
+          "id": "d",
+          "label": "Not what I asked for"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What would you have liked done differently?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How useful was the advice on caring for your hair at home?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not useful",
+        "max": "Very useful"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How easy was it to book?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Did your appointment start on time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, on time"
+        },
+        {
+          "id": "b",
+          "label": "Waited up to 15 minutes"
+        },
+        {
+          "id": "c",
+          "label": "Waited 15 to 30 minutes"
+        },
+        {
+          "id": "d",
+          "label": "Waited more than 30 minutes"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "rating",
+      "title": "How would you rate your visit overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Share a photo of your new look",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "May we post your photo and review on our pages?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Would you book with us again?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, with the same stylist"
+        },
+        {
+          "id": "b",
+          "label": "Yes, with someone else"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What name should we show with your review?",
+      "required": false,
+      "placeholder": "First name or initials"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your review.",
+      "description": "If something wasn't right, [Salon name] will contact you about a free adjustment within [Number] days.",
+      "button": {
+        "label": "Book your next visit",
+        "url": null
+      }
+    }
+  ]
+}

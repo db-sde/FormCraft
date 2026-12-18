@@ -1,0 +1,262 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "game-convention-player-feedback",
+  "title": "Game convention player feedback",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Gaming events",
+  "description": "Hear from players after a board game or tabletop convention: what they played, table space, the game library, tournaments and organisers.",
+  "tags": [
+    "board games",
+    "tabletop",
+    "game convention",
+    "player feedback",
+    "tournament",
+    "event feedback",
+    "rpg"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Game convention player feedback template | Haikuform",
+    "meta_description": "Ask players about your board game or tabletop convention: game library, free tables, tournaments, volunteers and what to add next year.",
+    "h1": "Game convention player feedback template",
+    "intro": "Send this to players after your board game, card game or role-playing convention. They say which days they came and what they played, then rate table space, the library and your volunteers. Tournament questions only appear for people who signed up for a scheduled session."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was [Convention name]?",
+    "description": "Tell us what worked at the tables and what to change. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which days did you come?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Day 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Day 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Day 3]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What did you play or join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Open play from the game library"
+        },
+        {
+          "id": "b",
+          "label": "Tournaments"
+        },
+        {
+          "id": "c",
+          "label": "Role-playing sessions"
+        },
+        {
+          "id": "d",
+          "label": "Demos of new games"
+        },
+        {
+          "id": "e",
+          "label": "Learn-to-play tables"
+        },
+        {
+          "id": "f",
+          "label": "Miniature painting"
+        },
+        {
+          "id": "g",
+          "label": "Bring-and-buy or trading"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which game was your highlight?",
+      "required": false
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How would you rate the convention overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How easy was it to find a free table?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How complete and well kept were the library games?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Pieces missing",
+        "max": "All in great shape"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How helpful were the organisers and volunteers?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not helpful",
+        "max": "Very helpful"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Did you sign up for a tournament or scheduled session?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How well was it run: start times, rules and pairings?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Badly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "What should we add next time?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "More tables"
+        },
+        {
+          "id": "b",
+          "label": "A quiet room for longer games"
+        },
+        {
+          "id": "c",
+          "label": "Longer opening hours"
+        },
+        {
+          "id": "d",
+          "label": "More people teaching games"
+        },
+        {
+          "id": "e",
+          "label": "A family and kids' area"
+        },
+        {
+          "id": "f",
+          "label": "Better food and drink"
+        },
+        {
+          "id": "g",
+          "label": "More seats for watching"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Will you come next time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Definitely"
+        },
+        {
+          "id": "b",
+          "label": "Probably"
+        },
+        {
+          "id": "c",
+          "label": "Not sure yet"
+        },
+        {
+          "id": "d",
+          "label": "Probably not"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "Anything else for the organisers?",
+      "required": false
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Want early tickets for next year? Leave your email",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for playing with us.",
+      "description": "We'll share the dates for [Convention name] next year as soon as they're set.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

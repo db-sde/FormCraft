@@ -1,0 +1,245 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "change-readiness-assessment-form",
+  "title": "Change readiness survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Pulse surveys",
+  "description": "An anonymous survey that shows how ready each team feels for a change programme, what they understand and what support they need.",
+  "tags": [
+    "change management",
+    "readiness survey",
+    "employee survey",
+    "transformation",
+    "anonymous",
+    "pulse survey"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Change readiness survey template | Haikuform",
+    "meta_description": "Find out how ready your people feel for a change programme. Anonymous agreement scales, support needs and open comments, grouped by team.",
+    "h1": "Change readiness survey template",
+    "intro": "Send this survey before and during a change programme such as a restructure, a new system or an office move. Staff rate how well they understand the change and how confident they feel, choose the support that would help, and anyone who hasn't heard about it yet skips straight to what would help them. Answers are grouped by team, never by name."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How ready do you feel for [Change programme]?",
+    "description": "Anonymous and takes about 4 minutes. Honest answers help us plan the right support.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Your answers are anonymous",
+      "description": "Results are shared by team only, never by name. Please be as honest as you like.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which team are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Team 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Team 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Team 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Team 4]"
+        },
+        {
+          "id": "e",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much do you know about [Change programme]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I haven't heard about it"
+        },
+        {
+          "id": "b",
+          "label": "I've heard a little"
+        },
+        {
+          "id": "c",
+          "label": "I understand the main points"
+        },
+        {
+          "id": "d",
+          "label": "I could explain it to a colleague"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "I understand why this change is happening",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "I know what the change means for my day-to-day work",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "I'm confident I'll have the skills I need after the change",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "I trust leadership to handle this change well",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What would help you most right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clearer reasons for the change"
+        },
+        {
+          "id": "b",
+          "label": "A timeline with dates"
+        },
+        {
+          "id": "c",
+          "label": "Training"
+        },
+        {
+          "id": "d",
+          "label": "Time to adjust"
+        },
+        {
+          "id": "e",
+          "label": "A chance to give input"
+        },
+        {
+          "id": "f",
+          "label": "Regular updates from my manager"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Overall, how do you feel about the change?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Excited"
+        },
+        {
+          "id": "b",
+          "label": "Positive"
+        },
+        {
+          "id": "c",
+          "label": "Neutral"
+        },
+        {
+          "id": "d",
+          "label": "Uneasy"
+        },
+        {
+          "id": "e",
+          "label": "Against it"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What worries you most, if anything?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "What should leaders know that they might be missing?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your honesty.",
+      "description": "Team results will be shared at [Date or meeting]. Your answers help decide where support and training go first.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

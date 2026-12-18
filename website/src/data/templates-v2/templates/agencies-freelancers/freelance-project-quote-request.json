@@ -1,0 +1,268 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "freelance-project-quote-request",
+  "title": "Freelance project quote request",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Quote requests",
+  "description": "A quote form for a solo freelancer's site: the type of work, what you'll deliver, deadline, rounds of changes and a budget band.",
+  "tags": [
+    "freelance quote",
+    "freelancer",
+    "project quote",
+    "hire a freelancer",
+    "scope of work",
+    "budget"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Freelance project quote request template | Haikuform",
+    "meta_description": "Let clients describe the work, deliverables, deadline, revision rounds and budget band, so you can quote a freelance project without a long call.",
+    "h1": "Freelance project quote request template",
+    "intro": "Put this on your portfolio so new clients send you everything you need to price a job. It asks what kind of work it is, what exactly you'd deliver, whether it's one-off or ongoing, how firm the deadline is, how many rounds of changes to expect and which budget band they have in mind."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's talk about your project",
+    "description": "A few questions so I can send you an accurate quote. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of work do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Writing or editing"
+        },
+        {
+          "id": "b",
+          "label": "Graphic design"
+        },
+        {
+          "id": "c",
+          "label": "Web or app development"
+        },
+        {
+          "id": "d",
+          "label": "Video or animation"
+        },
+        {
+          "id": "e",
+          "label": "Translation"
+        },
+        {
+          "id": "f",
+          "label": "Illustration"
+        },
+        {
+          "id": "g",
+          "label": "Marketing support"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What's the project about?",
+      "required": true,
+      "placeholder": "A few lines on the project and who it's for"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What would you like me to deliver?",
+      "required": true,
+      "placeholder": "For example: 5 blog posts of about 1,000 words, or a logo in three formats"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Is this one-off or ongoing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-off project"
+        },
+        {
+          "id": "b",
+          "label": "Ongoing, a few hours a month"
+        },
+        {
+          "id": "c",
+          "label": "Ongoing, part-time"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When do you need it by?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How firm is that date?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fixed, it can't move"
+        },
+        {
+          "id": "b",
+          "label": "A week or two either way is fine"
+        },
+        {
+          "id": "c",
+          "label": "Flexible"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How many rounds of changes do you expect?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "One round"
+        },
+        {
+          "id": "b",
+          "label": "Two rounds"
+        },
+        {
+          "id": "c",
+          "label": "Three or more"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Share a brief, examples or reference files",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 20
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How did you find me?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Search"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "A referral"
+        },
+        {
+          "id": "d",
+          "label": "My portfolio"
+        },
+        {
+          "id": "e",
+          "label": "A freelance marketplace"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Company or website, if any",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. I'll read this properly.",
+      "description": "You'll get a quote or a few follow-up questions from me within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fan-submission-form",
+  "title": "Fan submission form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Creative submissions",
+  "description": "Fans send in art, stories, alternate endings, cosplay or videos inspired by your work, with a plain rights note: they keep ownership and give permission to feature it.",
+  "tags": [
+    "fan art",
+    "fan fiction",
+    "fan submission",
+    "community content",
+    "alternate ending",
+    "cosplay",
+    "creator"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Fan submission form template | Haikuform",
+    "meta_description": "Collect fan art, stories, alternate endings, cosplay photos and videos with credit names, spoiler flags and a clear permission-to-feature note.",
+    "h1": "Fan submission form template",
+    "intro": "For authors, game studios, shows, bands and creators who feature their community's work. Fans say what they made and what it's based on, upload it or paste their story, choose how they'd like to be credited and flag spoilers. The rights note is plain: they keep ownership and give you permission to show it with credit. Under-18s are asked to have a parent or guardian submit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Share what you made",
+    "description": "We love seeing what our fans create. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Are you 18 or over?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No, I'm under 18"
+        },
+        {
+          "id": "c",
+          "label": "I'm a parent or guardian submitting for my child"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What are you sending us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Art or illustration"
+        },
+        {
+          "id": "b",
+          "label": "A short story"
+        },
+        {
+          "id": "c",
+          "label": "An alternate ending"
+        },
+        {
+          "id": "d",
+          "label": "Cosplay photo"
+        },
+        {
+          "id": "e",
+          "label": "Video or animation"
+        },
+        {
+          "id": "f",
+          "label": "Music or a cover"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which [Book, show or game] is it based on?",
+      "required": true,
+      "placeholder": "[Title 1], [Title 2]..."
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Give your piece a title",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Tell us about it",
+      "required": true,
+      "placeholder": "What inspired it and how you made it"
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Upload your work",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*",
+        "application/pdf",
+        "audio/*"
+      ],
+      "max_files": 5,
+      "max_mb": 50
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Or paste your story or ending here",
+      "required": false,
+      "max_length": 8000
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Does it contain spoilers?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "How should we credit you?",
+      "required": true,
+      "placeholder": "A display name or handle"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Rights and permission",
+      "required": true,
+      "text": "I made this myself (or my child did), and it doesn't copy anyone else's work. I keep ownership, and I give [Your company] permission to show it on [Channels] with the credit above. I can ask for it to be taken down at any time."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "under_18"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. We've got your submission.",
+      "description": "Our team looks at every piece. If we feature yours, we'll email you first with where and when it will appear.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "under_18",
+      "title": "Please ask a parent or guardian",
+      "description": "We'd love to see your work. Please ask a parent or guardian to fill in this form for you, so they can agree to how we share it.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "partnership-pilot-proposal-form",
+  "title": "Partnership pilot proposal form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Partnerships",
+  "description": "For companies ready to pitch a specific joint pilot: the idea, who it serves, what each side brings, how long it runs, success measures and the commercial model.",
+  "tags": [
+    "partnership proposal",
+    "co-marketing",
+    "joint venture",
+    "pilot",
+    "business development",
+    "integration"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Partnership pilot proposal form template | Haikuform",
+    "meta_description": "Receive structured partnership pitches: the idea, audience, what each side brings, pilot length, success measures and commercial model.",
+    "h1": "Partnership pilot proposal form template",
+    "intro": "A general partnership inquiry tells you who wants to talk. This template is the next step: it asks a would-be partner to lay out one concrete pilot, who it's for, what each company contributes, how long it runs, how you'll both judge it and how money would work, so you can say yes or no quickly."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Propose a partnership pilot",
+    "description": "Describe one concrete idea you'd like to test with us. Takes about 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of partnership are you proposing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Co-marketing campaign"
+        },
+        {
+          "id": "b",
+          "label": "Product integration"
+        },
+        {
+          "id": "c",
+          "label": "Bundle or joint offer"
+        },
+        {
+          "id": "d",
+          "label": "Referral arrangement"
+        },
+        {
+          "id": "e",
+          "label": "Co-hosted event"
+        },
+        {
+          "id": "f",
+          "label": "Content collaboration"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Give the idea a working title",
+      "required": true,
+      "placeholder": "For example: [Your brand] x [Our brand] spring bundle"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What would we do together?",
+      "required": true,
+      "placeholder": "The pilot in a few sentences"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Who is it for, and why would they care?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What would your side bring?",
+      "required": true,
+      "placeholder": "Audience, product, budget, people, content"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What would you need from [Your company]?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How long should the pilot run?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2 to 4 weeks"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Ongoing"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "How should we measure success?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sign-ups or leads"
+        },
+        {
+          "id": "b",
+          "label": "Sales"
+        },
+        {
+          "id": "c",
+          "label": "Reach or audience growth"
+        },
+        {
+          "id": "d",
+          "label": "Product usage"
+        },
+        {
+          "id": "e",
+          "label": "Customer feedback"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What commercial model do you have in mind?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No money changes hands"
+        },
+        {
+          "id": "b",
+          "label": "Revenue share"
+        },
+        {
+          "id": "c",
+          "label": "Referral fee"
+        },
+        {
+          "id": "d",
+          "label": "Shared costs"
+        },
+        {
+          "id": "e",
+          "label": "Open to discuss"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Attach a deck or a one-page proposal",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      ],
+      "max_files": 2,
+      "max_mb": 25
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name and role?",
+      "required": true,
+      "placeholder": "Name, role"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Which company are you from?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your proposal is in.",
+      "description": "[Partnerships lead] reviews proposals every [Day] and will reply within [Number] working days, whether it's a yes, a no or a few questions.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

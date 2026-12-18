@@ -1,0 +1,365 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "business-acquisition-information-request",
+  "title": "Business acquisition information request",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Acquisitions",
+  "description": "A buyer's first request to a business owner for key facts in rough bands. An information request only, not an offer or a legal document.",
+  "tags": [
+    "business acquisition",
+    "buying a business",
+    "business for sale",
+    "due diligence",
+    "m&a",
+    "information request"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Business acquisition information request | Haikuform",
+    "meta_description": "Ask a business owner for key facts in rough bands: industry, years trading, revenue, profit, team, premises and timing. Not an offer or contract.",
+    "h1": "Business acquisition information request template",
+    "intro": "Use this template when you're exploring buying a business and want a first, light picture before anything formal. The owner answers in bands and can hold back anything they'd rather share later. It says clearly that it's an information request only, not an offer or a legal document, and asks for no documents."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "A few questions about your business",
+    "description": "Rough bands are fine, and you can skip anything you'd rather discuss later. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "About this request",
+      "description": "We'd like to learn more about your business. This is an information request only, not an offer or a legal document. Please don't attach accounts or contracts: if we both want to go further, we'll suggest a confidentiality agreement first.",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which industry is the business in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Retail"
+        },
+        {
+          "id": "b",
+          "label": "Food and hospitality"
+        },
+        {
+          "id": "c",
+          "label": "Manufacturing"
+        },
+        {
+          "id": "d",
+          "label": "Distribution and wholesale"
+        },
+        {
+          "id": "e",
+          "label": "Professional services"
+        },
+        {
+          "id": "f",
+          "label": "Health and wellness"
+        },
+        {
+          "id": "g",
+          "label": "Education and training"
+        },
+        {
+          "id": "h",
+          "label": "Technology and software"
+        },
+        {
+          "id": "i",
+          "label": "Construction and trades"
+        },
+        {
+          "id": "j",
+          "label": "Other"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long has the business been trading?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 2 years"
+        },
+        {
+          "id": "b",
+          "label": "2 to 5 years"
+        },
+        {
+          "id": "c",
+          "label": "5 to 10 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 10 years"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What was last year's revenue?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "I'd rather share this later"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Roughly what profit did it make?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Made a loss"
+        },
+        {
+          "id": "b",
+          "label": "Broke even"
+        },
+        {
+          "id": "c",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "d",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "e",
+          "label": "Above [Band 2]"
+        },
+        {
+          "id": "f",
+          "label": "I'd rather share this later"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How many people work in the business?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just the owners"
+        },
+        {
+          "id": "b",
+          "label": "1 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 50"
+        },
+        {
+          "id": "d",
+          "label": "51 to 200"
+        },
+        {
+          "id": "e",
+          "label": "More than 200"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How involved are the owners day to day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The owners run everything"
+        },
+        {
+          "id": "b",
+          "label": "The owners manage a team that runs it"
+        },
+        {
+          "id": "c",
+          "label": "A manager runs it with little owner input"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Do you own or lease the premises?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Own"
+        },
+        {
+          "id": "b",
+          "label": "Lease"
+        },
+        {
+          "id": "c",
+          "label": "We work from home or online"
+        },
+        {
+          "id": "d",
+          "label": "Several sites, mixed"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How much of revenue comes from the largest customer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 10%"
+        },
+        {
+          "id": "b",
+          "label": "10% to 25%"
+        },
+        {
+          "id": "c",
+          "label": "25% to 50%"
+        },
+        {
+          "id": "d",
+          "label": "More than 50%"
+        },
+        {
+          "id": "e",
+          "label": "I'd rather share this later"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Why are you considering a sale?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Retirement"
+        },
+        {
+          "id": "b",
+          "label": "Moving on to a new venture"
+        },
+        {
+          "id": "c",
+          "label": "Personal or family reasons"
+        },
+        {
+          "id": "d",
+          "label": "Bringing in a partner to grow"
+        },
+        {
+          "id": "e",
+          "label": "Just testing interest"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "When would you ideally like to complete a sale?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "c",
+          "label": "1 to 2 years"
+        },
+        {
+          "id": "d",
+          "label": "No fixed timeline"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand this is an information request only. It isn't an offer or an agreement, and nothing shared here binds either side."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. We appreciate you sharing this.",
+      "description": "We'll read your answers and get back to you within [Number] working days to say whether we'd like to talk further.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

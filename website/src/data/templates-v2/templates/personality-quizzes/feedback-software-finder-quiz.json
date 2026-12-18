@@ -1,0 +1,323 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "feedback-software-finder-quiz",
+  "title": "Customer feedback tool finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Software",
+  "description": "Help teams see whether a survey builder, review manager, in-app feedback widget, NPS tracker or feature request board fits what they want to learn.",
+  "tags": [
+    "feedback software",
+    "customer feedback",
+    "nps",
+    "surveys",
+    "software finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Customer feedback tool finder quiz template | Haikuform",
+    "meta_description": "Help teams choose a survey builder, review manager, in-app widget, NPS tracker or feature request board from their goals. Tool types, not brands.",
+    "h1": "Customer feedback tool finder quiz template",
+    "intro": "Use this quiz on a consultancy, agency or software comparison page. It asks what a team wants to learn, where customers are when they give feedback and what happens to it next, then suggests a type of feedback tool. It names tool types, never brands."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "survey",
+        "name": "Survey builder"
+      },
+      {
+        "id": "reviews",
+        "name": "Review management"
+      },
+      {
+        "id": "inapp",
+        "name": "In-app feedback widget"
+      },
+      {
+        "id": "nps",
+        "name": "NPS tracker"
+      },
+      {
+        "id": "roadmap",
+        "name": "Feature request board"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which feedback tool fits your team?",
+    "description": "Seven quick questions about the feedback you want. About 2 minutes.",
+    "button": "Find my fit"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What do you most want to learn?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Answers to specific questions",
+          "outcome": "survey"
+        },
+        {
+          "id": "b",
+          "label": "What customers say about us in public",
+          "outcome": "reviews"
+        },
+        {
+          "id": "c",
+          "label": "What people think while using our product",
+          "outcome": "inapp"
+        },
+        {
+          "id": "d",
+          "label": "How loyal customers are over time",
+          "outcome": "nps"
+        },
+        {
+          "id": "e",
+          "label": "Which features to build next",
+          "outcome": "roadmap"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Where are customers when you ask?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In their inbox",
+          "outcome": "survey"
+        },
+        {
+          "id": "b",
+          "label": "After a purchase or visit",
+          "outcome": "reviews"
+        },
+        {
+          "id": "c",
+          "label": "Inside our app or website",
+          "outcome": "inapp"
+        },
+        {
+          "id": "d",
+          "label": "At regular points in their journey",
+          "outcome": "nps"
+        },
+        {
+          "id": "e",
+          "label": "In our user community",
+          "outcome": "roadmap"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often do you want feedback?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "For one-off projects",
+          "outcome": "survey"
+        },
+        {
+          "id": "b",
+          "label": "After every order or visit",
+          "outcome": "reviews"
+        },
+        {
+          "id": "c",
+          "label": "All the time, in context",
+          "outcome": "inapp"
+        },
+        {
+          "id": "d",
+          "label": "On a regular schedule",
+          "outcome": "nps"
+        },
+        {
+          "id": "e",
+          "label": "Whenever someone has an idea",
+          "outcome": "roadmap"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who will act on it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Marketing or research",
+          "outcome": "survey"
+        },
+        {
+          "id": "b",
+          "label": "Store or branch managers",
+          "outcome": "reviews"
+        },
+        {
+          "id": "c",
+          "label": "Product designers",
+          "outcome": "inapp"
+        },
+        {
+          "id": "d",
+          "label": "Leadership and customer success",
+          "outcome": "nps"
+        },
+        {
+          "id": "e",
+          "label": "Product managers",
+          "outcome": "roadmap"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What should happen after someone responds?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A report I can share",
+          "outcome": "survey"
+        },
+        {
+          "id": "b",
+          "label": "A public reply to their review",
+          "outcome": "reviews"
+        },
+        {
+          "id": "c",
+          "label": "A screenshot or session note for the team",
+          "outcome": "inapp"
+        },
+        {
+          "id": "d",
+          "label": "A follow-up if they're unhappy",
+          "outcome": "nps"
+        },
+        {
+          "id": "e",
+          "label": "Others can vote on their idea",
+          "outcome": "roadmap"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How many responses do you expect a month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A few hundred from a mailing list",
+          "outcome": "survey"
+        },
+        {
+          "id": "b",
+          "label": "Steady from every location",
+          "outcome": "reviews"
+        },
+        {
+          "id": "c",
+          "label": "Lots of quick reactions",
+          "outcome": "inapp"
+        },
+        {
+          "id": "d",
+          "label": "A sample of our whole customer base",
+          "outcome": "nps"
+        },
+        {
+          "id": "e",
+          "label": "A handful of detailed ideas",
+          "outcome": "roadmap"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "email",
+      "title": "Where should we send your result and a short buying guide?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_survey",
+      "title": "A survey builder suits you",
+      "description": "Build question-by-question surveys with logic, share them by email or link and export clear reports. See [Survey tool options].",
+      "button": {
+        "label": "See survey tools",
+        "url": null
+      },
+      "outcome": "survey"
+    },
+    {
+      "id": "end_reviews",
+      "title": "A review management tool suits you",
+      "description": "Ask for reviews after each order or visit, track ratings by location and reply from one place. Explore [Review management options].",
+      "button": {
+        "label": "See review tools",
+        "url": null
+      },
+      "outcome": "reviews"
+    },
+    {
+      "id": "end_inapp",
+      "title": "An in-app feedback widget suits you",
+      "description": "A small widget inside your product collects quick reactions and comments in context, with screenshots for the team. See [In-app feedback options].",
+      "button": {
+        "label": "See in-app widgets",
+        "url": null
+      },
+      "outcome": "inapp"
+    },
+    {
+      "id": "end_nps",
+      "title": "An NPS and customer experience tracker suits you",
+      "description": "Regular loyalty surveys, trends over time and follow-up alerts for unhappy customers. Explore [NPS tracker options].",
+      "button": {
+        "label": "See NPS trackers",
+        "url": null
+      },
+      "outcome": "nps"
+    },
+    {
+      "id": "end_roadmap",
+      "title": "A feature request board suits you",
+      "description": "A public or private board where customers post and vote on ideas, linked to your roadmap. See [Feature request board options].",
+      "button": {
+        "label": "See idea boards",
+        "url": null
+      },
+      "outcome": "roadmap"
+    }
+  ]
+}

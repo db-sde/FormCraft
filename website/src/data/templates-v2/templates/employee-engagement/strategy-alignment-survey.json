@@ -1,0 +1,207 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "strategy-alignment-survey",
+  "title": "Strategy alignment survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Strategy and communication",
+  "description": "An anonymous survey to see whether staff understand the vision and this year's priorities, how they heard about them and what would make them clearer.",
+  "tags": [
+    "strategy",
+    "alignment",
+    "vision",
+    "priorities",
+    "internal communication",
+    "employee survey"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Strategy alignment survey template | Haikuform",
+    "meta_description": "Check whether your team understands the vision and priorities, sees how their work fits and trusts leaders' decisions. Anonymous employee survey.",
+    "h1": "Strategy alignment survey template",
+    "intro": "A strategy only works if people know it. This anonymous survey asks staff whether they could explain the vision, which priorities feel most important, how they heard about them and whether decisions match what leaders said. Compare answers by department to see where the message isn't landing."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How clear is our direction?",
+    "description": "Anonymous and about 4 minutes. Honest answers help leaders explain things better.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which part of [Your company] do you work in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Department 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Department 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Department 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Department 4]"
+        },
+        {
+          "id": "e",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "I could explain our vision to a new colleague",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "In a few words, what's our top priority this year?",
+      "required": false,
+      "placeholder": "Your own words"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which of these feel most important right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Priority 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Priority 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Priority 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Priority 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Priority 5]"
+        },
+        {
+          "id": "f",
+          "label": "Not sure"
+        }
+      ],
+      "max_selected": 3,
+      "description": "Pick up to 3."
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "I understand how my work helps with these priorities",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Our priorities are clear enough to help me decide what not to do",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "Leaders' decisions match the priorities they've shared",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where did you mostly hear about the strategy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "All-hands meetings"
+        },
+        {
+          "id": "b",
+          "label": "Team meetings"
+        },
+        {
+          "id": "c",
+          "label": "Written updates"
+        },
+        {
+          "id": "d",
+          "label": "One-to-ones with my manager"
+        },
+        {
+          "id": "e",
+          "label": "I haven't really heard about it"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What would make the strategy clearer for you?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What gets in the way of working on what matters most?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your honest view.",
+      "description": "Leaders will share the results and what they'll do differently at [Meeting] on [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

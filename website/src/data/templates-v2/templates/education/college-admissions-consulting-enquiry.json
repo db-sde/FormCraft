@@ -1,0 +1,279 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "college-admissions-consulting-enquiry",
+  "title": "College admissions consulting enquiry",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Admissions consulting",
+  "description": "Qualify enquiries for college admissions counselling: student's stage, target courses and countries, timeline, help wanted, documents and a first call.",
+  "tags": [
+    "admissions consulting",
+    "college counselling",
+    "study abroad",
+    "university applications",
+    "education consultant",
+    "enquiry"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "bookings",
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "College admissions consulting enquiry template | Haikuform",
+    "meta_description": "Qualify admissions counselling enquiries: stage, target courses and countries, intake timeline, help needed, optional documents and a first call.",
+    "h1": "College admissions consulting enquiry template",
+    "intro": "This template helps an admissions consultant learn where a student stands before the first call. It covers their stage, the courses and countries they're aiming for, when they hope to start and what help they want, with optional documents. The family then picks a time for an intro call."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan your college applications",
+    "description": "Tell us where you're aiming and we'll set up a call. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where is the student now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Grades 9 to 10, planning early"
+        },
+        {
+          "id": "b",
+          "label": "Grade 11"
+        },
+        {
+          "id": "c",
+          "label": "Grade 12"
+        },
+        {
+          "id": "d",
+          "label": "Taking a gap year"
+        },
+        {
+          "id": "e",
+          "label": "Graduate looking at a master's"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which fields are they considering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Engineering and computer science"
+        },
+        {
+          "id": "b",
+          "label": "Business and economics"
+        },
+        {
+          "id": "c",
+          "label": "Medicine and life sciences"
+        },
+        {
+          "id": "d",
+          "label": "Law"
+        },
+        {
+          "id": "e",
+          "label": "Design and architecture"
+        },
+        {
+          "id": "f",
+          "label": "Humanities and liberal arts"
+        },
+        {
+          "id": "g",
+          "label": "Not decided yet"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which countries are on the list?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "India"
+        },
+        {
+          "id": "b",
+          "label": "United States"
+        },
+        {
+          "id": "c",
+          "label": "United Kingdom"
+        },
+        {
+          "id": "d",
+          "label": "Canada"
+        },
+        {
+          "id": "e",
+          "label": "Australia"
+        },
+        {
+          "id": "f",
+          "label": "Europe"
+        },
+        {
+          "id": "g",
+          "label": "Elsewhere in Asia"
+        },
+        {
+          "id": "h",
+          "label": "Undecided"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "When do they hope to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within 12 months"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 2 years"
+        },
+        {
+          "id": "c",
+          "label": "In more than 2 years"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What help would be most useful?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Building a college list"
+        },
+        {
+          "id": "b",
+          "label": "Application essays"
+        },
+        {
+          "id": "c",
+          "label": "Planning entrance tests"
+        },
+        {
+          "id": "d",
+          "label": "Activities and profile building"
+        },
+        {
+          "id": "e",
+          "label": "Interview practice"
+        },
+        {
+          "id": "f",
+          "label": "Scholarship research"
+        },
+        {
+          "id": "g",
+          "label": "Visa paperwork guidance"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What worries you most about the process?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload a recent marksheet or CV, if you have one",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "booking",
+      "title": "Pick a time for a free 30-minute intro call",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 10,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Who is filling in this form?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The student"
+        },
+        {
+          "id": "b",
+          "label": "A parent or guardian"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your call is booked, {{q10}}.",
+      "description": "You'll get a calendar invite shortly. Have any marksheets and test plans to hand so we can make the most of the time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "wholesale-purchase-order-form",
+  "title": "Wholesale purchase order",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Trade orders",
+  "description": "Let trade buyers order by SKU and case quantity or upload their own PO, with delivery date, shortage rules and payment terms.",
+  "tags": [
+    "wholesale order",
+    "purchase order",
+    "trade order",
+    "b2b order",
+    "sku order",
+    "distributor"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address"
+  ],
+  "seo": {
+    "title": "Wholesale purchase order form template | Haikuform",
+    "meta_description": "Take wholesale orders by SKU and case quantity, or as an uploaded PO, with delivery date, back-order rules and trade terms. Free wholesale order form.",
+    "h1": "Wholesale purchase order form template",
+    "intro": "Use this template for shops, cafés and distributors who buy from you in cases. Buyers list SKUs and case quantities or upload their purchase order, pick a delivery date and say what to do if something's short. Repeat buyers add their trade account number so the right price list is applied."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Place a trade order",
+    "description": "For trade buyers of [Your company]. Prices are as per your trade price list.",
+    "button": "Start order"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Is this a repeat order or your first order with us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Repeat order"
+        },
+        {
+          "id": "b",
+          "label": "First order with us"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your trade account number?",
+      "required": false,
+      "placeholder": "On your last invoice",
+      "description": "Leave this blank on a first order."
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "List the items by SKU and number of cases",
+      "required": true,
+      "placeholder": "One line per item: SKU, product, cases. For example: [SKU-001], [Product], 10 cases",
+      "description": "Minimum order is [Number] cases. Case sizes are on the price list."
+    },
+    {
+      "id": "q4",
+      "type": "file_upload",
+      "title": "Or upload your purchase order",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "text/csv",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Your PO reference",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "When do you need delivery?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How should it reach you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Delivered by us to your store or warehouse"
+        },
+        {
+          "id": "b",
+          "label": "Your own transport collects"
+        },
+        {
+          "id": "c",
+          "label": "Your freight partner collects"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "If an item is short, what should we do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Send what's ready and back-order the rest"
+        },
+        {
+          "id": "b",
+          "label": "Hold the whole order until it's complete"
+        },
+        {
+          "id": "c",
+          "label": "Check with me about a substitute"
+        },
+        {
+          "id": "d",
+          "label": "Drop the missing items"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which payment terms apply?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As per our trade agreement"
+        },
+        {
+          "id": "b",
+          "label": "Pay before dispatch"
+        },
+        {
+          "id": "c",
+          "label": "Pay on delivery"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Business name",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your name and role",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "Email for the order confirmation and invoice",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "address",
+      "title": "Delivery address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your purchase order is with our trade team.",
+      "description": "We'll confirm stock, the delivery date and the invoice total of [Price] within [Number] working hours.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

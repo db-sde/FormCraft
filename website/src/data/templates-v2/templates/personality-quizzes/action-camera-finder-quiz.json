@@ -1,0 +1,305 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "action-camera-finder-quiz",
+  "title": "Action camera finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Cameras and tech",
+  "description": "Match shoppers to the right type of action camera from what they film, where they'll mount it and the budget band they have in mind.",
+  "tags": [
+    "action camera",
+    "product finder",
+    "camera shop",
+    "vlogging",
+    "recommendation",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Action camera finder quiz template | Haikuform",
+    "meta_description": "Recommend the right action camera type from activity, mounting and budget band. A quick product-finder quiz for camera and adventure gear shops.",
+    "h1": "Action camera finder quiz template",
+    "intro": "Shoppers often can't tell a rugged action camera from a 360 camera or a pocket vlogging camera. This quiz asks what they film, where the camera goes and how much they want to spend, then points them to the camera type and mounts that suit them. Swap the placeholders for your own ranges."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "rugged",
+        "name": "Rugged action camera"
+      },
+      {
+        "id": "vlog",
+        "name": "Pocket vlogging camera"
+      },
+      {
+        "id": "threesixty",
+        "name": "360 camera"
+      },
+      {
+        "id": "budget",
+        "name": "Entry-level camera"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which action camera suits your adventures?",
+    "description": "Seven quick questions about what you film and how. About 2 minutes.",
+    "button": "Find my camera"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What will you film most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Surfing, diving or swimming",
+          "outcome": "rugged"
+        },
+        {
+          "id": "b",
+          "label": "Cycling, skiing or motorsport",
+          "outcome": "rugged"
+        },
+        {
+          "id": "c",
+          "label": "Travel and everyday vlogs",
+          "outcome": "vlog"
+        },
+        {
+          "id": "d",
+          "label": "Immersive scenes I can reframe later",
+          "outcome": "threesixty"
+        },
+        {
+          "id": "e",
+          "label": "My commute or rides, just in case",
+          "outcome": "budget"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Where will the camera be mounted?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "On a helmet or chest harness",
+          "outcome": "rugged"
+        },
+        {
+          "id": "b",
+          "label": "In my hand or on a small grip",
+          "outcome": "vlog"
+        },
+        {
+          "id": "c",
+          "label": "On a long pole so the pole disappears",
+          "outcome": "threesixty"
+        },
+        {
+          "id": "d",
+          "label": "On handlebars or a dashboard",
+          "outcome": "budget"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How rough will things get?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Water, mud, drops and knocks",
+          "outcome": "rugged"
+        },
+        {
+          "id": "b",
+          "label": "Some splashes and dust",
+          "outcome": "budget"
+        },
+        {
+          "id": "c",
+          "label": "Mostly gentle, indoors and out",
+          "outcome": "vlog"
+        },
+        {
+          "id": "d",
+          "label": "Fast action, but I want every angle",
+          "outcome": "threesixty"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What matters most in the footage?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Smooth, stable shots at speed",
+          "outcome": "rugged"
+        },
+        {
+          "id": "b",
+          "label": "Clear sound and a flattering face shot",
+          "outcome": "vlog"
+        },
+        {
+          "id": "c",
+          "label": "Capturing everything around me",
+          "outcome": "threesixty"
+        },
+        {
+          "id": "d",
+          "label": "Simply having a recording",
+          "outcome": "budget"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How much editing will you do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None, I want to share straight away",
+          "outcome": "vlog"
+        },
+        {
+          "id": "b",
+          "label": "A quick trim on my phone",
+          "outcome": "rugged"
+        },
+        {
+          "id": "c",
+          "label": "I enjoy reframing and editing on an app",
+          "outcome": "threesixty"
+        },
+        {
+          "id": "d",
+          "label": "Very little, I just keep the clips",
+          "outcome": "budget"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]",
+          "outcome": "budget"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]",
+          "outcome": "vlog"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]",
+          "outcome": "rugged"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]",
+          "outcome": "threesixty"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which extras would you use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spare batteries and a waterproof case",
+          "outcome": "rugged"
+        },
+        {
+          "id": "b",
+          "label": "A mini tripod and clip-on mic",
+          "outcome": "vlog"
+        },
+        {
+          "id": "c",
+          "label": "An invisible selfie stick",
+          "outcome": "threesixty"
+        },
+        {
+          "id": "d",
+          "label": "A simple mount and memory card",
+          "outcome": "budget"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_rugged",
+      "title": "A rugged action camera suits you",
+      "description": "Look for a tough, water-resistant body, strong stabilisation and a wide range of mounts. Check the depth rating before diving and pack a spare battery. See our [Action camera range] and [Mount kits].",
+      "button": {
+        "label": "Shop action cameras",
+        "url": null
+      },
+      "outcome": "rugged"
+    },
+    {
+      "id": "end_vlog",
+      "title": "A pocket vlogging camera suits you",
+      "description": "A small handheld camera with a screen you can see while filming, face tracking and a good built-in mic will make your vlogs easy. Add a mini tripod from our [Vlogging kit range].",
+      "button": {
+        "label": "Shop vlogging cameras",
+        "url": null
+      },
+      "outcome": "vlog"
+    },
+    {
+      "id": "end_threesixty",
+      "title": "A 360 camera suits you",
+      "description": "A 360 camera films everything around you, so you can choose the angle afterwards in an app. Pair it with an invisible selfie stick. Browse our [360 camera range].",
+      "button": {
+        "label": "Shop 360 cameras",
+        "url": null
+      },
+      "outcome": "threesixty"
+    },
+    {
+      "id": "end_budget",
+      "title": "An entry-level action camera suits you",
+      "description": "A simple, lightweight camera with a basic mount covers rides and commutes without the cost of a flagship model. Our [Starter camera range] comes with the mounts you'll need.",
+      "button": {
+        "label": "Shop starter cameras",
+        "url": null
+      },
+      "outcome": "budget"
+    }
+  ]
+}

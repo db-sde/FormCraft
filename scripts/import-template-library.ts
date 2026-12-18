@@ -1,5 +1,6 @@
 /**
- * Imports the launch template library (content/template-library) into
+ * Imports the template library (website/src/data/templates-v2, the v2
+ * library the website shows, 939 templates since 18 Dec 2026) into
  * the `templates` table: converts each template into a Haikuform form
  * (src/domains/templates/library.ts), checks it with the same validation
  * as a saved draft, and writes SQL that upserts every row by slug and
@@ -24,7 +25,7 @@ import { templateCardFields } from "../src/domains/templates/queries";
 import { parseFormSchema, validateSemantics } from "../src/domains/forms/schema/validate";
 import { TEMPLATE_CATEGORIES } from "../src/domains/templates/categories";
 
-const ROOT = join(__dirname, "..", "content", "template-library");
+const ROOT = join(__dirname, "..", "website", "src", "data", "templates-v2");
 const LOCAL_DB = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 /** Rows per file: the hosted query endpoint takes a few hundred KB. */
 const CHUNK = 40;
@@ -95,7 +96,7 @@ on conflict (slug) do update set title = excluded.title, kind = excluded.kind, c
 function main() {
   const outIndex = process.argv.indexOf("--out");
   const outDir =
-    outIndex > -1 ? process.argv[outIndex + 1] : join(ROOT, "..", "..", ".template-sql");
+    outIndex > -1 ? process.argv[outIndex + 1] : join(__dirname, "..", ".template-sql");
   const library = loadLibrary();
   mkdirSync(outDir, { recursive: true });
   const files: string[] = [];

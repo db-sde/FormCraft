@@ -1,0 +1,214 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "back-to-school-night-rsvp",
+  "title": "Back-to-school night RSVP",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "School events",
+  "description": "RSVP for a school's back-to-school or curriculum evening: attending or notes only, number of adults, sections visited, childcare and questions for teachers.",
+  "tags": [
+    "back to school night",
+    "curriculum evening",
+    "school rsvp",
+    "parents evening",
+    "open evening",
+    "school event"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Back-to-school night RSVP template | Haikuform",
+    "meta_description": "Collect RSVPs for back-to-school night: adults attending, sections to visit, childcare on site, questions for teachers and notes for those who can't come.",
+    "h1": "Back-to-school night RSVP template",
+    "intro": "Use this RSVP before your back-to-school or curriculum evening. Families say whether they're coming, which sections they'll visit and if they need childcare on site, and can send questions ahead so teachers can cover them. Parents who can't come can ask for the notes."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Back-to-school night, [Date]",
+    "description": "Meet the teachers and hear about the year ahead. Takes about 2 minutes.",
+    "button": "RSVP"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Will you be there?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "I can't come, but please send the notes"
+        },
+        {
+          "id": "c",
+          "label": "I can't come"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many adults are coming?",
+      "required": true,
+      "min": 1,
+      "max": 4,
+      "unit": "adults"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which sections will you visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pre-primary"
+        },
+        {
+          "id": "b",
+          "label": "Primary"
+        },
+        {
+          "id": "c",
+          "label": "Middle school"
+        },
+        {
+          "id": "d",
+          "label": "Secondary"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Will you need supervised childcare during the talks?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many children will need it?",
+      "required": true,
+      "min": 1,
+      "max": 6,
+      "unit": "children"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which topics matter most to you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Curriculum and projects"
+        },
+        {
+          "id": "b",
+          "label": "Homework"
+        },
+        {
+          "id": "c",
+          "label": "Tests and reports"
+        },
+        {
+          "id": "d",
+          "label": "Clubs and sport"
+        },
+        {
+          "id": "e",
+          "label": "Transport"
+        },
+        {
+          "id": "f",
+          "label": "Lunch and snacks"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Any questions you'd like the teachers to cover?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Your child's name and class",
+      "required": true,
+      "placeholder": "First name and class, like 4C"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "end_no"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}.",
+      "description": "If you're coming, see you on [Date] at [Time] in the [Hall]. If you asked for the notes, we'll email them the day after.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_no",
+      "title": "Thanks for letting us know.",
+      "description": "We'll miss you. Your child's class teacher is happy to talk any time; just send a note.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

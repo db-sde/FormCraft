@@ -1,0 +1,292 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sports-facility-injury-report",
+  "title": "Sports facility injury report",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Venue safety",
+  "description": "Staff at a gym, pool, court, rink or range record an injury: where, what the person was doing, how it happened and what happened next. Facts only.",
+  "tags": [
+    "sports injury",
+    "gym",
+    "leisure centre",
+    "injury report",
+    "accident report",
+    "venue safety",
+    "sports club"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Sports facility injury report template | Haikuform",
+    "meta_description": "Record injuries at gyms, pools, courts, rinks and ranges: location, activity, cause, first response, equipment involved and whether a parent was told.",
+    "h1": "Sports facility injury report template",
+    "intro": "Use this template for any injury on your premises, from a sprained ankle on court to a fall from gym equipment. Staff record where it happened, what the person was doing and how it happened, without guessing at a diagnosis. Juniors get an extra question about telling a parent, and equipment faults are flagged."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Injury report",
+    "description": "For staff on duty. Fill this in once the person has been looked after.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Where in the facility did it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gym floor"
+        },
+        {
+          "id": "b",
+          "label": "Free weights area"
+        },
+        {
+          "id": "c",
+          "label": "Swimming pool or poolside"
+        },
+        {
+          "id": "d",
+          "label": "Court"
+        },
+        {
+          "id": "e",
+          "label": "Pitch or field"
+        },
+        {
+          "id": "f",
+          "label": "Climbing wall"
+        },
+        {
+          "id": "g",
+          "label": "Ice rink"
+        },
+        {
+          "id": "h",
+          "label": "Changing rooms"
+        },
+        {
+          "id": "i",
+          "label": "Range or lanes"
+        },
+        {
+          "id": "j",
+          "label": "Reception or corridors"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When did it happen?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What were they doing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Training or a workout"
+        },
+        {
+          "id": "b",
+          "label": "A class or coached session"
+        },
+        {
+          "id": "c",
+          "label": "A match or competition"
+        },
+        {
+          "id": "d",
+          "label": "Free play or casual use"
+        },
+        {
+          "id": "e",
+          "label": "Walking through the area"
+        },
+        {
+          "id": "f",
+          "label": "Getting changed"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How did it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Slipped or fell"
+        },
+        {
+          "id": "b",
+          "label": "Collided with another person"
+        },
+        {
+          "id": "c",
+          "label": "Hit by a ball or equipment"
+        },
+        {
+          "id": "d",
+          "label": "Equipment broke or failed"
+        },
+        {
+          "id": "e",
+          "label": "Lifting or overstretching"
+        },
+        {
+          "id": "f",
+          "label": "Fell from equipment"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What happened, as you saw it?",
+      "required": true,
+      "description": "Stick to what you saw or were told. Please don't guess at a diagnosis."
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's the injured person's name?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who are they?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Member"
+        },
+        {
+          "id": "b",
+          "label": "Guest or visitor"
+        },
+        {
+          "id": "c",
+          "label": "Junior under 18"
+        },
+        {
+          "id": "d",
+          "label": "Staff member"
+        },
+        {
+          "id": "e",
+          "label": "Coach or instructor"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Has a parent or guardian been told?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What happened next?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Carried on"
+        },
+        {
+          "id": "b",
+          "label": "Stopped and rested"
+        },
+        {
+          "id": "c",
+          "label": "First aid given on site"
+        },
+        {
+          "id": "d",
+          "label": "Went to a doctor or clinic"
+        },
+        {
+          "id": "e",
+          "label": "Ambulance called"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Was any equipment involved?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which equipment, and has it been taken out of use?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "Who saw it happen?",
+      "required": false,
+      "placeholder": "Names of staff or members who saw it"
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is_not",
+        "value": "c"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. The injury report is saved.",
+      "description": "[Duty manager] will review it today. If equipment was involved, keep it out of use until it's been checked.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

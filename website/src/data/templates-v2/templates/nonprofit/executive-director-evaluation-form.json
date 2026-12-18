@@ -1,0 +1,199 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "executive-director-evaluation-form",
+  "title": "Executive director evaluation",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Board governance",
+  "description": "Board members review the executive director's year: mission and strategy, programmes, fundraising and finances, staff, board relations and goals.",
+  "tags": [
+    "executive director",
+    "board evaluation",
+    "nonprofit governance",
+    "annual review",
+    "ceo review",
+    "board"
+  ],
+  "estimated_minutes": 8,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Executive director evaluation form template | Haikuform",
+    "meta_description": "Give each board member the same form to review the executive director's year: strategy, programmes, finances, staff, board relations and goals.",
+    "h1": "Executive director evaluation form template",
+    "intro": "Send this form to every board member before the executive director's annual review. Each member rates six areas of the role, names the year's main achievements and areas for growth, and suggests goals for next year. The chair combines the answers into one summary to discuss with the director."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Executive director annual review",
+    "description": "Answers go only to [Board chair] and are combined before being shared. About 8 minutes.",
+    "button": "Begin review"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Before you start",
+      "description": "Rate what you've seen this year, from [Start date] to [End date]. Have the director's self-review and the year's reports to hand. If you can't judge an area, choose the middle point and say so in your comments.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you served on the board?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "More than 3 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "Mission and strategy: sets direction and keeps the organisation focused",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs significant improvement",
+        "max": "Outstanding"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "Programmes and impact: delivers results for the people we serve",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs significant improvement",
+        "max": "Outstanding"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "Fundraising and finances: keeps the organisation financially healthy",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs significant improvement",
+        "max": "Outstanding"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Staff and culture: leads, develops and keeps a strong team",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs significant improvement",
+        "max": "Outstanding"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "Board relations: keeps the board informed and works well with it",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs significant improvement",
+        "max": "Outstanding"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "External relations: represents us well with partners, donors and the public",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs significant improvement",
+        "max": "Outstanding"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What were the director's biggest achievements this year?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Where should the director grow next year?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Which two or three goals should the board set for next year?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Overall, how did the director perform this year?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Exceeded expectations"
+        },
+        {
+          "id": "b",
+          "label": "Met expectations"
+        },
+        {
+          "id": "c",
+          "label": "Partly met expectations"
+        },
+        {
+          "id": "d",
+          "label": "Did not meet expectations"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Your name",
+      "required": false,
+      "description": "Seen only by [Board chair], so they can follow up on your comments."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your review.",
+      "description": "[Board chair] will combine all responses and share a summary at the [Meeting name] on [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

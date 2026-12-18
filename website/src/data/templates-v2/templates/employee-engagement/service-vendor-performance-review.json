@@ -1,0 +1,241 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "service-vendor-performance-review",
+  "title": "Service contractor performance review",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Supplier management",
+  "description": "Review a facilities contractor, such as lifts, AV, cleaning or security, on response times, work quality, call-outs, paperwork and safety.",
+  "tags": [
+    "contractor review",
+    "facilities management",
+    "service level",
+    "lift maintenance",
+    "vendor performance",
+    "AMC review"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Service contractor performance review template | Haikuform",
+    "meta_description": "Review lift, AV, cleaning, security and other facilities contractors on response times, quality, call-outs, paperwork and safety before renewal.",
+    "h1": "Service contractor performance review template",
+    "intro": "Facilities and admin teams can use this review for any contractor on a service or maintenance contract. It checks response times against what was agreed, the quality of scheduled visits, how many call-outs there were, paperwork and safety, then asks whether you would renew. Service reports and photos can be attached as evidence."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Review a service contractor",
+    "description": "Have the period's service logs handy. Takes about 5 minutes.",
+    "button": "Start review"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "What service does the contractor provide?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lifts and escalators"
+        },
+        {
+          "id": "b",
+          "label": "Audio-visual and meeting rooms"
+        },
+        {
+          "id": "c",
+          "label": "Cleaning and housekeeping"
+        },
+        {
+          "id": "d",
+          "label": "Security"
+        },
+        {
+          "id": "e",
+          "label": "Air conditioning and ventilation"
+        },
+        {
+          "id": "f",
+          "label": "Pest control"
+        },
+        {
+          "id": "g",
+          "label": "Building maintenance"
+        },
+        {
+          "id": "h",
+          "label": "Catering"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which contractor, and which building or site?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which review period?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monthly"
+        },
+        {
+          "id": "b",
+          "label": "Quarterly"
+        },
+        {
+          "id": "c",
+          "label": "Half-yearly"
+        },
+        {
+          "id": "d",
+          "label": "Annual"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How well did they meet the agreed response times?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Rarely met",
+        "max": "Always met"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How good was the work on scheduled visits?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many breakdowns or call-outs were there in this period?",
+      "required": true,
+      "min": 0,
+      "max": 500,
+      "unit": "call-outs"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How were their staff on site: on time, tidy, safe and polite?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Did they keep service logs, certificates and reports up to date?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Were there any safety concerns with their work?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What was the safety concern, and what was done about it?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Attach service reports or photos",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Would you renew this contract?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Yes, with changes"
+        },
+        {
+          "id": "c",
+          "label": "Not sure yet"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "long_text",
+      "title": "What should they improve before the next review?",
+      "required": false
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Review saved.",
+      "description": "[Facilities manager] will share the main points with the contractor and keep this with the contract file for renewal.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

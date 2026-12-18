@@ -1,0 +1,290 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "alumni-volunteer-sign-up",
+  "title": "Alumni volunteer sign-up",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Alumni",
+  "description": "Recruit alumni to mentor students, give careers talks, host interns, run mock interviews or help at events, with the time they can give.",
+  "tags": [
+    "alumni volunteer",
+    "alumni mentoring",
+    "careers talk",
+    "guest speaker",
+    "give back",
+    "alumni network"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Alumni volunteer sign-up form template | Haikuform",
+    "meta_description": "Sign up alumni to mentor, speak, host interns, run mock interviews or help at events. Collect their field, format and time in one short form.",
+    "h1": "Alumni volunteer sign-up form template",
+    "intro": "Your graduates are your best careers resource. This template lets alumni say how they'd like to help, from one-to-one mentoring to a single careers talk, and how much time they have. Mentoring questions only appear for those who want to mentor, so everyone else finishes quickly."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Give back to [Institution]",
+    "description": "Pick how you'd like to help. Even an hour a term makes a difference. Takes about 4 minutes.",
+    "button": "Sign up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "How would you like to help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Give a careers talk"
+        },
+        {
+          "id": "b",
+          "label": "Host an intern or work shadowing"
+        },
+        {
+          "id": "c",
+          "label": "Run mock interviews or CV reviews"
+        },
+        {
+          "id": "d",
+          "label": "Help at open days or events"
+        },
+        {
+          "id": "e",
+          "label": "Join the reunion committee"
+        },
+        {
+          "id": "f",
+          "label": "Help with fundraising"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "yes_no",
+      "title": "Would you also like to mentor a student one to one?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many students could you mentor at a time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One"
+        },
+        {
+          "id": "b",
+          "label": "Two"
+        },
+        {
+          "id": "c",
+          "label": "Three or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which students would you most like to support?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "First-year students settling in"
+        },
+        {
+          "id": "b",
+          "label": "Final-year students looking for work"
+        },
+        {
+          "id": "c",
+          "label": "Students thinking about further study"
+        },
+        {
+          "id": "d",
+          "label": "Students starting a business"
+        },
+        {
+          "id": "e",
+          "label": "Anyone who needs it"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "dropdown",
+      "title": "Which field do you work in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Education"
+        },
+        {
+          "id": "b",
+          "label": "Technology"
+        },
+        {
+          "id": "c",
+          "label": "Finance and banking"
+        },
+        {
+          "id": "d",
+          "label": "Healthcare"
+        },
+        {
+          "id": "e",
+          "label": "Engineering"
+        },
+        {
+          "id": "f",
+          "label": "Law"
+        },
+        {
+          "id": "g",
+          "label": "Media and creative"
+        },
+        {
+          "id": "h",
+          "label": "Public sector"
+        },
+        {
+          "id": "i",
+          "label": "Nonprofit"
+        },
+        {
+          "id": "j",
+          "label": "Business and consulting"
+        },
+        {
+          "id": "k",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What topics could you talk about or help with?",
+      "required": false,
+      "placeholder": "For example: breaking into product design, moving abroad for work"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How would you prefer to volunteer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person on campus"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        },
+        {
+          "id": "c",
+          "label": "Either"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How much time could you give?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "An hour or two a term"
+        },
+        {
+          "id": "b",
+          "label": "An hour or two a month"
+        },
+        {
+          "id": "c",
+          "label": "A few hours a month"
+        },
+        {
+          "id": "d",
+          "label": "It varies"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "number",
+      "title": "Which year did you graduate?",
+      "required": true,
+      "min": 1950,
+      "max": 2040
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Institution] can share my name, field and email with the students or staff I'm matched with."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q10}}.",
+      "description": "Our alumni team will be in touch within [Number] working days to match you with a first activity.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

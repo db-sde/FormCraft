@@ -82,10 +82,9 @@ test.describe("smoke: every page renders cleanly", () => {
 
   test("signed-out pages", async ({ page }) => {
     const problems = watchForBreakage(page);
+    // The marketing website's pages (home, pricing, security, ...) are
+    // static files: website.spec.ts covers them.
     for (const path of [
-      "/",
-      "/developers",
-      "/security",
       "/legal/subprocessors",
       "/legal/privacy",
       "/legal/terms",
@@ -142,9 +141,6 @@ test.describe("smoke: every page renders cleanly", () => {
       await loginViaUI(page, user.email, user.password);
       const problems = watchForBreakage(page);
       const visited = new Set<string>([
-        "/",
-        "/developers",
-        "/security",
         "/legal/subprocessors",
         "/legal/privacy",
         "/legal/terms",
@@ -162,7 +158,6 @@ test.describe("smoke: every page renders cleanly", () => {
       ]);
       const signedIn: Record<string, string> = {
         "/dashboard": "/dashboard",
-        "/pricing": "/pricing",
         "/switch-account": "/switch-account",
         // No authenticator yet: the set-up a workspace can require (P2 spec 13).
         "/two-factor/required": "/two-factor/required",
@@ -567,32 +562,19 @@ test.describe("smoke: every page renders cleanly", () => {
       await expect(page.getByRole("heading", { name: "Smoke call" })).toBeVisible();
       visited.add("/booking/[token]");
 
-      // A template's public page (library stage 2); its old address
-      // (phone fixes P2-12) leads there.
-      const slug = `smoke-template-${Date.now()}`;
+      // A template's old gallery address leads to its page on the website
+      // (18 Dec 2026), and "Make one like this" (growth flywheel v1) opens
+      // it with no account.
       const { data: template } = await adminClient()
         .from("templates")
-        .insert({
-          slug,
-          title: "Smoke template",
-          category: "Smoke",
-          schema: schema as unknown as Json,
-        })
-        .select("id")
+        .select("id, slug")
+        .eq("slug", "lead-capture-form")
         .single();
-      try {
-        await expectHealthy(page, `/templates/${slug}`, problems);
-        await expect(page.getByRole("heading", { name: "Smoke template" })).toBeVisible();
-        await expectHealthy(page, `/gallery/${template!.id}`, problems);
-        await expect(page).toHaveURL(new RegExp(`/templates/${slug}$`));
-        // "Make one like this" (growth flywheel v1) opens it with no account.
-        await expectHealthy(page, `/make/${slug}`, problems);
-        await expect(page.getByRole("button", { name: "Publish" })).toBeVisible();
-      } finally {
-        await adminClient().from("templates").delete().eq("id", template!.id);
-      }
+      await expectHealthy(page, `/gallery/${template!.id}`, problems);
+      await expect(page).toHaveURL(/\/templates\/lead-generation\/lead-capture-form$/);
+      await expectHealthy(page, `/make/${template!.slug}`, problems);
+      await expect(page.getByRole("button", { name: "Publish" })).toBeVisible();
       visited.add("/gallery/[id]");
-      visited.add("/templates/[slug]");
       visited.add("/make/[slug]");
 
       // Every registered page was actually visited above.

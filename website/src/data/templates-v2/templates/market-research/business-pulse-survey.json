@@ -1,0 +1,319 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "business-pulse-survey",
+  "title": "Small business pulse survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Business surveys",
+  "description": "Business owners share sector, size, recent trading, outlook, challenges, hiring and investment plans in bands, with an option to get the results.",
+  "tags": [
+    "small business",
+    "pulse survey",
+    "business outlook",
+    "sme survey",
+    "market research",
+    "chamber of commerce"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Small business pulse survey template | Haikuform",
+    "meta_description": "Track how small businesses are doing: trading, outlook, challenges, hiring and investment plans, all in bands. For associations and researchers.",
+    "h1": "Small business pulse survey template",
+    "intro": "Business associations, lenders and researchers can use this survey to take the pulse of local firms each quarter. Owners answer in bands, never exact figures: how trading compares with last quarter, how they feel about the next six months, their biggest challenges and their hiring and investment plans. Owners who want the summary leave an email at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How's business?",
+    "description": "Ten quick questions, answered in ranges. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which sector are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Retail"
+        },
+        {
+          "id": "b",
+          "label": "Food and hospitality"
+        },
+        {
+          "id": "c",
+          "label": "Professional services"
+        },
+        {
+          "id": "d",
+          "label": "Manufacturing"
+        },
+        {
+          "id": "e",
+          "label": "Construction and trades"
+        },
+        {
+          "id": "f",
+          "label": "Health and beauty services"
+        },
+        {
+          "id": "g",
+          "label": "Education and training"
+        },
+        {
+          "id": "h",
+          "label": "Technology"
+        },
+        {
+          "id": "i",
+          "label": "Transport and logistics"
+        },
+        {
+          "id": "j",
+          "label": "Agriculture"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many people work in the business, including you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2 to 9"
+        },
+        {
+          "id": "c",
+          "label": "10 to 49"
+        },
+        {
+          "id": "d",
+          "label": "50 to 249"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How did sales last quarter compare with the quarter before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up a lot"
+        },
+        {
+          "id": "b",
+          "label": "Up a little"
+        },
+        {
+          "id": "c",
+          "label": "About the same"
+        },
+        {
+          "id": "d",
+          "label": "Down a little"
+        },
+        {
+          "id": "e",
+          "label": "Down a lot"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How do you feel about the next six months?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very worried",
+        "max": "Very confident"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What are your biggest challenges right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Finding customers"
+        },
+        {
+          "id": "b",
+          "label": "Cash flow and late payments"
+        },
+        {
+          "id": "c",
+          "label": "Rising costs"
+        },
+        {
+          "id": "d",
+          "label": "Hiring and keeping staff"
+        },
+        {
+          "id": "e",
+          "label": "Competition from larger or online sellers"
+        },
+        {
+          "id": "f",
+          "label": "Rules and paperwork"
+        },
+        {
+          "id": "g",
+          "label": "Getting finance"
+        },
+        {
+          "id": "h",
+          "label": "Keeping up with technology"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What are your hiring plans for the next six months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hire more people"
+        },
+        {
+          "id": "b",
+          "label": "Stay the same"
+        },
+        {
+          "id": "c",
+          "label": "Reduce staff"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Where do you plan to invest in the next 12 months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Equipment"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Technology"
+        },
+        {
+          "id": "d",
+          "label": "Premises"
+        },
+        {
+          "id": "e",
+          "label": "Staff training"
+        },
+        {
+          "id": "f",
+          "label": "No big investment planned"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "If sales stopped, how long could the business cover its costs?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under a month"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "More than 6 months"
+        },
+        {
+          "id": "e",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What one thing would help your business most right now?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Would you like a summary of the results?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "Where should we send the summary?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for taking part.",
+      "description": "[Organisation] publishes the combined results on [Date]. Individual answers are never shared.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "job-completion-report-form",
+  "title": "Job completion report",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Field service",
+  "description": "Let technicians report a finished job: what was done, parts used, time on site, follow-up needed and before and after photos, with the customer's comments.",
+  "tags": [
+    "job completion",
+    "service report",
+    "field service",
+    "technician report",
+    "work completed",
+    "maintenance"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Job completion report form template | Haikuform",
+    "meta_description": "Technicians log completed jobs from their phone: work done, parts, time on site, follow-ups, photos, and the customer's rating and comments.",
+    "h1": "Job completion report form template",
+    "intro": "Use this template so field technicians close every job the same way. They log what was done, the parts used and the time on site, flag anything left outstanding and add before and after photos. If the customer is there, they can rate the visit and leave a comment on the technician's phone."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Job completion report",
+    "description": "Fill this in before you leave the site. Takes about 4 minutes.",
+    "button": "Start report"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's the job or work order number?",
+      "required": true,
+      "placeholder": "[Job reference]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What kind of job was it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Installation"
+        },
+        {
+          "id": "b",
+          "label": "Repair"
+        },
+        {
+          "id": "c",
+          "label": "Scheduled maintenance"
+        },
+        {
+          "id": "d",
+          "label": "Inspection"
+        },
+        {
+          "id": "e",
+          "label": "Replacement"
+        },
+        {
+          "id": "f",
+          "label": "Emergency call-out"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When was the job finished?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What work was done?",
+      "required": true,
+      "placeholder": "What you found, what you did and any tests you ran"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Which parts or materials did you use?",
+      "required": false,
+      "placeholder": "Part, quantity"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How long were you on site?",
+      "required": true,
+      "min": 0,
+      "max": 24,
+      "unit": "hours"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's the status of the job?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fully complete"
+        },
+        {
+          "id": "b",
+          "label": "Complete, but a follow-up is needed"
+        },
+        {
+          "id": "c",
+          "label": "Couldn't be completed"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What's outstanding, and why?",
+      "required": true,
+      "placeholder": "Parts on order, access needed, customer to decide..."
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add before and after photos",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 8,
+      "max_mb": 15
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Is the customer here to look over the work?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "rating",
+      "title": "Customer: how happy are you with today's visit?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "Customer: any comments on the work or the visit?",
+      "required": false
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Customer's name",
+      "required": false
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "Technician's name",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q14"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Report saved. Job {{q1}} is updated.",
+      "description": "The office will invoice or book a follow-up from this report. Customers get a copy of the work summary by email from [Your company].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

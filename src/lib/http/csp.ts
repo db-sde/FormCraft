@@ -203,3 +203,27 @@ export function newNonce(): string {
 
 /** API responses are data, never pages: they load and frame nothing. */
 export const API_CSP = "default-src 'none'; frame-ancestors 'none'";
+
+/**
+ * The marketing website's static pages (public/site, src/lib/site): they
+ * load only their own scripts, styles, font and images, and post their
+ * forms only here. No nonce: the build moved every inline script to a
+ * file (scripts/build-website.ts).
+ */
+export function siteCsp(https: boolean): string {
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "media-src 'self' blob:",
+    "frame-src 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(https ? ["upgrade-insecure-requests"] : []),
+  ].join("; ");
+}

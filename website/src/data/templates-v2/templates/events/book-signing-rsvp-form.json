@@ -1,0 +1,193 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "book-signing-rsvp-form",
+  "title": "Author event RSVP form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Talks and readings",
+  "description": "RSVPs for a book signing or reading: in person or online, seats, books to sign and who to dedicate them to, and a question for the author.",
+  "tags": [
+    "book signing",
+    "author event",
+    "book launch",
+    "reading",
+    "bookshop event",
+    "library event",
+    "author q&a"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Author event RSVP form template | Haikuform",
+    "meta_description": "Take RSVPs for a book signing, launch or reading. Hold seats, count books to sign, collect dedications and gather questions for the author's Q&A.",
+    "h1": "Author event RSVP form template",
+    "intro": "Bookshops, libraries and publishers can use this RSVP for signings, launches and readings. It holds seats, finds out who needs to buy a copy and how many books each person wants signed, so the queue keeps moving. Questions for the author come in early, so the host can plan the Q&A."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "An evening with [Author name]",
+    "description": "Join us on [Date] at [Venue] for a reading and signing of [Book title]. Takes about 2 minutes.",
+    "button": "Save my seat"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How would you like to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Online, if it's streamed"
+        },
+        {
+          "id": "c",
+          "label": "I can't come, but tell me about future events"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many seats should we hold, including yours?",
+      "required": true,
+      "min": 1,
+      "max": 6,
+      "unit": "seats"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Do you have a copy of [Book title] yet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'll bring my own"
+        },
+        {
+          "id": "b",
+          "label": "No, I'll buy one on the night"
+        },
+        {
+          "id": "c",
+          "label": "Please put a copy aside for me"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many books would you like signed?",
+      "required": true,
+      "min": 0,
+      "max": 5,
+      "unit": "books",
+      "description": "Up to [Number] per person on busy nights, so everyone gets a turn."
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Who should the books be dedicated to?",
+      "required": false,
+      "placeholder": "For example: To Meera, happy reading"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What would you like to ask [Author name]?",
+      "required": false,
+      "description": "We'll pick a few for the Q&A."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How did you hear about the event?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "In the shop or library"
+        },
+        {
+          "id": "b",
+          "label": "Newsletter"
+        },
+        {
+          "id": "c",
+          "label": "Social media"
+        },
+        {
+          "id": "d",
+          "label": "From a friend"
+        },
+        {
+          "id": "e",
+          "label": "My book club"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Would you like to hear about future author events?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. You're on the list.",
+      "description": "If you're joining us, a reminder with the time and venue details will reach your inbox the day before.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

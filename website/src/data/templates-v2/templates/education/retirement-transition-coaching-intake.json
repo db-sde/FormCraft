@@ -1,0 +1,219 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "retirement-transition-coaching-intake",
+  "title": "Retirement transition coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Help clients plan the move into retirement: timing, how they'll step back, how they want to spend their time and what will give it purpose.",
+  "tags": [
+    "retirement",
+    "retirement coaching",
+    "life transition",
+    "coaching intake",
+    "purpose",
+    "next chapter"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Retirement transition coaching intake template | Haikuform",
+    "meta_description": "Prepare retirement coaching: timing, how clients will step back from work, how they want to spend time, what they'll miss and what gives purpose.",
+    "h1": "Retirement transition coaching intake template",
+    "intro": "Retirement changes routines, identity and relationships as much as finances. This intake asks when and how a client is stepping back, how they'd like to spend their time and what they'll miss about work. A note makes clear that coaching covers the life side, and that pensions and money questions belong with a qualified adviser."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Planning your next chapter",
+    "description": "About 5 minutes. There's no right way to retire.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where are you with retirement?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Retiring within a year"
+        },
+        {
+          "id": "b",
+          "label": "Retiring in 1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "Retired in the last year"
+        },
+        {
+          "id": "d",
+          "label": "Retired more than a year ago"
+        },
+        {
+          "id": "e",
+          "label": "Thinking about it, not decided"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How are you stepping back from work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Stopping completely"
+        },
+        {
+          "id": "b",
+          "label": "Cutting down gradually"
+        },
+        {
+          "id": "c",
+          "label": "Moving to part-time or consulting"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "How would you like to spend your time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Family and grandchildren"
+        },
+        {
+          "id": "b",
+          "label": "Travel"
+        },
+        {
+          "id": "c",
+          "label": "Volunteering"
+        },
+        {
+          "id": "d",
+          "label": "Learning something new"
+        },
+        {
+          "id": "e",
+          "label": "Hobbies and creative projects"
+        },
+        {
+          "id": "f",
+          "label": "Staying active"
+        },
+        {
+          "id": "g",
+          "label": "Part-time or project work"
+        },
+        {
+          "id": "h",
+          "label": "Starting something of my own"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What will you miss most about work?",
+      "required": true,
+      "placeholder": "People, structure, challenge, a sense of being needed"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What would make this next chapter feel worthwhile?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How ready do you feel for the change?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "labels": {
+        "min": "Not at all",
+        "max": "Completely ready"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Would you like a partner or family member to join any sessions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Maybe later"
+        },
+        {
+          "id": "c",
+          "label": "No, just me"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "About retirement coaching",
+      "description": "Coaching helps you shape how you spend your time and what gives it meaning. It isn't financial, legal or medical advice; for pensions and money decisions, speak to a qualified adviser. If you need urgent help, contact [Support contact].",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}.",
+      "description": "Your coach will be in touch to arrange a first session. Bring a list of three things you've always meant to try.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

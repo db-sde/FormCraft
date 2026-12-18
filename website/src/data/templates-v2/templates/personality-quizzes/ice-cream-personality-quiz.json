@@ -1,0 +1,318 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "ice-cream-personality-quiz",
+  "title": "Ice cream personality quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Food and drink",
+  "description": "A playful quiz for ice cream parlours and dessert shops that matches each customer with a flavour to try on their next visit.",
+  "tags": [
+    "ice cream",
+    "dessert",
+    "parlour",
+    "flavour",
+    "personality quiz",
+    "fun quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Ice cream personality quiz template | Haikuform",
+    "meta_description": "Which ice cream flavour are your customers? A fun six-question quiz for parlours and dessert shops with five flavour results and a scoop to try.",
+    "h1": "Ice cream personality quiz template",
+    "intro": "Share this on social media or a table card and let customers find their flavour. Six light questions match them to vanilla, chocolate, mango, pistachio or cookies and cream, with a suggestion from your counter for their next visit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "vanilla",
+        "name": "Vanilla"
+      },
+      {
+        "id": "chocolate",
+        "name": "Chocolate"
+      },
+      {
+        "id": "mango",
+        "name": "Mango"
+      },
+      {
+        "id": "pistachio",
+        "name": "Pistachio"
+      },
+      {
+        "id": "cookies",
+        "name": "Cookies and cream"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which ice cream flavour are you?",
+    "description": "Six questions, one scoop of personality.",
+    "button": "Scoop me a result"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Pick a weekend plan",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A long walk and an early night",
+          "outcome": "vanilla"
+        },
+        {
+          "id": "b",
+          "label": "A film marathon on the sofa",
+          "outcome": "chocolate"
+        },
+        {
+          "id": "c",
+          "label": "A trip to the beach",
+          "outcome": "mango"
+        },
+        {
+          "id": "d",
+          "label": "A museum and a nice lunch",
+          "outcome": "pistachio"
+        },
+        {
+          "id": "e",
+          "label": "A party that goes on too long",
+          "outcome": "cookies"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which colour do you wear most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "White or cream",
+          "outcome": "vanilla"
+        },
+        {
+          "id": "b",
+          "label": "Brown or black",
+          "outcome": "chocolate"
+        },
+        {
+          "id": "c",
+          "label": "Yellow or orange",
+          "outcome": "mango"
+        },
+        {
+          "id": "d",
+          "label": "Green",
+          "outcome": "pistachio"
+        },
+        {
+          "id": "e",
+          "label": "Anything with a pattern",
+          "outcome": "cookies"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Your friends call you when they need...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Someone calm",
+          "outcome": "vanilla"
+        },
+        {
+          "id": "b",
+          "label": "A treat and a chat",
+          "outcome": "chocolate"
+        },
+        {
+          "id": "c",
+          "label": "Cheering up",
+          "outcome": "mango"
+        },
+        {
+          "id": "d",
+          "label": "Good advice",
+          "outcome": "pistachio"
+        },
+        {
+          "id": "e",
+          "label": "A laugh",
+          "outcome": "cookies"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Cone or cup?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cup, simple and neat",
+          "outcome": "vanilla"
+        },
+        {
+          "id": "b",
+          "label": "Waffle cone with a chocolate dip",
+          "outcome": "chocolate"
+        },
+        {
+          "id": "c",
+          "label": "Cup with fresh fruit on top",
+          "outcome": "mango"
+        },
+        {
+          "id": "d",
+          "label": "Cone with crushed nuts",
+          "outcome": "pistachio"
+        },
+        {
+          "id": "e",
+          "label": "Both, and extra toppings",
+          "outcome": "cookies"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Pick a season",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Winter",
+          "outcome": "vanilla"
+        },
+        {
+          "id": "b",
+          "label": "Autumn",
+          "outcome": "chocolate"
+        },
+        {
+          "id": "c",
+          "label": "Summer",
+          "outcome": "mango"
+        },
+        {
+          "id": "d",
+          "label": "Spring",
+          "outcome": "pistachio"
+        },
+        {
+          "id": "e",
+          "label": "Festival season",
+          "outcome": "cookies"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which word sounds most like you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Classic",
+          "outcome": "vanilla"
+        },
+        {
+          "id": "b",
+          "label": "Rich",
+          "outcome": "chocolate"
+        },
+        {
+          "id": "c",
+          "label": "Sunny",
+          "outcome": "mango"
+        },
+        {
+          "id": "d",
+          "label": "Refined",
+          "outcome": "pistachio"
+        },
+        {
+          "id": "e",
+          "label": "Playful",
+          "outcome": "cookies"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_vanilla",
+      "title": "You're vanilla",
+      "description": "Classic, calm and never out of style. Try our [Vanilla flavour] with [Topping], or as the base of a [Sundae].",
+      "button": {
+        "label": "See the menu",
+        "url": null
+      },
+      "outcome": "vanilla"
+    },
+    {
+      "id": "end_chocolate",
+      "title": "You're chocolate",
+      "description": "Rich, comforting and everyone's favourite company. Try our [Chocolate flavour] in a waffle cone, or go for the [Chocolate sundae].",
+      "button": {
+        "label": "See the menu",
+        "url": null
+      },
+      "outcome": "chocolate"
+    },
+    {
+      "id": "end_mango",
+      "title": "You're mango",
+      "description": "Bright, sunny and full of energy. Try our [Mango flavour], or the [Fruit sorbet] on a hot day.",
+      "button": {
+        "label": "See the menu",
+        "url": null
+      },
+      "outcome": "mango"
+    },
+    {
+      "id": "end_pistachio",
+      "title": "You're pistachio",
+      "description": "Thoughtful with good taste. Try our [Pistachio flavour] or the [Nut-based special].",
+      "button": {
+        "label": "See the menu",
+        "url": null
+      },
+      "outcome": "pistachio"
+    },
+    {
+      "id": "end_cookies",
+      "title": "You're cookies and cream",
+      "description": "Fun, a little chaotic and always up for more. Try our [Cookies and cream flavour] with every topping you like.",
+      "button": {
+        "label": "See the menu",
+        "url": null
+      },
+      "outcome": "cookies"
+    }
+  ]
+}

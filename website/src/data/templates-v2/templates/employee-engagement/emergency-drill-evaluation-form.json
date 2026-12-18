@@ -1,0 +1,241 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "emergency-drill-evaluation-form",
+  "title": "Emergency exercise evaluation form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Emergency planning",
+  "description": "Collect feedback after a drill or tabletop exercise, including cyber attack and outage scenarios: what worked, what didn't and where the plan needs changing.",
+  "tags": [
+    "emergency exercise",
+    "tabletop exercise",
+    "drill evaluation",
+    "business continuity",
+    "crisis management",
+    "after action review"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Emergency exercise evaluation form template | Haikuform",
+    "meta_description": "Gather feedback after fire drills, lockdowns and tabletop exercises, including cyber attacks. Rate roles and communication and find gaps in the plan.",
+    "h1": "Emergency exercise evaluation form template",
+    "intro": "Send this to everyone who took part in a drill or tabletop exercise, from a fire evacuation to a simulated cyber attack. People rate how clear roles were, how well information flowed and how ready they feel, then name the parts of the plan that didn't match reality. Their answers feed your after-action report."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How did the exercise go?",
+    "description": "Your honest view helps us fix the plan before we need it. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of exercise was it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fire or evacuation drill"
+        },
+        {
+          "id": "b",
+          "label": "Lockdown or shelter in place"
+        },
+        {
+          "id": "c",
+          "label": "Medical emergency drill"
+        },
+        {
+          "id": "d",
+          "label": "Cyber attack tabletop"
+        },
+        {
+          "id": "e",
+          "label": "IT or power outage"
+        },
+        {
+          "id": "f",
+          "label": "Severe weather"
+        },
+        {
+          "id": "g",
+          "label": "Business continuity tabletop"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What was your role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Exercise lead or facilitator"
+        },
+        {
+          "id": "b",
+          "label": "Crisis or incident team"
+        },
+        {
+          "id": "c",
+          "label": "Warden or responder"
+        },
+        {
+          "id": "d",
+          "label": "Participant"
+        },
+        {
+          "id": "e",
+          "label": "Observer"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "Overall, how well did the exercise go?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How clear were roles and responsibilities?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unclear",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How well did information flow during the exercise?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How confident would you feel in a real event?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very confident"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What went well?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What got in the way, or what was missing?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which areas need the most work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "First alert and raising the alarm"
+        },
+        {
+          "id": "b",
+          "label": "Decision making"
+        },
+        {
+          "id": "c",
+          "label": "Contact lists and call trees"
+        },
+        {
+          "id": "d",
+          "label": "Backups and system recovery"
+        },
+        {
+          "id": "e",
+          "label": "Messages to staff"
+        },
+        {
+          "id": "f",
+          "label": "Messages to customers"
+        },
+        {
+          "id": "g",
+          "label": "Equipment and supplies"
+        },
+        {
+          "id": "h",
+          "label": "Training"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Did the plan match what actually happened?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Which part of the plan needs changing?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "[Exercise lead] will combine everyone's answers into an after-action report and share the agreed changes.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

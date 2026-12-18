@@ -1,0 +1,287 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "group-booking-request-form",
+  "title": "Group booking request for rooms and tickets",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Groups",
+  "description": "Let corporate teams, wedding parties, tour operators and clubs request room blocks, attraction tickets or both for a group.",
+  "tags": [
+    "group booking",
+    "room block",
+    "group rates",
+    "hotel group",
+    "group tickets",
+    "tour operator"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Group booking request form for rooms and tickets | Haikuform",
+    "meta_description": "Take group requests for hotel room blocks, attraction tickets or both, with group type, dates, size, meals and budget. Free group booking form.",
+    "h1": "Group booking request form template",
+    "intro": "Use this template for hotels, resorts and attractions that quote special group rates. Organisers say whether they need rooms, tickets or both; room questions are skipped for ticket-only groups. It's built for room blocks and ticket packages, not school visit planning."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan a group booking",
+    "description": "Tell us about your group and we'll send a group rate. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What would you like to book?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hotel rooms"
+        },
+        {
+          "id": "b",
+          "label": "Attraction or venue tickets"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What kind of group are you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Company team"
+        },
+        {
+          "id": "b",
+          "label": "Wedding or family event"
+        },
+        {
+          "id": "c",
+          "label": "Tour operator or travel agent"
+        },
+        {
+          "id": "d",
+          "label": "Sports team"
+        },
+        {
+          "id": "e",
+          "label": "School or college"
+        },
+        {
+          "id": "f",
+          "label": "Club or association"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "date_range",
+      "title": "Which dates?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many people in the group?",
+      "required": true,
+      "min": 10,
+      "max": 2000,
+      "unit": "people",
+      "description": "Group rates start at [Number] people."
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many rooms do you need?",
+      "required": true,
+      "min": 1,
+      "max": 500,
+      "unit": "rooms"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which room types?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Single"
+        },
+        {
+          "id": "b",
+          "label": "Double or twin sharing"
+        },
+        {
+          "id": "c",
+          "label": "Triple sharing"
+        },
+        {
+          "id": "d",
+          "label": "Suites"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which meals should we plan?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Breakfast"
+        },
+        {
+          "id": "b",
+          "label": "Lunch"
+        },
+        {
+          "id": "c",
+          "label": "Dinner"
+        },
+        {
+          "id": "d",
+          "label": "Packed meals for day trips"
+        },
+        {
+          "id": "e",
+          "label": "No meals needed"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which tickets or experiences would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "General entry"
+        },
+        {
+          "id": "b",
+          "label": "Guided tour"
+        },
+        {
+          "id": "c",
+          "label": "Workshop or activity"
+        },
+        {
+          "id": "d",
+          "label": "Show or performance"
+        },
+        {
+          "id": "e",
+          "label": "Private hire of a space"
+        },
+        {
+          "id": "f",
+          "label": "No tickets needed"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What's your budget per person?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else we should plan for?",
+      "required": false,
+      "placeholder": "Access needs, coach parking, a welcome event, flexible dates"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Organisation or group name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Your name and role",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. Your group request is in.",
+      "description": "Our groups team will send a rate and a hold on availability within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "daily-production-log-form",
+  "title": "Daily production log",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Kitchen and production",
+  "description": "Log each batch a bakery, brewery, roastery or small kitchen makes: product, batch code, units made, waste and why, with a photo.",
+  "tags": [
+    "production log",
+    "batch record",
+    "bakery",
+    "brewery",
+    "coffee roastery",
+    "waste tracking",
+    "food production"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Daily production log template | Haikuform",
+    "meta_description": "Record every batch your bakery, brewery or roastery makes: batch code, units, waste and reasons, recipe changes and a photo. Free production log template.",
+    "h1": "Daily production log template",
+    "intro": "Use this template at the end of each batch so you always know what was made, how much was lost and why. It only asks about waste reasons when there was waste, and only asks about recipe changes when something was done differently. Over a few weeks the log shows which products and shifts lose the most."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Log a batch",
+    "description": "Fill this in once per batch, straight after it's finished. Takes about 3 minutes.",
+    "button": "Log batch"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Production date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which shift?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early"
+        },
+        {
+          "id": "b",
+          "label": "Day"
+        },
+        {
+          "id": "c",
+          "label": "Late"
+        },
+        {
+          "id": "d",
+          "label": "Night"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What did you make?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Product 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Product 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Product 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Product 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Product 5]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Batch or lot code",
+      "required": true,
+      "placeholder": "[Batch code]"
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many good units did the batch make?",
+      "required": true,
+      "min": 0,
+      "max": 100000,
+      "unit": "units"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many units were wasted or rejected?",
+      "required": true,
+      "description": "Enter 0 if nothing was wasted.",
+      "min": 0,
+      "max": 100000,
+      "unit": "units"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Why were they wasted?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Over or under baked, brewed or roasted"
+        },
+        {
+          "id": "b",
+          "label": "Wrong size or weight"
+        },
+        {
+          "id": "c",
+          "label": "Damaged in handling"
+        },
+        {
+          "id": "d",
+          "label": "Failed a taste or quality check"
+        },
+        {
+          "id": "e",
+          "label": "Equipment problem"
+        },
+        {
+          "id": "f",
+          "label": "Ingredient problem"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Did you change anything from the standard recipe or process?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What did you change, and why?",
+      "required": true,
+      "placeholder": "For example: swapped flour supplier, longer proof because the room was cold"
+    },
+    {
+      "id": "q10",
+      "type": "rating",
+      "title": "How did the batch turn out?",
+      "required": false,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Add a photo of the finished batch",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Who ran this batch?",
+      "required": true,
+      "placeholder": "Your name"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "lte",
+        "value": 0
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Batch {{q4}} is logged.",
+      "description": "Thanks, {{q12}}. [Production lead] reviews waste and recipe changes every [Day].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

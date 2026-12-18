@@ -1,0 +1,239 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "after-school-program-feedback",
+  "title": "After-school programme feedback",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Programme feedback",
+  "description": "Ask parents to rate an after-school programme: safety and care, activities, homework time, communication, pick-up, what their child enjoys and an NPS.",
+  "tags": [
+    "after-school programme",
+    "parent feedback",
+    "aftercare",
+    "childcare feedback",
+    "programme survey",
+    "nps"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "After-school programme feedback template | Haikuform",
+    "meta_description": "Ask parents how your after-school programme is going: safety, activities, homework time, communication, pick-up, favourite parts and NPS.",
+    "h1": "After-school programme feedback template",
+    "intro": "Send this survey to families once a term. Parents rate how safe and looked after their child feels, the activities, homework time, communication and pick-up, say what their child enjoys and whether they'd recommend you. Names are only asked for when a parent wants a follow-up."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How is [Programme name] going?",
+    "description": "Your honest view helps us improve. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How many days a week does your child attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1"
+        },
+        {
+          "id": "b",
+          "label": "2"
+        },
+        {
+          "id": "c",
+          "label": "3"
+        },
+        {
+          "id": "d",
+          "label": "4"
+        },
+        {
+          "id": "e",
+          "label": "5"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "Overall, how would you rate the programme?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "My child feels safe and looked after",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "The activities keep my child interested",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "Homework time is useful",
+      "required": false,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      },
+      "description": "Skip this if your child doesn't use homework time."
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Staff keep me informed about my child's day",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How is pick-up time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quick and smooth"
+        },
+        {
+          "id": "b",
+          "label": "Fine most days"
+        },
+        {
+          "id": "c",
+          "label": "Often slow or confusing"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What does your child enjoy most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Outdoor play"
+        },
+        {
+          "id": "b",
+          "label": "Arts and crafts"
+        },
+        {
+          "id": "c",
+          "label": "Sport"
+        },
+        {
+          "id": "d",
+          "label": "Homework help"
+        },
+        {
+          "id": "e",
+          "label": "Snack time"
+        },
+        {
+          "id": "f",
+          "label": "Time with friends"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Programme name] to another family?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What's one thing we could do better?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you like someone to follow up with you?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your feedback.",
+      "description": "[Programme lead] reads every response and shares what's changing in the next family newsletter.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

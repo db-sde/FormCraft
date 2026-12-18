@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "training-request-form",
+  "title": "Training request form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Learning and development",
+  "description": "Staff request a course, certification or conference with the dates, cost band, time away, expected benefit and manager approval.",
+  "tags": [
+    "training request",
+    "course approval",
+    "learning budget",
+    "certification",
+    "professional development",
+    "conference request"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Training request form template | Haikuform",
+    "meta_description": "Let employees request courses, certifications and conferences with dates, cost band, time away, the benefit to their work and manager approval.",
+    "h1": "Training request form template",
+    "intro": "Use this form to run requests against your learning budget. Employees say what they'd like to attend, when it runs, roughly what it costs and how much work time it takes, then explain how it helps them and the team. It captures whether their manager has agreed and takes the course outline or quote as an attachment."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request training",
+    "description": "Tell us what you'd like to learn. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What training would you like to do?",
+      "required": true,
+      "placeholder": "Course, workshop, certification or conference"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What kind of training is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online course"
+        },
+        {
+          "id": "b",
+          "label": "Classroom workshop"
+        },
+        {
+          "id": "c",
+          "label": "Certification or exam"
+        },
+        {
+          "id": "d",
+          "label": "Conference or seminar"
+        },
+        {
+          "id": "e",
+          "label": "Degree or diploma"
+        },
+        {
+          "id": "f",
+          "label": "Coaching or mentoring"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Who runs it?",
+      "required": false,
+      "placeholder": "Training provider or platform"
+    },
+    {
+      "id": "q4",
+      "type": "date_range",
+      "title": "When does it run?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's the total cost?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Free"
+        },
+        {
+          "id": "b",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How much work time will it take?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a day"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 days"
+        },
+        {
+          "id": "c",
+          "label": "4 to 10 days"
+        },
+        {
+          "id": "d",
+          "label": "More than 10 days, spread out"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "How will this help you and your team?",
+      "required": true,
+      "placeholder": "Skills you'll gain and where you'll use them"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Have you discussed this with your manager?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What did your manager say?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "They approve"
+        },
+        {
+          "id": "b",
+          "label": "They'd like to talk it through"
+        },
+        {
+          "id": "c",
+          "label": "They haven't decided yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Attach the course outline or quote",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your role and team?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your request is in.",
+      "description": "[L&D team] reviews requests every [Frequency] and will let you know the decision and how to book.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

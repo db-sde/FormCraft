@@ -1,0 +1,190 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "assertive-communication-coaching-intake",
+  "title": "Assertive communication coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Learn where a client holds back, what tends to happen when they do, how comfortable they are saying no and what they'd like to be able to say.",
+  "tags": [
+    "assertiveness",
+    "communication coaching",
+    "speaking up",
+    "boundaries",
+    "coaching intake",
+    "saying no"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Assertive communication coaching intake template | Haikuform",
+    "meta_description": "Prepare assertiveness coaching: where clients hold back, what happens when they do, comfort saying no and asking, and openness to role-play.",
+    "h1": "Assertive communication coaching intake template",
+    "intro": "Use this intake for clients who want to speak up, say no or ask for what they need without feeling pushy. It asks where holding back happens, what usually follows and how comfortable they feel in two everyday moments. It also checks whether they'd like to practise with role-play, so sessions start at a pace that suits them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Finding your voice",
+    "description": "A short look at where you'd like to speak up more. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Where do you find it hardest to speak up?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "With my manager"
+        },
+        {
+          "id": "b",
+          "label": "With colleagues"
+        },
+        {
+          "id": "c",
+          "label": "With family"
+        },
+        {
+          "id": "d",
+          "label": "With friends"
+        },
+        {
+          "id": "e",
+          "label": "With customers or clients"
+        },
+        {
+          "id": "f",
+          "label": "With service providers"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What tends to happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I say yes when I mean no"
+        },
+        {
+          "id": "b",
+          "label": "I stay quiet and regret it later"
+        },
+        {
+          "id": "c",
+          "label": "I say it, but too softly to be heard"
+        },
+        {
+          "id": "d",
+          "label": "I hold back, then it comes out too strongly"
+        },
+        {
+          "id": "e",
+          "label": "I over-explain or apologise"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Describe a recent moment when you held back",
+      "required": false,
+      "description": "General terms are fine. No names needed."
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How comfortable are you saying no?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very uncomfortable",
+        "max": "Completely comfortable"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How comfortable are you asking for what you need?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very uncomfortable",
+        "max": "Completely comfortable"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What would you like to be able to say, and in what kind of situation?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Would you like to practise with role-play in sessions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, please"
+        },
+        {
+          "id": "b",
+          "label": "Maybe, once I'm settled in"
+        },
+        {
+          "id": "c",
+          "label": "I'd rather not"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "A quick note about coaching",
+      "description": "Coaching helps you set goals and take steps towards them. It isn't medical or mental health care and doesn't replace a doctor, counsellor or therapist. If you ever need urgent help, contact [Support contact].",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. That took some honesty.",
+      "description": "We'll start with the situation that matters most to you and build from there, one conversation at a time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

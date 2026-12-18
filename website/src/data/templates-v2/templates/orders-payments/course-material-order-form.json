@@ -1,0 +1,269 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "course-material-order-form",
+  "title": "Course material order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Course materials",
+  "description": "Let students order textbooks, workbooks, lab kits and printed notes for their course, choose collection or delivery, and pay in one go.",
+  "tags": [
+    "course materials",
+    "textbook order",
+    "lab kit",
+    "study materials",
+    "student order",
+    "coaching institute"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "payments",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Course material order form template | Haikuform",
+    "meta_description": "Take student orders for textbooks, workbooks, lab kits and printed notes, with collection or delivery and online payment. Free course material order form.",
+    "h1": "Course material order form template",
+    "intro": "Use this template before a term starts so students can order everything their course needs in one place. They pick the course, the items and the format, choose to collect from a campus office or have it delivered, then pay. Your stores team gets a clean list to pack from."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Order your course materials",
+    "description": "Have your course name to hand. Takes about 3 minutes.",
+    "button": "Start order"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which course are you ordering for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Course 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Course 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Course 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Course 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Course 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Course 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Course 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Course 8]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What would you like to order?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Core textbook set"
+        },
+        {
+          "id": "b",
+          "label": "Workbook or practice book"
+        },
+        {
+          "id": "c",
+          "label": "Printed lecture notes"
+        },
+        {
+          "id": "d",
+          "label": "Lab or practical kit"
+        },
+        {
+          "id": "e",
+          "label": "Art or design supplies kit"
+        },
+        {
+          "id": "f",
+          "label": "Stationery pack"
+        },
+        {
+          "id": "g",
+          "label": "Exam revision guide"
+        }
+      ],
+      "min_selected": 1
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which format do you need for books and notes?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Printed copies"
+        },
+        {
+          "id": "b",
+          "label": "Digital access only"
+        },
+        {
+          "id": "c",
+          "label": "Both printed and digital"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many sets do you need?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "unit": "sets",
+      "description": "Most students need one. Order more for siblings or a study group."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you like to get your order?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Collect from a campus office"
+        },
+        {
+          "id": "b",
+          "label": "Deliver to my address"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "dropdown",
+      "title": "Where will you collect from?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Campus or centre 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Campus or centre 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Campus or centre 3]"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your enrolment or roll number?",
+      "required": false,
+      "description": "Leave blank if you haven't got one yet."
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's the student's full name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Where should we send the receipt?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "address",
+      "title": "What's the delivery address?",
+      "required": false,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "payment",
+      "title": "Pay for your order",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Course materials for {{q1}}",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that opened kits and digital access codes can't be returned, and that printed items can be swapped within [Number] days if they're unused."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your order for {{q1}} is in.",
+      "description": "We'll email you when it's packed. Collection orders are usually ready in [Number] working days; deliveries take [Number] to [Number] days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

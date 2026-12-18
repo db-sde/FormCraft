@@ -1,0 +1,283 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "blender-finder-quiz",
+  "title": "Blender finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Home and kitchen",
+  "description": "Match home cooks to a personal, full-size, high-power or hand blender from what they make, how much and how much counter space they have.",
+  "tags": [
+    "blender",
+    "kitchen appliances",
+    "smoothies",
+    "home cooks",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Blender finder quiz template | Haikuform",
+    "meta_description": "Help shoppers choose a personal, full-size, high-power or hand blender from what they make and their counter space. A quiz for appliance shops.",
+    "h1": "Blender finder quiz template",
+    "intro": "This quiz helps kitchen appliance customers choose a blender type. People tick everything they plan to make, then answer questions about batch size, storage and cleaning, and get a recommendation for a personal, full-size, high-power or hand blender."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "personal",
+        "name": "Personal blender"
+      },
+      {
+        "id": "full",
+        "name": "Full-size jug blender"
+      },
+      {
+        "id": "power",
+        "name": "High-power blender"
+      },
+      {
+        "id": "hand",
+        "name": "Hand blender"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which blender suits your kitchen?",
+    "description": "Six quick questions. About 2 minutes.",
+    "button": "Find my blender"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What will you make? Tick all that apply.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Single smoothies or shakes",
+          "outcome": "personal"
+        },
+        {
+          "id": "b",
+          "label": "Soups straight in the pan",
+          "outcome": "hand"
+        },
+        {
+          "id": "c",
+          "label": "Nut butters, flours or frozen desserts",
+          "outcome": "power"
+        },
+        {
+          "id": "d",
+          "label": "Chutneys, batters and sauces for the family",
+          "outcome": "full"
+        },
+        {
+          "id": "e",
+          "label": "Baby food in small batches",
+          "outcome": "hand"
+        },
+        {
+          "id": "f",
+          "label": "Crushed ice drinks for guests",
+          "outcome": "power"
+        }
+      ],
+      "min_selected": 1
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How much do you usually blend at once?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One serving",
+          "outcome": "personal"
+        },
+        {
+          "id": "b",
+          "label": "Enough for the family",
+          "outcome": "full"
+        },
+        {
+          "id": "c",
+          "label": "Big batches to freeze",
+          "outcome": "power"
+        },
+        {
+          "id": "d",
+          "label": "Small amounts in whatever pot I'm using",
+          "outcome": "hand"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much counter or cupboard space do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hardly any, it goes in a drawer",
+          "outcome": "hand"
+        },
+        {
+          "id": "b",
+          "label": "A small corner",
+          "outcome": "personal"
+        },
+        {
+          "id": "c",
+          "label": "Room for a standard jug",
+          "outcome": "full"
+        },
+        {
+          "id": "d",
+          "label": "Plenty, it can live on the counter",
+          "outcome": "power"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you feel about cleaning up?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'd like to drink from the cup I blended in",
+          "outcome": "personal"
+        },
+        {
+          "id": "b",
+          "label": "Rinse the stick and done",
+          "outcome": "hand"
+        },
+        {
+          "id": "c",
+          "label": "A self-clean setting would be great",
+          "outcome": "power"
+        },
+        {
+          "id": "d",
+          "label": "Dishwasher-safe parts are fine",
+          "outcome": "full"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How often will you use it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every morning",
+          "outcome": "personal"
+        },
+        {
+          "id": "b",
+          "label": "Several times a week",
+          "outcome": "full"
+        },
+        {
+          "id": "c",
+          "label": "Daily, for all sorts of recipes",
+          "outcome": "power"
+        },
+        {
+          "id": "d",
+          "label": "Now and then",
+          "outcome": "hand"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]",
+          "outcome": "hand"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]",
+          "outcome": "personal"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]",
+          "outcome": "full"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]",
+          "outcome": "power"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_personal",
+      "title": "A personal blender suits you",
+      "description": "Blend straight into a travel cup for quick smoothies and shakes, then rinse and go. See our [Personal blender range].",
+      "button": {
+        "label": "Shop personal blenders",
+        "url": null
+      },
+      "outcome": "personal"
+    },
+    {
+      "id": "end_full",
+      "title": "A full-size jug blender suits you",
+      "description": "A family-size jug with a few speed settings handles sauces, batters and drinks for everyone. Browse our [Jug blender range].",
+      "button": {
+        "label": "Shop jug blenders",
+        "url": null
+      },
+      "outcome": "full"
+    },
+    {
+      "id": "end_power",
+      "title": "A high-power blender suits you",
+      "description": "A strong motor and sturdy jug take on frozen fruit, ice and nut butters, and some have self-clean settings. Explore our [High-power range].",
+      "button": {
+        "label": "Shop high-power blenders",
+        "url": null
+      },
+      "outcome": "power"
+    },
+    {
+      "id": "end_hand",
+      "title": "A hand blender suits you",
+      "description": "A stick blender purées soups right in the pan and tucks into a drawer. Look for a set with a chopper and whisk. See our [Hand blender range].",
+      "button": {
+        "label": "Shop hand blenders",
+        "url": null
+      },
+      "outcome": "hand"
+    }
+  ]
+}

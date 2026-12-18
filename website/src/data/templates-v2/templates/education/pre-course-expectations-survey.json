@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "pre-course-expectations-survey",
+  "title": "Pre-course expectations survey",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Course surveys",
+  "description": "Ask learners before a course starts about their background, confidence, reasons for joining, goals, preferred ways to learn and any worries.",
+  "tags": [
+    "pre-course survey",
+    "learner expectations",
+    "course planning",
+    "training needs",
+    "student survey",
+    "onboarding"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Pre-course expectations survey template | Haikuform",
+    "meta_description": "Learn about your learners before day one: background, confidence, reasons for joining, goals, favourite ways to learn, weekly time and worries.",
+    "h1": "Pre-course expectations survey template",
+    "intro": "Send this survey a week before a course or training programme starts. It shows you who's coming, how confident they feel, why they joined and what they want to be able to do by the end, so you can pitch the first sessions right. Names and emails are optional."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Before [Course name] begins",
+    "description": "Help us shape the course around you. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How familiar are you with [Subject]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Completely new to it"
+        },
+        {
+          "id": "b",
+          "label": "Some self-study"
+        },
+        {
+          "id": "c",
+          "label": "I use it at work"
+        },
+        {
+          "id": "d",
+          "label": "Studied it formally before"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How confident do you feel about [Subject] right now?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very confident"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Why did you join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "For my current job"
+        },
+        {
+          "id": "b",
+          "label": "To change careers"
+        },
+        {
+          "id": "c",
+          "label": "To earn a qualification"
+        },
+        {
+          "id": "d",
+          "label": "Personal interest"
+        },
+        {
+          "id": "e",
+          "label": "My employer asked me to"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What do you most want to be able to do by the end?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which topics on the outline interest you most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Module 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Module 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Module 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Module 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Module 5]"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "How do you learn best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short videos"
+        },
+        {
+          "id": "b",
+          "label": "Live sessions"
+        },
+        {
+          "id": "c",
+          "label": "Reading"
+        },
+        {
+          "id": "d",
+          "label": "Hands-on exercises"
+        },
+        {
+          "id": "e",
+          "label": "Group discussion"
+        },
+        {
+          "id": "f",
+          "label": "One-to-one feedback"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How much time can you give each week?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 2 hours"
+        },
+        {
+          "id": "b",
+          "label": "2 to 4 hours"
+        },
+        {
+          "id": "c",
+          "label": "5 to 8 hours"
+        },
+        {
+          "id": "d",
+          "label": "More than 8 hours"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is anything worrying you about the course?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there anything that would make the course easier for you to take part in?",
+      "required": false,
+      "placeholder": "Session times, captions, materials in advance..."
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email, if you'd like a reply?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for sharing.",
+      "description": "[Trainer name] will read every answer before the first session on [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

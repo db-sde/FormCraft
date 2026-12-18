@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "field-data-collection-form",
+  "title": "Field data collection form",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Field research",
+  "description": "Researchers and surveyors record what they see at each site: location, conditions, counts, observations and photos, with a confidence rating.",
+  "tags": [
+    "field research",
+    "data collection",
+    "site observation",
+    "survey team",
+    "field visit",
+    "enumerator",
+    "retail audit"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Field data collection form template | Haikuform",
+    "meta_description": "Let field teams record site visits on a phone: location, conditions, counts, observations, photos and how confident they are in the data.",
+    "h1": "Field data collection form template",
+    "intro": "Use this template for market visits, retail audits, footfall counts, agricultural surveys or any study where people record what they observe on site. It captures location details, conditions, a count and photos. Notes from conversations are asked only when someone was spoken to, without personal details. Hidden fields can carry the project and route."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "project",
+    "route"
+  ],
+  "welcome": {
+    "title": "Site visit record",
+    "description": "Fill this in at the site while it's fresh. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Site ID or location code",
+      "required": true,
+      "placeholder": "[Site ID]"
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Date and time of the visit",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Where exactly are you?",
+      "required": true,
+      "placeholder": "Landmark, GPS coordinates or plus code"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of site is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Shop or outlet"
+        },
+        {
+          "id": "b",
+          "label": "Market"
+        },
+        {
+          "id": "c",
+          "label": "Residential area"
+        },
+        {
+          "id": "d",
+          "label": "Public space"
+        },
+        {
+          "id": "e",
+          "label": "Farm or rural site"
+        },
+        {
+          "id": "f",
+          "label": "Industrial area"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Weather at the time",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clear"
+        },
+        {
+          "id": "b",
+          "label": "Cloudy"
+        },
+        {
+          "id": "c",
+          "label": "Rain"
+        },
+        {
+          "id": "d",
+          "label": "Very hot"
+        },
+        {
+          "id": "e",
+          "label": "Windy"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many [items you're counting] did you count?",
+      "required": true,
+      "description": "For example, people passing in 15 minutes or products on the shelf",
+      "min": 0,
+      "unit": "count"
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How busy was the site?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Empty",
+        "max": "Crowded"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What did you observe?",
+      "required": true,
+      "placeholder": "Facts first, then your interpretation"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add photos of the site",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 10,
+      "max_mb": 15
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Did you speak to anyone at the site?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "What did they tell you?",
+      "required": true,
+      "description": "Summarise the conversation. Leave out names and contact details."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "How confident are you in today's data?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "High"
+        },
+        {
+          "id": "b",
+          "label": "Medium"
+        },
+        {
+          "id": "c",
+          "label": "Low"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Researcher name or ID",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Site {{q1}} recorded.",
+      "description": "Thanks. Move on to your next site when you're ready, and sync any photos taken offline.",
+      "button": {
+        "label": "Next site",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "evacuation-headcount-report",
+  "title": "Evacuation headcount report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Fire safety",
+  "description": "Zone wardens report their sweep and headcount to the incident lead: rooms checked, staff and visitors counted, anyone missing and anyone needing help.",
+  "tags": [
+    "evacuation",
+    "headcount",
+    "fire warden",
+    "roll call",
+    "zone warden",
+    "emergency"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Evacuation headcount report template | Haikuform",
+    "meta_description": "Give zone wardens a fast way to report their sweep and headcount, flag missing people and anyone needing help, so the incident lead sees every zone.",
+    "h1": "Evacuation headcount report template",
+    "intro": "During an evacuation each warden clears a zone and counts their people. This template lets them report that in a minute from the assembly point: whether every room was checked, how many staff and visitors they counted, who is missing and who is in a refuge or needs help. It works alongside a self check-in form for everyone else."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Zone headcount",
+    "description": "For wardens. Send this as soon as your sweep is done.",
+    "button": "Report"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which zone are you responsible for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Zone 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Zone 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Zone 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Zone 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Zone 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Zone 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Zone 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Zone 8]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "What time did you finish clearing your zone?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Did you check every room in your zone?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Which rooms couldn't you check, and why?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many staff did you count?",
+      "required": true,
+      "min": 0,
+      "max": 2000,
+      "unit": "people"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many visitors or contractors did you count?",
+      "required": true,
+      "min": 0,
+      "max": 2000,
+      "unit": "people"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Is anyone on your zone list missing?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Who is missing, and where were they last seen?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Is anyone waiting in a refuge area or needing help?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Where are they, and who is with them?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Anything else the incident lead should know?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Headcount for {{q1}} received.",
+      "description": "Stay at the assembly point. If anyone is still missing, tell [Chief warden] in person straight away as well.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

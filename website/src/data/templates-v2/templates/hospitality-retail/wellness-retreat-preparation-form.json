@@ -1,0 +1,254 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "wellness-retreat-preparation-form",
+  "title": "Wellness retreat pre-arrival checklist",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Guest preparation",
+  "description": "A checklist for booked retreat guests: arrival time and travel, packing done, room check, session places, food needs and a safety note.",
+  "tags": [
+    "wellness retreat",
+    "pre-arrival",
+    "guest checklist",
+    "retreat preparation",
+    "yoga retreat",
+    "hospitality"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Wellness retreat pre-arrival checklist template | Haikuform",
+    "meta_description": "Get booked retreat guests ready: arrival and travel, packing checklist, room, session places, food needs, safety note and an emergency contact.",
+    "h1": "Wellness retreat pre-arrival checklist template",
+    "intro": "Send this to booked guests a week or two before your retreat. It works like a checklist: when they arrive and how, what they've already packed and read, which sessions they want a place in and what the kitchen should know. Booking details and an emergency contact come at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Getting ready for [Retreat name]",
+    "description": "Run through this checklist so we're ready for you. Takes about 5 minutes.",
+    "button": "Start checklist"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "When will you arrive?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How are you getting here?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Driving"
+        },
+        {
+          "id": "b",
+          "label": "Train"
+        },
+        {
+          "id": "c",
+          "label": "Flight, then taxi"
+        },
+        {
+          "id": "d",
+          "label": "Our shuttle from [Pickup point]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Tick what you've done already",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Read the packing list"
+        },
+        {
+          "id": "b",
+          "label": "Packed comfortable layers and walking shoes"
+        },
+        {
+          "id": "c",
+          "label": "Saved the retreat timetable"
+        },
+        {
+          "id": "d",
+          "label": "Planned to arrive before the welcome session at [Time]"
+        },
+        {
+          "id": "e",
+          "label": "Set an out-of-office message"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which room did you book?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Single room"
+        },
+        {
+          "id": "b",
+          "label": "Shared twin"
+        },
+        {
+          "id": "c",
+          "label": "Double room"
+        },
+        {
+          "id": "d",
+          "label": "Not sure, please check for me"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which sessions would you like a place in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sunrise yoga"
+        },
+        {
+          "id": "b",
+          "label": "Guided meditation"
+        },
+        {
+          "id": "c",
+          "label": "Nature walk"
+        },
+        {
+          "id": "d",
+          "label": "Breathwork"
+        },
+        {
+          "id": "e",
+          "label": "Journaling workshop"
+        },
+        {
+          "id": "f",
+          "label": "Sound bath"
+        },
+        {
+          "id": "g",
+          "label": "Massage, at extra cost"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which way of eating should the kitchen plan for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No preference"
+        },
+        {
+          "id": "b",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "c",
+          "label": "Vegan"
+        },
+        {
+          "id": "d",
+          "label": "No onion or garlic"
+        },
+        {
+          "id": "e",
+          "label": "Gluten-free"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Any food allergies?",
+      "required": false,
+      "placeholder": "For example: peanuts, sesame, shellfish"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe during the retreat's activities?",
+      "required": false,
+      "placeholder": "In your own words. Share only what you're comfortable with."
+    },
+    {
+      "id": "q9",
+      "type": "statement",
+      "title": "If you're unsure, check first",
+      "description": "If you're not sure whether an activity is right for you, please check with your doctor before your first session. Every session can be adapted or skipped.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What name is the booking under?",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Booking reference",
+      "required": false,
+      "placeholder": "[Reference format]"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "Which number can we reach you on while you travel?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Who should we contact in an emergency?",
+      "required": true,
+      "placeholder": "Their name and phone number"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "All set, {{q10}}.",
+      "description": "We'll send a final note with directions and the day-one timetable [Number] days before you arrive.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

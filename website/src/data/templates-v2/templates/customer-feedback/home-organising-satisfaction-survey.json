@@ -1,0 +1,258 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-organising-satisfaction-survey",
+  "title": "Home organising service survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Home services",
+  "description": "Ask clients how their professional organiser did: respect for their things, whether the new system fits their life and how it's holding up.",
+  "tags": [
+    "home organising",
+    "professional organiser",
+    "declutter",
+    "client survey",
+    "wardrobe",
+    "home services"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Home organising service survey template | Haikuform",
+    "meta_description": "Ask clients how their organiser treated their things, whether the new system fits daily life and how it's holding up a few weeks later.",
+    "h1": "Home organising service survey template",
+    "intro": "Send this survey two weeks after the last session, when you can see whether the new system has stuck. Clients rate how their belongings and decisions were respected and tell you what's been hard to keep up. They can add before and after photos and choose whether you may use them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How is your home feeling?",
+    "description": "A few weeks on, tell us how the organising is working for you. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which spaces did we organise?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wardrobe"
+        },
+        {
+          "id": "b",
+          "label": "Kitchen and pantry"
+        },
+        {
+          "id": "c",
+          "label": "Children's room"
+        },
+        {
+          "id": "d",
+          "label": "Home office"
+        },
+        {
+          "id": "e",
+          "label": "Garage or storeroom"
+        },
+        {
+          "id": "f",
+          "label": "Unpacking after a move"
+        },
+        {
+          "id": "g",
+          "label": "Decluttering before a move"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many sessions did you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One"
+        },
+        {
+          "id": "b",
+          "label": "2 to 3"
+        },
+        {
+          "id": "c",
+          "label": "4 or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How well did your organiser respect your belongings and decisions?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poorly",
+        "max": "Completely"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How well does the new system fit the way you live?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Perfectly"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How is it holding up so far?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just as we left it"
+        },
+        {
+          "id": "b",
+          "label": "Mostly"
+        },
+        {
+          "id": "c",
+          "label": "Slipping a bit"
+        },
+        {
+          "id": "d",
+          "label": "Back to how it was"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What has been hard to keep up?",
+      "required": true,
+      "placeholder": "Which space, and what keeps getting in the way"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How did the service feel for what you paid?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Great value"
+        },
+        {
+          "id": "b",
+          "label": "Fair"
+        },
+        {
+          "id": "c",
+          "label": "Expensive for what we got"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Did we take items away for donation or disposal?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How well was that handled?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Share before and after photos, if you'd like to",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 6,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "May we use your photos, without your name, in our portfolio?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend us to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for letting us into your home.",
+      "description": "If something has slipped, a short follow-up session can help. Reply to our email to book one.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

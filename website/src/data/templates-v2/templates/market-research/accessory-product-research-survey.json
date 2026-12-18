@@ -1,0 +1,376 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "accessory-product-research-survey",
+  "title": "Phone accessory research survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Product research",
+  "description": "Research what people need from phone cases, chargers, power banks and earbuds, how often they replace them, where they buy and what they spend.",
+  "tags": [
+    "phone accessories",
+    "phone cases",
+    "chargers",
+    "product research",
+    "consumer electronics",
+    "buying habits"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Phone accessory research survey template | Haikuform",
+    "meta_description": "Ask shoppers which phone accessories they own and plan to buy, what matters in a case or charger, where they shop and their usual spend bands.",
+    "h1": "Phone accessory research survey template",
+    "intro": "Accessory brands and retailers can use this survey to plan their next range. It covers the phone people use, which accessories they own and want, what makes a good case or charger, how often things get replaced, where they buy and typical spend, plus the problems no accessory has solved yet."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Cases, chargers and everything in between",
+    "description": "Tell us how you shop for phone accessories. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which kind of phone do you use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Android"
+        },
+        {
+          "id": "b",
+          "label": "iOS"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        },
+        {
+          "id": "d",
+          "label": "A basic feature phone"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which accessories do you own right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Case or cover"
+        },
+        {
+          "id": "b",
+          "label": "Screen protector"
+        },
+        {
+          "id": "c",
+          "label": "Wall charger"
+        },
+        {
+          "id": "d",
+          "label": "Power bank"
+        },
+        {
+          "id": "e",
+          "label": "Wireless charger"
+        },
+        {
+          "id": "f",
+          "label": "Wired earphones"
+        },
+        {
+          "id": "g",
+          "label": "Wireless earbuds"
+        },
+        {
+          "id": "h",
+          "label": "Car mount or charger"
+        },
+        {
+          "id": "i",
+          "label": "Spare cables"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which are you likely to buy in the next 6 months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Case or cover"
+        },
+        {
+          "id": "b",
+          "label": "Screen protector"
+        },
+        {
+          "id": "c",
+          "label": "Wall charger"
+        },
+        {
+          "id": "d",
+          "label": "Power bank"
+        },
+        {
+          "id": "e",
+          "label": "Wireless charger"
+        },
+        {
+          "id": "f",
+          "label": "Earphones or earbuds"
+        },
+        {
+          "id": "g",
+          "label": "Car mount or charger"
+        },
+        {
+          "id": "h",
+          "label": "Cables"
+        },
+        {
+          "id": "i",
+          "label": "Nothing planned"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often do you replace your phone case?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Only when I change phones"
+        },
+        {
+          "id": "b",
+          "label": "When it wears out"
+        },
+        {
+          "id": "c",
+          "label": "Every few months for a new look"
+        },
+        {
+          "id": "d",
+          "label": "I don't use a case"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What matters most in a case?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Drop protection"
+        },
+        {
+          "id": "b",
+          "label": "Slim and light"
+        },
+        {
+          "id": "c",
+          "label": "Looks and colours"
+        },
+        {
+          "id": "d",
+          "label": "Good grip"
+        },
+        {
+          "id": "e",
+          "label": "Card or stand built in"
+        },
+        {
+          "id": "f",
+          "label": "Eco-friendly material"
+        },
+        {
+          "id": "g",
+          "label": "Price"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What matters most in a charger or power bank?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fast charging"
+        },
+        {
+          "id": "b",
+          "label": "Safety certification"
+        },
+        {
+          "id": "c",
+          "label": "Small and light"
+        },
+        {
+          "id": "d",
+          "label": "Several ports"
+        },
+        {
+          "id": "e",
+          "label": "Works with all my devices"
+        },
+        {
+          "id": "f",
+          "label": "Battery capacity"
+        },
+        {
+          "id": "g",
+          "label": "Price"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Has a charger or cable ever stopped working or overheated on you?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Do you prefer accessories from your phone's maker or from other brands?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The phone's maker"
+        },
+        {
+          "id": "b",
+          "label": "Other brands are fine"
+        },
+        {
+          "id": "c",
+          "label": "Whatever's best value"
+        },
+        {
+          "id": "d",
+          "label": "I don't mind"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Where do you usually buy phone accessories?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online marketplaces"
+        },
+        {
+          "id": "b",
+          "label": "A brand's own website"
+        },
+        {
+          "id": "c",
+          "label": "Phone or electronics stores"
+        },
+        {
+          "id": "d",
+          "label": "Local mobile shops"
+        },
+        {
+          "id": "e",
+          "label": "Supermarkets"
+        },
+        {
+          "id": "f",
+          "label": "Airports or travel shops"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What do you usually spend on a phone case?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "And on a charger or power bank?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "What's one phone accessory problem nobody has solved for you yet?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for sharing how you shop.",
+      "description": "Your answers will help [Your company] make accessories that fit how you actually use your phone.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

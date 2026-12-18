@@ -1,0 +1,181 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "toy-drive-volunteer-sign-up",
+  "title": "Toy drive volunteer sign-up",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Volunteer sign-ups",
+  "description": "Sign up volunteers for a holiday toy drive: roles from drop-off points to wrapping and delivery, shifts, group size and a note for under-18s.",
+  "tags": [
+    "toy drive",
+    "holiday volunteering",
+    "volunteer sign-up",
+    "gift wrapping",
+    "donation drive",
+    "charity"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Toy drive volunteer sign-up template | Haikuform",
+    "meta_description": "Fill every shift at your holiday toy drive. Volunteers pick roles and shifts, bring friends or family, and tell you what they need on the day.",
+    "h1": "Toy drive volunteer sign-up template",
+    "intro": "Use this template to staff a seasonal toy collection. Volunteers choose roles such as sorting, wrapping or delivering, tick the shifts they can do and say how many people they're bringing. Groups with under-18s see a short note about supervision."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help with the [Year] toy drive",
+    "description": "Every shift helps a child wake up to a gift. Takes about 3 minutes.",
+    "button": "Sign me up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which roles would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Staff a drop-off point"
+        },
+        {
+          "id": "b",
+          "label": "Sort and check toys"
+        },
+        {
+          "id": "c",
+          "label": "Wrap gifts"
+        },
+        {
+          "id": "d",
+          "label": "Drive and deliver gifts to partner groups"
+        },
+        {
+          "id": "e",
+          "label": "Run a collection at my workplace or school"
+        },
+        {
+          "id": "f",
+          "label": "Spread the word online"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which shifts can you do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Date 1], morning"
+        },
+        {
+          "id": "b",
+          "label": "[Date 1], afternoon"
+        },
+        {
+          "id": "c",
+          "label": "[Date 2], morning"
+        },
+        {
+          "id": "d",
+          "label": "[Date 2], afternoon"
+        },
+        {
+          "id": "e",
+          "label": "[Delivery day], all day"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many people are coming, including you?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "unit": "people"
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Will anyone in your group be under 18?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "statement",
+      "title": "A note for younger volunteers",
+      "description": "Volunteers under 18 are very welcome but need a parent, guardian or teacher with them for the whole shift. Delivery drivers must be [Minimum driving age] or older.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe or comfortable on the day?",
+      "required": false,
+      "placeholder": "Lifting limits, step-free access, anything else in your own words"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your organisation] can contact me about toy drive shifts and updates."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q7}}. You're on the team.",
+      "description": "We'll send your shift details and the address of [Venue] a week before. Bring warm layers and a smile.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

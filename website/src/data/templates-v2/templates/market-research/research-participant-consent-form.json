@@ -1,0 +1,167 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "research-participant-consent-form",
+  "title": "Research participant consent form",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Research consent",
+  "description": "A plain-language consent step before a survey, interview or study: what taking part involves, data use, the right to stop at any time and an optional results summary.",
+  "tags": [
+    "research consent",
+    "informed consent",
+    "participant consent",
+    "survey consent",
+    "user research",
+    "study"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Research participant consent form template | Haikuform",
+    "meta_description": "Ask people to agree to take part in a survey, interview or study in plain words, with data use explained and the right to withdraw at any time.",
+    "h1": "Research participant consent form template",
+    "intro": "Put this in front of any survey, interview or user study. It explains what taking part involves and how answers are used, asks participants to confirm each point in turn, checks they're 18 or over, and offers a summary of the findings. A participant code from the link lets them withdraw later without giving their name."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "participant_id"
+  ],
+  "welcome": {
+    "title": "Before you take part",
+    "description": "[Organisation] is running a study about [Study topic]. Please read each point. Takes about 3 minutes.",
+    "button": "Read more"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "What taking part involves",
+      "description": "You'll [Activity, e.g. answer a 15-minute survey or join a 45-minute interview]. There are no right or wrong answers, and you can skip any question you'd rather not answer.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "statement",
+      "title": "How your answers are used",
+      "description": "Your answers are used for [Purpose]. We report findings in summary, without names. Data is stored securely for [Time period], then deleted. Your participant code is [Participant code], so you can withdraw later without giving your name.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Are you 18 or over?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Please tick each point you agree with",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I've read what taking part involves"
+        },
+        {
+          "id": "b",
+          "label": "I understand taking part is my choice"
+        },
+        {
+          "id": "c",
+          "label": "I understand I can stop at any time, and withdraw my answers later, without giving a reason"
+        },
+        {
+          "id": "d",
+          "label": "I agree my answers can be used as described, without my name"
+        }
+      ],
+      "min_selected": 4
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Can we quote your words in the report, without your name?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "consent",
+      "title": "Your consent",
+      "required": true,
+      "text": "I agree to take part in this study."
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like a summary of the findings when the study ends?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Where should we send the summary?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "under_18"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for agreeing to take part.",
+      "description": "You can start now. If you change your mind, contact [Research contact] with your participant code, [Participant code], and we'll remove your answers.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "under_18",
+      "title": "Thanks for your interest",
+      "description": "This study is only open to people aged 18 and over, so we can't include you this time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

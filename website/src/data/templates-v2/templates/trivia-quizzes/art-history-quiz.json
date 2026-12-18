@@ -1,0 +1,347 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "art-history-quiz",
+  "title": "Art history quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Arts and culture",
+  "description": "Ten questions on famous paintings, artists and movements, from the Renaissance and the Ajanta caves to Impressionism and Pop Art.",
+  "tags": [
+    "art history",
+    "painting",
+    "artists",
+    "museums",
+    "culture",
+    "trivia"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Art history quiz template | Haikuform",
+    "meta_description": "Who painted The Starry Night? Ten art history questions on famous works, artists and movements, with a short explanation after every answer.",
+    "h1": "Art history quiz template",
+    "intro": "Galleries, art teachers and culture clubs can use this quiz as a warm-up, a class activity or social content. It covers well-known paintings, the artists behind them and the movements they belong to, from ancient cave murals to Pop Art, with a one-line explanation for every answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "welcome": {
+    "title": "Art history quiz",
+    "description": "Ten questions on famous works and movements.",
+    "button": "Start the quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who painted the Mona Lisa?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Michelangelo"
+        },
+        {
+          "id": "b",
+          "label": "Leonardo da Vinci",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Raphael"
+        },
+        {
+          "id": "d",
+          "label": "Titian"
+        }
+      ],
+      "explanation": "Leonardo da Vinci painted it in the early 1500s, and it hangs in the Louvre in Paris."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Who painted The Starry Night?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Claude Monet"
+        },
+        {
+          "id": "b",
+          "label": "Paul Cézanne"
+        },
+        {
+          "id": "c",
+          "label": "Vincent van Gogh",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Paul Gauguin"
+        }
+      ],
+      "explanation": "Van Gogh painted it in 1889, showing the night sky above a village."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Claude Monet is most closely linked with which movement?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cubism"
+        },
+        {
+          "id": "b",
+          "label": "Impressionism",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Surrealism"
+        },
+        {
+          "id": "d",
+          "label": "Baroque"
+        }
+      ],
+      "explanation": "The movement took its name from his painting Impression, Sunrise."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Pablo Picasso and Georges Braque developed which style?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cubism",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Pop Art"
+        },
+        {
+          "id": "c",
+          "label": "Romanticism"
+        },
+        {
+          "id": "d",
+          "label": "Art Nouveau"
+        }
+      ],
+      "explanation": "Cubism broke objects into geometric shapes seen from several angles at once."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Who painted the ceiling of the Sistine Chapel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leonardo da Vinci"
+        },
+        {
+          "id": "b",
+          "label": "Donatello"
+        },
+        {
+          "id": "c",
+          "label": "Michelangelo",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Caravaggio"
+        }
+      ],
+      "explanation": "Michelangelo painted the ceiling between 1508 and 1512."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Salvador Dalí's melting clocks in The Persistence of Memory belong to which movement?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Impressionism"
+        },
+        {
+          "id": "b",
+          "label": "Surrealism",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Realism"
+        },
+        {
+          "id": "d",
+          "label": "Minimalism"
+        }
+      ],
+      "explanation": "Surrealism explored dreams and the unexpected, and Dalí was one of its best-known artists."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who painted The Birth of Venus?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sandro Botticelli",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Rembrandt"
+        },
+        {
+          "id": "c",
+          "label": "Johannes Vermeer"
+        },
+        {
+          "id": "d",
+          "label": "Diego Velázquez"
+        }
+      ],
+      "explanation": "Botticelli painted it in Florence in the 1480s, during the Italian Renaissance."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Who painted Girl with a Pearl Earring?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Rembrandt"
+        },
+        {
+          "id": "b",
+          "label": "Johannes Vermeer",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Peter Paul Rubens"
+        },
+        {
+          "id": "d",
+          "label": "Frans Hals"
+        }
+      ],
+      "explanation": "Vermeer, a Dutch painter, made it around 1665."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which movement turned everyday products like soup cans into art in the 1960s?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pop Art",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Fauvism"
+        },
+        {
+          "id": "c",
+          "label": "Dada"
+        },
+        {
+          "id": "d",
+          "label": "Cubism"
+        }
+      ],
+      "explanation": "Pop Art, with artists such as Andy Warhol, used images from advertising and shopping."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "The Ajanta Caves in Maharashtra are best known for what?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ancient Buddhist murals and rock-cut sculpture",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Mughal miniature paintings"
+        },
+        {
+          "id": "c",
+          "label": "Colonial-era oil portraits"
+        },
+        {
+          "id": "d",
+          "label": "Modern street art"
+        }
+      ],
+      "explanation": "The caves were carved and painted over several centuries, starting around the 2nd century BCE."
+    }
+  ],
+  "endings": [
+    {
+      "id": "low",
+      "title": "{{score}} out of 10. Time for a gallery visit.",
+      "description": "Read the explanations and come back after a wander round [Your gallery].",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "mid",
+      "title": "{{score}} out of 10. A keen eye.",
+      "description": "You know your masterpieces. Check the ones you missed and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "high",
+      "title": "{{score}} out of 10. Art historian.",
+      "description": "Impressive. Share your score and challenge a friend.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

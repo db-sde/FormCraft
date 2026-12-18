@@ -1,0 +1,260 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "baby-gate-finder-quiz",
+  "title": "Baby gate finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Baby and kids",
+  "description": "Help parents choose a screw-fitted stair gate, pressure-fitted doorway gate, extra-wide gate or banister-fit gate from where it goes and how it fits.",
+  "tags": [
+    "baby gate",
+    "stair gate",
+    "childproofing",
+    "baby shop",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring",
+    "recall"
+  ],
+  "seo": {
+    "title": "Baby gate finder quiz template | Haikuform",
+    "meta_description": "Match parents to a screw-fitted, pressure-fitted, extra-wide or banister-fit baby gate from where it goes and how it fits. For baby shops.",
+    "h1": "Baby gate finder quiz template",
+    "intro": "This quiz helps parents pick a baby gate type for each opening: top of stairs, bottom of stairs, doorway or a wide open-plan space. It asks how the gate can be fixed, records the width of the opening and reminds people to follow the maker's fitting instructions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "screw",
+        "name": "Screw-fitted stair gate"
+      },
+      {
+        "id": "pressure",
+        "name": "Pressure-fitted gate"
+      },
+      {
+        "id": "wide",
+        "name": "Extra-wide or configurable gate"
+      },
+      {
+        "id": "banister",
+        "name": "Banister-fit gate"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find the right baby gate",
+    "description": "Six quick questions about the space. Have a tape measure handy.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where will the gate go?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Top of the stairs",
+          "outcome": "screw"
+        },
+        {
+          "id": "b",
+          "label": "Bottom of the stairs",
+          "outcome": "pressure"
+        },
+        {
+          "id": "c",
+          "label": "A standard doorway",
+          "outcome": "pressure"
+        },
+        {
+          "id": "d",
+          "label": "A wide or open-plan space",
+          "outcome": "wide"
+        },
+        {
+          "id": "e",
+          "label": "Stairs with banisters on both sides",
+          "outcome": "banister"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How wide is the opening?",
+      "required": true,
+      "min": 40,
+      "max": 500,
+      "unit": "cm",
+      "description": "Measure at the narrowest point. We use it to check the gate's fitting range."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Can you drill into the wall or frame?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, that's fine",
+          "outcome": "screw"
+        },
+        {
+          "id": "b",
+          "label": "No, I'm renting or would rather not",
+          "outcome": "pressure"
+        },
+        {
+          "id": "c",
+          "label": "There's no wall on one side, only a banister",
+          "outcome": "banister"
+        },
+        {
+          "id": "d",
+          "label": "The opening has odd angles",
+          "outcome": "wide"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often will grown-ups walk through it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Many times a day",
+          "outcome": "screw"
+        },
+        {
+          "id": "b",
+          "label": "Now and then",
+          "outcome": "pressure"
+        },
+        {
+          "id": "c",
+          "label": "It's more of a barrier across a room",
+          "outcome": "wide"
+        },
+        {
+          "id": "d",
+          "label": "Every trip up and down the stairs",
+          "outcome": "banister"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which features matter most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A gate that swings one way only, away from the stairs",
+          "outcome": "screw"
+        },
+        {
+          "id": "b",
+          "label": "Quick to fit and remove",
+          "outcome": "pressure"
+        },
+        {
+          "id": "c",
+          "label": "Extra panels to cover a wide gap",
+          "outcome": "wide"
+        },
+        {
+          "id": "d",
+          "label": "Adapters that clamp round a banister",
+          "outcome": "banister"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which finish would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "White metal",
+          "outcome": "pressure"
+        },
+        {
+          "id": "b",
+          "label": "Natural wood",
+          "outcome": "banister"
+        },
+        {
+          "id": "c",
+          "label": "Matching our decor",
+          "outcome": "wide"
+        },
+        {
+          "id": "d",
+          "label": "Whatever is sturdiest",
+          "outcome": "screw"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_screw",
+      "title": "A screw-fitted stair gate suits you",
+      "description": "A gate fixed into the wall with screws is the usual choice for the top of stairs. Choose one that opens away from the stairs, check it fits your {{q2}} cm opening and follow the fitting instructions exactly. See our [Stair gate range].",
+      "button": {
+        "label": "Shop stair gates",
+        "url": null
+      },
+      "outcome": "screw"
+    },
+    {
+      "id": "end_pressure",
+      "title": "A pressure-fitted gate suits you",
+      "description": "A pressure-fitted gate holds itself in place without drilling, which suits doorways and the bottom of stairs. Many aren't meant for the top of stairs, so check the instructions and that it fits your {{q2}} cm opening. See our [Pressure gate range].",
+      "button": {
+        "label": "Shop pressure gates",
+        "url": null
+      },
+      "outcome": "pressure"
+    },
+    {
+      "id": "end_wide",
+      "title": "An extra-wide or configurable gate suits you",
+      "description": "Extendable or multi-panel gates cover wide openings and odd angles. Check the fitting range against your {{q2}} cm opening and follow the instructions for each panel. Explore our [Wide gate range].",
+      "button": {
+        "label": "Shop wide gates",
+        "url": null
+      },
+      "outcome": "wide"
+    },
+    {
+      "id": "end_banister",
+      "title": "A gate with a banister fitting kit suits you",
+      "description": "A banister kit lets you fix a gate where there's no wall on one side. Check the kit suits your banister shape and your {{q2}} cm opening, and follow the fitting instructions. See our [Banister kit range].",
+      "button": {
+        "label": "Shop banister kits",
+        "url": null
+      },
+      "outcome": "banister"
+    }
+  ]
+}

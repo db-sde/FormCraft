@@ -1,0 +1,298 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "foundation-match-quiz",
+  "title": "Foundation finish and coverage finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Beauty and personal care",
+  "description": "Suggest a foundation finish and coverage, from skin tint to full coverage, with a quick undertone guide. The shop adds its own shades.",
+  "tags": [
+    "foundation",
+    "makeup",
+    "beauty store",
+    "coverage",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Foundation finder quiz template | Haikuform",
+    "meta_description": "Recommend a foundation finish and coverage, from sheer skin tint to full matte, with a simple undertone guide. Beauty stores add their own shades.",
+    "h1": "Foundation finish and coverage finder quiz template",
+    "intro": "This quiz helps beauty shoppers narrow down the foundation formula before they look at shades. It asks about coverage, finish, how skin feels by midday and how they apply makeup, shares a quick undertone tip, and lets them note their current shade so your team can match it."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "tint",
+        "name": "Skin tint"
+      },
+      {
+        "id": "dewy",
+        "name": "Dewy, light coverage"
+      },
+      {
+        "id": "satin",
+        "name": "Satin, medium coverage"
+      },
+      {
+        "id": "matte",
+        "name": "Matte, long-wear"
+      },
+      {
+        "id": "full",
+        "name": "Full coverage"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find your foundation formula",
+    "description": "Five quick questions and a tip on undertones. Shades come next, with our [Shade finder].",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How much coverage do you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Barely there, just evening things out",
+          "outcome": "tint"
+        },
+        {
+          "id": "b",
+          "label": "Light, with a glow",
+          "outcome": "dewy"
+        },
+        {
+          "id": "c",
+          "label": "Medium, and I can build it up",
+          "outcome": "satin"
+        },
+        {
+          "id": "d",
+          "label": "Enough to last all day without touch-ups",
+          "outcome": "matte"
+        },
+        {
+          "id": "e",
+          "label": "Full, for photos and events",
+          "outcome": "full"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which finish do you love?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Natural, like skin",
+          "outcome": "tint"
+        },
+        {
+          "id": "b",
+          "label": "Glowy and fresh",
+          "outcome": "dewy"
+        },
+        {
+          "id": "c",
+          "label": "Soft, in between",
+          "outcome": "satin"
+        },
+        {
+          "id": "d",
+          "label": "Shine-free",
+          "outcome": "matte"
+        },
+        {
+          "id": "e",
+          "label": "Polished and flawless",
+          "outcome": "full"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How does your skin usually feel by midday?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Comfortable",
+          "outcome": "tint"
+        },
+        {
+          "id": "b",
+          "label": "A little tight or dry",
+          "outcome": "dewy"
+        },
+        {
+          "id": "c",
+          "label": "Shiny in some areas only",
+          "outcome": "satin"
+        },
+        {
+          "id": "d",
+          "label": "Shiny all over",
+          "outcome": "matte"
+        },
+        {
+          "id": "e",
+          "label": "It depends on the day",
+          "outcome": "full"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you apply makeup?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fingers, in a minute",
+          "outcome": "tint"
+        },
+        {
+          "id": "b",
+          "label": "A damp sponge",
+          "outcome": "dewy"
+        },
+        {
+          "id": "c",
+          "label": "A brush",
+          "outcome": "satin"
+        },
+        {
+          "id": "d",
+          "label": "Whatever lasts through a hot day",
+          "outcome": "matte"
+        },
+        {
+          "id": "e",
+          "label": "Brushes and sponges, I take my time",
+          "outcome": "full"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "When will you wear it most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekends and casual days",
+          "outcome": "tint"
+        },
+        {
+          "id": "b",
+          "label": "Every day, office and out",
+          "outcome": "satin"
+        },
+        {
+          "id": "c",
+          "label": "Long, warm days",
+          "outcome": "matte"
+        },
+        {
+          "id": "d",
+          "label": "Evenings out",
+          "outcome": "dewy"
+        },
+        {
+          "id": "e",
+          "label": "Weddings, shoots and big events",
+          "outcome": "full"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "statement",
+      "title": "A quick undertone tip",
+      "description": "Look at the inside of your wrist in daylight. Veins that look greener often mean a warm undertone, bluer means cool, and a mix means neutral. Our [Shade finder] uses this to suggest shades.",
+      "button": "Next",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Which foundation shade do you wear now, if you know?",
+      "required": false,
+      "placeholder": "Shade name or number"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_tint",
+      "title": "A skin tint suits you",
+      "description": "A sheer, natural tint evens things out and lets skin show through. Pick your undertone in our [Shade finder] and see the [Skin tint range].",
+      "button": {
+        "label": "Shop skin tints",
+        "url": null
+      },
+      "outcome": "tint"
+    },
+    {
+      "id": "end_dewy",
+      "title": "A dewy, light-coverage foundation suits you",
+      "description": "A radiant formula with light coverage feels comfortable on drier skin and looks fresh. Find your shade in our [Shade finder] and see the [Dewy range].",
+      "button": {
+        "label": "Shop dewy foundations",
+        "url": null
+      },
+      "outcome": "dewy"
+    },
+    {
+      "id": "end_satin",
+      "title": "A satin, medium-coverage foundation suits you",
+      "description": "A soft satin finish with buildable coverage works for most days and most skin. Match your undertone in our [Shade finder] and see the [Satin range].",
+      "button": {
+        "label": "Shop satin foundations",
+        "url": null
+      },
+      "outcome": "satin"
+    },
+    {
+      "id": "end_matte",
+      "title": "A matte, long-wear foundation suits you",
+      "description": "A shine-free, long-wear formula holds up on warm days. Set it lightly with powder if you like. Find your shade in our [Shade finder] and see the [Matte range].",
+      "button": {
+        "label": "Shop matte foundations",
+        "url": null
+      },
+      "outcome": "matte"
+    },
+    {
+      "id": "end_full",
+      "title": "A full-coverage foundation suits you",
+      "description": "A full-coverage formula gives a polished finish for events and photos. Apply in thin layers and build up. Book a [Shade match] at [Your store] or use our [Shade finder].",
+      "button": {
+        "label": "Book a shade match",
+        "url": null
+      },
+      "outcome": "full"
+    }
+  ]
+}

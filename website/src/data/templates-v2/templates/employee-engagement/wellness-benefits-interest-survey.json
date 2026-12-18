@@ -1,0 +1,219 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "wellness-benefits-interest-survey",
+  "title": "Wellbeing benefits interest survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Wellbeing at work",
+  "description": "An anonymous survey on which wellbeing benefits staff would use, which matters most and how they'd like to use them.",
+  "tags": [
+    "wellbeing benefits",
+    "employee benefits",
+    "anonymous survey",
+    "staff survey",
+    "corporate wellness",
+    "hr survey"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Wellbeing benefits interest survey template | Haikuform",
+    "meta_description": "Ask staff anonymously which wellbeing benefits they'd use, which matters most and how well current benefits fit. Free employee survey template.",
+    "h1": "Wellbeing benefits interest survey template",
+    "intro": "Use this anonymous survey before you renew or add wellbeing benefits. Staff tick the benefits they'd use, pick the one that would help most and rate how well today's offer fits. It asks for no names and ends by pointing people to [Support contact]."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Which wellbeing benefits would you use?",
+    "description": "This survey is anonymous. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Your answers are anonymous",
+      "description": "We don't ask for your name or email, and results are only shared as totals.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which of these would you use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gym or fitness discount"
+        },
+        {
+          "id": "b",
+          "label": "Onsite or online fitness classes"
+        },
+        {
+          "id": "c",
+          "label": "Confidential support line"
+        },
+        {
+          "id": "d",
+          "label": "Health check-ups"
+        },
+        {
+          "id": "e",
+          "label": "Healthy snacks or meals at work"
+        },
+        {
+          "id": "f",
+          "label": "Money and financial education sessions"
+        },
+        {
+          "id": "g",
+          "label": "Extra wellbeing days off"
+        },
+        {
+          "id": "h",
+          "label": "Flexible start and finish times"
+        },
+        {
+          "id": "i",
+          "label": "Relaxation or mindfulness sessions"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Which one would make the biggest difference to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gym or fitness discount"
+        },
+        {
+          "id": "b",
+          "label": "Fitness classes"
+        },
+        {
+          "id": "c",
+          "label": "Confidential support line"
+        },
+        {
+          "id": "d",
+          "label": "Health check-ups"
+        },
+        {
+          "id": "e",
+          "label": "Healthy food at work"
+        },
+        {
+          "id": "f",
+          "label": "Financial education"
+        },
+        {
+          "id": "g",
+          "label": "Extra wellbeing days off"
+        },
+        {
+          "id": "h",
+          "label": "Flexible hours"
+        },
+        {
+          "id": "i",
+          "label": "Relaxation sessions"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How well do our current benefits meet your needs?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Completely"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Do you know where to find the benefits we already offer?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you prefer to use wellbeing benefits?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person at work"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        },
+        {
+          "id": "c",
+          "label": "In my own time, through an app"
+        },
+        {
+          "id": "d",
+          "label": "A mix"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which best describes how you work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Office-based"
+        },
+        {
+          "id": "b",
+          "label": "Hybrid"
+        },
+        {
+          "id": "c",
+          "label": "Fully remote"
+        },
+        {
+          "id": "d",
+          "label": "Shifts or on site"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there a benefit we haven't mentioned that you'd use?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your answers.",
+      "description": "We'll share the results and next steps by [Date]. If you need support now, [Support contact] is there for you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

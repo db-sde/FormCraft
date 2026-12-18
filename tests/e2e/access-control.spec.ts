@@ -139,9 +139,11 @@ test("signed-out visitors are sent to log in, and exports refuse them", async ({
     await page.goto(path);
     await expect(page, path).toHaveURL(/\/login\?next=/);
   }
-  // Templates is the public gallery instead (phone fixes P2-12).
+  // Templates is the website's public hub instead (18 Dec 2026).
   await page.goto("/templates");
-  await expect(page.getByRole("heading", { name: "Form templates" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "900+ free form templates for any use" }),
+  ).toBeVisible();
   const fakeId = crypto.randomUUID();
   for (const url of [`/api/forms/${fakeId}/export.csv`, "/api/leads/export.csv"]) {
     const res = await request.get(url, { maxRedirects: 0 });

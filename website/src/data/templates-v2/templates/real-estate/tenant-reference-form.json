@@ -1,0 +1,219 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "tenant-reference-form",
+  "title": "Tenant reference form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Lettings",
+  "description": "Ask a previous landlord or letting agent about a rental applicant: how long they rented, rent on time, the property's condition and whether they'd rent to them again.",
+  "tags": [
+    "tenant reference",
+    "landlord reference",
+    "rental reference",
+    "letting agent",
+    "tenant screening",
+    "rental application"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Tenant reference form template | Haikuform",
+    "meta_description": "Get a previous landlord's reference on a rental applicant: tenancy dates, rent on time, property condition, neighbours and whether they'd rent again.",
+    "h1": "Tenant reference form template",
+    "intro": "Send this to the previous landlord or agent an applicant has named. It asks how they know the applicant, the dates of the tenancy, whether rent was paid on time, how the property was left and whether they would rent to them again, with room for context. It asks for no bank or account details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Reference for [Applicant name]",
+    "description": "[Applicant name] has applied to rent a home through [Your agency], named you as a referee and agreed that we can ask you. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How do you know the applicant?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I was their landlord"
+        },
+        {
+          "id": "b",
+          "label": "I managed the property as an agent"
+        },
+        {
+          "id": "c",
+          "label": "I'm a property manager for the building"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which property did they rent?",
+      "required": true,
+      "placeholder": "Area or address of the rented home"
+    },
+    {
+      "id": "q3",
+      "type": "date_range",
+      "title": "When did the tenancy start and end?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Was the rent paid on time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Always"
+        },
+        {
+          "id": "b",
+          "label": "Almost always"
+        },
+        {
+          "id": "c",
+          "label": "Sometimes late, then paid"
+        },
+        {
+          "id": "d",
+          "label": "Often late"
+        },
+        {
+          "id": "e",
+          "label": "There were unpaid amounts"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How was the property looked after?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Were there any complaints from neighbours?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None that I know of"
+        },
+        {
+          "id": "b",
+          "label": "One or two minor ones"
+        },
+        {
+          "id": "c",
+          "label": "Several"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Did anything need to be deducted from their deposit?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What was deducted, and why?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Would you rent to them again?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Yes, with some conditions"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "This reference is accurate as far as I know, and I agree it can be shared with the applicant if they ask."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your reference.",
+      "description": "It helps [Your agency] make a fair decision. We may call if we have a quick follow-up question.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

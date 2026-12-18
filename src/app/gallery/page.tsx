@@ -9,6 +9,7 @@ import {
 import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { FormPreviewArt } from "@/components/forms/form-preview-art";
+import { templatePagePath } from "@/lib/site/pages";
 import {
   KindLabel,
   TemplateBrowser,
@@ -18,7 +19,7 @@ import {
 export const metadata: Metadata = {
   title: "Form templates",
   description:
-    "420 free form, quiz and poll templates: registrations, surveys, quote requests, feedback, quizzes and more. Try any of them, then make it yours.",
+    "900+ free form, quiz and poll templates: registrations, surveys, quote requests, feedback, quizzes and more. Try any of them, then make it yours.",
   alternates: { canonical: "/templates" },
 };
 
@@ -73,7 +74,7 @@ export default async function GalleryPage({
                 <KindLabel kind={t.kind} />
                 <h3 className="font-heading text-[17px] leading-[1.3] font-bold">
                   <Link
-                    href={t.slug ? `/templates/${t.slug}` : `/gallery/${t.id}`}
+                    href={(t.slug && templatePagePath(t.slug)) || `/gallery/${t.id}`}
                     className="fc-focus rounded-xs after:absolute after:inset-0 after:content-['']"
                   >
                     {t.title}

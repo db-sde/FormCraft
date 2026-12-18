@@ -1,0 +1,264 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "return-to-work-coaching-intake",
+  "title": "Return to work coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "For people returning after a career break: break length, previous role, the return they want, skills to refresh, confidence and timing.",
+  "tags": [
+    "return to work",
+    "career break",
+    "returnship",
+    "coaching intake",
+    "career coaching",
+    "back to work"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Return to work coaching intake template | Haikuform",
+    "meta_description": "Prepare coaching for people returning after a career break: break length, past role, the return they want, skills to refresh and confidence.",
+    "h1": "Return to work coaching intake template",
+    "intro": "This intake helps coaches support people going back to work after a career break, whether for caring, study, travel or anything else. The reason for the break is optional, and the focus is on the return they want, the skills to refresh and how confident they feel. It also asks what they gained during the break, which often becomes a strength on a CV."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Welcome back",
+    "description": "About 5 minutes. A break is part of your story, not a gap to explain away.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How long has your career break been?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 years"
+        },
+        {
+          "id": "c",
+          "label": "2 to 5 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 5 years"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What was the break mainly for?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Raising children"
+        },
+        {
+          "id": "b",
+          "label": "Caring for family"
+        },
+        {
+          "id": "c",
+          "label": "Study"
+        },
+        {
+          "id": "d",
+          "label": "Travel"
+        },
+        {
+          "id": "e",
+          "label": "Relocation"
+        },
+        {
+          "id": "f",
+          "label": "Personal reasons"
+        },
+        {
+          "id": "g",
+          "label": "I'd rather not say"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What was your role before the break?",
+      "required": true,
+      "placeholder": "Job title and field"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of return are you hoping for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Same field, similar level"
+        },
+        {
+          "id": "b",
+          "label": "Same field, different role"
+        },
+        {
+          "id": "c",
+          "label": "A new field"
+        },
+        {
+          "id": "d",
+          "label": "Part-time or flexible work"
+        },
+        {
+          "id": "e",
+          "label": "Freelance or my own business"
+        },
+        {
+          "id": "f",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which skills would you like to refresh?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Digital tools used at work"
+        },
+        {
+          "id": "b",
+          "label": "Knowledge of my industry"
+        },
+        {
+          "id": "c",
+          "label": "Interview skills"
+        },
+        {
+          "id": "d",
+          "label": "CV and online profile"
+        },
+        {
+          "id": "e",
+          "label": "Networking"
+        },
+        {
+          "id": "f",
+          "label": "Presenting"
+        },
+        {
+          "id": "g",
+          "label": "Fitting work around home life"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How confident do you feel about returning?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very confident"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What did you learn or do during your break that you'd like to bring with you?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "When would you like to be back at work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within 3 months"
+        },
+        {
+          "id": "b",
+          "label": "3 to 6 months"
+        },
+        {
+          "id": "c",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "d",
+          "label": "No fixed date"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload your CV, even if it's out of date",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "max_files": 1,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Welcome back.",
+      "description": "Your coach will be in touch to arrange a first session. We'll start with what you already bring.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,344 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "creator-monetisation-quiz",
+  "title": "Creator earning style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Creators",
+  "description": "Help creators see which way of earning suits them: sponsorships, memberships, their own products or services. A starting point, not advice.",
+  "tags": [
+    "creator economy",
+    "monetisation",
+    "sponsorships",
+    "memberships",
+    "digital products",
+    "creator business"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Creator earning style quiz template | Haikuform",
+    "meta_description": "Which way to earn suits a creator: sponsorships, memberships, products or services? An eight-question quiz for creator platforms and agencies.",
+    "h1": "Creator earning style quiz template",
+    "intro": "Creator platforms, agencies and coaches can use this quiz to start better conversations. Eight questions about audience, time and what the creator enjoys point to sponsorships, memberships, products or services, with first steps for each. It's a light starting point, not financial or business advice."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "sponsor",
+        "name": "Sponsorships"
+      },
+      {
+        "id": "member",
+        "name": "Memberships"
+      },
+      {
+        "id": "product",
+        "name": "Products"
+      },
+      {
+        "id": "service",
+        "name": "Services"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which way to earn suits you?",
+    "description": "Eight questions about how you like to work. A light starting point, not financial or business advice.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What do you enjoy most about creating?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Working with brands I already like",
+          "outcome": "sponsor"
+        },
+        {
+          "id": "b",
+          "label": "Talking to the same people every week",
+          "outcome": "member"
+        },
+        {
+          "id": "c",
+          "label": "Building something people can keep",
+          "outcome": "product"
+        },
+        {
+          "id": "d",
+          "label": "Helping people one to one",
+          "outcome": "service"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you describe your audience?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Large and broad",
+          "outcome": "sponsor"
+        },
+        {
+          "id": "b",
+          "label": "Smaller, but loyal and chatty",
+          "outcome": "member"
+        },
+        {
+          "id": "c",
+          "label": "People who want to learn a skill",
+          "outcome": "product"
+        },
+        {
+          "id": "d",
+          "label": "People with a specific problem to solve",
+          "outcome": "service"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much time can you give each week beyond your usual content?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Very little, I'd rather keep posting as normal",
+          "outcome": "sponsor"
+        },
+        {
+          "id": "b",
+          "label": "A few hours of extra content for my most loyal fans",
+          "outcome": "member"
+        },
+        {
+          "id": "c",
+          "label": "A big push up front, then less",
+          "outcome": "product"
+        },
+        {
+          "id": "d",
+          "label": "Set hours I can book out",
+          "outcome": "service"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which sounds most like you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm good at pitching and negotiating",
+          "outcome": "sponsor"
+        },
+        {
+          "id": "b",
+          "label": "I love building a community",
+          "outcome": "member"
+        },
+        {
+          "id": "c",
+          "label": "I like making templates, guides or courses",
+          "outcome": "product"
+        },
+        {
+          "id": "d",
+          "label": "I'm good at giving advice",
+          "outcome": "service"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How do you feel about selling directly to your audience?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'd rather a brand did the selling",
+          "outcome": "sponsor"
+        },
+        {
+          "id": "b",
+          "label": "Fine if it feels like joining a club",
+          "outcome": "member"
+        },
+        {
+          "id": "c",
+          "label": "Fine if it's something genuinely useful",
+          "outcome": "product"
+        },
+        {
+          "id": "d",
+          "label": "Fine if it's my time and expertise",
+          "outcome": "service"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What kind of income pattern appeals to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bigger deals now and then",
+          "outcome": "sponsor"
+        },
+        {
+          "id": "b",
+          "label": "Steady monthly support",
+          "outcome": "member"
+        },
+        {
+          "id": "c",
+          "label": "Sales that keep coming after launch",
+          "outcome": "product"
+        },
+        {
+          "id": "d",
+          "label": "Paid by the session or project",
+          "outcome": "service"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What would you most like to avoid?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Running a shop",
+          "outcome": "sponsor"
+        },
+        {
+          "id": "b",
+          "label": "Chasing one-off sales",
+          "outcome": "member"
+        },
+        {
+          "id": "c",
+          "label": "Being on calls all day",
+          "outcome": "product"
+        },
+        {
+          "id": "d",
+          "label": "Depending on brand budgets",
+          "outcome": "service"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Pick a next-year goal",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Three brand partners I'm proud of",
+          "outcome": "sponsor"
+        },
+        {
+          "id": "b",
+          "label": "A paying community that knows each other",
+          "outcome": "member"
+        },
+        {
+          "id": "c",
+          "label": "A course or template pack that sells while I sleep",
+          "outcome": "product"
+        },
+        {
+          "id": "d",
+          "label": "A waiting list for my sessions",
+          "outcome": "service"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Where should we send your starter checklist?",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": false,
+      "text": "[Your company] can email me the checklist and related tips. I can unsubscribe at any time.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_sponsor",
+      "title": "Sponsorships could suit you",
+      "description": "You like keeping your content focused and partnering with brands. First steps: write a one-page media kit, list ten brands you already use, and decide what you won't promote. Disclose every paid post clearly.",
+      "button": {
+        "label": "Get the checklist",
+        "url": null
+      },
+      "outcome": "sponsor"
+    },
+    {
+      "id": "end_member",
+      "title": "Memberships could suit you",
+      "description": "Your loyal audience is your strength. First steps: ask your audience what extra they'd value, start with one simple tier, and promise only what you can keep up every month.",
+      "button": {
+        "label": "Get the checklist",
+        "url": null
+      },
+      "outcome": "member"
+    },
+    {
+      "id": "end_product",
+      "title": "Your own products could suit you",
+      "description": "You like building things people can keep. First steps: turn your most-asked question into a guide or template, test it with a small group, then improve it before a wider launch.",
+      "button": {
+        "label": "Get the checklist",
+        "url": null
+      },
+      "outcome": "product"
+    },
+    {
+      "id": "end_service",
+      "title": "Services could suit you",
+      "description": "People value your advice. First steps: define one clear offer, set your hours and boundaries, and collect short testimonials from your first clients.",
+      "button": {
+        "label": "Get the checklist",
+        "url": null
+      },
+      "outcome": "service"
+    }
+  ]
+}

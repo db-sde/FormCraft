@@ -1,0 +1,241 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "business-travel-policy-survey",
+  "title": "Business travel policy survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace policy",
+  "description": "Ask staff anonymously how your travel rules, booking tool, approvals, allowances and expense payback work in practice, and which rules to change.",
+  "tags": [
+    "business travel",
+    "travel policy",
+    "expenses",
+    "booking tool",
+    "employee survey",
+    "anonymous"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Business travel policy survey template | Haikuform",
+    "meta_description": "Ask staff anonymously how clear your travel rules are, how the booking tool and approvals work, whether allowances cover costs and what to change.",
+    "h1": "Business travel policy survey template",
+    "intro": "Run this anonymous survey before you renew a travel contract or rewrite the policy. Travellers rate the rules, the booking tool, approvals, allowances and how fast expenses are paid back, and tick the rules they'd change. Staff who haven't travelled recently skip straight to the suggestions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How does work travel work for you?",
+    "description": "Anonymous and about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How often do you travel for work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monthly or more"
+        },
+        {
+          "id": "b",
+          "label": "Every few months"
+        },
+        {
+          "id": "c",
+          "label": "Once or twice a year"
+        },
+        {
+          "id": "d",
+          "label": "I haven't travelled in the last year"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What kinds of trips do you take?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Client visits"
+        },
+        {
+          "id": "b",
+          "label": "Site or branch visits"
+        },
+        {
+          "id": "c",
+          "label": "Conferences and training"
+        },
+        {
+          "id": "d",
+          "label": "Internal meetings"
+        },
+        {
+          "id": "e",
+          "label": "International trips"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How clear are the travel rules?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unclear",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How easy is the booking tool to use?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How long do trip approvals usually take?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Same day"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 working days"
+        },
+        {
+          "id": "c",
+          "label": "Longer than that"
+        },
+        {
+          "id": "d",
+          "label": "I don't need approval"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How well do hotel and meal allowances cover real costs?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Fully"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How quickly are your travel expenses paid back?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very slowly",
+        "max": "Very quickly"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How supported do you feel while away, like knowing who to call in an emergency?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Fully"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which rules would you change?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hotel limits"
+        },
+        {
+          "id": "b",
+          "label": "Flight or train class rules"
+        },
+        {
+          "id": "c",
+          "label": "How far ahead we must book"
+        },
+        {
+          "id": "d",
+          "label": "Daily meal allowance"
+        },
+        {
+          "id": "e",
+          "label": "Travelling on weekends"
+        },
+        {
+          "id": "f",
+          "label": "Mileage for using my own car"
+        },
+        {
+          "id": "g",
+          "label": "Nothing, the rules work"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else about work travel?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for sharing your experience.",
+      "description": "[Travel team] will share a summary and any policy changes by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

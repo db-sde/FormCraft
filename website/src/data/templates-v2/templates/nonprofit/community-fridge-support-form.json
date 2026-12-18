@@ -1,0 +1,244 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-fridge-support-form",
+  "title": "Community fridge support form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Food support",
+  "description": "Sign up neighbours to stock, clean or host a community fridge, with separate questions for hosts and a food safety agreement.",
+  "tags": [
+    "community fridge",
+    "food sharing",
+    "mutual aid",
+    "volunteer",
+    "food waste",
+    "neighbourhood"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Community fridge support form template | Haikuform",
+    "meta_description": "Recruit people to stock, clean or host a community fridge. Hosts describe their space; helpers pick a fridge, schedule and times.",
+    "h1": "Community fridge support form template",
+    "intro": "Use this template to keep a free community fridge full, clean and safe. Helpers choose a fridge location and how often they can come, while people offering to host one answer a few questions about their space instead. Everyone agrees to simple food safety rules at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Support the [Neighbourhood] community fridge",
+    "description": "Take what you need, leave what you can. Takes about 3 minutes.",
+    "button": "I'd like to help"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How would you like to help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Stock the fridge with food"
+        },
+        {
+          "id": "b",
+          "label": "Clean and check the fridge"
+        },
+        {
+          "id": "c",
+          "label": "Host a fridge at my home, shop or building"
+        },
+        {
+          "id": "d",
+          "label": "Donate supplies like containers or cleaning products"
+        },
+        {
+          "id": "e",
+          "label": "Spread the word"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What kind of space could host the fridge?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Outside my home"
+        },
+        {
+          "id": "b",
+          "label": "In front of my shop or business"
+        },
+        {
+          "id": "c",
+          "label": "A building lobby or compound"
+        },
+        {
+          "id": "d",
+          "label": "A community centre or hall"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Is there a power point and cover from rain and sun?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Could you or someone nearby check on it every day?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which fridge would you help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Fridge location 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Fridge location 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Fridge location 3]"
+        },
+        {
+          "id": "d",
+          "label": "Wherever you need me"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How often can you help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just once for now"
+        },
+        {
+          "id": "b",
+          "label": "Every week"
+        },
+        {
+          "id": "c",
+          "label": "Every two weeks"
+        },
+        {
+          "id": "d",
+          "label": "Once a month"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which times suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "c",
+          "label": "Weekend mornings"
+        },
+        {
+          "id": "d",
+          "label": "Weekend evenings"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "How the fridge stays safe",
+      "description": "Fresh fruit, vegetables, bread, packaged food and sealed drinks are welcome. Home-cooked food needs a label with what it is and the date. No alcohol, raw meat or fish, or anything past its use-by date.",
+      "button": "Understood",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'll follow the fridge's food safety guidelines."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is_not",
+        "value": "c"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. You're part of the fridge crew.",
+      "description": "[Fridge coordinator] will be in touch with a rota or, for hosts, to arrange a visit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

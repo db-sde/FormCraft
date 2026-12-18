@@ -1,0 +1,281 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "album-cover-design-brief",
+  "title": "Album cover design brief",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "Brief a cover artist on a single, EP or album: the sound, the mood, the exact cover text, references and every format the artwork needs.",
+  "tags": [
+    "album cover",
+    "cover art",
+    "music artwork",
+    "design brief",
+    "single artwork",
+    "musician"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Album cover design brief template | Haikuform",
+    "meta_description": "Brief a designer on your single, EP or album cover: genre, mood, cover text, release date, formats like vinyl and streaming, and a budget band.",
+    "h1": "Album cover design brief template",
+    "intro": "Send this brief to musicians before you start on their cover art. It captures the sound and mood in their own words, the exact text for the cover, the release date and every format the artwork has to fit, from a square streaming tile to a vinyl sleeve. References and photos come in as uploads, so nothing gets lost in chat threads."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Tell us about your release",
+    "description": "The more you share about the music, the closer the first sketches will be. Takes about 5 minutes.",
+    "button": "Start the brief"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What are you releasing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Single"
+        },
+        {
+          "id": "b",
+          "label": "EP"
+        },
+        {
+          "id": "c",
+          "label": "Album"
+        },
+        {
+          "id": "d",
+          "label": "Mixtape"
+        },
+        {
+          "id": "e",
+          "label": "Live or remix release"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's the release called, and who is it by?",
+      "required": true,
+      "placeholder": "Release title, then artist or band"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which genres fit the music best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hip-hop or rap"
+        },
+        {
+          "id": "b",
+          "label": "Pop"
+        },
+        {
+          "id": "c",
+          "label": "Indie or alternative"
+        },
+        {
+          "id": "d",
+          "label": "Electronic"
+        },
+        {
+          "id": "e",
+          "label": "Classical or instrumental"
+        },
+        {
+          "id": "f",
+          "label": "Folk or acoustic"
+        },
+        {
+          "id": "g",
+          "label": "Devotional"
+        },
+        {
+          "id": "h",
+          "label": "Film or soundtrack"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "How should the music make people feel?",
+      "required": true,
+      "placeholder": "Moods, colours, places or scenes that come to mind when you listen"
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Which track should we listen to first?",
+      "required": false,
+      "placeholder": "Track title, and whether you'll send a private preview"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What should the cover be built around?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A photo of the artist"
+        },
+        {
+          "id": "b",
+          "label": "An illustration or painting"
+        },
+        {
+          "id": "c",
+          "label": "Lettering and type"
+        },
+        {
+          "id": "d",
+          "label": "Abstract shapes and texture"
+        },
+        {
+          "id": "e",
+          "label": "Open to ideas"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which formats do you need artwork for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Streaming cover (square)"
+        },
+        {
+          "id": "b",
+          "label": "Vinyl sleeve"
+        },
+        {
+          "id": "c",
+          "label": "CD case and booklet"
+        },
+        {
+          "id": "d",
+          "label": "Cassette inlay"
+        },
+        {
+          "id": "e",
+          "label": "Social posts and stories"
+        },
+        {
+          "id": "f",
+          "label": "Posters and merch"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What text must appear on the cover?",
+      "required": true,
+      "placeholder": "Type it exactly as it should read, including featured artists",
+      "description": "We copy this word for word, so check the spelling and capitals."
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload references, photos or logos",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 8,
+      "max_mb": 25,
+      "description": "Covers you admire, photos from the recording, band logos."
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Is there anything you don't want on the cover?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "date",
+      "title": "When is the release date?",
+      "required": true,
+      "include_time": false,
+      "description": "We plan backwards from this so the artwork is ready in time to upload."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "What's your budget for the artwork?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q13}}. Your brief is in.",
+      "description": "[Your studio] will listen, sketch a few directions and reply within [Number] working days with a plan and a quote.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

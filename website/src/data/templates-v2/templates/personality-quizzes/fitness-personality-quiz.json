@@ -1,0 +1,273 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fitness-personality-quiz",
+  "title": "Workout motivation personality quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Fitness",
+  "description": "For gyms, studios and fitness apps: learn what keeps each member coming back, from group energy to solo time, fresh air or routine.",
+  "tags": [
+    "workout",
+    "fitness",
+    "gym",
+    "motivation",
+    "fitness app",
+    "personality quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Workout motivation personality quiz template | Haikuform",
+    "meta_description": "What keeps your members moving? A light six-question quiz for gyms and fitness apps: social, solo, outdoors or routine, with ideas for each.",
+    "h1": "Workout motivation personality quiz template",
+    "intro": "This quiz is about what keeps people coming back, not what training they do. Six light questions reveal whether a member is motivated by other people, time alone, the outdoors or a steady routine, and each result suggests sessions and habits from your timetable that fit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "social",
+        "name": "Social mover"
+      },
+      {
+        "id": "solo",
+        "name": "Solo focuser"
+      },
+      {
+        "id": "outdoors",
+        "name": "Outdoor explorer"
+      },
+      {
+        "id": "routine",
+        "name": "Routine keeper"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your workout personality?",
+    "description": "Six light questions about what keeps you moving. There are no wrong answers.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What gets you out of the door?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Friends waiting for me",
+          "outcome": "social"
+        },
+        {
+          "id": "b",
+          "label": "An hour to myself",
+          "outcome": "solo"
+        },
+        {
+          "id": "c",
+          "label": "A sunny morning",
+          "outcome": "outdoors"
+        },
+        {
+          "id": "d",
+          "label": "It's on my calendar, so I go",
+          "outcome": "routine"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Pick your ideal session",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A busy group class",
+          "outcome": "social"
+        },
+        {
+          "id": "b",
+          "label": "Headphones in, my own plan",
+          "outcome": "solo"
+        },
+        {
+          "id": "c",
+          "label": "A trail run or a long ride",
+          "outcome": "outdoors"
+        },
+        {
+          "id": "d",
+          "label": "The same class, same time, every week",
+          "outcome": "routine"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What do you enjoy most afterwards?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A chat and a coffee with the group",
+          "outcome": "social"
+        },
+        {
+          "id": "b",
+          "label": "A quiet moment to myself",
+          "outcome": "solo"
+        },
+        {
+          "id": "c",
+          "label": "Having been somewhere new",
+          "outcome": "outdoors"
+        },
+        {
+          "id": "d",
+          "label": "Ticking it off",
+          "outcome": "routine"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "When plans fall through, you...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Message a friend to join something else",
+          "outcome": "social"
+        },
+        {
+          "id": "b",
+          "label": "Do a session at home",
+          "outcome": "solo"
+        },
+        {
+          "id": "c",
+          "label": "Go for a long walk",
+          "outcome": "outdoors"
+        },
+        {
+          "id": "d",
+          "label": "Move it to tomorrow, same time",
+          "outcome": "routine"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What would keep you coming back?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A friendly community",
+          "outcome": "social"
+        },
+        {
+          "id": "b",
+          "label": "Space and freedom to do my own thing",
+          "outcome": "solo"
+        },
+        {
+          "id": "c",
+          "label": "New routes and places",
+          "outcome": "outdoors"
+        },
+        {
+          "id": "d",
+          "label": "A clear plan and streaks",
+          "outcome": "routine"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Pick a reward",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A team night out",
+          "outcome": "social"
+        },
+        {
+          "id": "b",
+          "label": "New headphones",
+          "outcome": "solo"
+        },
+        {
+          "id": "c",
+          "label": "A weekend away somewhere green",
+          "outcome": "outdoors"
+        },
+        {
+          "id": "d",
+          "label": "A badge for 50 sessions",
+          "outcome": "routine"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_social",
+      "title": "The social mover",
+      "description": "You're motivated by other people. Try our [Group classes] and [Buddy sessions], and join the [Member community] to find people to train with.",
+      "button": {
+        "label": "See group classes",
+        "url": null
+      },
+      "outcome": "social"
+    },
+    {
+      "id": "end_solo",
+      "title": "The solo focuser",
+      "description": "You like your own space. Try [Open gym times], our [App programmes] and quieter hours like [Off-peak times].",
+      "button": {
+        "label": "See solo options",
+        "url": null
+      },
+      "outcome": "solo"
+    },
+    {
+      "id": "end_outdoors",
+      "title": "The outdoor explorer",
+      "description": "Fresh air keeps you going. Try our [Outdoor sessions], [Run club] or [Walking group].",
+      "button": {
+        "label": "See outdoor sessions",
+        "url": null
+      },
+      "outcome": "outdoors"
+    },
+    {
+      "id": "end_routine",
+      "title": "The routine keeper",
+      "description": "A steady rhythm keeps you consistent. Book a [Weekly class] at the same time each week and track your streak in [Your app].",
+      "button": {
+        "label": "See the timetable",
+        "url": null
+      },
+      "outcome": "routine"
+    }
+  ]
+}

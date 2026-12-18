@@ -1,0 +1,290 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-office-style-quiz",
+  "title": "Home office style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Home and lifestyle",
+  "description": "For furniture and tech shops: match remote workers to a home office style, minimalist, cosy, tech-ready or roaming, with setup tips.",
+  "tags": [
+    "home office",
+    "remote work",
+    "work from home",
+    "furniture",
+    "desk setup",
+    "personality quiz"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "scoring"
+  ],
+  "seo": {
+    "title": "Home office style quiz template | Haikuform",
+    "meta_description": "Minimalist, cosy, tech-ready or roaming? A home office style quiz for furniture and tech shops, with setup tips and product types for each style.",
+    "h1": "Home office style quiz template",
+    "intro": "Help remote workers find a setup that fits how they work. Seven questions about space, light and habits lead to one of four home office styles, each with setup tips and the kinds of products from your range that suit it. People who work alone skip the question about noise from others."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "minimal",
+        "name": "Minimalist"
+      },
+      {
+        "id": "cosy",
+        "name": "Cosy"
+      },
+      {
+        "id": "tech",
+        "name": "Tech-ready"
+      },
+      {
+        "id": "roam",
+        "name": "Roamer"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your home office style?",
+    "description": "Seven questions about where and how you work from home.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where do you usually work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A clear desk in a quiet corner",
+          "outcome": "minimal"
+        },
+        {
+          "id": "b",
+          "label": "A comfy spot with a blanket nearby",
+          "outcome": "cosy"
+        },
+        {
+          "id": "c",
+          "label": "A desk with two screens",
+          "outcome": "tech"
+        },
+        {
+          "id": "d",
+          "label": "Wherever my laptop lands today",
+          "outcome": "roam"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's on your desk right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A laptop and nothing else",
+          "outcome": "minimal"
+        },
+        {
+          "id": "b",
+          "label": "A plant, a candle and a mug",
+          "outcome": "cosy"
+        },
+        {
+          "id": "c",
+          "label": "Cables, a dock and a microphone",
+          "outcome": "tech"
+        },
+        {
+          "id": "d",
+          "label": "I don't really have a desk",
+          "outcome": "roam"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Do you share your space with others while you work?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you handle noise around you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A closed door and silence",
+          "outcome": "minimal"
+        },
+        {
+          "id": "b",
+          "label": "Soft music to cover it",
+          "outcome": "cosy"
+        },
+        {
+          "id": "c",
+          "label": "Noise-cancelling headphones",
+          "outcome": "tech"
+        },
+        {
+          "id": "d",
+          "label": "I move to another room",
+          "outcome": "roam"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Pick your ideal light",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bright and even",
+          "outcome": "minimal"
+        },
+        {
+          "id": "b",
+          "label": "Warm lamps",
+          "outcome": "cosy"
+        },
+        {
+          "id": "c",
+          "label": "An adjustable desk light",
+          "outcome": "tech"
+        },
+        {
+          "id": "d",
+          "label": "Daylight by the window",
+          "outcome": "roam"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What would you buy first?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Simple storage to hide clutter",
+          "outcome": "minimal"
+        },
+        {
+          "id": "b",
+          "label": "A really comfortable chair",
+          "outcome": "cosy"
+        },
+        {
+          "id": "c",
+          "label": "A bigger monitor",
+          "outcome": "tech"
+        },
+        {
+          "id": "d",
+          "label": "A good laptop stand that folds away",
+          "outcome": "roam"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Your working day ends when...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I clear the desk",
+          "outcome": "minimal"
+        },
+        {
+          "id": "b",
+          "label": "I blow out the candle",
+          "outcome": "cosy"
+        },
+        {
+          "id": "c",
+          "label": "I shut down every screen",
+          "outcome": "tech"
+        },
+        {
+          "id": "d",
+          "label": "I pack the laptop back in its bag",
+          "outcome": "roam"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_minimal",
+      "title": "The minimalist",
+      "description": "Clear desk, clear mind. Tips: hide cables, keep only today's work out and use closed storage. Try our [Simple desk] and [Cable tidy].",
+      "button": {
+        "label": "Shop minimal setups",
+        "url": null
+      },
+      "outcome": "minimal"
+    },
+    {
+      "id": "end_cosy",
+      "title": "The cosy worker",
+      "description": "You do your best work when you're comfortable. Tips: add warm lighting and a supportive chair. Try our [Desk lamp] and [Comfortable chair].",
+      "button": {
+        "label": "Shop cosy setups",
+        "url": null
+      },
+      "outcome": "cosy"
+    },
+    {
+      "id": "end_tech",
+      "title": "The tech-ready setup",
+      "description": "Screens, sound and speed. Tips: set the top of your screen at eye level and keep cables labelled. Try our [Monitor arm] and [Docking station].",
+      "button": {
+        "label": "Shop tech setups",
+        "url": null
+      },
+      "outcome": "tech"
+    },
+    {
+      "id": "end_roam",
+      "title": "The roamer",
+      "description": "Your office moves with you. Tips: keep a small kit ready and use a stand to raise your laptop. Try our [Laptop stand] and [Portable organiser].",
+      "button": {
+        "label": "Shop portable setups",
+        "url": null
+      },
+      "outcome": "roam"
+    }
+  ]
+}

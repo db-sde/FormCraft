@@ -1,0 +1,278 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fitness-challenge-sign-up",
+  "title": "30-day fitness challenge sign-up",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Challenges",
+  "description": "Sign people up to a 30-day studio fitness challenge: focus, daily time, solo or team, and how they'd like their daily prompts.",
+  "tags": [
+    "fitness challenge",
+    "30-day challenge",
+    "workout challenge",
+    "gym community",
+    "habit challenge",
+    "studio event"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "30-day fitness challenge sign-up form template | Haikuform",
+    "meta_description": "Run a 30-day fitness challenge: members pick a focus, daily time and solo or team play, and choose how they get daily prompts and check-ins.",
+    "h1": "30-day fitness challenge sign-up template",
+    "intro": "Use this template to fill a 30-day challenge at your gym or studio. Members pick a focus like strength, steps or mobility, set how long they can give each day and choose solo or team. The team name question only shows for people starting or joining a team, and they choose how daily prompts reach them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join the 30-day challenge",
+    "description": "Starts [Start date]. Sign up in about 3 minutes.",
+    "button": "I'm in"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which challenge would you like to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "30 days of strength"
+        },
+        {
+          "id": "b",
+          "label": "30 days of steps"
+        },
+        {
+          "id": "c",
+          "label": "30 days of mobility and stretching"
+        },
+        {
+          "id": "d",
+          "label": "30 days of cardio"
+        },
+        {
+          "id": "e",
+          "label": "Mix it up, a new focus each week"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's your main goal for the 30 days?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Build a daily habit"
+        },
+        {
+          "id": "b",
+          "label": "Get stronger"
+        },
+        {
+          "id": "c",
+          "label": "Move more every day"
+        },
+        {
+          "id": "d",
+          "label": "Feel more flexible"
+        },
+        {
+          "id": "e",
+          "label": "Finish a challenge I start"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much time can you give each day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "10 minutes"
+        },
+        {
+          "id": "b",
+          "label": "20 minutes"
+        },
+        {
+          "id": "c",
+          "label": "30 minutes"
+        },
+        {
+          "id": "d",
+          "label": "45 minutes or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where will you do most of it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At [Studio name]"
+        },
+        {
+          "id": "b",
+          "label": "At home"
+        },
+        {
+          "id": "c",
+          "label": "Outdoors"
+        },
+        {
+          "id": "d",
+          "label": "A mix"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Solo or with a team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Solo"
+        },
+        {
+          "id": "b",
+          "label": "I'm starting a team"
+        },
+        {
+          "id": "c",
+          "label": "I'm joining a team"
+        },
+        {
+          "id": "d",
+          "label": "Put me in a team"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's the team called?",
+      "required": true,
+      "placeholder": "Team name"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How would you like your daily prompt?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "WhatsApp"
+        },
+        {
+          "id": "c",
+          "label": "Text message"
+        },
+        {
+          "id": "d",
+          "label": "In the [App name] app"
+        },
+        {
+          "id": "e",
+          "label": "Weekly round-up only"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you like an accountability buddy?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe during the challenge?",
+      "required": false,
+      "placeholder": "In your own words. Share only what you're comfortable with."
+    },
+    {
+      "id": "q10",
+      "type": "statement",
+      "title": "If you're unsure, check first",
+      "description": "If you're not sure whether the challenge is right for you, please check with your doctor before your first session. Every day has an easier option.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Challenge updates",
+      "required": false,
+      "text": "Send me challenge updates and a summary at the end. I can stop them at any time."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're in, {{q11}}.",
+      "description": "Day 1 lands on [Start date]. Your first prompt comes by your chosen channel that morning.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

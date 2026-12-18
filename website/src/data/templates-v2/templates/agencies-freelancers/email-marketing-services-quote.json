@@ -1,0 +1,278 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "email-marketing-services-quote",
+  "title": "Email marketing services quote",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Quote requests",
+  "description": "Scope email marketing work by list size band, current platform, how subscribers joined, sending pace, automated flows and who writes the content.",
+  "tags": [
+    "email marketing",
+    "newsletter",
+    "email automation",
+    "agency quote",
+    "deliverability",
+    "email flows"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Email marketing services quote template | Haikuform",
+    "meta_description": "Quote email marketing work with list size band, platform, sign-up source, sending pace, automated flows and budget band in one short form.",
+    "h1": "Email marketing services quote template",
+    "intro": "Email work is priced by list size, how many flows to build and who does the writing. This template covers those, asks how subscribers joined so you can spot consent problems early, and only asks which platform they use when they have one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get an email marketing quote",
+    "description": "A few questions about your list and plans. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What do you need help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Setting up a platform"
+        },
+        {
+          "id": "b",
+          "label": "Moving to a new platform"
+        },
+        {
+          "id": "c",
+          "label": "Designing templates"
+        },
+        {
+          "id": "d",
+          "label": "Writing and sending newsletters"
+        },
+        {
+          "id": "e",
+          "label": "Automated flows such as welcome or abandoned cart"
+        },
+        {
+          "id": "f",
+          "label": "Growing the list"
+        },
+        {
+          "id": "g",
+          "label": "Fixing emails landing in spam"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many subscribers do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None yet"
+        },
+        {
+          "id": "b",
+          "label": "Under 1,000"
+        },
+        {
+          "id": "c",
+          "label": "1,000 to 10,000"
+        },
+        {
+          "id": "d",
+          "label": "10,000 to 100,000"
+        },
+        {
+          "id": "e",
+          "label": "Over 100,000"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Are you using an email platform already?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which one?",
+      "required": true,
+      "placeholder": "[Platform]"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How did people join your list?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "They signed up on our site or in store"
+        },
+        {
+          "id": "b",
+          "label": "They're customers who agreed to emails"
+        },
+        {
+          "id": "c",
+          "label": "A mix of both"
+        },
+        {
+          "id": "d",
+          "label": "We're not sure"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How often would you like to send?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekly"
+        },
+        {
+          "id": "b",
+          "label": "Twice a month"
+        },
+        {
+          "id": "c",
+          "label": "Monthly"
+        },
+        {
+          "id": "d",
+          "label": "Only for launches and sales"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "How many automated flows would you like set up?",
+      "required": false,
+      "min": 0,
+      "max": 20,
+      "unit": "flows"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Who writes the content?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "You write it"
+        },
+        {
+          "id": "b",
+          "label": "We write it, you design and send"
+        },
+        {
+          "id": "c",
+          "label": "We work on it together"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What's your monthly budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Share a recent email or your brand guide",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Business name",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We'll put a quote together.",
+      "description": "Expect a quote and a few ideas for your list within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "milestone-birthday-rsvp-form",
+  "title": "Milestone birthday RSVP form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Party RSVPs",
+  "description": "An RSVP for a first, 18th, 50th or other big birthday: headcount for adults and children, a song request and a message or photo for the guest of honour.",
+  "tags": [
+    "birthday rsvp",
+    "milestone birthday",
+    "50th birthday",
+    "first birthday",
+    "party invitation",
+    "birthday party"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Milestone birthday RSVP form template | Haikuform",
+    "meta_description": "Collect replies for a 1st, 50th or other big birthday: adults and children coming, food needs, song requests and messages for the guest of honour.",
+    "h1": "Milestone birthday RSVP form template",
+    "intro": "Big birthdays deserve a proper guest list. This RSVP gets the headcount for adults and children and any food needs, then invites guests to request a song and leave a message or photo for the birthday person. Guests who can't come can still send their wishes."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Guest of honour] is turning [Age]",
+    "description": "Let us know if you can join the celebration on [Date] at [Venue]. Takes about 3 minutes.",
+    "button": "Reply now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Will you be there to celebrate?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'll be there"
+        },
+        {
+          "id": "b",
+          "label": "Sorry, I can't make it"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many adults are coming, including you?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "adults"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "And how many children?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "unit": "children",
+      "description": "Put 0 if no children are coming. It helps us plan seats, food and the kids' corner."
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Any food needs in your group?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Jain (no onion or garlic)"
+        },
+        {
+          "id": "d",
+          "label": "Gluten-free"
+        },
+        {
+          "id": "e",
+          "label": "Dairy-free"
+        },
+        {
+          "id": "f",
+          "label": "Nut allergy"
+        },
+        {
+          "id": "g",
+          "label": "No special needs"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Which song should we play for [Guest of honour]?",
+      "required": false,
+      "placeholder": "Song and artist"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Would you like to say a few words on the day?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, a short toast"
+        },
+        {
+          "id": "b",
+          "label": "Maybe, if there's time"
+        },
+        {
+          "id": "c",
+          "label": "No, I'll just enjoy the party"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Write a message or a favourite memory for [Guest of honour]",
+      "required": false,
+      "description": "We'll gather these into a keepsake for the birthday person."
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add a photo of the two of you",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name, and your family's if you're coming together"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "Best number for updates on the day",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Your reply is with [Host name].",
+      "description": "If you're coming, we'll send directions and timings a few days before. If you can't, your message will still be part of the day.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

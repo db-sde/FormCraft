@@ -1,0 +1,254 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "managed-it-client-onboarding-form",
+  "title": "Managed IT client onboarding form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Client onboarding",
+  "description": "For managed IT providers taking on a new client: users, devices, sites, systems, backups, known issues and who to call. Never asks for passwords.",
+  "tags": [
+    "managed it",
+    "it support",
+    "client onboarding",
+    "msp",
+    "it inventory",
+    "new client"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Managed IT client onboarding form template | Haikuform",
+    "meta_description": "Onboard a new managed IT client: users, devices, sites, key systems, email, backups, known issues and key contacts. No passwords collected.",
+    "h1": "Managed IT client onboarding form template",
+    "intro": "Use this template once a client has signed with your IT support business. It gathers what you need to take over support: how many users and sites, which devices and systems, where email lives, how backups work, urgent issues and who the main and approving contacts are. It tells clients clearly not to send passwords, which you set up separately."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Welcome to [Your company] IT support",
+    "description": "This helps us take over smoothly. Have a rough device count to hand. About 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Please don't send passwords",
+      "description": "Never put passwords or access codes in this form. We'll set up secure access with you separately.",
+      "button": "Understood",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many people need IT support?",
+      "required": true,
+      "min": 1,
+      "unit": "people"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which devices should we look after?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Windows laptops and desktops"
+        },
+        {
+          "id": "b",
+          "label": "Mac computers"
+        },
+        {
+          "id": "c",
+          "label": "Phones and tablets"
+        },
+        {
+          "id": "d",
+          "label": "Printers and scanners"
+        },
+        {
+          "id": "e",
+          "label": "Servers on site"
+        },
+        {
+          "id": "f",
+          "label": "Routers, switches and Wi-Fi"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many sites or offices?",
+      "required": true,
+      "min": 1,
+      "unit": "sites"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which systems does your team rely on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email and calendar"
+        },
+        {
+          "id": "b",
+          "label": "File storage and sharing"
+        },
+        {
+          "id": "c",
+          "label": "Accounting software"
+        },
+        {
+          "id": "d",
+          "label": "Industry-specific software"
+        },
+        {
+          "id": "e",
+          "label": "Website and domain"
+        },
+        {
+          "id": "f",
+          "label": "Phone system"
+        },
+        {
+          "id": "g",
+          "label": "CCTV or door access"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Where is your email hosted?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A cloud email service"
+        },
+        {
+          "id": "b",
+          "label": "Our own server"
+        },
+        {
+          "id": "c",
+          "label": "With our web host"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How are your files backed up today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Automatically to the cloud"
+        },
+        {
+          "id": "b",
+          "label": "To a drive on site"
+        },
+        {
+          "id": "c",
+          "label": "Some things, not everything"
+        },
+        {
+          "id": "d",
+          "label": "Not backed up"
+        },
+        {
+          "id": "e",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Any known problems or urgent issues?",
+      "required": false,
+      "placeholder": "For example: slow Wi-Fi upstairs, old server due for replacement"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload any asset list or network diagram you have",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*",
+        "text/csv",
+        "application/vnd.ms-excel"
+      ],
+      "max_files": 5,
+      "max_mb": 20
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Who's the day-to-day IT contact at your company?",
+      "required": true,
+      "placeholder": "Name, role and phone"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Who can approve purchases and changes?",
+      "required": true,
+      "placeholder": "Name and role"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Your name and company",
+      "required": true,
+      "placeholder": "Name, company"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Onboarding has started.",
+      "description": "Your account manager at [Your company] will contact you within [Number] working days to set up secure access and a handover call.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

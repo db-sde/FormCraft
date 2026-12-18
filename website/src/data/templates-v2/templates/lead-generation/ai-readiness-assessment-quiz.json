@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "ai-readiness-assessment-quiz",
+  "title": "AI readiness assessment",
+  "kind": "quiz",
+  "category": "lead-generation",
+  "subcategory": "Self-assessments",
+  "description": "A seven-question self-check that places a business at one of three AI adoption stages and suggests a sensible next step.",
+  "tags": [
+    "ai readiness",
+    "assessment",
+    "lead magnet",
+    "automation",
+    "consultant",
+    "scorecard"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring",
+    "recall"
+  ],
+  "seo": {
+    "title": "AI readiness assessment template | Haikuform",
+    "meta_description": "Help businesses see how ready they are to use AI at work. Seven questions, three stages and a practical next step, plus a warm lead for you.",
+    "h1": "AI readiness assessment template",
+    "intro": "Use this self-assessment as a lead magnet for an AI, automation or digital consultancy. Seven questions look at current use, data, policy, ownership and team mood, then place the business at one of three stages with a next step that fits. The name and email come last, just before the result."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "exploring",
+        "name": "Exploring"
+      },
+      {
+        "id": "piloting",
+        "name": "Ready to pilot"
+      },
+      {
+        "id": "scaling",
+        "name": "Ready to scale"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "How ready is your business for AI?",
+    "description": "7 quick questions. See your stage and one practical next step.",
+    "button": "Check my readiness"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How is your team using AI tools today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not at all yet",
+          "outcome": "exploring"
+        },
+        {
+          "id": "b",
+          "label": "A few people try them on their own",
+          "outcome": "exploring"
+        },
+        {
+          "id": "c",
+          "label": "Some teams use approved tools for set tasks",
+          "outcome": "piloting"
+        },
+        {
+          "id": "d",
+          "label": "AI is part of several everyday workflows",
+          "outcome": "scaling"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Do you know which tasks you'd hand to AI first?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not yet",
+          "outcome": "exploring"
+        },
+        {
+          "id": "b",
+          "label": "We have a long wish list",
+          "outcome": "piloting"
+        },
+        {
+          "id": "c",
+          "label": "We've picked one or two with clear goals",
+          "outcome": "piloting"
+        },
+        {
+          "id": "d",
+          "label": "Yes, ranked by time saved and risk",
+          "outcome": "scaling"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How organised is the information an AI tool would need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Scattered across inboxes and personal files",
+          "outcome": "exploring"
+        },
+        {
+          "id": "b",
+          "label": "Mostly in shared folders, loosely organised",
+          "outcome": "piloting"
+        },
+        {
+          "id": "c",
+          "label": "In well-kept systems with clear owners",
+          "outcome": "scaling"
+        },
+        {
+          "id": "d",
+          "label": "I'm not sure",
+          "outcome": "exploring"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Is there a simple policy on what staff can share with AI tools?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No",
+          "outcome": "exploring"
+        },
+        {
+          "id": "b",
+          "label": "Informal guidance only",
+          "outcome": "piloting"
+        },
+        {
+          "id": "c",
+          "label": "We're writing one now",
+          "outcome": "piloting"
+        },
+        {
+          "id": "d",
+          "label": "Yes, written down and shared with everyone",
+          "outcome": "scaling"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Who would lead an AI project?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No one has the time",
+          "outcome": "exploring"
+        },
+        {
+          "id": "b",
+          "label": "An enthusiastic person, alongside their job",
+          "outcome": "piloting"
+        },
+        {
+          "id": "c",
+          "label": "An outside partner",
+          "outcome": "piloting"
+        },
+        {
+          "id": "d",
+          "label": "A named owner with time set aside",
+          "outcome": "scaling"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How does your team feel about using AI at work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Worried or sceptical",
+          "outcome": "exploring"
+        },
+        {
+          "id": "b",
+          "label": "Curious, but unsure where to start",
+          "outcome": "exploring"
+        },
+        {
+          "id": "c",
+          "label": "Keen, and already asking for tools",
+          "outcome": "piloting"
+        },
+        {
+          "id": "d",
+          "label": "Comfortable, with some training done",
+          "outcome": "scaling"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How would you tell whether AI is helping?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "We haven't thought about it",
+          "outcome": "exploring"
+        },
+        {
+          "id": "b",
+          "label": "Time saved, roughly",
+          "outcome": "piloting"
+        },
+        {
+          "id": "c",
+          "label": "Feedback from staff or customers",
+          "outcome": "piloting"
+        },
+        {
+          "id": "d",
+          "label": "Before-and-after numbers for each task",
+          "outcome": "scaling"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "Your first name"
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Where should we send your AI readiness summary, {{q8}}?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_exploring",
+      "title": "Stage 1: Exploring",
+      "description": "You're at the start, which is a good place to be careful. Pick one repetitive task, agree simple rules on what can be shared with AI tools, and let two or three people try it for a month. We can help you choose that first task.",
+      "button": {
+        "label": "Book a short call",
+        "url": null
+      },
+      "outcome": "exploring"
+    },
+    {
+      "id": "end_piloting",
+      "title": "Stage 2: Ready to pilot",
+      "description": "Interest is there and a few ideas are taking shape. Choose one task, give it an owner and measure time saved before and after. A small, well-run pilot will tell you more than a long wish list.",
+      "button": {
+        "label": "Plan a pilot with us",
+        "url": null
+      },
+      "outcome": "piloting"
+    },
+    {
+      "id": "end_scaling",
+      "title": "Stage 3: Ready to scale",
+      "description": "AI is already earning its place in your work. The next step is to spread what works: shared playbooks, training for every team and regular checks on quality and risk. Let's find your next workflow to improve.",
+      "button": {
+        "label": "Talk to a specialist",
+        "url": null
+      },
+      "outcome": "scaling"
+    }
+  ]
+}

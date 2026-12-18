@@ -1,0 +1,256 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "bulk-material-delivery-quote-request",
+  "title": "Bulk material delivery quote request",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Builders and homeowners ask for a price on sand, gravel, soil, stone or blocks, with quantities, truck access, a site photo and a delivery date.",
+  "tags": [
+    "bulk materials",
+    "sand delivery",
+    "gravel delivery",
+    "topsoil",
+    "aggregate",
+    "building materials",
+    "quote request"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Bulk material delivery quote request template | Haikuform",
+    "meta_description": "Get quote requests for sand, gravel, topsoil and aggregate with quantities, truck access, a photo of the drop spot and the delivery date.",
+    "h1": "Bulk material delivery quote request template",
+    "intro": "Use this template if you supply sand, gravel, soil, stone, blocks or cement. Customers list what they need, describe how a truck reaches the site and add a photo of the drop spot, so you can price the right vehicle and trip count before calling them back."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get a delivery quote",
+    "description": "Takes about 3 minutes. We'll reply with a price and delivery slot.",
+    "button": "Get a quote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which materials do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sand"
+        },
+        {
+          "id": "b",
+          "label": "Gravel or aggregate"
+        },
+        {
+          "id": "c",
+          "label": "Topsoil"
+        },
+        {
+          "id": "d",
+          "label": "Crushed stone"
+        },
+        {
+          "id": "e",
+          "label": "Bricks or blocks"
+        },
+        {
+          "id": "f",
+          "label": "Cement"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "How much of each?",
+      "required": true,
+      "placeholder": "For example: river sand, 2 truckloads; 20 mm gravel, 5 tonnes"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's it for?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "House build or extension"
+        },
+        {
+          "id": "b",
+          "label": "Driveway or paving"
+        },
+        {
+          "id": "c",
+          "label": "Garden or landscaping"
+        },
+        {
+          "id": "d",
+          "label": "Road or site works"
+        },
+        {
+          "id": "e",
+          "label": "Repairs"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How can the truck reach the drop spot?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wide road, the truck can tip on site"
+        },
+        {
+          "id": "b",
+          "label": "Narrow lane, a smaller vehicle is needed"
+        },
+        {
+          "id": "c",
+          "label": "It has to unload on the road"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Any access limits we should know about?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Height limit"
+        },
+        {
+          "id": "b",
+          "label": "Weight limit on the road"
+        },
+        {
+          "id": "c",
+          "label": "Delivery time restrictions"
+        },
+        {
+          "id": "d",
+          "label": "Narrow gate"
+        },
+        {
+          "id": "e",
+          "label": "Slope or soft ground"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Add a photo of the drop spot",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "When would you like it delivered?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How flexible is that date?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fixed"
+        },
+        {
+          "id": "b",
+          "label": "A few days either way"
+        },
+        {
+          "id": "c",
+          "label": "Any time this month"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Delivery site address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] can contact me about this quote."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your request is in.",
+      "description": "We'll call you within [Number] working hours with a price and the next delivery slot.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

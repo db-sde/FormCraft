@@ -1,0 +1,213 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "manager-performance-appraisal-form",
+  "title": "Performance appraisal form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Performance reviews",
+  "description": "The manager's review of an employee: ratings on four areas, goals met and missed, strengths, development, an overall rating and next steps.",
+  "tags": [
+    "performance appraisal",
+    "manager review",
+    "annual review",
+    "probation review",
+    "performance review",
+    "employee evaluation"
+  ],
+  "estimated_minutes": 8,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Performance appraisal form template for managers | Haikuform",
+    "meta_description": "A manager's appraisal form: rate quality, delivery, teamwork and initiative, review goals, note strengths and development, and agree next steps.",
+    "h1": "Performance appraisal form template",
+    "intro": "Managers use this form to write up a probation, half-year or annual review for someone in their team. It pairs ratings on four areas with written evidence on goals, strengths and development, then records an overall rating and recommended next steps. Use it alongside the employee's own self-assessment for a balanced conversation."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Write an appraisal",
+    "description": "Have the employee's goals and self-assessment to hand. Takes about 8 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which employee are you reviewing?",
+      "required": true,
+      "placeholder": "Full name and employee ID"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's their role and team?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What kind of review is this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Probation review"
+        },
+        {
+          "id": "b",
+          "label": "Half-year review"
+        },
+        {
+          "id": "c",
+          "label": "Annual review"
+        },
+        {
+          "id": "d",
+          "label": "End-of-project review"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "Quality of work",
+      "required": true,
+      "scale": 5,
+      "shape": "star",
+      "description": "Accurate, thorough and to the standard expected for the role."
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "Delivery against agreed goals",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "Teamwork and communication",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Initiative and problem solving",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Which goals did {{q1}} meet, and which did they miss?",
+      "required": true,
+      "placeholder": "Name each goal with evidence"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What are {{q1}}'s main strengths?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Where should {{q1}} develop next?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Overall rating",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Exceeds expectations"
+        },
+        {
+          "id": "b",
+          "label": "Fully meets expectations"
+        },
+        {
+          "id": "c",
+          "label": "Partly meets expectations"
+        },
+        {
+          "id": "d",
+          "label": "Does not meet expectations"
+        },
+        {
+          "id": "e",
+          "label": "Too early to say"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "checkboxes",
+      "title": "Recommended next steps",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Continue in current role"
+        },
+        {
+          "id": "b",
+          "label": "Stretch project or more responsibility"
+        },
+        {
+          "id": "c",
+          "label": "Training or coaching"
+        },
+        {
+          "id": "d",
+          "label": "Ready to be considered for promotion"
+        },
+        {
+          "id": "e",
+          "label": "Performance improvement plan"
+        },
+        {
+          "id": "f",
+          "label": "Confirm in post after probation"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "yes_no",
+      "title": "Have you discussed this review with {{q1}}?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Appraisal saved.",
+      "description": "[HR team] will add it to {{q1}}'s record. Share the final version with them and agree goals for the next period.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

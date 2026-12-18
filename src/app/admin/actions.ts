@@ -1385,3 +1385,17 @@ export async function openResponsesAction(input: unknown): Promise<ActionResult>
   revalidatePath(`/admin/customers/${parsed.data.workspaceId}/responses`);
   return explain(result, "Couldn't open the responses.");
 }
+
+/** Website inbox: marks a message from the website handled, or open again. */
+export async function handleSiteSubmissionAction(input: unknown): Promise<ActionResult> {
+  const parsed = z
+    .object({ id: z.string().uuid(), handled: z.boolean() })
+    .safeParse(input);
+  if (!parsed.success) return { ok: false, error: "That message wasn't found." };
+  const result = await adminCall("admin_handle_site_submission", {
+    p_id: parsed.data.id,
+    p_handled: parsed.data.handled,
+  });
+  revalidatePath("/admin/website");
+  return explain(result, "Couldn't update the message.");
+}

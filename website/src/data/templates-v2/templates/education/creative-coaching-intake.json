@@ -1,0 +1,250 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "creative-coaching-intake",
+  "title": "Creative coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "For writers and artists: what they make, the current project and where it stands, what blocks them, their routine and what they want to finish.",
+  "tags": [
+    "creative coaching",
+    "writers",
+    "artists",
+    "creative block",
+    "coaching intake",
+    "creative routine"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Creative coaching intake template | Haikuform",
+    "meta_description": "Prepare creative coaching for writers and artists: the work, current project stage, blocks, routines, weekly hours and an optional sample.",
+    "h1": "Creative coaching intake template",
+    "intro": "Use this intake with writers, artists and makers before the first creative coaching session. It asks what they make, where their current project stands and what tends to stop them, then looks at when they create and how much time they'd like to give it. A work sample is optional and helps the coach see where they are."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's get you making",
+    "description": "About 5 minutes. Share as much or as little about the work as you like.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What do you make?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fiction"
+        },
+        {
+          "id": "b",
+          "label": "Non-fiction or memoir"
+        },
+        {
+          "id": "c",
+          "label": "Poetry"
+        },
+        {
+          "id": "d",
+          "label": "Scripts"
+        },
+        {
+          "id": "e",
+          "label": "Painting or drawing"
+        },
+        {
+          "id": "f",
+          "label": "Photography"
+        },
+        {
+          "id": "g",
+          "label": "Music"
+        },
+        {
+          "id": "h",
+          "label": "Crafts or design"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What project are you working on, or hoping to start?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Where is it now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Still an idea"
+        },
+        {
+          "id": "b",
+          "label": "Early drafts or sketches"
+        },
+        {
+          "id": "c",
+          "label": "About halfway"
+        },
+        {
+          "id": "d",
+          "label": "Nearly finished"
+        },
+        {
+          "id": "e",
+          "label": "Stuck in revisions"
+        },
+        {
+          "id": "f",
+          "label": "Finished and ready to share"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What tends to get in your way?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Finding time"
+        },
+        {
+          "id": "b",
+          "label": "Starting"
+        },
+        {
+          "id": "c",
+          "label": "Finishing"
+        },
+        {
+          "id": "d",
+          "label": "Comparing my work with others'"
+        },
+        {
+          "id": "e",
+          "label": "Too many ideas"
+        },
+        {
+          "id": "f",
+          "label": "Fear of sharing"
+        },
+        {
+          "id": "g",
+          "label": "Wanting it to be perfect"
+        },
+        {
+          "id": "h",
+          "label": "Losing interest midway"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "When do you usually create?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early morning"
+        },
+        {
+          "id": "b",
+          "label": "During the day"
+        },
+        {
+          "id": "c",
+          "label": "Late at night"
+        },
+        {
+          "id": "d",
+          "label": "Whenever I can"
+        },
+        {
+          "id": "e",
+          "label": "Rarely, at the moment"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many hours a week would you like to give to your creative work?",
+      "required": true,
+      "min": 0,
+      "max": 60,
+      "unit": "hours"
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Share a sample of your work, if you'd like",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf",
+        "audio/*"
+      ],
+      "max_files": 3,
+      "max_mb": 25
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would you like to have made by the end of our coaching?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}.",
+      "description": "Your coach will be in touch soon. Until then, give your project ten minutes a day, however rough.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "golf-lesson-intake",
+  "title": "Golf lesson intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Sports coaching",
+  "description": "Learn a golfer's handicap band, what they want to improve, the lesson type and kit before their first lesson, with an optional swing video.",
+  "tags": [
+    "golf lessons",
+    "golf coach",
+    "handicap",
+    "swing analysis",
+    "sports coaching",
+    "lesson booking"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Golf lesson intake form template | Haikuform",
+    "meta_description": "Collect a golfer's handicap band, goals, lesson type, clubs and an optional swing video before the first lesson. Free intake form for golf coaches.",
+    "h1": "Golf lesson intake form template",
+    "intro": "Use this template before a golfer's first lesson. It asks for a handicap band rather than an exact figure, what they'd like to work on, one-to-one or group lessons, whether they have clubs, and invites a short swing video so the coach can plan ahead."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan your first lesson",
+    "description": "A few questions for your coach. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How would you describe your golf right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never played"
+        },
+        {
+          "id": "b",
+          "label": "Beginner, no handicap yet"
+        },
+        {
+          "id": "c",
+          "label": "Handicap 28 or higher"
+        },
+        {
+          "id": "d",
+          "label": "Handicap 15 to 27"
+        },
+        {
+          "id": "e",
+          "label": "Handicap 5 to 14"
+        },
+        {
+          "id": "f",
+          "label": "Handicap under 5"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What would you like to work on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full swing"
+        },
+        {
+          "id": "b",
+          "label": "Driving"
+        },
+        {
+          "id": "c",
+          "label": "Iron play"
+        },
+        {
+          "id": "d",
+          "label": "Chipping and pitching"
+        },
+        {
+          "id": "e",
+          "label": "Putting"
+        },
+        {
+          "id": "f",
+          "label": "Bunker play"
+        },
+        {
+          "id": "g",
+          "label": "Course management"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which lesson type?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-to-one lesson"
+        },
+        {
+          "id": "b",
+          "label": "Shared lesson for two"
+        },
+        {
+          "id": "c",
+          "label": "Group clinic"
+        },
+        {
+          "id": "d",
+          "label": "Playing lesson on the course"
+        },
+        {
+          "id": "e",
+          "label": "Swing video review"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many lessons are you thinking of?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One to start"
+        },
+        {
+          "id": "b",
+          "label": "A pack of [Number]"
+        },
+        {
+          "id": "c",
+          "label": "A beginner course"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Do you have your own clubs?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, a full set"
+        },
+        {
+          "id": "b",
+          "label": "A few clubs"
+        },
+        {
+          "id": "c",
+          "label": "No, I'll need to borrow some"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which way do you swing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Right-handed"
+        },
+        {
+          "id": "b",
+          "label": "Left-handed"
+        },
+        {
+          "id": "c",
+          "label": "Not sure yet"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Share a short swing video",
+      "required": false,
+      "accept": [
+        "video/*"
+      ],
+      "max_files": 2,
+      "max_mb": 50,
+      "description": "Optional. Face-on and down-the-line views help most."
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "When are you free for lessons?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday early morning"
+        },
+        {
+          "id": "b",
+          "label": "Weekday mid-morning"
+        },
+        {
+          "id": "c",
+          "label": "Weekday lunchtime"
+        },
+        {
+          "id": "d",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "e",
+          "label": "Weekend morning"
+        },
+        {
+          "id": "f",
+          "label": "Weekend afternoon"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything else your coach should know?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}.",
+      "description": "[Coach name] will be in touch to fix your first lesson. Arrive [Number] minutes early to warm up.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

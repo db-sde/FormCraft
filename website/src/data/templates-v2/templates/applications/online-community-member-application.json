@@ -1,0 +1,205 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "online-community-member-application",
+  "title": "Online community member application",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Community applications",
+  "description": "Welcome new members to a chat-based community: their interests, experience, how they'll contribute and agreement to the house rules.",
+  "tags": [
+    "online community",
+    "discord",
+    "chat community",
+    "member application",
+    "community rules",
+    "join"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Online community member application template | Haikuform",
+    "meta_description": "Let people apply to join your chat community with their interests, experience level, how they'll contribute and a clear agreement to your rules.",
+    "h1": "Online community member application template",
+    "intro": "Use this template as the gate to a members-only chat or forum. It asks what people want from the space, which topics they care about and how they'll add to it, then shows your rules in plain words before they agree. It suits hobby groups, learning cohorts and creator communities."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join [Community name]",
+    "description": "A few questions so we can welcome you properly. Takes about 3 minutes.",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What brings you to [Community name]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Learning from others"
+        },
+        {
+          "id": "b",
+          "label": "Getting feedback on my work"
+        },
+        {
+          "id": "c",
+          "label": "Finding people to build things with"
+        },
+        {
+          "id": "d",
+          "label": "Keeping up with [Topic]"
+        },
+        {
+          "id": "e",
+          "label": "Meeting people with the same interests"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you describe your experience with [Topic]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just getting started"
+        },
+        {
+          "id": "b",
+          "label": "Some experience"
+        },
+        {
+          "id": "c",
+          "label": "I work in it"
+        },
+        {
+          "id": "d",
+          "label": "I teach or lead others in it"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which topics would you like to follow?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Topic 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Topic 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Topic 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Topic 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Topic 5]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "How do you plan to contribute?",
+      "required": true,
+      "placeholder": "Answering questions, sharing resources, posting your work, running a session..."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How did you find us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A friend or member"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "Search"
+        },
+        {
+          "id": "d",
+          "label": "A podcast or newsletter"
+        },
+        {
+          "id": "e",
+          "label": "An event"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "statement",
+      "title": "Our house rules",
+      "description": "Be kind and assume good intent. Keep posts in the right channel. No spam, and self-promotion only in [Promotion channel]. Respect privacy: what's shared here stays here. Moderators may remove posts or members who break these rules.",
+      "button": "I've read them",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What name or handle would you like to use in the community?",
+      "required": true,
+      "placeholder": "Display name"
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What email should we send your invite to?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "House rules",
+      "required": true,
+      "text": "I agree to follow [Community name]'s house rules."
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Weekly digest",
+      "required": false,
+      "text": "Send me the weekly digest of top posts and events."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q7}}. You're nearly in.",
+      "description": "We review new members every [How often]. Look out for your invite email, and say hello in [Welcome channel] when you arrive.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

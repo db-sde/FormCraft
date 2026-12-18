@@ -1,0 +1,193 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "start-of-year-student-questionnaire",
+  "title": "Start of year student questionnaire",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Classroom",
+  "description": "Help a teacher get to know a new class: interests, favourite and hardest subjects, how each student learns best, feelings about the year and a goal.",
+  "tags": [
+    "get to know you",
+    "student questionnaire",
+    "back to school",
+    "first day of school",
+    "classroom",
+    "teacher"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Start of year student questionnaire template | Haikuform",
+    "meta_description": "Get to know a new class: interests, favourite and hardest subjects, how students learn best, how they feel about the year and one goal each.",
+    "h1": "Start of year student questionnaire template",
+    "intro": "Give this short questionnaire to a new class in the first week. Students share what they enjoy, how they like to learn and work, and one goal for the year, so you can plan groups and lessons around them. It asks only for a first name and nothing else about them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Hello, new class",
+    "description": "Only [Teacher name] will see your answers. There are no wrong answers. Takes about 4 minutes.",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What do you enjoy doing outside school?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sport"
+        },
+        {
+          "id": "b",
+          "label": "Music"
+        },
+        {
+          "id": "c",
+          "label": "Drawing or painting"
+        },
+        {
+          "id": "d",
+          "label": "Reading"
+        },
+        {
+          "id": "e",
+          "label": "Games"
+        },
+        {
+          "id": "f",
+          "label": "Science and nature"
+        },
+        {
+          "id": "g",
+          "label": "Building things"
+        },
+        {
+          "id": "h",
+          "label": "Cooking"
+        },
+        {
+          "id": "i",
+          "label": "Dancing"
+        },
+        {
+          "id": "j",
+          "label": "Writing stories"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which subject do you enjoy most, and why?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which subject do you find hardest?",
+      "required": false
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What helps you learn something new?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Watching someone show me"
+        },
+        {
+          "id": "b",
+          "label": "Reading and making notes"
+        },
+        {
+          "id": "c",
+          "label": "Talking it through"
+        },
+        {
+          "id": "d",
+          "label": "Trying it myself"
+        },
+        {
+          "id": "e",
+          "label": "Drawing or making something"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How do you like to work in class?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "On my own"
+        },
+        {
+          "id": "b",
+          "label": "With a partner"
+        },
+        {
+          "id": "c",
+          "label": "In a small group"
+        },
+        {
+          "id": "d",
+          "label": "It depends on the task"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How do you feel about this school year?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Worried",
+        "max": "Excited"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What's one goal you have for this year?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What's one thing you'd like your teacher to know about you?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you. It's going to be a good year.",
+      "description": "[Teacher name] will read your answers this week.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "new-manager-coaching-intake",
+  "title": "New manager coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Support people stepping into management: how long they've managed, team size, how they got the role, what's hardest and any goals the organisation set.",
+  "tags": [
+    "new manager",
+    "first-time manager",
+    "management coaching",
+    "coaching intake",
+    "leadership",
+    "team lead"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "New manager coaching intake template | Haikuform",
+    "meta_description": "Prepare new manager coaching: time in role, team size, route into management, hardest parts of the move, goals set by the organisation and times.",
+    "h1": "New manager coaching intake template",
+    "intro": "This intake is for people new to managing a team. It asks how they came into the role, how many people report to them and what feels hardest, from managing former peers to giving feedback. If their organisation has set goals for the coaching, it records them; otherwise that question is skipped."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your first steps as a manager",
+    "description": "About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How long have you been managing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not started yet"
+        },
+        {
+          "id": "b",
+          "label": "Less than 3 months"
+        },
+        {
+          "id": "c",
+          "label": "3 to 12 months"
+        },
+        {
+          "id": "d",
+          "label": "1 to 2 years"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many people report to you?",
+      "required": true,
+      "min": 0,
+      "max": 50,
+      "unit": "people"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How did you become a manager?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Promoted within my own team"
+        },
+        {
+          "id": "b",
+          "label": "Promoted into a different team"
+        },
+        {
+          "id": "c",
+          "label": "Hired as a manager at a new organisation"
+        },
+        {
+          "id": "d",
+          "label": "Stepping in for now"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What feels hardest about the move?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Managing former peers"
+        },
+        {
+          "id": "b",
+          "label": "Delegating"
+        },
+        {
+          "id": "c",
+          "label": "Giving feedback"
+        },
+        {
+          "id": "d",
+          "label": "Running one-to-ones"
+        },
+        {
+          "id": "e",
+          "label": "Prioritising the team's work"
+        },
+        {
+          "id": "f",
+          "label": "Handling conflict"
+        },
+        {
+          "id": "g",
+          "label": "Managing upwards"
+        },
+        {
+          "id": "h",
+          "label": "Letting go of hands-on work"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What would you like your team to say about you a year from now?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Has your organisation set goals for this coaching?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What are they?",
+      "required": true,
+      "placeholder": "As they were shared with you"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which times suit you for sessions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}.",
+      "description": "Your coach will be in touch to set up the first session. Bring one situation from this week you'd like to talk through.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

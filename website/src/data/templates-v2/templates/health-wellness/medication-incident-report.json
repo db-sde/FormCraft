@@ -1,0 +1,273 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "medication-incident-report",
+  "title": "Medication incident report",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Clinic staff reports",
+  "description": "Staff report a medication process error by stage, type and outcome, with contributing factors and actions taken. No names of patients or colleagues.",
+  "tags": [
+    "medication incident",
+    "medication error",
+    "pharmacy",
+    "clinic",
+    "patient safety",
+    "staff report"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Medication incident report template | Haikuform",
+    "meta_description": "Report medication errors and near misses by stage, error type and outcome, with contributing factors and actions. A no-names, no-blame staff form.",
+    "h1": "Medication incident report template",
+    "intro": "Use this template to record what went wrong in the medication process: prescribing, dispensing, preparing, giving, storing or recording. It captures the error type, an outcome category and what contributed, so your safety team can spot patterns. It asks for no names, only an optional patient reference."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report a medication incident",
+    "description": "Reports help us fix the process. Please leave out names. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "This form looks at the process",
+      "description": "Describe steps and systems, not people. Don't name patients or colleagues.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "At which stage did it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Prescribing"
+        },
+        {
+          "id": "b",
+          "label": "Dispensing or supplying"
+        },
+        {
+          "id": "c",
+          "label": "Preparing"
+        },
+        {
+          "id": "d",
+          "label": "Giving to the patient"
+        },
+        {
+          "id": "e",
+          "label": "Storing"
+        },
+        {
+          "id": "f",
+          "label": "Recording or handover"
+        },
+        {
+          "id": "g",
+          "label": "Monitoring after a dose"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What kind of error was it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wrong medicine"
+        },
+        {
+          "id": "b",
+          "label": "Wrong dose or strength"
+        },
+        {
+          "id": "c",
+          "label": "Wrong time or missed dose"
+        },
+        {
+          "id": "d",
+          "label": "Wrong route"
+        },
+        {
+          "id": "e",
+          "label": "Wrong patient"
+        },
+        {
+          "id": "f",
+          "label": "Given despite a recorded allergy"
+        },
+        {
+          "id": "g",
+          "label": "Out-of-date or badly stored medicine"
+        },
+        {
+          "id": "h",
+          "label": "Labelling or record error"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What was the outcome?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Caught before it reached the patient"
+        },
+        {
+          "id": "b",
+          "label": "Reached the patient, no harm"
+        },
+        {
+          "id": "c",
+          "label": "Reached the patient, needed extra monitoring"
+        },
+        {
+          "id": "d",
+          "label": "Reached the patient, needed extra treatment"
+        },
+        {
+          "id": "e",
+          "label": "Not known yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When did it happen or come to light?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Which ward, clinic or area?",
+      "required": true,
+      "placeholder": "For example: day unit, community pharmacy counter"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Patient reference, if relevant",
+      "required": false,
+      "placeholder": "[Patient reference]"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What happened?",
+      "required": true,
+      "placeholder": "The steps in order. Leave out names."
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What may have contributed?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Look-alike or sound-alike names"
+        },
+        {
+          "id": "b",
+          "label": "Interruptions or distractions"
+        },
+        {
+          "id": "c",
+          "label": "Very busy period or low staffing"
+        },
+        {
+          "id": "d",
+          "label": "Unclear prescription or label"
+        },
+        {
+          "id": "e",
+          "label": "Gap at handover"
+        },
+        {
+          "id": "f",
+          "label": "Equipment such as a pump"
+        },
+        {
+          "id": "g",
+          "label": "Not sure"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What was done straight away?",
+      "required": true,
+      "placeholder": "For example: prescriber told, dose withheld, stock quarantined"
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Has the prescriber or person in charge been told?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "What's your role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Doctor"
+        },
+        {
+          "id": "b",
+          "label": "Nurse or midwife"
+        },
+        {
+          "id": "c",
+          "label": "Pharmacist or pharmacy technician"
+        },
+        {
+          "id": "d",
+          "label": "Healthcare assistant"
+        },
+        {
+          "id": "e",
+          "label": "Other clinical role"
+        },
+        {
+          "id": "f",
+          "label": "Non-clinical role"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for reporting this.",
+      "description": "The [Medication safety lead] will review it and share any learning at [Team meeting]. No names are kept with this report.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

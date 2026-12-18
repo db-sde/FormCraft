@@ -1,0 +1,281 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "energy-audit-satisfaction-survey",
+  "title": "Energy audit satisfaction survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Home and property services",
+  "description": "Ask homeowners and businesses how their energy audit went: the auditor, how clearly findings were explained and whether the report led to action.",
+  "tags": [
+    "energy audit",
+    "energy efficiency",
+    "customer survey",
+    "solar",
+    "home services",
+    "sustainability"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Energy audit satisfaction survey template | Haikuform",
+    "meta_description": "Ask clients to rate their energy audit, how clearly findings were explained, how practical the report was and what stops them acting on it.",
+    "h1": "Energy audit satisfaction survey template",
+    "intro": "Send this survey a few weeks after you deliver an energy audit report. Clients rate the visit and the report, and say whether they've acted on your recommendations. People who haven't yet pick what's stopping them, and anyone who wants help with quotes can leave their details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was your energy audit?",
+    "description": "Tell us how the visit and report worked for you. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of property did we audit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Home or flat"
+        },
+        {
+          "id": "b",
+          "label": "Shop or office"
+        },
+        {
+          "id": "c",
+          "label": "Factory or warehouse"
+        },
+        {
+          "id": "d",
+          "label": "Hotel or restaurant"
+        },
+        {
+          "id": "e",
+          "label": "School or another building"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What did the audit cover?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Electricity use"
+        },
+        {
+          "id": "b",
+          "label": "Lighting"
+        },
+        {
+          "id": "c",
+          "label": "Heating, cooling and ventilation"
+        },
+        {
+          "id": "d",
+          "label": "Insulation and draughts"
+        },
+        {
+          "id": "e",
+          "label": "Rooftop solar potential"
+        },
+        {
+          "id": "f",
+          "label": "Water heating"
+        },
+        {
+          "id": "g",
+          "label": "Machinery and equipment"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How punctual and well prepared was the auditor?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How clearly were the findings explained?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unclear",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How practical are the recommendations in your report?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not practical",
+        "max": "Very practical"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Have you acted on any of the recommendations?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, already"
+        },
+        {
+          "id": "b",
+          "label": "Planning to within 3 months"
+        },
+        {
+          "id": "c",
+          "label": "Not yet"
+        },
+        {
+          "id": "d",
+          "label": "No, they don't suit us"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What's stopping you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The upfront cost"
+        },
+        {
+          "id": "b",
+          "label": "Not sure which to do first"
+        },
+        {
+          "id": "c",
+          "label": "Need a contractor"
+        },
+        {
+          "id": "d",
+          "label": "Need the owner's or landlord's approval"
+        },
+        {
+          "id": "e",
+          "label": "Waiting for a subsidy or grant"
+        },
+        {
+          "id": "f",
+          "label": "Not enough time"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend our audit to a friend or another business?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What could we have done better?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Would you like us to contact you about quotes or your feedback?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "If you asked us to get in touch, [Your company] will call or email within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

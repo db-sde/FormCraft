@@ -1,0 +1,338 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "help-desk-software-finder-quiz",
+  "title": "Help desk software finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Software",
+  "description": "Show support teams whether a shared inbox, ticketing help desk, omnichannel suite, self-service portal or internal IT help desk fits them best.",
+  "tags": [
+    "help desk software",
+    "customer support",
+    "ticketing",
+    "knowledge base",
+    "software finder",
+    "quiz"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Help desk software finder quiz template | Haikuform",
+    "meta_description": "Show support teams which type of help desk software fits their channels, team size and self-service plans, then capture a work email.",
+    "h1": "Help desk software finder quiz template",
+    "intro": "This quiz helps support leads work out what kind of help desk tool they need. People tick the channels they support, then answer questions on team size, volume, self-service and who they help. It records rough weekly volume and asks for a work email before the result."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "inbox",
+        "name": "Shared inbox"
+      },
+      {
+        "id": "ticketing",
+        "name": "Ticketing help desk"
+      },
+      {
+        "id": "omni",
+        "name": "Omnichannel suite"
+      },
+      {
+        "id": "selfservice",
+        "name": "Self-service help centre"
+      },
+      {
+        "id": "internal",
+        "name": "Internal IT help desk"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which help desk tool fits your team?",
+    "description": "Eight quick questions about how you support people. About 3 minutes.",
+    "button": "Find my fit"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which channels do you support? Tick all that apply.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email",
+          "outcome": "inbox"
+        },
+        {
+          "id": "b",
+          "label": "Phone",
+          "outcome": "ticketing"
+        },
+        {
+          "id": "c",
+          "label": "Live chat on our website",
+          "outcome": "omni"
+        },
+        {
+          "id": "d",
+          "label": "Messaging apps and social media",
+          "outcome": "omni"
+        },
+        {
+          "id": "e",
+          "label": "A help centre or FAQ",
+          "outcome": "selfservice"
+        },
+        {
+          "id": "f",
+          "label": "Staff requests for laptops, access and IT",
+          "outcome": "internal"
+        }
+      ],
+      "min_selected": 1
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Who are you supporting?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Customers, mostly by email",
+          "outcome": "inbox"
+        },
+        {
+          "id": "b",
+          "label": "Customers across many channels",
+          "outcome": "omni"
+        },
+        {
+          "id": "c",
+          "label": "Customers who'd rather help themselves",
+          "outcome": "selfservice"
+        },
+        {
+          "id": "d",
+          "label": "Our own employees",
+          "outcome": "internal"
+        },
+        {
+          "id": "e",
+          "label": "Customers with complex, multi-step issues",
+          "outcome": "ticketing"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How big is the support team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 to 3 people",
+          "outcome": "inbox"
+        },
+        {
+          "id": "b",
+          "label": "4 to 15",
+          "outcome": "ticketing"
+        },
+        {
+          "id": "c",
+          "label": "More than 15, across shifts",
+          "outcome": "omni"
+        },
+        {
+          "id": "d",
+          "label": "A small team that wants fewer repeat questions",
+          "outcome": "selfservice"
+        },
+        {
+          "id": "e",
+          "label": "An IT team",
+          "outcome": "internal"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "Roughly how many requests do you get a week?",
+      "required": false,
+      "min": 0,
+      "max": 100000,
+      "unit": "requests"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's the biggest problem today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Emails slip through or get answered twice",
+          "outcome": "inbox"
+        },
+        {
+          "id": "b",
+          "label": "No clear owner or status for each issue",
+          "outcome": "ticketing"
+        },
+        {
+          "id": "c",
+          "label": "Conversations are spread across too many apps",
+          "outcome": "omni"
+        },
+        {
+          "id": "d",
+          "label": "The same questions over and over",
+          "outcome": "selfservice"
+        },
+        {
+          "id": "e",
+          "label": "Staff requests arrive by chat, email and hallway",
+          "outcome": "internal"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How important is a help centre customers can search?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not important yet",
+          "outcome": "inbox"
+        },
+        {
+          "id": "b",
+          "label": "Nice to have",
+          "outcome": "ticketing"
+        },
+        {
+          "id": "c",
+          "label": "Important, alongside chat",
+          "outcome": "omni"
+        },
+        {
+          "id": "d",
+          "label": "Essential, it's our first line of support",
+          "outcome": "selfservice"
+        },
+        {
+          "id": "e",
+          "label": "Useful for staff how-to guides",
+          "outcome": "internal"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which reporting do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just a sense of who replied",
+          "outcome": "inbox"
+        },
+        {
+          "id": "b",
+          "label": "Response times and backlog",
+          "outcome": "ticketing"
+        },
+        {
+          "id": "c",
+          "label": "Performance by channel and agent",
+          "outcome": "omni"
+        },
+        {
+          "id": "d",
+          "label": "Which articles help and which don't",
+          "outcome": "selfservice"
+        },
+        {
+          "id": "e",
+          "label": "Service levels and asset history",
+          "outcome": "internal"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_inbox",
+      "title": "A shared inbox suits you",
+      "description": "A shared inbox with assignment, notes and saved replies stops emails slipping through, without a heavy set-up. See [Shared inbox options].",
+      "button": {
+        "label": "See shared inboxes",
+        "url": null
+      },
+      "outcome": "inbox"
+    },
+    {
+      "id": "end_ticketing",
+      "title": "A ticketing help desk suits you",
+      "description": "Tickets with owners, statuses, priorities and service-level targets keep complex issues moving. Explore [Ticketing help desk options].",
+      "button": {
+        "label": "See ticketing tools",
+        "url": null
+      },
+      "outcome": "ticketing"
+    },
+    {
+      "id": "end_omni",
+      "title": "An omnichannel support suite suits you",
+      "description": "Email, chat, phone and messaging in one queue, with routing and channel reports, suits larger teams. Talk to [Your company] about a demo.",
+      "button": {
+        "label": "Book a demo",
+        "url": null
+      },
+      "outcome": "omni"
+    },
+    {
+      "id": "end_selfservice",
+      "title": "A self-service help centre suits you",
+      "description": "A searchable knowledge base, suggested articles and a simple contact form cut repeat questions. See [Help centre options].",
+      "button": {
+        "label": "See help centre tools",
+        "url": null
+      },
+      "outcome": "selfservice"
+    },
+    {
+      "id": "end_internal",
+      "title": "An internal IT help desk suits you",
+      "description": "A staff portal, request forms, approvals and asset tracking bring IT and staff requests into one place. Explore [Internal help desk options].",
+      "button": {
+        "label": "See IT help desks",
+        "url": null
+      },
+      "outcome": "internal"
+    }
+  ]
+}

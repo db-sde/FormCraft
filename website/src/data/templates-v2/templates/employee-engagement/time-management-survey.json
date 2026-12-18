@@ -1,0 +1,303 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "time-management-survey",
+  "title": "Time management survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Productivity",
+  "description": "An anonymous look at where working time goes: meetings, messages, focus time, interruptions and what would give people more time for real work.",
+  "tags": [
+    "time management",
+    "meetings",
+    "focus time",
+    "productivity",
+    "employee survey",
+    "deep work"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Time management survey template | Haikuform",
+    "meta_description": "Ask staff where their time goes: hours in meetings, focus time, interruptions and overtime, and which changes would help most. Anonymous template.",
+    "h1": "Time management survey template",
+    "intro": "Before introducing meeting-free days or new rules on chat, find out where time actually goes. This anonymous survey covers hours in meetings, how many could be a message, focus time, what interrupts it and which changes people would welcome most."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Where does your time go?",
+    "description": "A quick, anonymous look at your working week. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "On a typical day, how many hours are you in meetings?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 1 hour"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 hours"
+        },
+        {
+          "id": "c",
+          "label": "2 to 4 hours"
+        },
+        {
+          "id": "d",
+          "label": "More than 4 hours"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Where does most of your working time go?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Meetings"
+        },
+        {
+          "id": "b",
+          "label": "Email and chat"
+        },
+        {
+          "id": "c",
+          "label": "Focused work"
+        },
+        {
+          "id": "d",
+          "label": "Admin and reporting"
+        },
+        {
+          "id": "e",
+          "label": "Helping colleagues"
+        },
+        {
+          "id": "f",
+          "label": "Travel between sites"
+        },
+        {
+          "id": "g",
+          "label": "Waiting on approvals"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many of your meetings could have been a message or a shared document?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None"
+        },
+        {
+          "id": "b",
+          "label": "A few"
+        },
+        {
+          "id": "c",
+          "label": "About half"
+        },
+        {
+          "id": "d",
+          "label": "Most of them"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "I get enough uninterrupted time to do focused work.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What interrupts your focus most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Chat notifications"
+        },
+        {
+          "id": "b",
+          "label": "Unplanned calls"
+        },
+        {
+          "id": "c",
+          "label": "Last-minute requests"
+        },
+        {
+          "id": "d",
+          "label": "Noise around me"
+        },
+        {
+          "id": "e",
+          "label": "Unclear priorities"
+        },
+        {
+          "id": "f",
+          "label": "Switching between tools"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When are you at your most productive?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early morning"
+        },
+        {
+          "id": "b",
+          "label": "Late morning"
+        },
+        {
+          "id": "c",
+          "label": "Early afternoon"
+        },
+        {
+          "id": "d",
+          "label": "Late afternoon"
+        },
+        {
+          "id": "e",
+          "label": "Evening"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "I know which of my tasks matter most this week.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How often do you work extra hours to catch up?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never"
+        },
+        {
+          "id": "b",
+          "label": "Once or twice a month"
+        },
+        {
+          "id": "c",
+          "label": "Once a week"
+        },
+        {
+          "id": "d",
+          "label": "Several times a week"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which changes would help you most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Meeting-free blocks"
+        },
+        {
+          "id": "b",
+          "label": "Shorter default meetings"
+        },
+        {
+          "id": "c",
+          "label": "Agendas for every meeting"
+        },
+        {
+          "id": "d",
+          "label": "Written updates instead of status meetings"
+        },
+        {
+          "id": "e",
+          "label": "Fewer tools"
+        },
+        {
+          "id": "f",
+          "label": "Clearer priorities from my manager"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Which best describes your role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mostly my own work"
+        },
+        {
+          "id": "b",
+          "label": "A mix of my own work and coordinating"
+        },
+        {
+          "id": "c",
+          "label": "Mostly managing people"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Anything else that eats into your time?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, that's time well spent.",
+      "description": "We'll share what we learned and try out the most popular changes from [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

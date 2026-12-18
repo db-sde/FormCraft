@@ -1,0 +1,211 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "building-access-fault-report-form",
+  "title": "Door and access system fault report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Facilities",
+  "description": "Report a badge reader, door, gate, turnstile or lock that isn't working, whether it's left the building unsecured and if it affects a fire exit.",
+  "tags": [
+    "access control",
+    "door fault",
+    "badge reader",
+    "security",
+    "facilities",
+    "gate",
+    "building maintenance"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Door and access system fault report template | Haikuform",
+    "meta_description": "Report faulty badge readers, doors, gates and locks. Flag unsecured doors and blocked fire exits so security and facilities act in the right order.",
+    "h1": "Door and access system fault report template",
+    "intro": "Faulty doors are both a security risk and a fire risk. This template asks what isn't working and where, what happens when someone tries it, and whether the door is now unsecured or affects a fire exit or step-free entrance. It also tells you whether the fault hits everyone or just one badge."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report a door or access fault",
+    "description": "Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What isn't working?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Badge or card reader"
+        },
+        {
+          "id": "b",
+          "label": "Door won't open"
+        },
+        {
+          "id": "c",
+          "label": "Door won't close or lock"
+        },
+        {
+          "id": "d",
+          "label": "Gate or barrier"
+        },
+        {
+          "id": "e",
+          "label": "Turnstile"
+        },
+        {
+          "id": "f",
+          "label": "Lock or keypad"
+        },
+        {
+          "id": "g",
+          "label": "Intercom or door phone"
+        },
+        {
+          "id": "h",
+          "label": "Door alarm keeps going off"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which door or entrance is it?",
+      "required": true,
+      "placeholder": "Building, floor and door number"
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When did you notice it?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What happens when you try it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nothing at all"
+        },
+        {
+          "id": "b",
+          "label": "Red light or beep, no entry"
+        },
+        {
+          "id": "c",
+          "label": "Opens, then won't lock again"
+        },
+        {
+          "id": "d",
+          "label": "Works only some of the time"
+        },
+        {
+          "id": "e",
+          "label": "Stuck or physically broken"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Is the door now unsecured, stuck open or not locking?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "statement",
+      "title": "A secure door comes first",
+      "description": "If you can, stay near the door or ask [Security desk] to cover it. Call [Security number] if anyone tries to get in who shouldn't.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Does it affect a fire exit or step-free entrance?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Does it fail for everyone or just for your badge?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Everyone"
+        },
+        {
+          "id": "b",
+          "label": "Just my badge"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add a photo of the reader or door, if it helps",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Facilities and security have your report.",
+      "description": "If only your badge fails, [Security desk] may need to update your access. We'll email you once it's sorted.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

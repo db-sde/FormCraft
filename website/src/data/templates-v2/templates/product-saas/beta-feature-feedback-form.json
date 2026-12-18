@@ -1,0 +1,247 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "beta-feature-feedback-form",
+  "title": "Beta feature feedback",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Beta programmes",
+  "description": "Get focused feedback on one beta feature: what testers tried, whether it worked, ease, usefulness, bugs with screenshots and launch readiness.",
+  "tags": [
+    "feature feedback",
+    "beta feedback",
+    "usability",
+    "bug report",
+    "product research",
+    "feature test"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Beta feature feedback form template | Haikuform",
+    "meta_description": "Test one beta feature at a time: task success, ease, usefulness, bugs with screenshots and how testers would feel if it went away. Free template.",
+    "h1": "Beta feature feedback form template",
+    "intro": "Use this template when you've shipped one feature to beta testers and need to know if it's ready. It asks what they tried, whether they managed it and where they got stuck, then rates ease and usefulness and collects bugs with screenshots. The feature and tester ID come in through the link, so testers don't type them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "feature",
+    "tester_id"
+  ],
+  "welcome": {
+    "title": "How did [Feature] work for you?",
+    "description": "Five minutes of your thoughts on one feature.",
+    "button": "Give feedback"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How many times have you used [Feature] so far?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Once"
+        },
+        {
+          "id": "b",
+          "label": "2 to 5 times"
+        },
+        {
+          "id": "c",
+          "label": "More than 5 times"
+        },
+        {
+          "id": "d",
+          "label": "I haven't tried it yet"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What did you try to do with it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Task 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Task 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Task 3]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Did you manage to do what you wanted?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Where did you get stuck?",
+      "required": true,
+      "placeholder": "What you clicked, what you expected, what happened"
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How easy was it?",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How useful is it for your work?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Did you run into any bugs?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Describe the bug",
+      "required": true,
+      "placeholder": "Steps, what you expected and what happened"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add screenshots or a recording",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*"
+      ],
+      "max_files": 3,
+      "max_mb": 50
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Compared with how you did this before, it's...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Much better"
+        },
+        {
+          "id": "b",
+          "label": "A bit better"
+        },
+        {
+          "id": "c",
+          "label": "About the same"
+        },
+        {
+          "id": "d",
+          "label": "Worse"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "How would you feel if we removed [Feature] tomorrow?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Very disappointed"
+        },
+        {
+          "id": "b",
+          "label": "Somewhat disappointed"
+        },
+        {
+          "id": "c",
+          "label": "Not disappointed"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "What's one thing you'd change before launch?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "end_not_tried"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for testing [Feature].",
+      "description": "Your answers go straight to the team building it. We'll share what changed in the next beta update.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_not_tried",
+      "title": "No problem, try it when you can",
+      "description": "This form will still work later. Open [Feature] from [Where to find it] and come back after you've used it.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

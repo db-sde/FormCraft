@@ -1,0 +1,290 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "craft-organising-quiz",
+  "title": "Craft organising style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Hobbies",
+  "description": "For craft shops and makers: find out how someone likes to organise supplies, with storage tips and product types for their style.",
+  "tags": [
+    "craft storage",
+    "organising",
+    "craft room",
+    "hobbies",
+    "craft shop",
+    "personality quiz"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "scoring"
+  ],
+  "seo": {
+    "title": "Craft organising style quiz template | Haikuform",
+    "meta_description": "See-it-all, tidy-away, project kits or happy jumble? A craft organising quiz for craft shops, with storage tips and product ideas for each style.",
+    "h1": "Craft organising style quiz template",
+    "intro": "Help crafters find a storage setup they'll actually keep up. Seven questions about supplies, space and habits lead to one of four organising styles, each with practical tips and the kinds of storage from your shop that suit it. People without a dedicated craft space skip the room question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "see",
+        "name": "See-it-all"
+      },
+      {
+        "id": "tidy",
+        "name": "Tidy-away"
+      },
+      {
+        "id": "kits",
+        "name": "Project kits"
+      },
+      {
+        "id": "jumble",
+        "name": "Happy jumble"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your craft-organising style?",
+    "description": "Seven questions about your supplies and how you work.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "You need a particular ribbon. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spot it straight away in a clear box",
+          "outcome": "see"
+        },
+        {
+          "id": "b",
+          "label": "Open the right labelled drawer",
+          "outcome": "tidy"
+        },
+        {
+          "id": "c",
+          "label": "Find it in the bag for that project",
+          "outcome": "kits"
+        },
+        {
+          "id": "d",
+          "label": "Search three piles and find something better",
+          "outcome": "jumble"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which craft do you do most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Card making or paper crafts",
+          "outcome": "see"
+        },
+        {
+          "id": "b",
+          "label": "Sewing or quilting",
+          "outcome": "tidy"
+        },
+        {
+          "id": "c",
+          "label": "Knitting or crochet",
+          "outcome": "kits"
+        },
+        {
+          "id": "d",
+          "label": "A bit of everything",
+          "outcome": "jumble"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Do you have a room or corner just for crafts?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How is your craft space set up?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Open shelves and pegboards",
+          "outcome": "see"
+        },
+        {
+          "id": "b",
+          "label": "Cupboards with doors",
+          "outcome": "tidy"
+        },
+        {
+          "id": "c",
+          "label": "A shelf of project baskets",
+          "outcome": "kits"
+        },
+        {
+          "id": "d",
+          "label": "Every surface is in use",
+          "outcome": "jumble"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "After a crafting session, you...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Put everything back where it lives",
+          "outcome": "tidy"
+        },
+        {
+          "id": "b",
+          "label": "Leave it out where you can see it",
+          "outcome": "see"
+        },
+        {
+          "id": "c",
+          "label": "Pack it into the project bag",
+          "outcome": "kits"
+        },
+        {
+          "id": "d",
+          "label": "Leave it for next time",
+          "outcome": "jumble"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What annoys you most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not being able to see what I have",
+          "outcome": "see"
+        },
+        {
+          "id": "b",
+          "label": "Clutter on show",
+          "outcome": "tidy"
+        },
+        {
+          "id": "c",
+          "label": "Losing pieces of a project",
+          "outcome": "kits"
+        },
+        {
+          "id": "d",
+          "label": "Spending time tidying instead of making",
+          "outcome": "jumble"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Pick a storage dream",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A wall of clear jars",
+          "outcome": "see"
+        },
+        {
+          "id": "b",
+          "label": "A tall cabinet with labelled drawers",
+          "outcome": "tidy"
+        },
+        {
+          "id": "c",
+          "label": "A row of matching project totes",
+          "outcome": "kits"
+        },
+        {
+          "id": "d",
+          "label": "A big table and a bigger bin",
+          "outcome": "jumble"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_see",
+      "title": "The see-it-all organiser",
+      "description": "You like your supplies on show. Tips: sort by colour, use clear lids and keep the things you use most at eye level. Try our [Clear storage boxes] and [Pegboard kit].",
+      "button": {
+        "label": "Shop clear storage",
+        "url": null
+      },
+      "outcome": "see"
+    },
+    {
+      "id": "end_tidy",
+      "title": "The tidy-away organiser",
+      "description": "You like a calm, clear space. Tips: label every drawer and give each type of supply one home. Try our [Drawer units] and [Label maker].",
+      "button": {
+        "label": "Shop drawer storage",
+        "url": null
+      },
+      "outcome": "tidy"
+    },
+    {
+      "id": "end_kits",
+      "title": "The project-kit organiser",
+      "description": "You work in projects. Tips: keep the pattern, tools and materials for each project together in one bag or box. Try our [Project bags] and [Zip pouches].",
+      "button": {
+        "label": "Shop project storage",
+        "url": null
+      },
+      "outcome": "kits"
+    },
+    {
+      "id": "end_jumble",
+      "title": "The happy jumble",
+      "description": "Your mess is where the ideas come from. Tips: one big catch-all bin per craft and a five-minute reset at the end of the week. Try our [Large storage bins] and [Rolling cart].",
+      "button": {
+        "label": "Shop easy storage",
+        "url": null
+      },
+      "outcome": "jumble"
+    }
+  ]
+}

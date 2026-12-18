@@ -1,0 +1,225 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "anonymous-safety-concern-form",
+  "title": "Anonymous safety concern form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Speak up",
+  "description": "Give staff a way to raise a safety concern without giving their name, including unsafe practices, fatigue and concerns that were ignored before.",
+  "tags": [
+    "anonymous report",
+    "safety concern",
+    "speak up",
+    "whistleblowing",
+    "workplace safety",
+    "employee voice"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Anonymous safety concern form template | Haikuform",
+    "meta_description": "Let staff raise safety worries without giving a name: unsafe practices, ignored rules, fatigue and concerns that went nowhere. No contact questions.",
+    "h1": "Anonymous safety concern form template",
+    "intro": "Some people won't raise a safety worry if they have to put their name to it. This template never asks who they are. It covers what the concern is, how long it's been going on, whether it was raised before and what happened then, and how urgent it feels."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Raise a safety concern",
+    "description": "You don't need to give your name. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Your name stays out of this",
+      "description": "We don't ask for your name, email or team. If you'd like to stay anonymous, leave out details in your answers that would point to you.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What is your concern about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Unsafe ways of working"
+        },
+        {
+          "id": "b",
+          "label": "Equipment or machinery"
+        },
+        {
+          "id": "c",
+          "label": "Long hours or tiredness"
+        },
+        {
+          "id": "d",
+          "label": "Bullying that puts people at risk"
+        },
+        {
+          "id": "e",
+          "label": "Safety rules being ignored"
+        },
+        {
+          "id": "f",
+          "label": "Training not given"
+        },
+        {
+          "id": "g",
+          "label": "Concerns ignored after being raised"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Where is this happening?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Site or location 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Site or location 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Site or location 3]"
+        },
+        {
+          "id": "d",
+          "label": "I'd rather not say"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Tell us about the concern",
+      "required": true,
+      "placeholder": "What's happening, how often and who it puts at risk. You don't need to name anyone."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How long has it been going on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It happened once"
+        },
+        {
+          "id": "b",
+          "label": "A few weeks"
+        },
+        {
+          "id": "c",
+          "label": "A few months"
+        },
+        {
+          "id": "d",
+          "label": "Longer than that"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Have you raised this before?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What happened when you raised it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nothing changed"
+        },
+        {
+          "id": "b",
+          "label": "It got better for a while"
+        },
+        {
+          "id": "c",
+          "label": "I was told not to worry"
+        },
+        {
+          "id": "d",
+          "label": "I was treated badly for raising it"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How urgent does this feel to you?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "It can wait",
+        "max": "Needs action now"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What would you like to see happen?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Add photos or documents, if you have any",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10,
+      "description": "Check they don't show your face, name or desk."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for telling us.",
+      "description": "Your concern goes to [Safety lead] only. We can't reply to you directly, so we'll share what has changed at [Team meeting or noticeboard].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

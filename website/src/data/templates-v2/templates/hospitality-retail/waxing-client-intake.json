@@ -1,0 +1,265 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "waxing-client-intake",
+  "title": "Waxing client intake",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Beauty services",
+  "description": "Plan a waxing appointment: areas, hair growth, recent treatments or products that affect waxing, product allergies and wax preference.",
+  "tags": [
+    "waxing",
+    "hair removal",
+    "beauty salon",
+    "client intake",
+    "product allergies",
+    "wax appointment"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Waxing client intake form template | Haikuform",
+    "meta_description": "Prepare for waxing with areas, hair growth, recent sun, peels or products that affect waxing, product allergies and wax type. Free salon intake form.",
+    "h1": "Waxing client intake form template",
+    "intro": "Use this template before a client's waxing appointment. It lists the areas, checks the hair has grown enough and flags recent sun, peels, exfoliating products or laser that can make waxing unsafe on the day, plus any product allergies."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Before your waxing appointment",
+    "description": "So your therapist can plan a comfortable, safe treatment. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which areas would you like waxed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Eyebrows"
+        },
+        {
+          "id": "b",
+          "label": "Upper lip"
+        },
+        {
+          "id": "c",
+          "label": "Chin"
+        },
+        {
+          "id": "d",
+          "label": "Underarms"
+        },
+        {
+          "id": "e",
+          "label": "Arms"
+        },
+        {
+          "id": "f",
+          "label": "Half legs"
+        },
+        {
+          "id": "g",
+          "label": "Full legs"
+        },
+        {
+          "id": "h",
+          "label": "Bikini line"
+        },
+        {
+          "id": "i",
+          "label": "Back"
+        },
+        {
+          "id": "j",
+          "label": "Chest"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Have you been waxed before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never"
+        },
+        {
+          "id": "b",
+          "label": "Yes, a while ago"
+        },
+        {
+          "id": "c",
+          "label": "Yes, regularly"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long since you last shaved or removed hair there?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a week"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 weeks"
+        },
+        {
+          "id": "c",
+          "label": "3 to 4 weeks"
+        },
+        {
+          "id": "d",
+          "label": "More than 4 weeks"
+        }
+      ],
+      "description": "Hair needs to be about the length of a grain of rice."
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "In the last week, have the areas had any of these?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sunburn or tanning"
+        },
+        {
+          "id": "b",
+          "label": "A peel or exfoliating treatment"
+        },
+        {
+          "id": "c",
+          "label": "Exfoliating products such as retinol or acids"
+        },
+        {
+          "id": "d",
+          "label": "Laser or light hair removal"
+        },
+        {
+          "id": "e",
+          "label": "Fake tan"
+        },
+        {
+          "id": "f",
+          "label": "None of these"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Are you allergic to any of these?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pine resin"
+        },
+        {
+          "id": "b",
+          "label": "Fragrance"
+        },
+        {
+          "id": "c",
+          "label": "Latex"
+        },
+        {
+          "id": "d",
+          "label": "Tea tree or other oils"
+        },
+        {
+          "id": "e",
+          "label": "None that I know of"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which wax would you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hard wax"
+        },
+        {
+          "id": "b",
+          "label": "Strip wax"
+        },
+        {
+          "id": "c",
+          "label": "Whatever suits each area"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Is there anything else we should know to keep you comfortable and safe?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "Before you come in",
+      "description": "Skip exfoliating, fake tan and heavy moisturiser on the areas for [Number] days. If the skin is sunburnt or broken on the day, we'll suggest a new date.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. We're ready for you.",
+      "description": "Your therapist will look over the areas before starting. Loose clothing helps afterwards.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

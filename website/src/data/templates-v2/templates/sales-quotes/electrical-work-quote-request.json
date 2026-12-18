@@ -1,0 +1,285 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "electrical-work-quote-request",
+  "title": "Electrical work quote request",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Home services",
+  "description": "Homeowners and businesses describe rewiring, new points, fault finding or an EV charger install, add photos and pick days for a site visit.",
+  "tags": [
+    "electrician",
+    "electrical quote",
+    "rewiring",
+    "ev charger",
+    "electrical repair",
+    "home services"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Electrical work quote request template | Haikuform",
+    "meta_description": "Collect the job type, property, wiring age, photos and site visit days so electricians can quote rewiring, new points, faults and EV chargers.",
+    "h1": "Electrical work quote request template",
+    "intro": "Electricians quote faster when they know the job, the property and how old the wiring is. This template opens with a clear safety note for emergencies, then takes the job details, photos of the board or fitting, how soon it's needed and which days suit a visit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request an electrical quote",
+    "description": "Tell us about the job and we'll arrange a visit or send a price. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "What kind of electrical work do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New wiring or rewiring"
+        },
+        {
+          "id": "b",
+          "label": "Extra sockets or switches"
+        },
+        {
+          "id": "c",
+          "label": "Lights and fittings"
+        },
+        {
+          "id": "d",
+          "label": "Fuse box or distribution board upgrade"
+        },
+        {
+          "id": "e",
+          "label": "Fault finding, something stopped working"
+        },
+        {
+          "id": "f",
+          "label": "EV charger installation"
+        },
+        {
+          "id": "g",
+          "label": "Inverter or backup power"
+        },
+        {
+          "id": "h",
+          "label": "Safety inspection"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "statement",
+      "title": "Is anything sparking, smoking or smelling of burning?",
+      "description": "Switch off at the main switch if it's safe to do so and call [Emergency electrician number] now. This form is for planned work.",
+      "button": "It's not an emergency",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Describe the job",
+      "required": true,
+      "placeholder": "What needs doing, in which rooms, and anything you've already tried"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What type of property is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Flat or apartment"
+        },
+        {
+          "id": "b",
+          "label": "Independent house"
+        },
+        {
+          "id": "c",
+          "label": "Shop or office"
+        },
+        {
+          "id": "d",
+          "label": "Restaurant or commercial kitchen"
+        },
+        {
+          "id": "e",
+          "label": "Warehouse or workshop"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Roughly how old is the wiring?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 10 years"
+        },
+        {
+          "id": "b",
+          "label": "10 to 25 years"
+        },
+        {
+          "id": "c",
+          "label": "Over 25 years"
+        },
+        {
+          "id": "d",
+          "label": "I don't know"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Will the property be in use during the work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, we'll be living or working there"
+        },
+        {
+          "id": "b",
+          "label": "No, it's empty"
+        },
+        {
+          "id": "c",
+          "label": "It's being renovated"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add photos of the area, the fuse box or the faulty fitting",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 6,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How soon do you need it done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within 48 hours"
+        },
+        {
+          "id": "b",
+          "label": "This week"
+        },
+        {
+          "id": "c",
+          "label": "In the next 2 to 4 weeks"
+        },
+        {
+          "id": "d",
+          "label": "I'm planning ahead"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which times suit a site visit?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Saturdays"
+        },
+        {
+          "id": "d",
+          "label": "Sundays"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "address",
+      "title": "Where is the property?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] can contact me about this request and keep these details for that purpose, as described in the privacy policy.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. We'll be in touch.",
+      "description": "[Your company] will call within [Number] working hours to confirm a visit or send a price for the work.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

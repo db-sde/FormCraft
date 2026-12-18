@@ -1,0 +1,307 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "ergonomic-chair-finder-quiz",
+  "title": "Ergonomic chair finder for remote workers",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Home office",
+  "description": "Help people working from home choose a compact task chair, fully adjustable mesh chair, high-back chair or active-sitting stool for their hours and space.",
+  "tags": [
+    "office chair",
+    "ergonomic chair",
+    "work from home",
+    "home office",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Ergonomic chair finder quiz template | Haikuform",
+    "meta_description": "Help remote workers choose a home office chair from hours at the desk, seating preferences and space. A product-finder quiz for furniture shops.",
+    "h1": "Ergonomic chair finder for remote workers",
+    "intro": "Remote workers sit in very different set-ups, from a corner of the bedroom to a full study. This quiz asks about hours at the desk, how they like to sit, adjustments they want and the space they have, then suggests a chair type. The email comes last so you can send the match and a showroom invite."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "compact",
+        "name": "Compact task chair"
+      },
+      {
+        "id": "mesh",
+        "name": "Adjustable mesh chair"
+      },
+      {
+        "id": "highback",
+        "name": "High-back chair"
+      },
+      {
+        "id": "active",
+        "name": "Active-sitting stool"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find your home office chair",
+    "description": "Seven questions about your workday, then where to send your match. About 2 minutes.",
+    "button": "Find my chair"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How many hours a day do you sit at your desk?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 3 hours",
+          "outcome": "compact"
+        },
+        {
+          "id": "b",
+          "label": "3 to 6 hours",
+          "outcome": "mesh"
+        },
+        {
+          "id": "c",
+          "label": "More than 6 hours",
+          "outcome": "highback"
+        },
+        {
+          "id": "d",
+          "label": "It varies, and I like to move around",
+          "outcome": "active"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you like to sit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Upright and supported",
+          "outcome": "mesh"
+        },
+        {
+          "id": "b",
+          "label": "Leaning back to read or take calls",
+          "outcome": "highback"
+        },
+        {
+          "id": "c",
+          "label": "Shifting position often",
+          "outcome": "active"
+        },
+        {
+          "id": "d",
+          "label": "Simply, without much fuss",
+          "outcome": "compact"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which adjustments would you actually use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Seat height only",
+          "outcome": "compact"
+        },
+        {
+          "id": "b",
+          "label": "Height, armrests and lumbar support",
+          "outcome": "mesh"
+        },
+        {
+          "id": "c",
+          "label": "Headrest and tilt lock too",
+          "outcome": "highback"
+        },
+        {
+          "id": "d",
+          "label": "I'd rather have none and keep moving",
+          "outcome": "active"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much space do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A small corner or shared table",
+          "outcome": "compact"
+        },
+        {
+          "id": "b",
+          "label": "A dedicated desk",
+          "outcome": "mesh"
+        },
+        {
+          "id": "c",
+          "label": "A full study",
+          "outcome": "highback"
+        },
+        {
+          "id": "d",
+          "label": "A standing desk I switch between",
+          "outcome": "active"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Does your room get warm?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'd like a breathable back",
+          "outcome": "mesh"
+        },
+        {
+          "id": "b",
+          "label": "No, I like a padded, cosy seat",
+          "outcome": "highback"
+        },
+        {
+          "id": "c",
+          "label": "Not really",
+          "outcome": "compact"
+        },
+        {
+          "id": "d",
+          "label": "I'm up and down too often to notice",
+          "outcome": "active"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What should the chair look like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Discreet, so it fits a living space",
+          "outcome": "compact"
+        },
+        {
+          "id": "b",
+          "label": "Technical and practical",
+          "outcome": "mesh"
+        },
+        {
+          "id": "c",
+          "label": "Smart and executive",
+          "outcome": "highback"
+        },
+        {
+          "id": "d",
+          "label": "Something different",
+          "outcome": "active"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]",
+          "outcome": "compact"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]",
+          "outcome": "active"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]",
+          "outcome": "mesh"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]",
+          "outcome": "highback"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Where should we send your chair match?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_compact",
+      "title": "A compact task chair suits you",
+      "description": "A small chair with easy height adjustment fits shared spaces and shorter days. See our [Compact chair range], and visit [Your store] to try a few.",
+      "button": {
+        "label": "Shop compact chairs",
+        "url": null
+      },
+      "outcome": "compact"
+    },
+    {
+      "id": "end_mesh",
+      "title": "A fully adjustable mesh chair suits you",
+      "description": "A breathable mesh back with adjustable lumbar, armrests and seat depth lets you fine-tune your set-up for longer days. Browse our [Mesh chair range].",
+      "button": {
+        "label": "Shop mesh chairs",
+        "url": null
+      },
+      "outcome": "mesh"
+    },
+    {
+      "id": "end_highback",
+      "title": "A high-back chair with headrest suits you",
+      "description": "A tall back, headrest and tilt lock give you somewhere to lean back on calls and long reading sessions. Explore our [High-back range].",
+      "button": {
+        "label": "Shop high-back chairs",
+        "url": null
+      },
+      "outcome": "highback"
+    },
+    {
+      "id": "end_active",
+      "title": "An active-sitting stool suits you",
+      "description": "A saddle or wobble-style stool encourages you to shift position and pairs well with a standing desk. Try one in store before you buy. See our [Active seating range].",
+      "button": {
+        "label": "Shop active seating",
+        "url": null
+      },
+      "outcome": "active"
+    }
+  ]
+}

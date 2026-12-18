@@ -1,0 +1,277 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "adult-sports-league-sign-up",
+  "title": "Adult sports league sign-up",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Leagues",
+  "description": "Let individual adults join a social or competitive league: sport, whether to place them in a team, skill, position, nights free and shirt size.",
+  "tags": [
+    "sports league",
+    "adult league",
+    "free agent",
+    "social sport",
+    "league sign-up",
+    "join a team"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Adult sports league sign-up template | Haikuform",
+    "meta_description": "Sign up individual adult players for a league: sport, team request or free agent, skill level, position, nights free and shirt size.",
+    "h1": "Adult sports league sign-up template",
+    "intro": "Not everyone has a full team. This template lets individual players join your adult league on their own or with a friend, rate their skill, pick a position and say which nights they can play, so you can build balanced teams. Players who already have a team just say which one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join the [League name] league",
+    "description": "For players aged 18 and over. Takes about 3 minutes.",
+    "button": "Sign up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which sport?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "5-a-side football"
+        },
+        {
+          "id": "b",
+          "label": "Basketball"
+        },
+        {
+          "id": "c",
+          "label": "Volleyball"
+        },
+        {
+          "id": "d",
+          "label": "Badminton doubles"
+        },
+        {
+          "id": "e",
+          "label": "Box cricket"
+        },
+        {
+          "id": "f",
+          "label": "Ultimate frisbee"
+        },
+        {
+          "id": "g",
+          "label": "Pickleball"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How are you joining?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "On my own, put me in a team"
+        },
+        {
+          "id": "b",
+          "label": "With a friend or two"
+        },
+        {
+          "id": "c",
+          "label": "I'm joining a team that's already signed up"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which team, or which friends, should we place you with?",
+      "required": true,
+      "placeholder": "Team name or your friends' names"
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How would you rate your skill?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Total beginner",
+        "max": "Played competitively"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Where do you like to play?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Attack"
+        },
+        {
+          "id": "b",
+          "label": "Defence"
+        },
+        {
+          "id": "c",
+          "label": "Middle or all-round"
+        },
+        {
+          "id": "d",
+          "label": "Goal or a specialist role"
+        },
+        {
+          "id": "e",
+          "label": "Anywhere"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which league suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Social and relaxed"
+        },
+        {
+          "id": "b",
+          "label": "Competitive"
+        },
+        {
+          "id": "c",
+          "label": "Happy with either"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which evenings can you usually play?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What's your shirt size?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "League rules",
+      "required": true,
+      "text": "I'll follow the league rules and play fair, and I'm taking part at my own fitness level.",
+      "link_label": "League rules"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're signed up, {{q9}}.",
+      "description": "We'll email your team, shirt colour and fixtures before the season starts on [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

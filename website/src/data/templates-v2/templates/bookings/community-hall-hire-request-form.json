@@ -1,0 +1,247 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-hall-hire-request-form",
+  "title": "Community hall hire request",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Venue hire",
+  "description": "For community centres, school halls and parish rooms: one-off or regular hire, which space, set-up times, activities like music or alcohol, and the responsible person.",
+  "tags": [
+    "hall hire",
+    "community centre",
+    "room hire",
+    "regular booking",
+    "venue hire",
+    "school hall"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Community hall hire request form template | Haikuform",
+    "meta_description": "Take hire requests for a community hall or school room: one-off or weekly, which space, set-up times, activities, insurance and the responsible person.",
+    "h1": "Community hall hire request form template",
+    "intro": "Community centres and school halls get a mix of weekly classes, parties and meetings. This request form asks whether the hire is one-off or regular, which space and times are needed including set-up and clearing away, and flags music, cooking, alcohol or inflatables so the manager can check them before saying yes."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Hire a space at [Venue name]",
+    "description": "Send us a request and the booking team will check availability. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Is this a one-off or a regular booking?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-off event"
+        },
+        {
+          "id": "b",
+          "label": "Weekly"
+        },
+        {
+          "id": "c",
+          "label": "Fortnightly or monthly"
+        },
+        {
+          "id": "d",
+          "label": "A short course of sessions"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which space would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Main hall"
+        },
+        {
+          "id": "b",
+          "label": "Small meeting room"
+        },
+        {
+          "id": "c",
+          "label": "Kitchen"
+        },
+        {
+          "id": "d",
+          "label": "Outdoor area"
+        },
+        {
+          "id": "e",
+          "label": "Whole building"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's it for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Class or club"
+        },
+        {
+          "id": "b",
+          "label": "Private party"
+        },
+        {
+          "id": "c",
+          "label": "Meeting"
+        },
+        {
+          "id": "d",
+          "label": "Performance or film screening"
+        },
+        {
+          "id": "e",
+          "label": "Charity or community event"
+        },
+        {
+          "id": "f",
+          "label": "Sale or market"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "First date you'd like",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Times you need, including set-up and clearing away",
+      "required": true,
+      "placeholder": "For example: 6 pm to 9 pm, plus 30 minutes either side"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many people do you expect?",
+      "required": true,
+      "min": 1,
+      "max": 500,
+      "unit": "people"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Will any of these be part of it?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Amplified music"
+        },
+        {
+          "id": "b",
+          "label": "Cooking on site"
+        },
+        {
+          "id": "c",
+          "label": "Alcohol"
+        },
+        {
+          "id": "d",
+          "label": "Children's activities"
+        },
+        {
+          "id": "e",
+          "label": "Bouncy castle or inflatables"
+        },
+        {
+          "id": "f",
+          "label": "Ticket sales"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Does your group have its own public liability insurance?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        }
+      ],
+      "description": "Regular hirers usually need it. An answer is enough for now."
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Group or organisation, if any",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "description": "The person responsible for the space during the hire."
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I've read the hire conditions and will leave the space as I found it."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your request is in.",
+      "description": "The booking team will check the calendar and reply within [Number] working days with availability and the hire charge.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

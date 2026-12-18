@@ -1,0 +1,202 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "timesheet-form",
+  "title": "Weekly timesheet",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Time and attendance",
+  "description": "Staff, freelancers and contractors log hours for each day of the week, split time across projects and note any leave.",
+  "tags": [
+    "timesheet",
+    "weekly hours",
+    "time tracking",
+    "contractor hours",
+    "project hours",
+    "payroll"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Weekly timesheet template | Haikuform",
+    "meta_description": "Collect weekly hours by day and by project from staff and contractors, with weekend work, leave and a confirmation that the hours are right.",
+    "h1": "Weekly timesheet template",
+    "intro": "Use this template to collect hours from employees, part-timers, freelancers or contractors every week. People enter hours for each weekday, only see weekend days if they worked them, then split the week across projects or clients for billing and payroll."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Your timesheet",
+    "description": "Fill this in at the end of each week. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Week starting",
+      "required": true,
+      "include_time": false,
+      "description": "The Monday of the week you're reporting"
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "Monday",
+      "required": true,
+      "description": "Enter 0 if you didn't work.",
+      "min": 0,
+      "max": 24,
+      "unit": "hours"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "Tuesday",
+      "required": true,
+      "description": "Enter 0 if you didn't work.",
+      "min": 0,
+      "max": 24,
+      "unit": "hours"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "Wednesday",
+      "required": true,
+      "description": "Enter 0 if you didn't work.",
+      "min": 0,
+      "max": 24,
+      "unit": "hours"
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "Thursday",
+      "required": true,
+      "description": "Enter 0 if you didn't work.",
+      "min": 0,
+      "max": 24,
+      "unit": "hours"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Friday",
+      "required": true,
+      "description": "Enter 0 if you didn't work.",
+      "min": 0,
+      "max": 24,
+      "unit": "hours"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Did you work at the weekend?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "Saturday",
+      "required": true,
+      "description": "Enter 0 if you didn't work.",
+      "min": 0,
+      "max": 24,
+      "unit": "hours"
+    },
+    {
+      "id": "q9",
+      "type": "number",
+      "title": "Sunday",
+      "required": true,
+      "description": "Enter 0 if you didn't work.",
+      "min": 0,
+      "max": 24,
+      "unit": "hours"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "How were the hours split across projects or clients?",
+      "required": true,
+      "placeholder": "One per line: project or client, hours"
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Did you take any leave this week?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No leave"
+        },
+        {
+          "id": "b",
+          "label": "Annual leave"
+        },
+        {
+          "id": "c",
+          "label": "Public holiday"
+        },
+        {
+          "id": "d",
+          "label": "Unpaid leave"
+        },
+        {
+          "id": "e",
+          "label": "Other leave"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Confirm your hours",
+      "required": true,
+      "text": "The hours above are a true record of the time I worked this week."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Timesheet submitted, {{q12}}.",
+      "description": "[Payroll or manager] will check it and get in touch if anything doesn't match.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

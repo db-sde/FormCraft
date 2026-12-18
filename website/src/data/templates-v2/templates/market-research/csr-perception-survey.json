@@ -1,0 +1,266 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "csr-perception-survey",
+  "title": "Corporate responsibility survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Brand perception",
+  "description": "See how customers, staff and partners view your company's social and environmental impact, which initiatives they know, and where you should focus.",
+  "tags": [
+    "csr",
+    "corporate responsibility",
+    "sustainability",
+    "brand perception",
+    "social impact",
+    "esg"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Corporate responsibility survey template | Haikuform",
+    "meta_description": "Measure how customers, staff and partners see your social and environmental impact, which initiatives they know and what to focus on next.",
+    "h1": "Corporate responsibility survey template",
+    "intro": "Use this survey to check whether your responsibility work is seen and believed. Customers, employees, suppliers and neighbours say what they know, how far they agree that you act fairly and honestly, and which causes you should put first. It's anonymous, so people can be candid."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How do we do as a neighbour?",
+    "description": "Tell us how you see [Your company]'s impact on people and the planet. Takes about 4 minutes. Anonymous.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which best describes you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Customer"
+        },
+        {
+          "id": "b",
+          "label": "Employee"
+        },
+        {
+          "id": "c",
+          "label": "Supplier or partner"
+        },
+        {
+          "id": "d",
+          "label": "Someone living near our sites"
+        },
+        {
+          "id": "e",
+          "label": "Investor"
+        },
+        {
+          "id": "f",
+          "label": "Other"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How much do you know about [Your company]'s social and environmental work?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Nothing at all",
+        "max": "A great deal"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which of these have you heard of?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Initiative 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Initiative 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Initiative 3]"
+        },
+        {
+          "id": "d",
+          "label": "None of these"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "[Your company] takes care of the environment.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "[Your company] treats its people fairly.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "[Your company] supports the communities it works in.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "[Your company] is honest about its impact, good and bad.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Where should we focus most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cutting waste and plastic"
+        },
+        {
+          "id": "b",
+          "label": "Lowering emissions"
+        },
+        {
+          "id": "c",
+          "label": "Education and skills"
+        },
+        {
+          "id": "d",
+          "label": "Access to healthcare"
+        },
+        {
+          "id": "e",
+          "label": "Fair pay across our suppliers"
+        },
+        {
+          "id": "f",
+          "label": "Local jobs"
+        },
+        {
+          "id": "g",
+          "label": "Saving water"
+        }
+      ],
+      "max_selected": 3,
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Does our responsibility work affect whether you buy from, work for or partner with us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, a lot"
+        },
+        {
+          "id": "b",
+          "label": "A little"
+        },
+        {
+          "id": "c",
+          "label": "Not really"
+        },
+        {
+          "id": "d",
+          "label": "I didn't know about it until now"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Where would you like to hear about it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email updates"
+        },
+        {
+          "id": "b",
+          "label": "Our website"
+        },
+        {
+          "id": "c",
+          "label": "Social media"
+        },
+        {
+          "id": "d",
+          "label": "Packaging or receipts"
+        },
+        {
+          "id": "e",
+          "label": "Short yearly report"
+        },
+        {
+          "id": "f",
+          "label": "I don't need updates"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "What's one thing we should do differently?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your honesty.",
+      "description": "We'll share what we heard, and what we'll change, in [Where you'll report back].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

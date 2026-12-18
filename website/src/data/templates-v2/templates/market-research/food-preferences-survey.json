@@ -1,0 +1,323 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "food-preferences-survey",
+  "title": "Food preferences survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Food and dining research",
+  "description": "Find out which cuisines people love, how they eat, how spicy they like it, how often they eat out or order in, and what decides where they eat.",
+  "tags": [
+    "food preferences",
+    "cuisine survey",
+    "restaurant research",
+    "eating out",
+    "food delivery",
+    "menu planning"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Food preferences survey template | Haikuform",
+    "meta_description": "Ask people about favourite cuisines, diet, spice level, how often they eat out or order in, spend bands and what matters when choosing where to eat.",
+    "h1": "Food preferences survey template",
+    "intro": "Restaurants, cloud kitchens and food brands can use this survey before opening, changing a menu or launching a product. It covers cuisines, the way people eat, spice level and what decides where they eat. People who rarely eat out or order in skip the dining questions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What do you love to eat?",
+    "description": "A few questions about food and how you choose it. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which cuisines do you enjoy most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "North Indian"
+        },
+        {
+          "id": "b",
+          "label": "South Indian"
+        },
+        {
+          "id": "c",
+          "label": "Indo-Chinese"
+        },
+        {
+          "id": "d",
+          "label": "Italian"
+        },
+        {
+          "id": "e",
+          "label": "Continental"
+        },
+        {
+          "id": "f",
+          "label": "Middle Eastern"
+        },
+        {
+          "id": "g",
+          "label": "Japanese"
+        },
+        {
+          "id": "h",
+          "label": "Thai"
+        },
+        {
+          "id": "i",
+          "label": "Mexican"
+        },
+        {
+          "id": "j",
+          "label": "Street food"
+        }
+      ],
+      "max_selected": 4,
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which best describes the way you eat?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegetarian, and I eat eggs"
+        },
+        {
+          "id": "c",
+          "label": "Non-vegetarian"
+        },
+        {
+          "id": "d",
+          "label": "Vegan"
+        },
+        {
+          "id": "e",
+          "label": "No onion or garlic"
+        },
+        {
+          "id": "f",
+          "label": "Flexible, a bit of everything"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How spicy do you like your food?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Mild, please",
+        "max": "Bring the heat"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often do you eat out or order in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Most days"
+        },
+        {
+          "id": "b",
+          "label": "A few times a week"
+        },
+        {
+          "id": "c",
+          "label": "Once a week"
+        },
+        {
+          "id": "d",
+          "label": "A few times a month"
+        },
+        {
+          "id": "e",
+          "label": "Rarely or never"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which do you do more often?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Eat at the restaurant"
+        },
+        {
+          "id": "b",
+          "label": "Order delivery"
+        },
+        {
+          "id": "c",
+          "label": "Pick up takeaway"
+        },
+        {
+          "id": "d",
+          "label": "About the same"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which meals do you most often eat out or order in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Breakfast"
+        },
+        {
+          "id": "b",
+          "label": "Lunch"
+        },
+        {
+          "id": "c",
+          "label": "Evening snacks"
+        },
+        {
+          "id": "d",
+          "label": "Dinner"
+        },
+        {
+          "id": "e",
+          "label": "Late-night food"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What matters most when you choose where to eat?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Taste"
+        },
+        {
+          "id": "b",
+          "label": "Price"
+        },
+        {
+          "id": "c",
+          "label": "Hygiene and cleanliness"
+        },
+        {
+          "id": "d",
+          "label": "Speed"
+        },
+        {
+          "id": "e",
+          "label": "Healthy options"
+        },
+        {
+          "id": "f",
+          "label": "Portion size"
+        },
+        {
+          "id": "g",
+          "label": "Ambience"
+        },
+        {
+          "id": "h",
+          "label": "Reviews and ratings"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What do you usually spend per person on a meal out?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Are there any foods you avoid?",
+      "required": false,
+      "placeholder": "Allergies, or foods you just don't eat"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Is there a dish or cuisine you wish was easier to find near you?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which area or city do you live in?",
+      "required": false,
+      "placeholder": "Area and city"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, that's very tasty data.",
+      "description": "Your answers help [Your company] cook up food people around you actually want.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

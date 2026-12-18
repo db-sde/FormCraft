@@ -1,0 +1,172 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "slam-book-form",
+  "title": "Slam book",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Farewells and reunions",
+  "description": "A fun get-to-know-you page for classmates and friends: favourites, a this-or-that, a best memory and a message. No contact details needed.",
+  "tags": [
+    "slam book",
+    "farewell",
+    "classmates",
+    "friends",
+    "memory book",
+    "get to know you"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Slam book template for friends and classmates | Haikuform",
+    "meta_description": "Make an online slam book for farewells, reunions and friend groups: favourites, this-or-that, best memories and a message. No contact details.",
+    "h1": "Slam book template",
+    "intro": "A slam book is a page friends fill in about themselves and you, perfect for school or college farewells, reunions and leaving parties. This one asks about favourites, a quick this-or-that, a best memory together and a message to keep, with an optional photo. It asks for no phone numbers or emails, so it's safe to share with a whole class."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Fill in my slam book",
+    "description": "Have fun with it. No right answers, and no contact details needed. About 5 minutes.",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What do your friends call you?",
+      "required": true,
+      "placeholder": "The name you go by with friends"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "When's your birthday?",
+      "required": false,
+      "placeholder": "Just the day and month"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Favourite food",
+      "required": false
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Favourite song or film right now",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Tea or coffee?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tea"
+        },
+        {
+          "id": "b",
+          "label": "Coffee"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        },
+        {
+          "id": "d",
+          "label": "Neither"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Your perfect weekend",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Out with friends"
+        },
+        {
+          "id": "b",
+          "label": "Sleeping in"
+        },
+        {
+          "id": "c",
+          "label": "Travelling somewhere new"
+        },
+        {
+          "id": "d",
+          "label": "Gaming or binge-watching"
+        },
+        {
+          "id": "e",
+          "label": "Sports or the outdoors"
+        },
+        {
+          "id": "f",
+          "label": "Making something creative"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Describe me in one word",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Our best memory together",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Where do you see yourself in ten years?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "A message for me to keep",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Add a photo of us",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}.",
+      "description": "Your page is in my slam book. I'll treasure it.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

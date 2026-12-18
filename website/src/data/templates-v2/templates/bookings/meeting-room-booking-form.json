@@ -1,0 +1,271 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "meeting-room-booking-form",
+  "title": "Office meeting room request",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Rooms and spaces",
+  "description": "Let staff book an office meeting room with time, layout, equipment, catering and visitor passes in one request.",
+  "tags": [
+    "meeting room",
+    "room booking",
+    "office booking",
+    "catering",
+    "visitor pass",
+    "facilities"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "bookings",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Office meeting room request form template | Haikuform",
+    "meta_description": "Let staff book office meeting rooms with time, repeat, layout, AV equipment, catering and visitor names for reception. Free meeting room form.",
+    "h1": "Office meeting room request form template",
+    "intro": "Use this template for an office's own meeting rooms, where facilities and reception need to know more than the time. Staff pick a room and slot, then tell you the layout, equipment, catering and any outside visitors. Catering and visitor questions only appear when they're needed."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a meeting room",
+    "description": "For [Your company] staff. Takes about 3 minutes.",
+    "button": "Book a room"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which room would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Room 1], up to 4 people"
+        },
+        {
+          "id": "b",
+          "label": "[Room 2], up to 8 people"
+        },
+        {
+          "id": "c",
+          "label": "[Boardroom], up to 16 people"
+        },
+        {
+          "id": "d",
+          "label": "[Training room], up to 30 people"
+        },
+        {
+          "id": "e",
+          "label": "Any free room that fits"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "booking",
+      "title": "Pick a date and time",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Does it repeat?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just once"
+        },
+        {
+          "id": "b",
+          "label": "Every week"
+        },
+        {
+          "id": "c",
+          "label": "Every two weeks"
+        },
+        {
+          "id": "d",
+          "label": "Every month"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many people will attend?",
+      "required": true,
+      "min": 1,
+      "max": 60,
+      "unit": "people"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which layout?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Boardroom table"
+        },
+        {
+          "id": "b",
+          "label": "Classroom rows"
+        },
+        {
+          "id": "c",
+          "label": "U-shape"
+        },
+        {
+          "id": "d",
+          "label": "Theatre seating"
+        },
+        {
+          "id": "e",
+          "label": "Leave it as it is"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What equipment do you need?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Screen and cable for a laptop"
+        },
+        {
+          "id": "b",
+          "label": "Video call camera and speaker"
+        },
+        {
+          "id": "c",
+          "label": "Whiteboard"
+        },
+        {
+          "id": "d",
+          "label": "Flip chart"
+        },
+        {
+          "id": "e",
+          "label": "Extra power strips"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you need catering?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What should we bring in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tea and coffee"
+        },
+        {
+          "id": "b",
+          "label": "Water"
+        },
+        {
+          "id": "c",
+          "label": "Snacks"
+        },
+        {
+          "id": "d",
+          "label": "Working lunch"
+        },
+        {
+          "id": "e",
+          "label": "Options for dietary needs (add them in the notes)"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Are visitors from outside [Your company] coming?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Visitor names and their companies",
+      "required": true,
+      "placeholder": "One per line, so reception can print passes"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Meeting title for the room screen",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "Team or cost centre",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. Your room is booked.",
+      "description": "You'll get a calendar invite. Facilities will set up the room 15 minutes before you start.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

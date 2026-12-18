@@ -1,0 +1,286 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "electric-toothbrush-finder-quiz",
+  "title": "Electric toothbrush finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Beauty and personal care",
+  "description": "Suggest an electric toothbrush type from brushing habits, travel and the features someone would actually use. Features only, no dental advice.",
+  "tags": [
+    "electric toothbrush",
+    "oral care",
+    "pharmacy",
+    "personal care",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Electric toothbrush finder quiz template | Haikuform",
+    "meta_description": "Match shoppers to an essential, pressure-sensor, travel, smart or kids' electric toothbrush from their habits. Features only, no dental advice.",
+    "h1": "Electric toothbrush finder quiz template",
+    "intro": "This quiz helps pharmacy and personal care shoppers choose an electric toothbrush by features: timers, pressure alerts, travel cases, app coaching or a kids' design. It's about habits and preferences, not dental advice, and the result reminds people to see a dentist about any concerns."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "essential",
+        "name": "Essential rechargeable"
+      },
+      {
+        "id": "pressure",
+        "name": "Pressure sensor"
+      },
+      {
+        "id": "travel",
+        "name": "Travel-friendly"
+      },
+      {
+        "id": "smart",
+        "name": "Smart, app-connected"
+      },
+      {
+        "id": "kids",
+        "name": "Kids' brush"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find your electric toothbrush",
+    "description": "Six quick questions about how you brush. This is about features, not dental advice.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is the toothbrush for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Me, it's my first electric brush",
+          "outcome": "essential"
+        },
+        {
+          "id": "b",
+          "label": "Me, I'm upgrading",
+          "outcome": "pressure"
+        },
+        {
+          "id": "c",
+          "label": "A child, chosen with a parent",
+          "outcome": "kids"
+        },
+        {
+          "id": "d",
+          "label": "Someone who loves gadgets",
+          "outcome": "smart"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you describe your brushing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I rush, so a timer would help",
+          "outcome": "essential"
+        },
+        {
+          "id": "b",
+          "label": "I tend to scrub hard",
+          "outcome": "pressure"
+        },
+        {
+          "id": "c",
+          "label": "I'd like feedback on spots I miss",
+          "outcome": "smart"
+        },
+        {
+          "id": "d",
+          "label": "It's a battle to get to two minutes",
+          "outcome": "kids"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often are you away from home?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Rarely",
+          "outcome": "essential"
+        },
+        {
+          "id": "b",
+          "label": "A few nights a month",
+          "outcome": "pressure"
+        },
+        {
+          "id": "c",
+          "label": "Constantly, I live out of a bag",
+          "outcome": "travel"
+        },
+        {
+          "id": "d",
+          "label": "School trips and holidays",
+          "outcome": "kids"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you feel about charging?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A simple stand by the sink is fine",
+          "outcome": "essential"
+        },
+        {
+          "id": "b",
+          "label": "A long battery life matters most",
+          "outcome": "travel"
+        },
+        {
+          "id": "c",
+          "label": "A charging case or USB is ideal",
+          "outcome": "travel"
+        },
+        {
+          "id": "d",
+          "label": "I'll charge it whenever the app reminds me",
+          "outcome": "smart"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which extra would you use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Different cleaning modes",
+          "outcome": "pressure"
+        },
+        {
+          "id": "b",
+          "label": "A slim travel case",
+          "outcome": "travel"
+        },
+        {
+          "id": "c",
+          "label": "An app that tracks brushing",
+          "outcome": "smart"
+        },
+        {
+          "id": "d",
+          "label": "Fun colours, stickers or a song timer",
+          "outcome": "kids"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]",
+          "outcome": "essential"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]",
+          "outcome": "kids"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]",
+          "outcome": "pressure"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]",
+          "outcome": "smart"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_essential",
+      "title": "An essential rechargeable brush suits you",
+      "description": "A two-minute timer with a gentle reminder every 30 seconds keeps brushing on track without extras you won't use. See our [Essential range]. For any concerns about teeth or gums, see your dentist.",
+      "button": {
+        "label": "Shop essential brushes",
+        "url": null
+      },
+      "outcome": "essential"
+    },
+    {
+      "id": "end_pressure",
+      "title": "A brush with a pressure sensor suits you",
+      "description": "A light or buzz lets you know when you're pressing too hard, and a few modes let you choose how it feels. Browse our [Pressure sensor range]. For any concerns about teeth or gums, see your dentist.",
+      "button": {
+        "label": "Shop pressure sensor brushes",
+        "url": null
+      },
+      "outcome": "pressure"
+    },
+    {
+      "id": "end_travel",
+      "title": "A travel-friendly brush suits you",
+      "description": "A slim handle, long battery life and a hard case or USB charging keep things simple on the road. See our [Travel range]. For any concerns about teeth or gums, see your dentist.",
+      "button": {
+        "label": "Shop travel brushes",
+        "url": null
+      },
+      "outcome": "travel"
+    },
+    {
+      "id": "end_smart",
+      "title": "A smart, app-connected brush suits you",
+      "description": "An app shows where you've brushed and for how long, so you can build a steady routine. Explore our [Smart brush range]. For any concerns about teeth or gums, see your dentist.",
+      "button": {
+        "label": "Shop smart brushes",
+        "url": null
+      },
+      "outcome": "smart"
+    },
+    {
+      "id": "end_kids",
+      "title": "A kids' electric brush suits you",
+      "description": "A small head, soft bristles and a fun timer make brushing feel like a game. Check the age on the pack and brush together with younger children. See our [Kids' range]. For any concerns, see your dentist.",
+      "button": {
+        "label": "Shop kids' brushes",
+        "url": null
+      },
+      "outcome": "kids"
+    }
+  ]
+}

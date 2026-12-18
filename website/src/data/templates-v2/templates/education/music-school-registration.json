@@ -1,0 +1,300 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "music-school-registration",
+  "title": "Music school term enrolment",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Term enrolment",
+  "description": "Enrol a student for a full term of music lessons: instrument, level, lesson length and format, days, graded exam plans, instrument hire and the term fee.",
+  "tags": [
+    "music school",
+    "term enrolment",
+    "music lessons",
+    "piano lessons",
+    "guitar lessons",
+    "music exams"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "payments",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Music school term enrolment template | Haikuform",
+    "meta_description": "Enrol students for a term of music lessons with instrument, level, lesson length, days, exam plans, instrument hire and term fee payment.",
+    "h1": "Music school term enrolment template",
+    "intro": "Rather than booking one lesson, this template enrols a student for a whole term. It covers the instrument, level, lesson length and format, preferred days and graded exam plans, and offers instrument hire to students without one at home. The term fee is paid at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Enrol for [Term name]",
+    "description": "Lessons start on [Date]. Takes about 4 minutes.",
+    "button": "Enrol"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who are you enrolling?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Myself"
+        },
+        {
+          "id": "b",
+          "label": "My child"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which instrument?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Piano"
+        },
+        {
+          "id": "b",
+          "label": "Keyboard"
+        },
+        {
+          "id": "c",
+          "label": "Acoustic guitar"
+        },
+        {
+          "id": "d",
+          "label": "Electric guitar"
+        },
+        {
+          "id": "e",
+          "label": "Violin"
+        },
+        {
+          "id": "f",
+          "label": "Drums"
+        },
+        {
+          "id": "g",
+          "label": "Voice"
+        },
+        {
+          "id": "h",
+          "label": "Flute"
+        },
+        {
+          "id": "i",
+          "label": "Tabla"
+        },
+        {
+          "id": "j",
+          "label": "Ukulele"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What level is the student at?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Complete beginner"
+        },
+        {
+          "id": "b",
+          "label": "Had some lessons before"
+        },
+        {
+          "id": "c",
+          "label": "Intermediate"
+        },
+        {
+          "id": "d",
+          "label": "Advanced"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How long should each lesson be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "30 minutes"
+        },
+        {
+          "id": "b",
+          "label": "45 minutes"
+        },
+        {
+          "id": "c",
+          "label": "60 minutes"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which format?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-to-one"
+        },
+        {
+          "id": "b",
+          "label": "Pair lesson"
+        },
+        {
+          "id": "c",
+          "label": "Small group"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which days work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        },
+        {
+          "id": "f",
+          "label": "Saturday"
+        },
+        {
+          "id": "g",
+          "label": "Sunday"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like to prepare for a graded music exam this term?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Is there an instrument to practise on at home?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Would you like to hire one from us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, for this term"
+        },
+        {
+          "id": "b",
+          "label": "No, we'll buy or borrow one"
+        },
+        {
+          "id": "c",
+          "label": "Please advise us"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's the student's full name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "description": "If the student is under 18, your name as parent or guardian."
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "payment",
+      "title": "Pay the term fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "[Term name] lessons. Fees for missed lessons follow the school's term policy.",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Enrolled. Thanks, {{q11}}.",
+      "description": "Your teacher's name and lesson time arrive by email before [Date]. Questions about the term? Reply to that email.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

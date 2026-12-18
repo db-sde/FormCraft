@@ -1,0 +1,198 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "equipment-handover-agreement-form",
+  "title": "Equipment handover agreement form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Onboarding",
+  "description": "Record which laptops, phones, keys or tools a team member receives, their condition and asset numbers, and their agreement to look after them.",
+  "tags": [
+    "equipment agreement",
+    "asset handover",
+    "laptop policy",
+    "company property",
+    "onboarding",
+    "it assets"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Equipment handover agreement form template | Haikuform",
+    "meta_description": "Track company laptops, phones, keys and tools given to staff. Record asset numbers, condition and photos, and get each person's agreement.",
+    "h1": "Equipment handover agreement form template",
+    "intro": "Use this template whenever someone receives company equipment. It lists the items, asset or serial numbers and their condition with photos, and ends with the person's agreement to look after the equipment and return it, so you have a clear record for audits and exits."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Equipment handover",
+    "description": "Fill this in when you receive company equipment. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which equipment are you receiving?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Laptop"
+        },
+        {
+          "id": "b",
+          "label": "Mobile phone"
+        },
+        {
+          "id": "c",
+          "label": "Monitor"
+        },
+        {
+          "id": "d",
+          "label": "Headset"
+        },
+        {
+          "id": "e",
+          "label": "Access card"
+        },
+        {
+          "id": "f",
+          "label": "Keys"
+        },
+        {
+          "id": "g",
+          "label": "Tools"
+        },
+        {
+          "id": "h",
+          "label": "Vehicle"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Asset tags or serial numbers",
+      "required": true,
+      "placeholder": "One item per line, for example: Laptop, [Asset tag]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What condition is the equipment in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New"
+        },
+        {
+          "id": "b",
+          "label": "Good"
+        },
+        {
+          "id": "c",
+          "label": "Some wear"
+        },
+        {
+          "id": "d",
+          "label": "Damaged"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Describe any damage or missing parts",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "file_upload",
+      "title": "Add photos of the equipment",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "Date you received it",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Will you use any of it outside the office?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your employee ID?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Which team or department are you in?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Equipment agreement",
+      "required": true,
+      "text": "I will take reasonable care of this equipment, use it for work, report loss or damage straight away and return it when [Your company] asks or when I leave."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. The handover is recorded.",
+      "description": "A copy goes to [IT or admin team]. Report any problem with the equipment to them straight away.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

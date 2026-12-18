@@ -1,0 +1,274 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "career-coaching-intake-form",
+  "title": "Career coaching intake form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching and lessons",
+  "description": "Prepare for a first career coaching session: where someone is now, their role, what they want help with, what's in the way, a CV and availability.",
+  "tags": [
+    "career coaching",
+    "coaching intake",
+    "career change",
+    "job search",
+    "cv review",
+    "career coach"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Career coaching intake form template | Haikuform",
+    "meta_description": "Prepare first career coaching sessions: current situation and role, goals, blockers, clarity on a 1-10 scale, a CV upload and preferred times.",
+    "h1": "Career coaching intake form template",
+    "intro": "Send this template to new career coaching clients before the first session. They describe where they are now, the help they want and what a good outcome in six months would look like, and rate how clear they feel about their next step. Students and new graduates skip the work history questions, and anyone can attach a CV."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Before your first session",
+    "description": "Your answers let us spend the session on what matters to you. Takes about 5 minutes.",
+    "button": "Begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which best describes where you are?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Employed and want to grow"
+        },
+        {
+          "id": "b",
+          "label": "Employed and want a change"
+        },
+        {
+          "id": "c",
+          "label": "Between jobs"
+        },
+        {
+          "id": "d",
+          "label": "Returning after a break"
+        },
+        {
+          "id": "e",
+          "label": "Studying or just graduated"
+        },
+        {
+          "id": "f",
+          "label": "Running my own business"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your current or most recent role?",
+      "required": true,
+      "placeholder": "Job title and industry"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many years have you been working?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 2"
+        },
+        {
+          "id": "b",
+          "label": "2 to 5"
+        },
+        {
+          "id": "c",
+          "label": "5 to 10"
+        },
+        {
+          "id": "d",
+          "label": "10 to 20"
+        },
+        {
+          "id": "e",
+          "label": "More than 20"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What would you like help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Choosing a direction"
+        },
+        {
+          "id": "b",
+          "label": "Changing careers"
+        },
+        {
+          "id": "c",
+          "label": "Getting promoted"
+        },
+        {
+          "id": "d",
+          "label": "CV and online profile"
+        },
+        {
+          "id": "e",
+          "label": "Interview practice"
+        },
+        {
+          "id": "f",
+          "label": "Pay and offer conversations"
+        },
+        {
+          "id": "g",
+          "label": "Leadership and confidence"
+        },
+        {
+          "id": "h",
+          "label": "Work-life balance"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What would a good outcome look like six months from now?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What's getting in the way right now?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How clear are you about what you want next?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "labels": {
+        "min": "No idea yet",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload your CV",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "max_files": 1,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Video call"
+        },
+        {
+          "id": "b",
+          "label": "Phone"
+        },
+        {
+          "id": "c",
+          "label": "In person"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which times suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}.",
+      "description": "Your coach will read this before your first session and get in touch to confirm a time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

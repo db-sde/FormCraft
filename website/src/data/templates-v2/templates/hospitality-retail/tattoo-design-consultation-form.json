@@ -1,0 +1,326 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "tattoo-design-consultation-form",
+  "title": "Tattoo design consultation form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Tattoo studios",
+  "description": "Gather a tattoo idea before the consultation: style, colour, placement, size, references and any cover-up, so the artist can plan and quote.",
+  "tags": [
+    "tattoo consultation",
+    "tattoo design",
+    "tattoo enquiry",
+    "cover up tattoo",
+    "tattoo studio",
+    "custom tattoo"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Tattoo design consultation form template | Haikuform",
+    "meta_description": "Collect tattoo ideas, style, placement, size, colour, reference images and cover-up details before a consultation. Free form for tattoo studios.",
+    "h1": "Tattoo design consultation form template",
+    "intro": "Put this template on your studio's booking page so every enquiry arrives with the details an artist needs. It checks the minimum age first, then asks about the idea, style, placement and size, and only asks for a photo of an existing tattoo when someone wants a cover-up or rework. Reference images are welcome, with a note that the studio draws original work."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Share your tattoo idea",
+    "description": "Takes about 4 minutes. Your artist reads every answer before you meet.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "yes_no",
+      "title": "Are you [Minimum age] or older?",
+      "required": true,
+      "description": "We only tattoo clients aged [Minimum age] and over, and may ask for proof of age at your appointment."
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Describe your tattoo idea",
+      "required": true,
+      "placeholder": "What it shows, any words or dates, and what it means to you if you'd like to share"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which style are you drawn to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fine line"
+        },
+        {
+          "id": "b",
+          "label": "Traditional"
+        },
+        {
+          "id": "c",
+          "label": "Realism"
+        },
+        {
+          "id": "d",
+          "label": "Blackwork or geometric"
+        },
+        {
+          "id": "e",
+          "label": "Watercolour"
+        },
+        {
+          "id": "f",
+          "label": "Lettering or script"
+        },
+        {
+          "id": "g",
+          "label": "Not sure yet"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Colour or black and grey?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Black and grey"
+        },
+        {
+          "id": "b",
+          "label": "Full colour"
+        },
+        {
+          "id": "c",
+          "label": "Mostly black with a little colour"
+        },
+        {
+          "id": "d",
+          "label": "Open to the artist's advice"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "dropdown",
+      "title": "Where on your body?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Forearm"
+        },
+        {
+          "id": "b",
+          "label": "Upper arm or shoulder"
+        },
+        {
+          "id": "c",
+          "label": "Wrist or hand"
+        },
+        {
+          "id": "d",
+          "label": "Back"
+        },
+        {
+          "id": "e",
+          "label": "Chest"
+        },
+        {
+          "id": "f",
+          "label": "Ribs or side"
+        },
+        {
+          "id": "g",
+          "label": "Thigh"
+        },
+        {
+          "id": "h",
+          "label": "Calf or ankle"
+        },
+        {
+          "id": "i",
+          "label": "Neck or behind the ear"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Roughly how big?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small, up to [Size 1]"
+        },
+        {
+          "id": "b",
+          "label": "Medium, [Size 1] to [Size 2]"
+        },
+        {
+          "id": "c",
+          "label": "Large, over [Size 2]"
+        },
+        {
+          "id": "d",
+          "label": "Half or full sleeve"
+        },
+        {
+          "id": "e",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Is there already a tattoo in that spot?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, the skin is clear"
+        },
+        {
+          "id": "b",
+          "label": "Yes, I'd like it covered up"
+        },
+        {
+          "id": "c",
+          "label": "Yes, I'd like it reworked or touched up"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload a photo of the existing tattoo",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload reference images",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 6,
+      "max_mb": 10,
+      "description": "Art, photos or designs you like. We'll draw something original for you, not copy another person's tattoo."
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Is this your first tattoo?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What budget do you have in mind?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end_age"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. Your idea is with our artists.",
+      "description": "We'll reply within [Number] working days to set up a consultation and give you a price range.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_age",
+      "title": "Thanks for thinking of us",
+      "description": "We only tattoo clients aged [Minimum age] and over. We'd love to hear from you when the time comes.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

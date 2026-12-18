@@ -1,0 +1,284 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "graphics-tablet-finder-quiz",
+  "title": "Graphics tablet finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Cameras and tech",
+  "description": "Help artists and designers choose a small pen tablet, large pen tablet, pen display or standalone drawing tablet by use and budget band.",
+  "tags": [
+    "graphics tablet",
+    "drawing tablet",
+    "digital art",
+    "pen display",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Graphics tablet finder quiz template | Haikuform",
+    "meta_description": "Help artists choose a pen tablet, pen display or standalone drawing tablet by how they draw and budget band. A quiz for electronics and art shops.",
+    "h1": "Graphics tablet finder quiz template",
+    "intro": "This quiz helps students, hobby artists and designers pick between a screenless pen tablet, a pen display they draw on directly or a standalone tablet. It asks what they create, how they work, desk space and budget band, and records their drawing experience for your staff."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "small",
+        "name": "Small pen tablet"
+      },
+      {
+        "id": "large",
+        "name": "Large pen tablet"
+      },
+      {
+        "id": "display",
+        "name": "Pen display"
+      },
+      {
+        "id": "standalone",
+        "name": "Standalone drawing tablet"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which graphics tablet is right for you?",
+    "description": "Seven quick questions about how you draw. About 2 minutes.",
+    "button": "Find my tablet"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What will you use it for most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Photo editing and retouching",
+          "outcome": "small"
+        },
+        {
+          "id": "b",
+          "label": "Illustration and comics",
+          "outcome": "display"
+        },
+        {
+          "id": "c",
+          "label": "Sketching on the sofa or on the go",
+          "outcome": "standalone"
+        },
+        {
+          "id": "d",
+          "label": "Design work across a large monitor",
+          "outcome": "large"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you feel about looking at the screen while drawing on a pad?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Happy to learn, it's what pros often do",
+          "outcome": "large"
+        },
+        {
+          "id": "b",
+          "label": "I'd rather draw right on the screen",
+          "outcome": "display"
+        },
+        {
+          "id": "c",
+          "label": "I'll give it a go if it's affordable",
+          "outcome": "small"
+        },
+        {
+          "id": "d",
+          "label": "I don't want a computer involved at all",
+          "outcome": "standalone"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What will you connect it to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A laptop",
+          "outcome": "small"
+        },
+        {
+          "id": "b",
+          "label": "A desktop with a big monitor",
+          "outcome": "large"
+        },
+        {
+          "id": "c",
+          "label": "A computer, with room for a second screen",
+          "outcome": "display"
+        },
+        {
+          "id": "d",
+          "label": "Nothing, it should work by itself",
+          "outcome": "standalone"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much desk space do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Barely any",
+          "outcome": "small"
+        },
+        {
+          "id": "b",
+          "label": "Room for a wide pad",
+          "outcome": "large"
+        },
+        {
+          "id": "c",
+          "label": "Room for a screen I can tilt",
+          "outcome": "display"
+        },
+        {
+          "id": "d",
+          "label": "I work wherever I sit",
+          "outcome": "standalone"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How big are your strokes?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small, precise wrist movements",
+          "outcome": "small"
+        },
+        {
+          "id": "b",
+          "label": "Big arm movements",
+          "outcome": "large"
+        },
+        {
+          "id": "c",
+          "label": "Detailed line work",
+          "outcome": "display"
+        },
+        {
+          "id": "d",
+          "label": "Quick sketches and notes",
+          "outcome": "standalone"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]",
+          "outcome": "small"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]",
+          "outcome": "large"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]",
+          "outcome": "standalone"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]",
+          "outcome": "display"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How experienced are you with drawing digitally?",
+      "required": false,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Brand new",
+        "max": "Very experienced"
+      }
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_small",
+      "title": "A small pen tablet suits you",
+      "description": "A compact, screenless pen tablet is light, affordable and great for photo editing and first steps in digital art. See our [Small pen tablet range].",
+      "button": {
+        "label": "Shop small pen tablets",
+        "url": null
+      },
+      "outcome": "small"
+    },
+    {
+      "id": "end_large",
+      "title": "A large pen tablet suits you",
+      "description": "A wider drawing area matches big monitors and big arm movements. It takes a little practice to draw while looking at the screen. Browse our [Large pen tablet range].",
+      "button": {
+        "label": "Shop large pen tablets",
+        "url": null
+      },
+      "outcome": "large"
+    },
+    {
+      "id": "end_display",
+      "title": "A pen display suits you",
+      "description": "Draw straight onto a screen that connects to your computer, which feels closest to paper. Look for a stand that tilts. Explore our [Pen display range].",
+      "button": {
+        "label": "Shop pen displays",
+        "url": null
+      },
+      "outcome": "display"
+    },
+    {
+      "id": "end_standalone",
+      "title": "A standalone drawing tablet suits you",
+      "description": "A tablet with its own drawing app and stylus lets you sketch anywhere, no computer needed. See our [Standalone tablet range].",
+      "button": {
+        "label": "Shop standalone tablets",
+        "url": null
+      },
+      "outcome": "standalone"
+    }
+  ]
+}

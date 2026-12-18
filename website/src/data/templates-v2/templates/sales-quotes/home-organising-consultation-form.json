@@ -1,0 +1,231 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-organising-consultation-form",
+  "title": "Home organising consultation form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Home services",
+  "description": "Plan a decluttering or home organising job: the spaces, what isn't working, the household, how hands-on to be, donations and timing.",
+  "tags": [
+    "home organising",
+    "declutter",
+    "professional organiser",
+    "wardrobe organising",
+    "moving house",
+    "home services"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Home organising consultation form template | Haikuform",
+    "meta_description": "Plan decluttering and organising jobs: rooms, problems, goals, household size, done-with-you or done-for-you, donations, photos and timing.",
+    "h1": "Home organising consultation form template",
+    "intro": "Use this template for decluttering and home organising enquiries. Clients pick the spaces, describe what isn't working in their own words and choose whether they want you to work alongside them, do it for them or coach them online. Photos are optional and only used to plan the time and team size."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's get your home organised",
+    "description": "Takes about 3 minutes. No judgement, every home has a corner like this.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which spaces need help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wardrobe and clothes"
+        },
+        {
+          "id": "b",
+          "label": "Kitchen and pantry"
+        },
+        {
+          "id": "c",
+          "label": "Children's room or toys"
+        },
+        {
+          "id": "d",
+          "label": "Home office and paperwork"
+        },
+        {
+          "id": "e",
+          "label": "Garage or storeroom"
+        },
+        {
+          "id": "f",
+          "label": "The whole home"
+        },
+        {
+          "id": "g",
+          "label": "Packing or unpacking for a move"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What isn't working in those spaces right now?",
+      "required": true,
+      "placeholder": "What you can't find, what piles up, what stresses you"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What would you like to achieve?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clear out what we don't use"
+        },
+        {
+          "id": "b",
+          "label": "Find things easily"
+        },
+        {
+          "id": "c",
+          "label": "Systems the whole household can keep up"
+        },
+        {
+          "id": "d",
+          "label": "Get ready to move"
+        },
+        {
+          "id": "e",
+          "label": "Make room for a new arrival or guest"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many people live in the home?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "unit": "people"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you like to work with us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "We do it together"
+        },
+        {
+          "id": "b",
+          "label": "You do it for me"
+        },
+        {
+          "id": "c",
+          "label": "Online coaching with a plan I follow"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Would you like us to take away donations and items to recycle?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload photos of the spaces",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 8,
+      "max_mb": 10,
+      "description": "Optional. Only used to plan the time and team size."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "When would you like to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "This week"
+        },
+        {
+          "id": "b",
+          "label": "Within a month"
+        },
+        {
+          "id": "c",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "I'm flexible"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "address",
+      "title": "What's the address?",
+      "required": false,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}.",
+      "description": "We'll call to talk through your plan and suggest how many sessions you'll need.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

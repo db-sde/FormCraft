@@ -1,0 +1,192 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "food-temperature-log-form",
+  "title": "Food temperature log",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Food safety",
+  "description": "Record fridge, freezer, hot-hold, cooking and delivery temperatures, and what was done when a reading was outside the safe range.",
+  "tags": [
+    "temperature log",
+    "food safety",
+    "fridge temperature",
+    "hot holding",
+    "kitchen records",
+    "haccp"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Food temperature log template | Haikuform",
+    "meta_description": "Log fridge, freezer, hot-hold, cooking and delivery temperatures with corrective actions and photos. A simple food safety record for kitchens.",
+    "h1": "Food temperature log template",
+    "intro": "Use this template every time a kitchen team checks a temperature. It records the unit or dish, the reading and whether it was in range. Corrective action questions only appear for readings outside the range, so routine checks take seconds and problems are always written down."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Temperature check",
+    "description": "One entry per reading. Takes under a minute.",
+    "button": "Log reading"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Date and time of the reading",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What are you checking?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fridge"
+        },
+        {
+          "id": "b",
+          "label": "Freezer"
+        },
+        {
+          "id": "c",
+          "label": "Hot holding"
+        },
+        {
+          "id": "d",
+          "label": "Cooking (core temperature)"
+        },
+        {
+          "id": "e",
+          "label": "Cooling"
+        },
+        {
+          "id": "f",
+          "label": "Delivery on arrival"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which unit or dish?",
+      "required": true,
+      "placeholder": "For example, walk-in fridge 1 or chicken curry"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "Temperature reading",
+      "required": true,
+      "description": "Your safe ranges: fridges [0 to 5] °C, freezers [-18] °C or colder, hot holding [63] °C or hotter.",
+      "min": -40,
+      "max": 120,
+      "unit": "°C"
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Was the reading within the safe range?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What did you do about it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Adjusted the thermostat"
+        },
+        {
+          "id": "b",
+          "label": "Moved food to another unit"
+        },
+        {
+          "id": "c",
+          "label": "Reheated or cooked longer"
+        },
+        {
+          "id": "d",
+          "label": "Threw the food away"
+        },
+        {
+          "id": "e",
+          "label": "Called for a repair"
+        },
+        {
+          "id": "f",
+          "label": "Checked again 30 minutes later"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "Reading after the action",
+      "required": false,
+      "min": -40,
+      "max": 120,
+      "unit": "°C"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Notes",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Photo of the thermometer or display",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Who took the reading?",
+      "required": true,
+      "placeholder": "Your name or initials"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Reading saved: {{q4}} °C for {{q3}}.",
+      "description": "If you threw food away or called for a repair, tell [Kitchen manager] before the end of your shift.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

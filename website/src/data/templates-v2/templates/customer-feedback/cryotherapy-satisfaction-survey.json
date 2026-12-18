@@ -1,0 +1,225 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cryotherapy-satisfaction-survey",
+  "title": "Cryotherapy session feedback",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Service feedback",
+  "description": "Ask clients how their cryotherapy session went: overall rating, staff guidance, comfort, what stood out and whether they'd come back.",
+  "tags": [
+    "cryotherapy",
+    "session feedback",
+    "customer satisfaction",
+    "nps",
+    "wellness studio",
+    "client survey"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Cryotherapy session feedback form template | Haikuform",
+    "meta_description": "Measure satisfaction after cryotherapy sessions: overall rating, staff guidance, comfort, return intent and NPS, with optional follow-up.",
+    "h1": "Cryotherapy session feedback form template",
+    "intro": "Send this after a client's cryotherapy session. It rates the visit, how clearly staff explained what to expect and how comfortable the client felt, then asks whether they'd return. People who aren't sure get one extra question on what would bring them back."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was your session?",
+    "description": "Two minutes of feedback helps us improve every visit.",
+    "button": "Give feedback"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which treatment did you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Whole-body cryotherapy"
+        },
+        {
+          "id": "b",
+          "label": "Local cryotherapy"
+        },
+        {
+          "id": "c",
+          "label": "Cryo facial"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "How would you rate your visit overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How clearly did staff explain what to expect?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not clearly",
+        "max": "Very clearly"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How comfortable did you feel during the session?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not comfortable",
+        "max": "Very comfortable"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What stood out for you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Friendly staff"
+        },
+        {
+          "id": "b",
+          "label": "Clear safety guidance"
+        },
+        {
+          "id": "c",
+          "label": "Clean facility"
+        },
+        {
+          "id": "d",
+          "label": "Easy booking"
+        },
+        {
+          "id": "e",
+          "label": "Short wait"
+        },
+        {
+          "id": "f",
+          "label": "Changing area"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Would you come back?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I've already booked"
+        },
+        {
+          "id": "b",
+          "label": "Yes, probably"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        },
+        {
+          "id": "d",
+          "label": "Probably not"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What would make you more likely to come back?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What could we do better?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend us to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "May we contact you about your feedback?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's the best email to reach you?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "Every comment is read by [Studio manager]. We hope to see you again soon.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

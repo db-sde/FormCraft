@@ -1,0 +1,290 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "carpentry-project-enquiry",
+  "title": "Carpentry project enquiry",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Trade quotes",
+  "description": "Get what a carpenter needs to quote: the job, new work or repair, rough measurements, material, finish, photos and when it should be done.",
+  "tags": [
+    "carpentry",
+    "carpenter quote",
+    "fitted wardrobe",
+    "woodwork",
+    "furniture repair",
+    "home improvement"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Carpentry project enquiry form template | Haikuform",
+    "meta_description": "Collect carpentry jobs with type, measurements, materials, finish, photos and timing, so you can quote or book a site visit without a long call.",
+    "h1": "Carpentry project enquiry form template",
+    "intro": "Use this template for carpentry and joinery enquiries, from fitted wardrobes and shelving to door and furniture repairs. Repair jobs get one extra question about what's wrong, and every enquiry arrives with rough measurements and photos of the space. The address comes last, so you can plan a site visit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your carpentry job",
+    "description": "Takes about 3 minutes. Photos help us quote accurately.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of job is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fitted wardrobe or cupboard"
+        },
+        {
+          "id": "b",
+          "label": "Kitchen cabinets"
+        },
+        {
+          "id": "c",
+          "label": "Shelving or storage"
+        },
+        {
+          "id": "d",
+          "label": "Doors or windows"
+        },
+        {
+          "id": "e",
+          "label": "A bed or furniture piece"
+        },
+        {
+          "id": "f",
+          "label": "Wooden flooring or decking"
+        },
+        {
+          "id": "g",
+          "label": "Repairs to existing woodwork"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Is this new work or a repair?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New work"
+        },
+        {
+          "id": "b",
+          "label": "Repair or change to something existing"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What needs fixing or changing?",
+      "required": true,
+      "placeholder": "For example, sagging shelves, a door that won't close"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What are the rough measurements?",
+      "required": true,
+      "placeholder": "Width, height and depth, or the size of the wall or room"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which material do you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Solid wood"
+        },
+        {
+          "id": "b",
+          "label": "Plywood with laminate"
+        },
+        {
+          "id": "c",
+          "label": "Painted MDF"
+        },
+        {
+          "id": "d",
+          "label": "Veneer"
+        },
+        {
+          "id": "e",
+          "label": "Reuse what's there"
+        },
+        {
+          "id": "f",
+          "label": "Recommend something"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which finish would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Natural or oiled"
+        },
+        {
+          "id": "b",
+          "label": "Painted"
+        },
+        {
+          "id": "c",
+          "label": "Laminate"
+        },
+        {
+          "id": "d",
+          "label": "Polished"
+        },
+        {
+          "id": "e",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload photos of the space or the item",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 6,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "When do you need it done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "Within a month"
+        },
+        {
+          "id": "c",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "I'm flexible"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What's your budget band?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "address",
+      "title": "Where is the job?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}.",
+      "description": "We'll look at your photos and call within [Number] working days to arrange a site visit or send a quote.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

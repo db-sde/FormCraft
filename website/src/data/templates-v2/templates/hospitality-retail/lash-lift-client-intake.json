@@ -1,0 +1,222 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lash-lift-client-intake",
+  "title": "Lash lift and tint intake",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Beauty services",
+  "description": "Get ready for a lash lift or tint: the look wanted, past results, patch test timing, contact lenses and allergies.",
+  "tags": [
+    "lash lift",
+    "lash tint",
+    "brow lamination",
+    "patch test",
+    "beauty intake",
+    "lash technician"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Lash lift and tint intake form template | Haikuform",
+    "meta_description": "Plan lash lifts and tints with the look wanted, last result, patch test date, contact lens check and product allergies before the appointment.",
+    "h1": "Lash lift and tint intake form template",
+    "intro": "Use this template when someone books a lash lift, tint or brow lamination. It asks what curl they want and how a previous lift went, books a patch test only when they need one, and reminds contact lens wearers what to bring."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Before your lash appointment",
+    "description": "Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which treatment would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lash lift"
+        },
+        {
+          "id": "b",
+          "label": "Lash lift and tint"
+        },
+        {
+          "id": "c",
+          "label": "Lash tint only"
+        },
+        {
+          "id": "d",
+          "label": "Lash lift with brow lamination"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What look are you after?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Natural, soft curl"
+        },
+        {
+          "id": "b",
+          "label": "Noticeable lift"
+        },
+        {
+          "id": "c",
+          "label": "Bold curl"
+        },
+        {
+          "id": "d",
+          "label": "Let my technician advise"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Have you had a lash lift or tint before?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How did it turn out last time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just right"
+        },
+        {
+          "id": "b",
+          "label": "Too curly"
+        },
+        {
+          "id": "c",
+          "label": "Not curly enough"
+        },
+        {
+          "id": "d",
+          "label": "My eyes felt irritated"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Have you had a patch test with us in the last [Number] months?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "When can you pop in for a patch test?",
+      "required": true,
+      "include_time": false,
+      "description": "It needs to be at least 48 hours before your appointment."
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you wear contact lenses?",
+      "required": true,
+      "description": "You'll need to take them out during the treatment, so bring your case and glasses."
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Are you allergic to any of these?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hair dye"
+        },
+        {
+          "id": "b",
+          "label": "Adhesives or glue"
+        },
+        {
+          "id": "c",
+          "label": "Latex"
+        },
+        {
+          "id": "d",
+          "label": "None that I know of"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep your eyes comfortable during the treatment?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Aftercare",
+      "required": true,
+      "text": "I'll keep my lashes dry and avoid mascara for 24 hours after the treatment."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}.",
+      "description": "We'll text you to confirm your appointment and patch test. Please arrive without eye make-up.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

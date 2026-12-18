@@ -1,0 +1,226 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "leave-policy-feedback-survey",
+  "title": "Leave policy feedback",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Policies",
+  "description": "Ask staff anonymously how clear, easy and fair your leave and flexible working policy feels, what stops them taking leave and what to change.",
+  "tags": [
+    "leave policy",
+    "time off survey",
+    "flexible working",
+    "policy feedback",
+    "annual leave",
+    "anonymous survey"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Leave policy feedback survey template | Haikuform",
+    "meta_description": "Get anonymous feedback on leave and flexible working: clarity, how easy it is to apply, what stops people taking leave and the changes they want.",
+    "h1": "Leave policy feedback survey template",
+    "intro": "Run this anonymous survey before you update your leave or flexible working policy. It checks whether people understand what they're entitled to, find it easy to apply and feel comfortable taking time off, and what stops them using their leave. The last questions show which changes staff would value most."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your views on time off",
+    "description": "Anonymous. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "opinion_scale",
+      "title": "I understand how much leave I'm entitled to.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "Applying for leave is quick and simple.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "I feel comfortable taking all the leave I'm entitled to.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much of last year's annual leave did you take?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "All of it"
+        },
+        {
+          "id": "b",
+          "label": "Most of it"
+        },
+        {
+          "id": "c",
+          "label": "About half"
+        },
+        {
+          "id": "d",
+          "label": "Less than half"
+        },
+        {
+          "id": "e",
+          "label": "I joined too recently to say"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What stops people from taking their leave?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Workload"
+        },
+        {
+          "id": "b",
+          "label": "No one to cover"
+        },
+        {
+          "id": "c",
+          "label": "Worry about how it looks"
+        },
+        {
+          "id": "d",
+          "label": "Approval is hard to get"
+        },
+        {
+          "id": "e",
+          "label": "Leave runs out at awkward times"
+        },
+        {
+          "id": "f",
+          "label": "Nothing stops me"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How would you rate our flexible working options?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which changes would you value most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More annual leave days"
+        },
+        {
+          "id": "b",
+          "label": "Carrying over unused leave"
+        },
+        {
+          "id": "c",
+          "label": "Flexible start and finish times"
+        },
+        {
+          "id": "d",
+          "label": "More work-from-home days"
+        },
+        {
+          "id": "e",
+          "label": "Volunteering leave"
+        },
+        {
+          "id": "f",
+          "label": "Study or exam leave"
+        },
+        {
+          "id": "g",
+          "label": "Clearer approval rules"
+        },
+        {
+          "id": "h",
+          "label": "A shared team leave calendar"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How does our leave policy compare with what you'd expect elsewhere?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Better"
+        },
+        {
+          "id": "b",
+          "label": "About the same"
+        },
+        {
+          "id": "c",
+          "label": "Worse"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Any other feedback on time off?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "[People team] will share what we heard before the policy is updated on [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "parenting-coaching-intake",
+  "title": "Parenting coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "For parents starting coaching: children's age bands, the routines and moments they'd like help with, what's working and who will take part.",
+  "tags": [
+    "parenting coaching",
+    "parent coach",
+    "routines",
+    "coaching intake",
+    "family",
+    "parents"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Parenting coaching intake template | Haikuform",
+    "meta_description": "Prepare parenting coaching: children's age bands, routines to work on, a tricky moment, what's working and who takes part. Not a child assessment.",
+    "h1": "Parenting coaching intake template",
+    "intro": "This intake helps parenting coaches understand a family's everyday life before the first session. Parents share their children's age bands, the routines and moments they'd like help with and what's already working. It focuses on the parent's goals rather than assessing any child, and points to the right people for health or safety worries."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Parenting, with a little support",
+    "description": "About 4 minutes. No children's names are needed.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which age bands are your children in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Expecting, or under 1"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3"
+        },
+        {
+          "id": "c",
+          "label": "4 to 7"
+        },
+        {
+          "id": "d",
+          "label": "8 to 12"
+        },
+        {
+          "id": "e",
+          "label": "13 to 17"
+        },
+        {
+          "id": "f",
+          "label": "18 or over"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What would you like help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bedtime routines"
+        },
+        {
+          "id": "b",
+          "label": "Mornings"
+        },
+        {
+          "id": "c",
+          "label": "Screen time"
+        },
+        {
+          "id": "d",
+          "label": "Sibling disagreements"
+        },
+        {
+          "id": "e",
+          "label": "Homework and school"
+        },
+        {
+          "id": "f",
+          "label": "Talking about feelings"
+        },
+        {
+          "id": "g",
+          "label": "Consistent boundaries"
+        },
+        {
+          "id": "h",
+          "label": "Balancing work and family"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What's a typical tricky moment in your week?",
+      "required": true,
+      "description": "General terms are fine."
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What's already working well at home?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Who will be part of the coaching?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "Me and my co-parent"
+        },
+        {
+          "id": "c",
+          "label": "My co-parent may join later"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What kind of support suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Practical ideas to try"
+        },
+        {
+          "id": "b",
+          "label": "Space to think things through"
+        },
+        {
+          "id": "c",
+          "label": "A mix of both"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "statement",
+      "title": "About parenting coaching",
+      "description": "Coaching supports you as a parent. It isn't an assessment of your child and isn't medical or mental health care. If you're worried about a child's health or safety, speak to their doctor or contact [Support contact].",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}.",
+      "description": "Your coach will be in touch to arrange your first session. Until then, notice one moment each day that went well.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

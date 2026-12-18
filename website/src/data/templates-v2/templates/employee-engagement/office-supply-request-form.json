@@ -1,0 +1,175 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "office-supply-request-form",
+  "title": "Office supply request",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace requests",
+  "description": "Staff ask for stationery, printer supplies, kitchen items and small desk equipment, with quantities and the desk or room to deliver to.",
+  "tags": [
+    "office supplies",
+    "stationery request",
+    "supply request",
+    "office admin",
+    "workplace requests"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Office supply request form template | Haikuform",
+    "meta_description": "Let staff order stationery, printer ink, kitchen and desk supplies with quantities and a delivery desk. A simple supply request form for admin teams.",
+    "h1": "Office supply request form template",
+    "intro": "Replace the shared shopping list with a form your office manager can work from. People pick the kind of supplies, list items with quantities, say where to deliver and by when, and add a cost centre if your finance team needs one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request office supplies",
+    "description": "List what you need and where it should go. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What kind of supplies do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Stationery: pens, notebooks, sticky notes"
+        },
+        {
+          "id": "b",
+          "label": "Printer paper, ink or toner"
+        },
+        {
+          "id": "c",
+          "label": "Desk items: staplers, organisers, lamps"
+        },
+        {
+          "id": "d",
+          "label": "Cables, chargers and small accessories"
+        },
+        {
+          "id": "e",
+          "label": "Kitchen and pantry items"
+        },
+        {
+          "id": "f",
+          "label": "Cleaning and hygiene supplies"
+        },
+        {
+          "id": "g",
+          "label": "Mailing: envelopes, boxes, labels"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "List the items and how many of each",
+      "required": true,
+      "placeholder": "e.g. 2 x A4 ruled notebooks, 1 box black gel pens, 3 x toner [Model]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Is this for you or for a shared area?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "My team"
+        },
+        {
+          "id": "c",
+          "label": "A shared area like the kitchen or print room"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When do you need them by?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How urgent is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Whenever the next order goes in"
+        },
+        {
+          "id": "b",
+          "label": "This week"
+        },
+        {
+          "id": "c",
+          "label": "Today, work is held up"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Where should we deliver them?",
+      "required": true,
+      "placeholder": "Building, floor and desk or room number"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Will you need these regularly, for example every month?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Cost centre or team code",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Your supply request is in.",
+      "description": "[Office manager] orders supplies every [Day]. We'll email you if anything is out of stock or needs approval.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

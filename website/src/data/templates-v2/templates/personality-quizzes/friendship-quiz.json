@@ -1,0 +1,310 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "friendship-quiz",
+  "title": "How well do you know me? quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Just for fun",
+  "description": "Make a quiz about yourself and see which friend knows you best. Replace each [Right answer] with your own answer and add three wrong ones.",
+  "tags": [
+    "friendship quiz",
+    "how well do you know me",
+    "fun quiz",
+    "friends",
+    "birthday",
+    "party game"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "How well do you know me? quiz template | Haikuform",
+    "meta_description": "Make a quiz about yourself and share it with friends to see who knows you best. Fill in your own answers, set the right one and send the link.",
+    "h1": "How well do you know me? quiz template",
+    "intro": "Turn your favourite things and funniest memories into a quiz your friends can take. Each question has one right answer for you to fill in and three wrong ones; options are shuffled, so the right one won't always be first. Friends add a name at the end, and the score screen tells them how close you really are."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "welcome": {
+    "title": "How well do you know [Your name]?",
+    "description": "Eight questions about me. Let's see who's paying attention. About 3 minutes.",
+    "button": "Play"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's my favourite food?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Right answer]",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "[Other answer 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Other answer 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Other answer 3]"
+        }
+      ],
+      "randomize": true,
+      "explanation": "[A line about this answer]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Where would I go on my dream holiday?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Right answer]",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "[Other answer 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Other answer 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Other answer 3]"
+        }
+      ],
+      "randomize": true,
+      "explanation": "[A line about this answer]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What do I do first thing in the morning?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Right answer]",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "[Other answer 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Other answer 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Other answer 3]"
+        }
+      ],
+      "randomize": true,
+      "explanation": "[A line about this answer]"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which film or show could I watch again and again?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Right answer]",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "[Other answer 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Other answer 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Other answer 3]"
+        }
+      ],
+      "randomize": true,
+      "explanation": "[A line about this answer]"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's my go-to order at a café?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Right answer]",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "[Other answer 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Other answer 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Other answer 3]"
+        }
+      ],
+      "randomize": true,
+      "explanation": "[A line about this answer]"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What was my first job, or my dream job as a kid?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Right answer]",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "[Other answer 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Other answer 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Other answer 3]"
+        }
+      ],
+      "randomize": true,
+      "explanation": "[A line about this answer]"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's my most-used phrase?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Right answer]",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "[Other answer 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Other answer 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Other answer 3]"
+        }
+      ],
+      "randomize": true,
+      "explanation": "[A line about this answer]"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where did we first meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Right answer]",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "[Other answer 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Other answer 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Other answer 3]"
+        }
+      ],
+      "randomize": true,
+      "explanation": "[A line about this answer]"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Who's playing?",
+      "required": false,
+      "placeholder": "So I can see who won"
+    }
+  ],
+  "endings": [
+    {
+      "id": "low",
+      "title": "{{score}} out of 8. Do we even know each other?",
+      "description": "Time for a catch-up. Coffee is on you.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "mid",
+      "title": "{{score}} out of 8. Pretty close.",
+      "description": "You know the basics. A few more hangouts and you'll ace it.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "high",
+      "title": "{{score}} out of 8. Best friend material.",
+      "description": "You really do know me. Send this to someone else and see if they can match you.",
+      "button": {
+        "label": "Share",
+        "url": null
+      },
+      "score_range": [
+        7,
+        8
+      ]
+    }
+  ]
+}

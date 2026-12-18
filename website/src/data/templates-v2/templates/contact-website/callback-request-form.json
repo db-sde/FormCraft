@@ -1,0 +1,170 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "callback-request-form",
+  "title": "Callback request form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Callbacks",
+  "description": "Let visitors ask for a phone call at a time that suits them, with what it's about and the language they prefer.",
+  "tags": [
+    "callback",
+    "request a call",
+    "call back",
+    "phone enquiry",
+    "sales call",
+    "contact form"
+  ],
+  "estimated_minutes": 1,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Callback request form template | Haikuform",
+    "meta_description": "Let website visitors request a call back now or at a set time. Capture the topic, preferred language and phone number in under a minute.",
+    "h1": "Callback request form template",
+    "intro": "Add this template to your website or ads so people can ask for a call instead of filling in a long enquiry. It asks what the call is about and when to ring, only shows the date and time picker when they choose a set time, and finishes with their number."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a call back",
+    "description": "Takes under a minute. We'll call you at the time you choose.",
+    "button": "Request a call"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What would you like to talk about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A new enquiry"
+        },
+        {
+          "id": "b",
+          "label": "A quote"
+        },
+        {
+          "id": "c",
+          "label": "An existing order or booking"
+        },
+        {
+          "id": "d",
+          "label": "Support with a problem"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Anything we should know before we call?",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "When should we call?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "Later today"
+        },
+        {
+          "id": "c",
+          "label": "At a time I choose"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "Pick a date and time",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which language would you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "English"
+        },
+        {
+          "id": "b",
+          "label": "Hindi"
+        },
+        {
+          "id": "c",
+          "label": "[Local language]"
+        }
+      ],
+      "display": "buttons",
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] can call me about this request."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is_not",
+        "value": "c"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q6}}. We'll call you soon.",
+      "description": "Keep your phone close. If we miss you, we'll try again once and then send a message.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

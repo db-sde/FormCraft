@@ -1,0 +1,271 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "construction-daily-report-form",
+  "title": "Construction daily report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Site reports",
+  "description": "Log each day on site: weather, crew numbers, trades at work, progress, delays and their causes, deliveries and progress photos.",
+  "tags": [
+    "construction daily report",
+    "site diary",
+    "daily log",
+    "site report",
+    "progress report",
+    "construction"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Construction daily report template | Haikuform",
+    "meta_description": "Record weather, crew size, trades, work completed, delays, deliveries and progress photos for every day on a construction site.",
+    "h1": "Construction daily report template",
+    "intro": "Give site supervisors one quick report to fill in before they leave site. It captures the weather and how it affected work, who was on site, what got done, what held things up and which deliveries arrived, with progress photos attached. Over a project, these reports become the site diary you need for claims, handovers and client updates."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Today's site report",
+    "description": "Fill this in at the end of each working day. Takes about 5 minutes.",
+    "button": "Start report"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Which day is this report for?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which site or project?",
+      "required": true,
+      "placeholder": "Site or project code"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What was the weather like on site?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clear and dry"
+        },
+        {
+          "id": "b",
+          "label": "Very hot"
+        },
+        {
+          "id": "c",
+          "label": "Cloudy"
+        },
+        {
+          "id": "d",
+          "label": "Light rain"
+        },
+        {
+          "id": "e",
+          "label": "Heavy rain"
+        },
+        {
+          "id": "f",
+          "label": "Strong wind"
+        },
+        {
+          "id": "g",
+          "label": "Fog or poor visibility"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much did the weather affect work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not at all"
+        },
+        {
+          "id": "b",
+          "label": "Slowed some tasks"
+        },
+        {
+          "id": "c",
+          "label": "Stopped work for part of the day"
+        },
+        {
+          "id": "d",
+          "label": "Stopped work all day"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many workers were on site today?",
+      "required": true,
+      "min": 0,
+      "max": 1000,
+      "unit": "people",
+      "description": "Count your own crew and subcontractors."
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which trades were working today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Excavation and earthworks"
+        },
+        {
+          "id": "b",
+          "label": "Concrete and formwork"
+        },
+        {
+          "id": "c",
+          "label": "Masonry"
+        },
+        {
+          "id": "d",
+          "label": "Steel or structural"
+        },
+        {
+          "id": "e",
+          "label": "Electrical"
+        },
+        {
+          "id": "f",
+          "label": "Plumbing"
+        },
+        {
+          "id": "g",
+          "label": "Carpentry"
+        },
+        {
+          "id": "h",
+          "label": "Finishing and painting"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What work was completed today?",
+      "required": true,
+      "placeholder": "Areas, floors or activities, with quantities where you have them"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Were there any delays or hold-ups?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What caused the delay?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weather"
+        },
+        {
+          "id": "b",
+          "label": "Late material delivery"
+        },
+        {
+          "id": "c",
+          "label": "Equipment breakdown"
+        },
+        {
+          "id": "d",
+          "label": "Waiting on drawings or approvals"
+        },
+        {
+          "id": "e",
+          "label": "Not enough labour"
+        },
+        {
+          "id": "f",
+          "label": "Inspection hold"
+        },
+        {
+          "id": "g",
+          "label": "Site access"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Which materials or equipment arrived today?",
+      "required": false,
+      "placeholder": "Item, quantity, supplier and any damage on arrival"
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Were there any safety incidents or near misses?",
+      "required": true,
+      "description": "If yes, also fill in the incident report so it's recorded properly."
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Add progress photos",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 10,
+      "max_mb": 25
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name and role?",
+      "required": true,
+      "placeholder": "For example, site supervisor"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Today's report for {{q2}} is saved.",
+      "description": "[Project manager] reviews site reports each morning. Raise anything urgent by phone as well.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

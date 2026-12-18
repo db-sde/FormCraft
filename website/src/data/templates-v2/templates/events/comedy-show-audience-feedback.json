@@ -1,0 +1,250 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "comedy-show-audience-feedback",
+  "title": "Comedy show audience feedback",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Live entertainment",
+  "description": "Ask your audience after a stand-up or improv night how funny it was, which moment landed best, how crowd work felt and what would bring them back.",
+  "tags": [
+    "comedy show",
+    "stand-up",
+    "improv",
+    "audience feedback",
+    "live show",
+    "open mic"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Comedy show audience feedback template | Haikuform",
+    "meta_description": "Ask your audience how funny the stand-up or improv night was, which acts landed, how crowd work felt and what would bring them back.",
+    "h1": "Comedy show audience feedback template",
+    "intro": "Share this form at the end of a stand-up, improv or sketch night. The audience rates the laughs, names the moment they'll repeat to friends and says whether they could see and hear well. People who were pulled into a bit can say how comfortable it felt, which helps performers read the room next time."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Did we make you laugh?",
+    "description": "Tell us about tonight's show. About 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How did you hear about the show?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A friend told me"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "A ticket or listings site"
+        },
+        {
+          "id": "d",
+          "label": "I'm a regular"
+        },
+        {
+          "id": "e",
+          "label": "Walked past the venue"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Have you been to one of our shows before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "First time"
+        },
+        {
+          "id": "b",
+          "label": "A couple of times"
+        },
+        {
+          "id": "c",
+          "label": "I'm a regular"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How funny was the show overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "heart"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which act or moment made you laugh the most?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How was the running time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too short"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too long"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How well could you see and hear from your seat?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very badly",
+        "max": "Perfectly"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Were you picked out or did you take part in a bit?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How comfortable did that feel?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very uncomfortable",
+        "max": "Very comfortable"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What would bring you back?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "The same performers"
+        },
+        {
+          "id": "b",
+          "label": "A new line-up each time"
+        },
+        {
+          "id": "c",
+          "label": "Themed nights"
+        },
+        {
+          "id": "d",
+          "label": "A workshop to try improv myself"
+        },
+        {
+          "id": "e",
+          "label": "An earlier start time"
+        },
+        {
+          "id": "f",
+          "label": "Food and drink deals"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend our shows to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Anything you'd like to tell the performers?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "yes_no",
+      "title": "Would you like to hear about upcoming shows?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q12",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for coming out tonight.",
+      "description": "The performers read every comment. Our next show is on [Date] at [Venue].",
+      "button": {
+        "label": "Get tickets",
+        "url": null
+      }
+    }
+  ]
+}

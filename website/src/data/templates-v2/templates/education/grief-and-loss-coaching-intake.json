@@ -1,0 +1,226 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "grief-and-loss-coaching-intake",
+  "title": "Coaching after a loss",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "A gentle intake for coaching after a bereavement or other loss: the support wanted, a comfortable pace, what has helped and how to meet.",
+  "tags": [
+    "grief coaching",
+    "loss",
+    "bereavement support",
+    "coaching intake",
+    "life transition",
+    "gentle"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Coaching after a loss intake template | Haikuform",
+    "meta_description": "A gentle intake for coaching after a loss: the support someone wants, the pace that feels right, what has helped and anything to avoid.",
+    "h1": "Coaching after a loss intake template",
+    "intro": "This intake is for coaches who support people after a bereavement, a break-up, a job loss or another big change. Every question about the loss itself is optional, and the focus stays on the support the person wants and the pace that suits them. It opens and closes with a reminder that coaching isn't therapy and where to find urgent help."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "We're glad you reached out",
+    "description": "Answer only what you're comfortable with. You can skip anything optional. About 4 minutes.",
+    "button": "Begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Before you begin",
+      "description": "Coaching can help you find your footing and take gentle next steps. It isn't counselling, therapy or medical care. If you're struggling to cope or need urgent help, please contact [Support contact] now.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What kind of loss brings you here?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "The death of someone close"
+        },
+        {
+          "id": "b",
+          "label": "The end of a relationship"
+        },
+        {
+          "id": "c",
+          "label": "Losing a job or role"
+        },
+        {
+          "id": "d",
+          "label": "Leaving a home or place"
+        },
+        {
+          "id": "e",
+          "label": "Another kind of loss"
+        },
+        {
+          "id": "f",
+          "label": "I'd rather not say"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long ago did it happen?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "In the last few months"
+        },
+        {
+          "id": "b",
+          "label": "Within the last year"
+        },
+        {
+          "id": "c",
+          "label": "More than a year ago"
+        },
+        {
+          "id": "d",
+          "label": "I'd rather not say"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What kind of support would help right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Space to talk about how things are"
+        },
+        {
+          "id": "b",
+          "label": "Help with practical next steps"
+        },
+        {
+          "id": "c",
+          "label": "Finding routines again"
+        },
+        {
+          "id": "d",
+          "label": "Thinking about the future"
+        },
+        {
+          "id": "e",
+          "label": "Reconnecting with people and activities"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What pace feels right?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Slow and gentle"
+        },
+        {
+          "id": "b",
+          "label": "Steady, with small steps"
+        },
+        {
+          "id": "c",
+          "label": "Practical things soon"
+        },
+        {
+          "id": "d",
+          "label": "I'm not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Has anything helped so far, even a little?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Is there anything you'd like your coach to avoid or be careful about?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Video call"
+        },
+        {
+          "id": "b",
+          "label": "Phone call"
+        },
+        {
+          "id": "c",
+          "label": "In person"
+        },
+        {
+          "id": "d",
+          "label": "A walk outdoors together"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for sharing this, {{q9}}.",
+      "description": "Your coach will be in touch gently to arrange a first session at your pace. If things feel too much before then, please contact [Support contact].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

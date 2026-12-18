@@ -1,0 +1,326 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "tutor-matching-request-form",
+  "title": "Tutor matching request form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Tutoring",
+  "description": "Let families and learners describe what they need so a tutoring service can match the right tutor: subject, level, goals, area, schedule and hourly budget band.",
+  "tags": [
+    "tutor matching",
+    "find a tutor",
+    "tutoring request",
+    "home tutor",
+    "online tutor",
+    "tutoring agency"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Tutor matching request form template | Haikuform",
+    "meta_description": "Match learners with the right tutor: subject, level, syllabus, goals, online or home, area, schedule, sessions per week and budget band.",
+    "h1": "Tutor matching request form template",
+    "intro": "Built for tutoring agencies and tutor networks, this template gathers everything you need to suggest a good match before anyone books. Learners or parents describe the subject, level, goals and the topics that need work, choose online or in person, and give a schedule and hourly budget band."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find the right tutor",
+    "description": "Tell us what's needed and we'll suggest a tutor. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is the tutoring for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "My child, at school"
+        },
+        {
+          "id": "b",
+          "label": "Me, at college or university"
+        },
+        {
+          "id": "c",
+          "label": "Me, as an adult learner"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which subject?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Maths"
+        },
+        {
+          "id": "b",
+          "label": "Physics"
+        },
+        {
+          "id": "c",
+          "label": "Chemistry"
+        },
+        {
+          "id": "d",
+          "label": "Biology"
+        },
+        {
+          "id": "e",
+          "label": "English"
+        },
+        {
+          "id": "f",
+          "label": "Hindi"
+        },
+        {
+          "id": "g",
+          "label": "Accountancy"
+        },
+        {
+          "id": "h",
+          "label": "Economics"
+        },
+        {
+          "id": "i",
+          "label": "Computer science"
+        },
+        {
+          "id": "j",
+          "label": "A foreign language"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What level?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Primary"
+        },
+        {
+          "id": "b",
+          "label": "Middle school"
+        },
+        {
+          "id": "c",
+          "label": "Grades 9 to 10"
+        },
+        {
+          "id": "d",
+          "label": "Grades 11 to 12"
+        },
+        {
+          "id": "e",
+          "label": "College or university"
+        },
+        {
+          "id": "f",
+          "label": "Adult or professional"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which board, syllabus or exam?",
+      "required": false,
+      "placeholder": "[Board or exam]"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What should tutoring help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keeping up in class"
+        },
+        {
+          "id": "b",
+          "label": "Catching up on missed topics"
+        },
+        {
+          "id": "c",
+          "label": "Preparing for an exam"
+        },
+        {
+          "id": "d",
+          "label": "Building confidence"
+        },
+        {
+          "id": "e",
+          "label": "Going beyond the syllabus"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Which topics need the most work?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Online or in person?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online"
+        },
+        {
+          "id": "b",
+          "label": "In person at home"
+        },
+        {
+          "id": "c",
+          "label": "Either is fine"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Which area should the tutor travel to?",
+      "required": true,
+      "placeholder": "Neighbourhood and city"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "When could sessions happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How many sessions a week?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1"
+        },
+        {
+          "id": "b",
+          "label": "2"
+        },
+        {
+          "id": "c",
+          "label": "3"
+        },
+        {
+          "id": "d",
+          "label": "4 or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What hourly budget suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. We're on it.",
+      "description": "We'll suggest [Number] tutors who fit within [Number] working days, with a free intro call for the one you like.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

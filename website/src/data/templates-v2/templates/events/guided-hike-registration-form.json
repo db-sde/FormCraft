@@ -1,0 +1,236 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "guided-hike-registration-form",
+  "title": "Guided walk or hike registration",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Outdoor activities",
+  "description": "Book people onto a guided walk or hike: route, group size, self-rated fitness, gear checklist, shuttle seat, lunch needs and an emergency contact.",
+  "tags": [
+    "hike registration",
+    "guided walk",
+    "trek",
+    "outdoor activity",
+    "walking group",
+    "trail"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Guided walk and hike registration template | Haikuform",
+    "meta_description": "Take bookings for guided walks and hikes: route, group size, self-rated fitness, gear checklist, shuttle pickup, lunch needs and emergency contact.",
+    "h1": "Guided walk or hike registration template",
+    "intro": "This template helps a walking group or trek leader know who is coming and whether they're ready for the route. Walkers rate their own fitness, tick the gear they have and choose a shuttle seat if they need one. The guide gets a lunch list and an emergency contact for everyone."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Walk with us",
+    "description": "Choose your route and tell us what you'll bring. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which walk would you like to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Easy trail, about 6 km]"
+        },
+        {
+          "id": "b",
+          "label": "[Moderate hill route, about 12 km]"
+        },
+        {
+          "id": "c",
+          "label": "[Challenging summit day, about 18 km]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many people are you booking for, including you?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "people"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How would you rate your walking fitness?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I walk regularly on flat ground"
+        },
+        {
+          "id": "b",
+          "label": "I can walk 2 to 3 hours with some climbs"
+        },
+        {
+          "id": "c",
+          "label": "I hike often, including steep sections"
+        },
+        {
+          "id": "d",
+          "label": "Not sure, please advise me"
+        }
+      ],
+      "description": "Your own estimate. The guide may suggest an easier route if it's a better fit."
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which of these will you bring?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Walking shoes or boots with grip"
+        },
+        {
+          "id": "b",
+          "label": "Rain jacket"
+        },
+        {
+          "id": "c",
+          "label": "Day pack"
+        },
+        {
+          "id": "d",
+          "label": "At least 2 litres of water"
+        },
+        {
+          "id": "e",
+          "label": "Head torch"
+        },
+        {
+          "id": "f",
+          "label": "Walking poles"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How will you get to the start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'll make my own way"
+        },
+        {
+          "id": "b",
+          "label": "I'd like a seat on the shuttle"
+        },
+        {
+          "id": "c",
+          "label": "I can drive and offer lifts"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which shuttle pickup point?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Pickup point 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Pickup point 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Pickup point 3]"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Any food allergies or dietary needs for the packed lunch?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything the guide should know to keep you safe?",
+      "required": false,
+      "placeholder": "In your own words, only if you'd like them to know"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Emergency contact's name and phone number",
+      "required": true,
+      "placeholder": "Someone who isn't on the walk"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Walk safety",
+      "required": true,
+      "text": "I understand outdoor walks carry some risk, and I'll follow the guide's instructions on the day."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "See you on the trail, {{q10}}.",
+      "description": "We'll email the meeting point, start time and weather check by [Day before the walk]. If you can't make it, let us know so someone else can take your place.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

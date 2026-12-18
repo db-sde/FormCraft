@@ -1,0 +1,184 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "guest-emergency-assistance-form",
+  "title": "Guest emergency assistance form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Guest safety",
+  "description": "Let hotel or venue guests tell you in advance if they'd need help to get out in an emergency, and how your team should alert them.",
+  "tags": [
+    "hotel",
+    "guest safety",
+    "evacuation assistance",
+    "accessibility",
+    "emergency plan",
+    "fire safety"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Guest emergency assistance form template | Haikuform",
+    "meta_description": "Find out before arrival which guests would need help in an evacuation and how to alert them, so duty staff know who to check on first.",
+    "h1": "Guest emergency assistance form template",
+    "intro": "Send this with booking confirmations or link it at check-in. Guests say what would help them leave safely, like help on stairs, an alert they can see or feel, or someone to guide them, and how staff should reach them at night. It asks about help needed, never about medical conditions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help us keep you safe",
+    "description": "If the alarm sounds, our team checks first on guests who've asked for help. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date_range",
+      "title": "When are you staying with us?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your room number, if you know it?",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "statement",
+      "title": "Only what would help",
+      "description": "You don't need to tell us about any health condition. Just tell us what would help you get out safely if there's an emergency.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What would help you in an emergency?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Help using the stairs"
+        },
+        {
+          "id": "b",
+          "label": "A wheelchair or mobility aid kept close by"
+        },
+        {
+          "id": "c",
+          "label": "An alert I can see or feel, as I may not hear the alarm"
+        },
+        {
+          "id": "d",
+          "label": "Someone to guide me out"
+        },
+        {
+          "id": "e",
+          "label": "Help with a child or someone I'm travelling with"
+        },
+        {
+          "id": "f",
+          "label": "Help with my assistance animal"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many people in your room would need help?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "people"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Would you like a room close to an exit or on a lower floor?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, please"
+        },
+        {
+          "id": "b",
+          "label": "No preference"
+        },
+        {
+          "id": "c",
+          "label": "I'm happy with the room I booked"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "If the alarm sounds at night, how should we reach you first?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Knock on my door"
+        },
+        {
+          "id": "b",
+          "label": "Call the room phone"
+        },
+        {
+          "id": "c",
+          "label": "Call my mobile"
+        },
+        {
+          "id": "d",
+          "label": "Send a text message"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else our team should know?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's the name on the booking?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your mobile number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your hotel] can share this with duty staff and emergency services during an incident, and will delete it after my stay."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. We've noted what you need.",
+      "description": "At check-in, [Duty manager] will confirm your room and show you the nearest exit. Tell reception if anything changes during your stay.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "food-tasting-evaluation-form",
+  "title": "Food tasting evaluation",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Menu development",
+  "description": "A score sheet for taste panels: each taster rates one coded sample on looks, aroma, taste and texture, seasoning and portion, and a fair price.",
+  "tags": [
+    "taste panel",
+    "food tasting",
+    "menu development",
+    "sensory evaluation",
+    "new dish",
+    "recipe testing"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Food tasting evaluation form template | Haikuform",
+    "meta_description": "Score coded food samples on appearance, aroma, taste, texture, seasoning and portion. A blind taste panel sheet for new dishes and menu items.",
+    "h1": "Food tasting evaluation form template",
+    "intro": "Use this sheet when a panel tastes new dishes, recipes or products. Each taster enters their panel code and the sample code, so tasting stays blind, then scores how much they like it and whether seasoning, heat and portion are just right. Fill it in once per sample and compare the results side by side."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Tasting score sheet",
+    "description": "Fill this in once for each sample. About 2 minutes per sample.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Before you taste",
+      "description": "Today's samples contain [Allergen list]. If any of these affect you, please tell [Panel lead] before you taste. Sip water between samples.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your panel code?",
+      "required": true,
+      "placeholder": "[Code on your card]"
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Which sample are you tasting?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sample A"
+        },
+        {
+          "id": "b",
+          "label": "Sample B"
+        },
+        {
+          "id": "c",
+          "label": "Sample C"
+        },
+        {
+          "id": "d",
+          "label": "Sample D"
+        },
+        {
+          "id": "e",
+          "label": "Sample E"
+        },
+        {
+          "id": "f",
+          "label": "Sample F"
+        },
+        {
+          "id": "g",
+          "label": "Sample G"
+        },
+        {
+          "id": "h",
+          "label": "Sample H"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How do you like the look of it?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Dislike a lot",
+        "max": "Like a lot"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How do you like the aroma?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Dislike a lot",
+        "max": "Like a lot"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How do you like the taste?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Dislike a lot",
+        "max": "Like a lot"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How do you like the texture?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Dislike a lot",
+        "max": "Like a lot"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How is the seasoning?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too little"
+        },
+        {
+          "id": "b",
+          "label": "Just right"
+        },
+        {
+          "id": "c",
+          "label": "Too much"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How is the spice or heat?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too mild"
+        },
+        {
+          "id": "b",
+          "label": "Just right"
+        },
+        {
+          "id": "c",
+          "label": "Too hot"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How is the portion?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too small"
+        },
+        {
+          "id": "b",
+          "label": "Just right"
+        },
+        {
+          "id": "c",
+          "label": "Too big"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What would you expect to pay for this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Would you order it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Definitely"
+        },
+        {
+          "id": "b",
+          "label": "Probably"
+        },
+        {
+          "id": "c",
+          "label": "Maybe"
+        },
+        {
+          "id": "d",
+          "label": "Probably not"
+        },
+        {
+          "id": "e",
+          "label": "Definitely not"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "long_text",
+      "title": "Any other comments?",
+      "required": false,
+      "placeholder": "What you'd change, what it reminds you of"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Sample {{q3}} scored. Thank you.",
+      "description": "Have some water, then open the sheet again for the next sample.",
+      "button": {
+        "label": "Score next sample",
+        "url": null
+      }
+    }
+  ]
+}

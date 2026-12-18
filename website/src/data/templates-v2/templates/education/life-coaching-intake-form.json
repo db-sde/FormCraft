@@ -1,0 +1,246 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "life-coaching-intake-form",
+  "title": "Life coaching intake form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "For new life coaching clients after booking: the areas of life to focus on, what they want to change, what's been tried and how they like to be coached.",
+  "tags": [
+    "life coaching",
+    "coaching intake",
+    "new client",
+    "life coach",
+    "goal setting",
+    "client questionnaire"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Life coaching intake form template | Haikuform",
+    "meta_description": "Prepare a first life coaching session: focus areas, overall satisfaction, goals, what's been tried, coaching style and times that suit.",
+    "h1": "Life coaching intake form template",
+    "intro": "Send this template to new clients once they've booked, so the first session starts with substance rather than small talk. It covers the areas of life they want to work on, how things feel overall, what they've already tried and the coaching style that suits them. Contact details come last, with a clear note that coaching isn't therapy."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Before our first session",
+    "description": "A few questions so we can use our time well. Takes about 5 minutes, and there are no wrong answers.",
+    "button": "Let's begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which areas of life would you like to focus on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Work and career"
+        },
+        {
+          "id": "b",
+          "label": "Health and energy"
+        },
+        {
+          "id": "c",
+          "label": "Relationships and family"
+        },
+        {
+          "id": "d",
+          "label": "Home and everyday admin"
+        },
+        {
+          "id": "e",
+          "label": "Personal growth"
+        },
+        {
+          "id": "f",
+          "label": "Fun and rest"
+        },
+        {
+          "id": "g",
+          "label": "Friendships and community"
+        }
+      ],
+      "max_selected": 3,
+      "description": "Pick up to three. We can always widen it later."
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "Overall, how satisfied are you with how life is going right now?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very satisfied"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What would you like to be different six months from now?",
+      "required": true,
+      "placeholder": "Describe it as if it has already happened"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What have you already tried, and what did you learn from it?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What tends to get in the way?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Time"
+        },
+        {
+          "id": "b",
+          "label": "Energy"
+        },
+        {
+          "id": "c",
+          "label": "Not knowing where to start"
+        },
+        {
+          "id": "d",
+          "label": "Other people's expectations"
+        },
+        {
+          "id": "e",
+          "label": "Losing momentum after a good start"
+        },
+        {
+          "id": "f",
+          "label": "Doubting myself"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you like to be coached?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gently, with lots of encouragement"
+        },
+        {
+          "id": "b",
+          "label": "Directly, with challenge"
+        },
+        {
+          "id": "c",
+          "label": "A mix, depending on the day"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Video call"
+        },
+        {
+          "id": "b",
+          "label": "Phone call"
+        },
+        {
+          "id": "c",
+          "label": "In person"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which times usually suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "statement",
+      "title": "A quick note about coaching",
+      "description": "Coaching helps you set goals and take steps towards them. It isn't medical or mental health care and doesn't replace a doctor, counsellor or therapist. If you ever need urgent help, contact [Support contact].",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your coach has what they need.",
+      "description": "We'll read your answers before the first session and confirm the time and joining details by email.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

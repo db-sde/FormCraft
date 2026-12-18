@@ -13,8 +13,8 @@ import { TEMPLATE_CATEGORIES, categoryName } from "@/domains/templates/categorie
 import { templateCardFields } from "@/domains/templates/queries";
 
 /**
- * The launch template library (content/template-library): every one of
- * the 420 converts into a form that passes the same validation as a
+ * The template library (website/src/data/templates-v2): every one of
+ * the 939 (the v2 library, 18 Dec 2026) converts into a form that passes the same validation as a
  * saved draft, and every quiz scores the way its endings say.
  */
 type Raw = {
@@ -30,9 +30,19 @@ type Raw = {
   scoring?:
     { mode: "graded" } | { mode: "outcome"; outcomes: { id: string; name: string }[] };
   endings: { id: string; score_range?: [number, number]; outcome?: string }[];
+  logic?: { from: string; when: { op: string; value?: unknown }; go_to: string }[];
 };
 
-const ROOT = join(__dirname, "..", "..", "content", "template-library", "templates");
+const ROOT = join(
+  __dirname,
+  "..",
+  "..",
+  "website",
+  "src",
+  "data",
+  "templates-v2",
+  "templates",
+);
 const library: Raw[] = readdirSync(ROOT).flatMap((dir) =>
   readdirSync(join(ROOT, dir)).map(
     (file) => JSON.parse(readFileSync(join(ROOT, dir, file), "utf8")) as Raw,
@@ -54,11 +64,11 @@ function filler(type: string): unknown {
 }
 
 describe("template library", () => {
-  it("has the 420 templates the handoff lists, in its 22 categories", () => {
-    expect(library).toHaveLength(420);
+  it("has the 939 templates of the v2 library, in its 22 categories", () => {
+    expect(library).toHaveLength(939);
     const count = (kind: Raw["kind"]) => library.filter((t) => t.kind === kind).length;
-    expect([count("form"), count("quiz"), count("poll")]).toEqual([296, 66, 58]);
-    expect(new Set(library.map((t) => t.slug)).size).toBe(420);
+    expect([count("form"), count("quiz"), count("poll")]).toEqual([751, 129, 59]);
+    expect(new Set(library.map((t) => t.slug)).size).toBe(939);
     const ids = new Set(TEMPLATE_CATEGORIES.map((c) => c.id));
     expect(TEMPLATE_CATEGORIES).toHaveLength(22);
     expect(library.every((t) => ids.has(t.category))).toBe(true);
@@ -73,12 +83,12 @@ describe("template library", () => {
       for (const issue of analyzeLogic(compiled(raw).schema))
         issues.set(issue.code, (issues.get(issue.code) ?? 0) + 1);
     }
-    expect(Object.fromEntries(issues)).toEqual({ booking_without_type: 42 });
+    expect(Object.fromEntries(issues)).toEqual({ booking_without_type: 51 });
   });
 
   it("graded quizzes: all right is the top band, all wrong the bottom", () => {
     const graded = library.filter((t) => t.scoring?.mode === "graded");
-    expect(graded).toHaveLength(40);
+    expect(graded).toHaveLength(50);
     for (const raw of graded) {
       const quiz = compiled(raw);
       const right: Record<string, unknown> = {};
@@ -104,14 +114,37 @@ describe("template library", () => {
 
   it("outcome quizzes: answering for one outcome shows its ending", () => {
     const outcome = library.filter((t) => t.scoring?.mode === "outcome");
-    expect(outcome).toHaveLength(26);
+    expect(outcome).toHaveLength(79);
     for (const raw of outcome) {
       const quiz = compiled(raw);
       const scoring = raw.scoring as { outcomes: { id: string }[] };
       for (const o of scoring.outcomes) {
         const answers: Record<string, unknown> = {};
+        const tally: Record<string, number> = {};
         for (const q of raw.questions) {
-          const pick = q.options?.find((x) => x.outcome === o.id) ?? q.options?.[0];
+          // No option for this outcome: one that doesn't jump straight to
+          // another ending (the deodorant quiz sends very sensitive skin
+          // to its fragrance-free result from the first question; the lawn
+          // quiz sends every new lawn but one to its starter feed).
+          const rules = (raw.logic ?? []).filter((l) => l.from === q.id);
+          const jumps = new Set(
+            (q.options ?? [])
+              .filter((x) =>
+                rules.some((l) =>
+                  l.when.op === "is_not" ? x.id !== l.when.value : x.id === l.when.value,
+                ),
+              )
+              .map((x) => x.id),
+          );
+          // Spread across the other outcomes, so none ties with this one.
+          const spare = (q.options ?? [])
+            .filter((x) => !jumps.has(x.id))
+            .sort(
+              (a, b) => (tally[a.outcome ?? ""] ?? 0) - (tally[b.outcome ?? ""] ?? 0),
+            );
+          const pick =
+            q.options?.find((x) => x.outcome === o.id) ?? spare[0] ?? q.options?.[0];
+          if (pick?.outcome) tally[pick.outcome] = (tally[pick.outcome] ?? 0) + 1;
           answers[q.id] = pick ? pick.id : filler(q.type);
         }
         expect(walkForm(quiz, answers).endingId, `${raw.slug} ${o.id}`).toBe(
@@ -142,14 +175,14 @@ describe("template library", () => {
     const payments = library.flatMap((t) =>
       convertLibraryTemplate(t).schema.questions.filter((q) => q.type === "products"),
     );
-    expect(payments).toHaveLength(45);
+    expect(payments).toHaveLength(55);
     expect(
       payments.every((q) => q.type === "products" && q.settings.currency === "INR"),
     ).toBe(true);
     const media = library.flatMap((t) =>
       convertLibraryTemplate(t).schema.questions.filter((q) => q.type === "media"),
     );
-    expect(media).toHaveLength(1);
+    expect(media).toHaveLength(3);
   });
 
   it("stores what a gallery card draws", () => {

@@ -1,0 +1,236 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cybersecurity-incident-report-form",
+  "title": "Cybersecurity incident report form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "IT security",
+  "description": "Let staff report phishing, a lost device, a suspicious sign-in or a data slip quickly, with screenshots, and without ever asking for a password.",
+  "tags": [
+    "cybersecurity",
+    "phishing",
+    "it security",
+    "data breach",
+    "lost laptop",
+    "incident report",
+    "infosec"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Cybersecurity incident report form template | Haikuform",
+    "meta_description": "Report phishing emails, lost laptops, odd sign-ins and data sent to the wrong person. Collects the facts IT needs and never asks for passwords.",
+    "h1": "Cybersecurity incident report form template",
+    "intro": "The faster IT hears about a clicked link or a lost laptop, the less damage it does. This template asks what happened, when, and which systems and data could be involved, with extra questions only for lost or stolen devices. It reminds people never to share passwords or codes."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report a security incident",
+    "description": "Report it now, even if you're not sure. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Never share passwords or codes here",
+      "description": "[IT team] will never ask for your password, sign-in codes or card details. If you think someone knows your password, change it from a device you trust, then carry on.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What happened?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I got a suspicious email or message"
+        },
+        {
+          "id": "b",
+          "label": "I clicked a link or opened an attachment I shouldn't have"
+        },
+        {
+          "id": "c",
+          "label": "I typed my login details into a page that looked wrong"
+        },
+        {
+          "id": "d",
+          "label": "My laptop or phone is lost or stolen"
+        },
+        {
+          "id": "e",
+          "label": "I saw a sign-in I don't recognise"
+        },
+        {
+          "id": "f",
+          "label": "Files are missing, locked or renamed"
+        },
+        {
+          "id": "g",
+          "label": "I sent data to the wrong person"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When did it happen?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Was the device locked with a PIN, password or fingerprint?",
+      "required": true,
+      "description": "Just yes or no. Don't tell us the PIN or password."
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Where and when did you last have it?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which systems or devices are involved?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Work email"
+        },
+        {
+          "id": "b",
+          "label": "Laptop or desktop"
+        },
+        {
+          "id": "c",
+          "label": "Work phone"
+        },
+        {
+          "id": "d",
+          "label": "Shared drive or cloud files"
+        },
+        {
+          "id": "e",
+          "label": "Customer or finance system"
+        },
+        {
+          "id": "f",
+          "label": "Personal device used for work"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Describe what happened",
+      "required": true,
+      "placeholder": "Sender, subject line, what you clicked, what you noticed afterwards"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Could customer or staff personal data be affected?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add a screenshot of the message or warning",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10,
+      "description": "Cover any passwords, codes or card numbers before uploading."
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Have you done any of these yet?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Changed my password"
+        },
+        {
+          "id": "b",
+          "label": "Disconnected from the network"
+        },
+        {
+          "id": "c",
+          "label": "Reported the email as phishing"
+        },
+        {
+          "id": "d",
+          "label": "Told my manager"
+        },
+        {
+          "id": "e",
+          "label": "None of these yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What number can IT reach you on now?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is_not",
+        "value": "d"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. [IT team] has your report.",
+      "description": "Someone will contact you soon. Until then, don't delete the message and don't try to fix things yourself.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

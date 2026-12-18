@@ -1,0 +1,347 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "biology-practice-quiz",
+  "title": "Biology practice quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Practice quizzes",
+  "description": "Ten high-school biology questions on cells, genetics, cell division, transport and ecology, with a short explanation after each answer.",
+  "tags": [
+    "biology quiz",
+    "practice quiz",
+    "high school biology",
+    "genetics",
+    "cells",
+    "exam revision"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Biology practice quiz template | Haikuform",
+    "meta_description": "A graded high-school biology quiz with 10 questions on cells, DNA, mitosis, meiosis, osmosis and food chains, each with an explanation.",
+    "h1": "Biology practice quiz template",
+    "intro": "Use this quiz for revision before a biology test. It covers the topics that come up again and again: cell structure, DNA, cell division, osmosis, inheritance and food chains. Each answer comes with a one-line explanation, and the score points students to what to revise next."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "welcome": {
+    "title": "Biology practice quiz",
+    "description": "10 questions, about 6 minutes. You'll see an explanation after each answer.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is the basic unit of all living things?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The atom"
+        },
+        {
+          "id": "b",
+          "label": "The cell",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "The tissue"
+        },
+        {
+          "id": "d",
+          "label": "The organ"
+        }
+      ],
+      "explanation": "Every living thing is made of one or more cells, the smallest unit that can carry out life processes."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "In plant cells, where does photosynthesis take place?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mitochondria"
+        },
+        {
+          "id": "b",
+          "label": "Nucleus"
+        },
+        {
+          "id": "c",
+          "label": "Chloroplasts",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Cell wall"
+        }
+      ],
+      "explanation": "Chloroplasts hold chlorophyll, which captures light energy to make glucose."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "In DNA, which base pairs with adenine?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Guanine"
+        },
+        {
+          "id": "b",
+          "label": "Cytosine"
+        },
+        {
+          "id": "c",
+          "label": "Uracil"
+        },
+        {
+          "id": "d",
+          "label": "Thymine",
+          "correct": true
+        }
+      ],
+      "explanation": "In DNA, adenine pairs with thymine and guanine pairs with cytosine. Uracil is found in RNA."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which type of cell division makes two genetically identical daughter cells?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mitosis",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Meiosis"
+        },
+        {
+          "id": "c",
+          "label": "Pollination"
+        },
+        {
+          "id": "d",
+          "label": "Fertilisation"
+        }
+      ],
+      "explanation": "Mitosis copies the chromosomes and splits them equally, so both new cells match the parent cell."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What does meiosis produce?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Body cells with double the chromosomes"
+        },
+        {
+          "id": "b",
+          "label": "Gametes with half the chromosome number",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Identical copies of the parent cell"
+        },
+        {
+          "id": "d",
+          "label": "Cells with no nucleus"
+        }
+      ],
+      "explanation": "Meiosis makes sex cells (gametes) with half the usual number of chromosomes, so fertilisation restores the full number."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How many chromosomes are in a typical human body cell?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "23"
+        },
+        {
+          "id": "b",
+          "label": "44"
+        },
+        {
+          "id": "c",
+          "label": "46",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "48"
+        }
+      ],
+      "explanation": "Human body cells have 46 chromosomes, arranged in 23 pairs."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Where in the cell are proteins made?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ribosomes",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Vacuole"
+        },
+        {
+          "id": "c",
+          "label": "Cell membrane"
+        },
+        {
+          "id": "d",
+          "label": "Golgi body"
+        }
+      ],
+      "explanation": "Ribosomes read the instructions carried by mRNA and join amino acids into proteins."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What is osmosis?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Movement of any particle from low to high concentration"
+        },
+        {
+          "id": "b",
+          "label": "Movement of water across a partially permeable membrane",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Breakdown of glucose to release energy"
+        },
+        {
+          "id": "d",
+          "label": "Movement of gases through stomata only"
+        }
+      ],
+      "explanation": "Osmosis is the net movement of water across a partially permeable membrane, from a dilute solution to a more concentrated one."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "An organism has the genotype Aa. What is it called?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Homozygous dominant"
+        },
+        {
+          "id": "b",
+          "label": "Homozygous recessive"
+        },
+        {
+          "id": "c",
+          "label": "Heterozygous",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Recessive"
+        }
+      ],
+      "explanation": "Aa has two different alleles for the gene, so it is heterozygous."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "In a food chain, what is an animal that eats only plants called?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A producer"
+        },
+        {
+          "id": "b",
+          "label": "A primary consumer",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "A secondary consumer"
+        },
+        {
+          "id": "d",
+          "label": "A decomposer"
+        }
+      ],
+      "explanation": "Plants are producers; the herbivores that eat them are primary consumers."
+    }
+  ],
+  "endings": [
+    {
+      "id": "low",
+      "title": "{{score}} out of 10. Time for some revision.",
+      "description": "Start with cells and cell division, then read the explanations for the questions you missed and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "mid",
+      "title": "{{score}} out of 10. Good progress.",
+      "description": "You know the core ideas. Go over genetics and transport, the usual tricky areas, and have another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "high",
+      "title": "{{score}} out of 10. Excellent work.",
+      "description": "You're well prepared on the basics. Try explaining each answer in your own words to lock it in.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

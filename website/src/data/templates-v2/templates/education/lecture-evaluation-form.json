@@ -1,0 +1,211 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lecture-evaluation-form",
+  "title": "Lecture evaluation form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Course feedback",
+  "description": "Students rate a single university or college lecture: structure, slides, pace, whether they could see and hear, the key takeaway and what's unclear.",
+  "tags": [
+    "lecture feedback",
+    "university",
+    "college",
+    "student evaluation",
+    "teaching",
+    "anonymous"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Lecture evaluation form template | Haikuform",
+    "meta_description": "Students rate one lecture on structure, slides, pace and audio, name the key takeaway and flag what's still unclear before the next session.",
+    "h1": "Lecture evaluation form template",
+    "intro": "Share this short anonymous form at the end of a lecture, in the hall or with the recording. Students rate how clear the structure and slides were and whether they could see and hear, then write the main point they took away and the part that's still unclear, so you know what to recap next time."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was today's lecture?",
+    "description": "Anonymous and about 2 minutes. Your answers shape the next session.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which module and lecture is this?",
+      "required": true,
+      "placeholder": "[Module code], lecture [Number]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How did you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In the lecture hall"
+        },
+        {
+          "id": "b",
+          "label": "Live online"
+        },
+        {
+          "id": "c",
+          "label": "Watched the recording"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How clear was the structure of the lecture?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Hard to follow",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How useful were the slides and notes?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not useful",
+        "max": "Very useful"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How was the pace?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too slow"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too fast"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Could you see and hear everything clearly?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What made it hard?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Audio too quiet or unclear"
+        },
+        {
+          "id": "b",
+          "label": "Slides too small to read"
+        },
+        {
+          "id": "c",
+          "label": "Board or screen hard to see"
+        },
+        {
+          "id": "d",
+          "label": "The stream dropped"
+        },
+        {
+          "id": "e",
+          "label": "No captions"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's the main point you took away?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What's still unclear?",
+      "required": false,
+      "placeholder": "The part you'd like explained again"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How prepared did you feel coming in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'd done the reading"
+        },
+        {
+          "id": "b",
+          "label": "I'd done some of it"
+        },
+        {
+          "id": "c",
+          "label": "I hadn't prepared"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "rating",
+      "title": "Overall, how would you rate this lecture?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your answer is in.",
+      "description": "Common questions will be picked up at the start of the next lecture.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

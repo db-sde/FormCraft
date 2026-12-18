@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "clinical-trial-site-enquiry",
+  "title": "Clinical trial site enquiry",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Clinical research",
+  "description": "Let sponsors and CROs ask a research site about capacity for a study: area, phase, target numbers, recruitment window, facilities and timelines.",
+  "tags": [
+    "clinical trial",
+    "research site",
+    "site feasibility",
+    "sponsor",
+    "cro",
+    "study capacity",
+    "site selection"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Clinical trial site enquiry form template | Haikuform",
+    "meta_description": "Let sponsors and CROs ask your research site about study capacity: therapeutic area, phase, targets, recruitment window and facilities needed.",
+    "h1": "Clinical trial site enquiry form template",
+    "intro": "Research sites can put this form on their website for sponsors, CROs and academic groups. It gathers the study basics, from therapeutic area and phase to target numbers and the recruitment window, plus the facilities and support the study needs. It asks for non-confidential details only, so a confidentiality agreement can follow if both sides want to go further."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Ask about running a study with [Site name]",
+    "description": "Please share only non-confidential details at this stage. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who are you enquiring for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A sponsor"
+        },
+        {
+          "id": "b",
+          "label": "A contract research organisation"
+        },
+        {
+          "id": "c",
+          "label": "An academic or cooperative group"
+        },
+        {
+          "id": "d",
+          "label": "A site network"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which therapeutic area is the study in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cardiology"
+        },
+        {
+          "id": "b",
+          "label": "Oncology"
+        },
+        {
+          "id": "c",
+          "label": "Respiratory"
+        },
+        {
+          "id": "d",
+          "label": "Endocrinology"
+        },
+        {
+          "id": "e",
+          "label": "Neurology"
+        },
+        {
+          "id": "f",
+          "label": "Infectious diseases"
+        },
+        {
+          "id": "g",
+          "label": "Dermatology"
+        },
+        {
+          "id": "h",
+          "label": "Paediatrics"
+        },
+        {
+          "id": "i",
+          "label": "Vaccines"
+        },
+        {
+          "id": "j",
+          "label": "Healthy volunteers"
+        },
+        {
+          "id": "k",
+          "label": "Another area"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What phase is the study?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phase I"
+        },
+        {
+          "id": "b",
+          "label": "Phase II"
+        },
+        {
+          "id": "c",
+          "label": "Phase III"
+        },
+        {
+          "id": "d",
+          "label": "Phase IV"
+        },
+        {
+          "id": "e",
+          "label": "Observational or registry"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many participants would you hope this site enrols?",
+      "required": true,
+      "min": 1,
+      "max": 5000,
+      "unit": "participants"
+    },
+    {
+      "id": "q5",
+      "type": "date_range",
+      "title": "What's the planned recruitment window?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which facilities would the study need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Overnight or day-unit beds"
+        },
+        {
+          "id": "b",
+          "label": "Ultra-low temperature sample storage"
+        },
+        {
+          "id": "c",
+          "label": "On-site pharmacy for study medicines"
+        },
+        {
+          "id": "d",
+          "label": "Imaging"
+        },
+        {
+          "id": "e",
+          "label": "Sample processing and centrifuge"
+        },
+        {
+          "id": "f",
+          "label": "Space for remote monitoring visits"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What other support would you need from the site?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "A dedicated study coordinator"
+        },
+        {
+          "id": "b",
+          "label": "Experience with your data capture system"
+        },
+        {
+          "id": "c",
+          "label": "Home or remote visits"
+        },
+        {
+          "id": "d",
+          "label": "Help with recruitment from the community"
+        },
+        {
+          "id": "e",
+          "label": "Out-of-hours cover"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where are you in planning?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just exploring sites"
+        },
+        {
+          "id": "b",
+          "label": "Feasibility questionnaires going out"
+        },
+        {
+          "id": "c",
+          "label": "Selecting sites now"
+        },
+        {
+          "id": "d",
+          "label": "Replacing or adding a site"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Do you need a confidentiality agreement before sharing the protocol?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload a non-confidential study synopsis, if you have one",
+      "required": false,
+      "accept": [
+        "application/pdf"
+      ],
+      "max_files": 1,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Company or organisation name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name and job title?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your enquiry is with our study start-up team.",
+      "description": "[Site name] replies to new study enquiries within [Number] working days, with a feasibility contact and next steps.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

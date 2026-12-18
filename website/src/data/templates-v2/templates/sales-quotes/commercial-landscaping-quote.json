@@ -1,0 +1,291 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "commercial-landscaping-quote",
+  "title": "Commercial grounds maintenance quote",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Grounds and landscaping",
+  "description": "Facility managers request a quote for regular grounds care: site type and size, services, visit frequency, working-hour limits and current contract end.",
+  "tags": [
+    "grounds maintenance",
+    "commercial landscaping",
+    "facility management",
+    "lawn care",
+    "gardening contract",
+    "quote"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Commercial grounds maintenance quote template | Haikuform",
+    "meta_description": "Quote grounds care for offices, campuses and housing societies with site size, services, visit frequency, access limits and contract dates.",
+    "h1": "Commercial grounds maintenance quote template",
+    "intro": "Commercial grounds contracts are priced on size, services and visit frequency. This template collects those, any limits on noise or working hours and, when there's a current contractor, when their contract ends, so you can time your proposal. A site plan or photos can be attached."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a grounds maintenance quote",
+    "description": "Tell us about the site and the care it needs. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of site is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Office or business park"
+        },
+        {
+          "id": "b",
+          "label": "Housing society or apartment complex"
+        },
+        {
+          "id": "c",
+          "label": "School or college campus"
+        },
+        {
+          "id": "d",
+          "label": "Hotel or resort"
+        },
+        {
+          "id": "e",
+          "label": "Factory or warehouse"
+        },
+        {
+          "id": "f",
+          "label": "Hospital or care home"
+        },
+        {
+          "id": "g",
+          "label": "Retail centre"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Roughly how big are the grounds?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 5,000 sq ft"
+        },
+        {
+          "id": "b",
+          "label": "5,000 to 20,000 sq ft"
+        },
+        {
+          "id": "c",
+          "label": "20,000 sq ft to 2 acres"
+        },
+        {
+          "id": "d",
+          "label": "Over 2 acres"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which services do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lawn mowing and edging"
+        },
+        {
+          "id": "b",
+          "label": "Hedge and shrub trimming"
+        },
+        {
+          "id": "c",
+          "label": "Tree care"
+        },
+        {
+          "id": "d",
+          "label": "Planting and seasonal beds"
+        },
+        {
+          "id": "e",
+          "label": "Irrigation upkeep"
+        },
+        {
+          "id": "f",
+          "label": "Weed control"
+        },
+        {
+          "id": "g",
+          "label": "Litter picking and leaf clearing"
+        },
+        {
+          "id": "h",
+          "label": "Indoor plants"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often should we visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekly"
+        },
+        {
+          "id": "b",
+          "label": "Every two weeks"
+        },
+        {
+          "id": "c",
+          "label": "Monthly"
+        },
+        {
+          "id": "d",
+          "label": "Seasonal visits"
+        },
+        {
+          "id": "e",
+          "label": "A one-off clean-up"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Is there a working irrigation system?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Any limits on when we can work?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Only before business hours"
+        },
+        {
+          "id": "b",
+          "label": "No noisy work at weekends"
+        },
+        {
+          "id": "c",
+          "label": "Staff must sign in with security"
+        },
+        {
+          "id": "d",
+          "label": "No limits"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you have a grounds contractor now?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "When does that contract end?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add site photos or a site plan",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 6,
+      "max_mb": 20
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "When would you like us to start?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name and organisation?",
+      "required": true,
+      "placeholder": "Name, organisation"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "address",
+      "title": "Where is the site?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We'll plan a site visit.",
+      "description": "[Your company] will call within [Number] working days to walk the site and prepare your quote.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

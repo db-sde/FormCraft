@@ -1,0 +1,182 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "mindset-coaching-intake",
+  "title": "Mindset coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Learn which everyday thinking patterns a client wants to change, what they'd like to believe instead and the goal a new mindset would help with.",
+  "tags": [
+    "mindset coaching",
+    "growth mindset",
+    "habits",
+    "coaching intake",
+    "self-development",
+    "procrastination"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Mindset coaching intake template | Haikuform",
+    "meta_description": "Prepare mindset coaching: everyday patterns to change, a recent example, what to believe instead, openness to experiments and the goal ahead.",
+    "h1": "Mindset coaching intake template",
+    "intro": "Use this intake for coaching on everyday thinking habits like putting things off or waiting to feel ready. Clients choose the patterns they'd like to change, say what they'd rather believe and how open they are to small experiments between sessions. A clear note explains that coaching isn't therapy and where to turn if things feel overwhelming."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Change the story",
+    "description": "About 4 minutes. Be as honest as feels comfortable.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which patterns would you like to change?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Putting things off"
+        },
+        {
+          "id": "b",
+          "label": "Expecting the worst"
+        },
+        {
+          "id": "c",
+          "label": "Giving up when things get hard"
+        },
+        {
+          "id": "d",
+          "label": "All-or-nothing thinking"
+        },
+        {
+          "id": "e",
+          "label": "Comparing myself with others"
+        },
+        {
+          "id": "f",
+          "label": "Waiting to feel ready"
+        },
+        {
+          "id": "g",
+          "label": "Taking setbacks personally"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Describe a recent time one of these showed up",
+      "required": false,
+      "description": "A sentence or two is plenty."
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What would you like to believe about yourself instead?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How open are you to trying small experiments between sessions?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not very",
+        "max": "Very open"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What helps you reset after a setback?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sleep on it"
+        },
+        {
+          "id": "b",
+          "label": "Talk to someone"
+        },
+        {
+          "id": "c",
+          "label": "Get moving"
+        },
+        {
+          "id": "d",
+          "label": "Write it down"
+        },
+        {
+          "id": "e",
+          "label": "Make a new plan"
+        },
+        {
+          "id": "f",
+          "label": "Not sure yet"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What goal would a new mindset help you reach?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "statement",
+      "title": "A quick note about coaching",
+      "description": "Coaching helps you set goals and take steps towards them. It isn't medical or mental health care and doesn't replace a doctor, counsellor or therapist. If you ever need urgent help, contact [Support contact]. If these patterns feel overwhelming or are affecting daily life, please also talk to your doctor.",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}.",
+      "description": "Your coach will suggest one small experiment for the week ahead when you meet. Small shifts add up.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

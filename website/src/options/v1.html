@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option 1: Pill · Haikuform homepage</title>
+%%META%%
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+/* OPTION 1 · PILL (v2, after Swanand's notes of 11 Dec)
+   Floating glass pill header from the handoff. Hero holds a 13-step form showing 13 of the 30 question types.
+   Quiet use-case cards, a distinct preview for each template, a plan finder and a switch-and-save calculator. */
+:root{--red:#C93A23;--red-h:#A9301C;--tint:#FCE9E5;--shu:#E2452C;--ink:#17181C;--ink2:#3D4048;--muted:#5E626B;--quiet:#8B8F97;--silk:#F4F2EE;--line:#E6E3DD;--ctl:#C9C6BF;--indigo:#1E3A5F;--ind-t:#E3EAF3;--good:#1A6B43;--good-t:#DDF0E3;--f:'Zen Kaku Gothic New',system-ui,sans-serif;--pop:0 24px 60px rgba(23,24,28,.14)}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font-family:var(--f);color:var(--ink);background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+.pill-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font-weight:700;padding:13px 24px;transition:background .15s,border-color .15s}
+.pb-red{background:var(--red);color:#fff}.pb-red:hover{background:var(--red-h)}
+.pb-ink{background:var(--ink);color:#fff}.pb-ink:hover{background:var(--ink2)}
+.pb-out{border:1px solid var(--line);background:#fff}.pb-out:hover{border-color:var(--ink)}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.08}
+h2{font-size:clamp(2rem,4.2vw,3.1rem);font-weight:700}
+.sub{color:var(--muted);font-size:1.08rem;max-width:58ch}
+.center{text-align:center}.center .sub{margin:14px auto 0}
+.kick{display:block;font-size:13px;font-weight:700;color:var(--red);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+section{padding:96px 0}
+.silk{background:var(--silk)}
+/* ── pill header (from haikuform-handoff/header) ── */
+.nav{position:fixed;top:0;left:0;right:0;z-index:300;padding:16px 24px 0;pointer-events:none;transition:padding .3s}
+.pill{pointer-events:auto;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:24px;height:64px;padding:0 10px 0 22px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(23,24,28,.08);box-shadow:0 8px 32px rgba(23,24,28,.08);transition:max-width .35s,height .35s,background .3s}
+.nav.scrolled{padding-top:10px}.nav.scrolled .pill,.nav.scrolled .mega{max-width:1000px}.nav.scrolled .pill{height:54px;background:rgba(255,255,255,.88)}
+.logo img{display:block;height:30px;transition:height .3s}.nav.scrolled .logo img{height:26px}
+.links{display:flex;gap:2px}
+.nl{font-size:15px;font-weight:500;color:var(--ink2);padding:8px 16px;border-radius:999px;transition:background .14s;display:inline-flex;align-items:center;gap:6px}
+.nl:hover{background:var(--silk);color:var(--ink)}
+.nl svg{width:12px;height:12px;transition:transform .2s}
+.nav.open .nl-dd{background:var(--ink);color:#fff}.nav.open .nl-dd svg{transform:rotate(180deg)}
+.right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.login{font-size:15px;font-weight:500;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff}.login:hover{border-color:var(--ink)}
+.cta{font-size:15px;font-weight:700;color:#fff;background:var(--red);padding:11px 22px;border-radius:999px}.cta:hover{background:var(--red-h)}
+.burger{display:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;place-items:center}
+.burger svg{width:18px;height:18px}
+.mega{pointer-events:none;max-width:1200px;margin:12px auto 0;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .22s,transform .22s,visibility .22s,max-width .35s}
+.nav.open .mega{pointer-events:auto;opacity:1;visibility:visible;transform:none}
+.mega-panel{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--pop);display:grid;grid-template-columns:1fr 280px;gap:24px;padding:24px}
+.mh{display:flex;justify-content:space-between;margin-bottom:14px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}.mh a{color:var(--indigo);text-transform:none;letter-spacing:0;font-weight:500;font-size:13px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.feat{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;transition:background .14s}.feat:hover{background:var(--silk);border-color:transparent}
+.feat i{width:36px;height:36px;border-radius:10px;background:var(--silk);display:grid;place-items:center;font-style:normal;font-size:16px;flex-shrink:0}
+.feat b{display:block;font-size:14px;line-height:1.25}.feat small{color:var(--muted);font-size:12.5px}
+.promo{background:var(--ink);color:#fff;border-radius:18px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.promo img{width:44px}.promo h3{font-size:20px;margin:14px 0 8px}.promo p{font-size:14px;color:rgba(255,255,255,.75)}
+.dim{position:fixed;inset:0;background:rgba(23,24,28,.16);opacity:0;visibility:hidden;transition:.22s;z-index:250}.dim.on{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(360px,88vw);background:#fff;z-index:400;transform:translateX(100%);transition:transform .28s;padding:22px;display:flex;flex-direction:column;gap:4px}
+.drawer.on{transform:none}.drawer a{padding:14px 16px;border-radius:14px;font-weight:500;font-size:17px}.drawer a:hover{background:var(--silk)}
+.drawer .x{align-self:flex-end;width:44px;height:44px;border-radius:50%;background:var(--silk);font-size:22px}
+.drawer .end{margin-top:auto;display:grid;gap:10px}.drawer .end a{text-align:center;border-radius:999px}
+
+
+/* ── hero ── */
+.hero{background:var(--silk);padding:160px 0 64px;overflow:hidden}
+.hero h1{font-size:clamp(2.6rem,6.4vw,5.2rem);font-weight:900;max-width:15ch;margin:0 auto;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.hero .note{font-size:13px;color:var(--muted);margin-top:14px}
+
+/* demo form */
+.demo{max-width:1040px;margin:60px auto 0;background:#fff;border:1px solid var(--shu);border-radius:28px;overflow:hidden;box-shadow:0 -10px 60px rgba(23,24,28,.07);display:grid;grid-template-columns:250px 1fr;text-align:left;min-height:540px}
+.rail{border-right:1px solid var(--line);padding:22px 14px;background:#FBFAF8;border-radius:0}
+.rail h4{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;padding:0 10px 10px}
+.rail ol{list-style:none;display:grid;gap:2px}
+.rail button{width:100%;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:999px;font-size:14px;color:var(--ink2);text-align:left}
+.rail button:hover{background:var(--silk)}
+.rail button i{width:22px;height:22px;border-radius:50%;border:1px solid var(--ctl);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;flex-shrink:0;color:var(--muted)}
+.rail button.done i{background:var(--ink);border-color:var(--ink);color:#fff}
+.rail button.cur{background:var(--ink);color:#fff}.rail button.cur i{border-color:#fff;color:#fff}
+.rail p{font-size:12.5px;color:var(--muted);padding:14px 10px 0;line-height:1.5}
+.fbody{display:flex;flex-direction:column}
+.ftop{display:flex;align-items:center;gap:14px;padding:18px 26px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.ftop .url{display:flex;align-items:center;gap:8px}.ftop .url i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.ftop .est{margin-left:auto;background:var(--silk);border-radius:999px;padding:5px 12px;color:var(--ink);font-weight:700}
+.prog{height:3px;background:var(--silk)}.prog b{display:block;height:100%;width:0;background:var(--red);transition:width .35s}
+.stage{flex:1;padding:42px 46px 30px;position:relative}
+.step{display:none;animation:up .35s ease}.step.on{display:block}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.qn{font-size:14px;font-weight:700;color:var(--red);display:flex;align-items:center;gap:10px}
+.qn span{font-weight:500;color:var(--muted);background:var(--silk);border-radius:999px;padding:2px 10px;font-size:12px}
+.step h3{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:8px 0 6px;max-width:26ch}
+.step .hint{color:var(--muted);font-size:14px;margin-bottom:20px}
+.inp{width:100%;max-width:440px;border:0;border-bottom:2px solid var(--ctl);padding:10px 2px;font-size:1.3rem;outline:none;background:none}.inp:focus{border-color:var(--ink)}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:12px}
+.pic{border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center;font-weight:500;font-size:14px;transition:border-color .15s}
+.pic:hover{border-color:var(--ink)}.pic.sel{border:2px solid var(--ink);padding:11px}
+.pic svg{width:100%;height:76px;display:block;margin-bottom:8px;background:var(--silk);border-radius:12px}
+.sl{max-width:460px}.sl-val{font-size:2.6rem;font-weight:900;letter-spacing:-.03em}.sl-val small{font-size:1rem;font-weight:500;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--red);height:30px}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.chks{display:grid;gap:8px;max-width:460px}
+.chk{display:flex;align-items:center;gap:12px;padding:11px 16px;border:1px solid var(--line);border-radius:999px;font-weight:500;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--ink)}.chk em{margin-left:auto;font-style:normal;color:var(--muted);font-size:14px}
+.chk:has(input:checked){border-color:var(--ink);background:var(--silk)}
+.sel-box{max-width:440px;width:100%;border:1px solid var(--ctl);border-radius:12px;padding:12px 14px;background:#fff;font-size:1.05rem}
+.calc{max-width:460px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.calc div{display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.calc div span:last-child{font-weight:500}
+.calc .tot{background:var(--ink);color:#fff;border:0;font-size:1.15rem;font-weight:700}
+.calc small{display:block;padding:8px 16px;color:var(--muted);font-size:12.5px;background:var(--silk)}
+.cal{max-width:330px;border:1px solid var(--line);border-radius:18px;padding:14px}
+.cal-h{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px}
+.cal-g b{font-size:11px;color:var(--muted);font-weight:500}
+.cal-g button{aspect-ratio:1;border-radius:50%;font-size:13px}.cal-g button:hover{background:var(--silk)}.cal-g button.sel{background:var(--red);color:#fff}.cal-g button:disabled{color:var(--ctl);cursor:default;background:none}
+.book{display:grid;grid-template-columns:auto 1fr;gap:16px;max-width:520px}
+.days{display:grid;gap:6px}.days button{border:1px solid var(--line);border-radius:14px;padding:8px 14px;text-align:left;font-size:14px}.days button b{display:block;font-size:16px}.days button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start}.slots button{border:1px solid var(--line);border-radius:999px;padding:9px 0;font-size:14px;font-weight:500}.slots button:hover{border-color:var(--ink)}.slots button.sel{background:var(--red);border-color:var(--red);color:#fff}.slots button:disabled{text-decoration:line-through;color:var(--ctl);cursor:default}
+.drop{max-width:460px;border:2px dashed var(--ctl);border-radius:18px;padding:30px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .15s}
+.drop:hover{border-color:var(--ink)}.drop b{display:block;color:var(--ink);font-size:1.05rem}
+.file{display:none;max-width:460px;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}.file.on{display:flex}
+.file i{width:38px;height:44px;border-radius:8px;background:var(--tint);color:var(--red);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.file .bar{flex:1}.file .bar small{display:block;color:var(--muted);font-size:12px}.file .bar span{display:block;height:4px;border-radius:4px;background:var(--silk);margin-top:6px;overflow:hidden}.file .bar span b{display:block;height:100%;width:0;background:var(--good);transition:width 1s}
+.scale{display:flex;gap:6px;flex-wrap:wrap}.scale button{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;font-weight:700}.scale button:hover{border-color:var(--ink)}.scale button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scale-l{display:flex;justify-content:space-between;max-width:534px;font-size:12px;color:var(--muted);margin-top:6px}
+.stars{display:flex;gap:6px}.stars button{font-size:34px;line-height:1;color:var(--ctl)}.stars button.on{color:var(--red)}
+.sig{max-width:460px;border:1px solid var(--line);border-radius:18px;position:relative;background:#FBFAF8}
+.sig canvas{display:block;width:100%;height:150px;touch-action:none;cursor:crosshair}
+.sig span{position:absolute;left:18px;right:18px;bottom:34px;border-top:1px dashed var(--ctl);pointer-events:none}
+.sig em{position:absolute;left:18px;bottom:10px;font-style:normal;font-size:12px;color:var(--muted);pointer-events:none}
+.sig button{position:absolute;right:12px;top:10px;font-size:13px;color:var(--indigo)}
+.pay{max-width:420px;border:1px solid var(--line);border-radius:18px;padding:18px}
+.pay .row{display:flex;justify-content:space-between;font-size:15px;padding:4px 0}
+.pay .card{display:flex;align-items:center;gap:10px;border:1px solid var(--ctl);border-radius:12px;padding:11px 14px;margin:14px 0 10px;color:var(--muted);font-size:15px}
+.pay .card b{margin-left:auto;font-size:12px;color:var(--ink);background:var(--silk);border-radius:6px;padding:2px 8px}
+.pay .fee{font-size:12.5px;color:var(--good);font-weight:500}
+.nav-row{display:flex;align-items:center;gap:10px;margin-top:28px}
+.nav-row .ok{background:var(--ink);color:#fff;border-radius:999px;padding:11px 22px;font-weight:700}.nav-row .ok:hover{background:var(--ink2)}
+.nav-row small{color:var(--muted);font-size:13px}.nav-row small b{border:1px solid var(--ctl);border-radius:6px;padding:1px 6px;font-size:12px}
+.nav-row .back{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line)}
+.done-s{text-align:center;padding-top:30px}.done-s img{width:64px;margin:0 auto 18px;display:block}
+.done-s .sum{display:inline-grid;grid-template-columns:auto auto;gap:4px 24px;text-align:left;background:var(--silk);border-radius:18px;padding:16px 22px;margin:16px 0 22px;font-size:14px}
+.done-s .sum span:nth-child(odd){color:var(--muted)}
+
+/* facts strip */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.facts div{padding:30px 24px;border-right:1px solid var(--line)}.facts div:last-child{border:0}
+.facts b{display:block;font-size:2rem;font-weight:900;letter-spacing:-.03em}.facts span{color:var(--muted);font-size:14px}
+
+/* tabs */
+.seg{display:inline-flex;gap:4px;background:var(--silk);border-radius:999px;padding:5px;margin:30px auto 0;flex-wrap:wrap;justify-content:center}
+.seg button{padding:10px 20px;border-radius:999px;font-weight:500;color:var(--ink2);font-size:15px}.seg button[aria-selected=true]{background:var(--ink);color:#fff}
+.panes{margin-top:30px;text-align:left}
+.pane{display:none;grid-template-columns:1fr 1.25fr;gap:40px;align-items:center;background:var(--silk);border-radius:32px;padding:48px}.pane.on{display:grid;animation:up .4s}
+.pane h3{font-size:1.8rem;margin-bottom:12px}.pane p{color:var(--muted)}.pane ul{list-style:none;margin-top:18px;display:grid;gap:8px}.pane li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:10px;vertical-align:2px}
+.mock{background:#fff;border-radius:22px;border:1px solid var(--line);padding:20px;min-height:270px}
+.mrow{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;font-size:14px}
+.mrow i{width:28px;height:28px;border-radius:8px;background:var(--silk);display:grid;place-items:center;font-style:normal;font-size:13px}
+.mrow.hl{border-color:var(--ink)}
+.mtag{margin-left:auto;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--silk);color:var(--ink2)}
+.bars{display:flex;align-items:flex-end;gap:12px;height:150px;margin:6px 0 14px}.bars span{flex:1;background:var(--silk);border-radius:10px 10px 4px 4px}.bars span.r{background:var(--ink)}
+.note{background:var(--silk);border-radius:14px;padding:14px;font-size:14px;color:var(--ink2)}
+
+/* question types */
+.qt{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px;text-align:left}
+.qg{border:1px solid var(--line);border-radius:24px;padding:22px}
+.qg h3{font-size:1rem;display:flex;justify-content:space-between;margin-bottom:12px}.qg h3 span{color:var(--muted);font-weight:500}
+.qg ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}.qg li{font-size:13.5px;border-radius:999px;background:var(--silk);padding:5px 12px}
+.qg.dark{background:var(--ink);color:#fff;border-color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}
+.qg.dark b{font-size:3.4rem;font-weight:900;letter-spacing:-.04em;line-height:1}.qg.dark p{color:rgba(255,255,255,.7);font-size:14px}
+
+/* use cases (quiet) */
+.uc-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.arrows{display:flex;gap:8px}.arrows button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px}.arrows button:hover{border-color:var(--ink)}
+.track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px 24px 10px;margin:0 -24px;scrollbar-width:none}.track::-webkit-scrollbar{display:none}
+.uc{flex:0 0 300px;scroll-snap-align:start;border-radius:26px;background:#fff;border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:16px;transition:border-color .2s}
+.uc:hover{border-color:var(--ink)}
+.uc .ic{width:40px;height:40px;border-radius:12px;background:var(--silk);display:grid;place-items:center}.uc .ic svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.uc h3{font-size:1.3rem}.uc p{color:var(--muted);font-size:15px;margin-top:6px}
+.uc .snip{margin-top:auto;background:var(--silk);border-radius:16px;padding:12px;font-size:13px;display:grid;gap:6px}
+.uc .snip span{background:#fff;border-radius:999px;padding:5px 12px;display:flex;justify-content:space-between}.uc .snip span b{font-weight:500;color:var(--muted)}
+.uc .go{font-weight:700;font-size:14px}
+
+/* templates */
+.filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+.filters button{padding:9px 18px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:500}.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px;text-align:left}
+.t{border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}.t:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(23,24,28,.08)}
+.pv{height:170px;background:var(--silk);padding:16px;position:relative;overflow:hidden;font-size:11px}
+.pv .card{background:#fff;border-radius:12px;padding:12px;height:100%;box-shadow:0 4px 14px rgba(23,24,28,.05);display:flex;flex-direction:column;gap:6px}
+.pv .lb{font-size:10px;color:var(--muted)}.pv .fl{height:18px;border:1px solid var(--line);border-radius:6px}.pv .ta{height:34px;border:1px solid var(--line);border-radius:6px}
+.pv .bt{align-self:flex-start;background:var(--red);color:#fff;border-radius:999px;padding:3px 12px;font-weight:700;margin-top:auto}
+.pv .li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0}.pv .tt{display:flex;justify-content:space-between;background:var(--ink);color:#fff;border-radius:8px;padding:6px 8px;font-weight:700;margin-top:auto}
+.pv .tix{background:#fff;border-radius:12px;height:100%;display:grid;grid-template-columns:1fr 64px;overflow:hidden}
+.pv .tix div:first-child{padding:12px;display:flex;flex-direction:column;gap:4px}.pv .tix b{font-size:14px}.pv .tix div:last-child{border-left:2px dashed var(--line);display:grid;place-items:center;font-weight:900;font-size:20px;color:var(--red);writing-mode:vertical-rl}
+.pv .yn{display:flex;gap:6px;margin-top:6px}.pv .yn span{flex:1;text-align:center;border:1px solid var(--line);border-radius:999px;padding:6px 0;font-weight:700}.pv .yn span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pv .ctr{display:flex;align-items:center;gap:10px;margin-top:8px}.pv .ctr i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-style:normal}
+.pv .str{display:flex;justify-content:space-between;align-items:center}.pv .str span{color:var(--red);letter-spacing:1px;font-size:12px}.pv .str span em{color:var(--ctl);font-style:normal}
+.pv .ring{width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--red) 0 80%,var(--line) 80% 100%);display:grid;place-items:center;margin:4px auto}.pv .ring b{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:16px}
+.pv .chipf{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:4px 6px}.pv .chipf i{font-style:normal;background:var(--tint);color:var(--red);border-radius:4px;padding:1px 4px;font-weight:700;font-size:9px}
+.pv .sq{margin-top:auto;height:26px;border-bottom:1px dashed var(--ctl)}
+.pv .grid7{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}.pv .grid7 span{border:1px solid var(--line);border-radius:6px;padding:4px 0;text-align:center}.pv .grid7 span.f{background:var(--silk);color:var(--quiet);text-decoration:line-through}.pv .grid7 span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pv .nps{display:flex;gap:2px}.pv .nps span{flex:1;text-align:center;border:1px solid var(--line);border-radius:4px;padding:3px 0;font-size:9px}.pv .nps span.on{background:var(--ink);color:#fff}
+.t .meta{padding:14px 18px}.t b{display:block}.t small{color:var(--muted)}
+
+/* share */
+.share{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px;text-align:left}
+.sh{border:1px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.sh .vis{height:130px;background:var(--silk);border-radius:16px;display:grid;place-items:center;padding:14px}
+.sh h3{font-size:1.1rem}.sh p{color:var(--muted);font-size:14px}
+.qr{width:96px;height:96px;display:grid;grid-template-columns:repeat(9,1fr);gap:2px;background:#fff;padding:6px;border-radius:8px}.qr i{background:var(--ink);border-radius:1px}.qr i.o{background:transparent}
+.linkbar{background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;display:flex;gap:10px;align-items:center;width:100%}.linkbar b{margin-left:auto;background:var(--ink);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px}
+.emb{width:100%;background:#fff;border-radius:10px;padding:10px;display:grid;gap:5px}.emb i{height:7px;border-radius:4px;background:var(--line);display:block}.emb div{border:1.5px solid var(--ink);border-radius:8px;padding:8px;display:grid;gap:5px}.emb div i:first-child{width:60%;background:var(--ink)}
+.pop{position:relative;width:100%;height:100%}.pop .pg{position:absolute;inset:0;background:#fff;border-radius:10px;opacity:.6}.pop .md{position:absolute;left:18%;right:18%;top:14%;bottom:14%;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(23,24,28,.15);padding:10px;display:grid;gap:5px;align-content:start}.pop .md i{height:7px;border-radius:4px;background:var(--line)}.pop .md i:first-child{width:70%;background:var(--ink)}.pop .md b{justify-self:start;background:var(--red);color:#fff;border-radius:999px;padding:2px 10px;font-size:10px;margin-top:4px}
+
+/* integrations */
+.int{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:center}
+.logos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lg{border:1px solid var(--line);background:#fff;border-radius:18px;padding:14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500}
+.lg i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;background:var(--silk);color:var(--ink);flex-shrink:0}
+.int ul{list-style:none;display:grid;gap:10px;margin:22px 0 26px}.int li{display:flex;gap:10px}.int li::before{content:"✓";color:var(--good);font-weight:700}
+
+/* calculators: stacked, each card split into inputs and result */
+.calcs{display:grid;gap:20px;margin-top:40px;text-align:left}
+.cbox{border:1px solid var(--line);border-radius:32px;background:#fff;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.cin{padding:40px 44px}.cout{padding:40px 44px;background:#FBFAF8;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.cbox h3{font-size:1.6rem}.cdesc{color:var(--muted);margin-top:6px}
+.cbox label.l{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin:24px 0 4px}.cbox label.l span{color:var(--red)}
+.opts{display:grid;gap:2px;margin-top:20px}
+.opt2{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:15px;cursor:pointer}.opt2 input{width:18px;height:18px;accent-color:var(--ink);flex-shrink:0}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px}.srow .opt2{margin:0}
+.tg2{display:inline-flex;flex:0 0 auto;background:var(--silk);border-radius:999px;padding:4px}.tg2 button{padding:7px 16px;border-radius:999px;font-size:14px;font-weight:500}.tg2 button[aria-pressed=true]{background:var(--ink);color:#fff}
+.res .nm{font-weight:700;color:var(--muted);font-size:14px}.res .pr{font-size:3.2rem;font-weight:900;letter-spacing:-.04em;line-height:1.05;margin-top:4px}
+.res p{color:var(--ink2);font-size:15px;margin-top:8px;max-width:40ch}
+.plist{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}.plist span{font-size:13px;border-radius:999px;padding:5px 12px;background:#fff;border:1px solid var(--line)}.plist span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.vs{display:grid;gap:12px}
+.vrow{display:grid;grid-template-columns:96px 1fr 128px;gap:14px;align-items:center;font-size:15px}
+.vrow .vn{font-weight:500}.vrow.us .vn{font-weight:700}
+.vrow .b{height:36px;border-radius:999px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden}.vrow .b i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--ctl);transition:width .4s}
+.vrow .b i.cu{background:repeating-linear-gradient(-45deg,var(--line) 0 8px,#fff 8px 16px)}
+.vrow.us .b i{background:var(--red)}
+.vp{font-weight:700;font-size:17px;text-align:right;line-height:1.2}.vp small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.save{margin-top:24px;background:var(--ink);color:#fff;border-radius:22px;padding:20px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.save-t{display:flex;flex-direction:column;gap:2px;min-width:0}.save-t>span{color:rgba(255,255,255,.72);font-size:14px}
+.save-t b{font-size:2.2rem;font-weight:900;letter-spacing:-.03em;line-height:1.1}.save-t b small{font-size:15px;font-weight:500;letter-spacing:0;color:rgba(255,255,255,.72)}
+.save .pill-btn{flex-shrink:0}
+.fine{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:34px;text-align:left}
+.plan{border:1px solid var(--line);border-radius:26px;padding:26px 22px;display:flex;flex-direction:column;gap:10px}
+.plan.pop{background:var(--ink);color:#fff;border-color:var(--ink)}.plan.pop small,.plan.pop p{color:rgba(255,255,255,.75)}
+.plan .tag{align-self:flex-start;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--red);color:#fff}
+.plan h3{font-size:1.15rem}.plan .p{font-size:2.6rem;font-weight:900;letter-spacing:-.04em;line-height:1}.plan small{color:var(--muted);font-size:13px}.plan p{font-size:14.5px;color:var(--ink2)}
+.plan .pill-btn{margin-top:auto;font-size:14px;padding:11px}
+.tog{display:inline-flex;background:var(--silk);border-radius:999px;padding:5px;margin-top:26px}.tog button{padding:9px 20px;border-radius:999px;font-weight:500}.tog button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px;text-align:left}
+.tr{border-top:2px solid var(--ink);padding-top:16px}.tr h3{font-size:1.05rem;margin-bottom:6px}.tr p{color:var(--muted);font-size:14.5px}
+
+/* faq / cta / footer */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
+details{border:1px solid var(--line);border-radius:22px;padding:20px 22px;background:#fff}summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}summary::after{content:"+";width:28px;height:28px;border-radius:50%;background:var(--silk);display:grid;place-items:center;flex-shrink:0}details[open] summary::after{content:"−";background:var(--ink);color:#fff}
+details p{color:var(--muted);margin-top:10px}
+.big{background:var(--ink);color:#fff;border-radius:40px;padding:80px 40px;text-align:center}
+.big img{width:64px;margin-bottom:22px}.big h2{max-width:16ch;margin:0 auto}.big p{color:rgba(255,255,255,.7);margin:14px 0 30px}
+footer{background:var(--silk);padding:64px 0 120px;margin-top:96px}
+.fcols{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:30px}.fcols b{display:block;margin-bottom:12px;font-size:14px}.fcols a{display:block;color:var(--muted);font-size:14px;padding:4px 0}.fcols a:hover{color:var(--ink)}
+.fbot{border-top:1px solid var(--line);margin-top:40px;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted)}
+
+@media(max-width:1100px){.links,.login{display:none}.burger{display:grid}.pill{padding-left:18px;height:56px}.nav{padding:10px 12px 0}.tg,.qt,.share,.trust{grid-template-columns:repeat(2,1fr)}.plans{grid-template-columns:repeat(2,1fr)}.fcols{grid-template-columns:1fr 1fr}.calcs,.int{grid-template-columns:1fr}}
+@media(max-width:900px){.cbox{grid-template-columns:minmax(0,1fr)}.cout{border-left:0;border-top:1px solid var(--line)}.cin,.cout{padding:30px 26px}}
+@media(max-width:820px){
+ .hero{padding-bottom:56px}
+ .demo{grid-template-columns:minmax(0,1fr);min-height:0;margin:40px -8px 0;border-radius:24px;border:2px solid var(--shu);box-shadow:0 10px 40px rgba(23,24,28,.07);overflow:hidden}
+ .facts{margin-top:8px}
+ .demo>*{min-width:0}
+ .rail{border-right:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px}
+ .rail ol{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rail ol::-webkit-scrollbar{display:none}
+ .rail li{flex:0 0 auto}
+ .rail button{white-space:nowrap;border:1px solid var(--line);padding:5px 12px 5px 5px;font-size:13px}.rail button i{width:20px;height:20px;font-size:10px}
+ .rail h4,.rail p{display:none}
+ .ftop{padding:10px 16px;font-size:12px;gap:10px}.ftop .url{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}.ftop .url i{display:none}.ftop .est{flex-shrink:0;padding:4px 10px}
+ .stage{padding:26px 20px 22px}
+ .step h3{font-size:1.35rem}.step .hint{margin-bottom:16px}
+ .inp{font-size:1.1rem}
+ .pics{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pic{padding:8px;font-size:12.5px;border-radius:14px}.pic.sel{padding:7px}.pic svg{height:52px}
+ .chk{padding:10px 14px;font-size:15px}
+ .scale{gap:5px}.scale button{width:calc((100% - 25px)/6);height:40px}
+ .nav-row{margin-top:22px}.nav-row small{display:none}
+ .facts{grid-template-columns:1fr 1fr}.facts div:nth-child(2){border-right:0}.facts div{border-bottom:1px solid var(--line)}
+}
+@media(max-width:760px){
+ section{padding:72px 0}
+ .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;padding:4px;gap:2px}
+ .seg button{padding:10px 4px;font-size:14px}
+ .pane{grid-template-columns:1fr;padding:22px;gap:22px;border-radius:24px}.pane h3{font-size:1.4rem}.mock{min-height:0;padding:14px}.mrow{font-size:13px;padding:10px 12px}
+ .faq{grid-template-columns:1fr}.plans,.tg,.qt,.share,.trust,.logos{grid-template-columns:1fr 1fr}.hero{padding-top:120px}.book{grid-template-columns:1fr}.days{grid-template-columns:repeat(3,1fr)}
+ .cbox{border-radius:24px}.cbox h3{font-size:1.35rem}.res .pr{font-size:2.6rem}
+ .vrow{grid-template-columns:76px minmax(0,1fr) 104px;gap:10px;font-size:14px}.vp{font-size:15px}
+ .save{flex-direction:column;align-items:stretch;text-align:left;gap:14px;padding:20px}
+ .save-t b{font-size:2rem}
+ .save .pill-btn{width:100%}
+}
+@media(max-width:520px){.plans,.tg,.qt,.share,.trust{grid-template-columns:1fr}.cin,.cout{padding:24px 20px}.srow{flex-direction:column;align-items:flex-start}}
+@media(max-width:380px){.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.vrow{grid-template-columns:64px minmax(0,1fr) 92px}}
+@media(max-width:360px){.cta{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header class="nav" id="nav">
+ <div class="pill">
+  <a href="/" class="logo" aria-label="Haikuform home"><img src="/assets/brand/haikuform-lockup-horizontal.svg" alt="Haikuform" width="158" height="30"></a>
+  <div class="right">
+   <nav class="links" aria-label="Main"><button class="nl nl-dd" id="ddb" aria-expanded="false" aria-controls="mega">Product<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><a class="nl" href="/templates">Templates</a><a class="nl" href="/use-cases">Use cases</a><a class="nl" href="/pricing">Pricing</a></nav>
+   <a class="login" href="/login">Log in</a><a class="cta" href="/signup">Start free</a>
+   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+ </div>
+ <div class="mega" id="mega"><div class="mega-panel">
+  <div><div class="mh"><span>What you can build</span><a href="/features">See every feature →</a></div>
+   <div class="fg">
+    <a class="feat" href="/form-builder"><i>▤</i><span><b>Form builder</b><small>One question at a time, or classic</small></span></a>
+    <a class="feat" href="/features#logic"><i>⑂</i><span><b>Logic and branching</b><small>Show the right next question</small></span></a>
+    <a class="feat" href="/features#responses"><i>▥</i><span><b>Responses and insights</b><small>Table, summary and drop-off</small></span></a>
+    <a class="feat" href="/integrations"><i>⊞</i><span><b>Integrations</b><small>Sheets, Slack, webhooks and more</small></span></a>
+    <a class="feat" href="/features#payments"><i>₹</i><span><b>Payments</b><small>Stripe, Razorpay and PayPal</small></span></a>
+    <a class="feat" href="/features#payments"><i>◷</i><span><b>Bookings</b><small>Let people pick a time slot</small></span></a>
+    <a class="feat" href="/features#sharing"><i>↗</i><span><b>Share and embed</b><small>Link, QR code or on your site</small></span></a>
+    <a class="feat" href="/ai-form-builder"><i>✦</i><span><b>AI form writer</b><small>Describe it, get a first draft</small></span></a>
+   </div></div>
+  <div class="promo"><div><img src="/assets/brand/haikuform-mark.svg" alt=""><h3>Three lines can say a lot.</h3><p>Short forms get finished. Start from a blank page or a template and publish in minutes.</p></div><a class="pill-btn pb-red" href="/signup">Start free</a></div>
+ </div></div>
+</header>
+<div class="dim" id="dim"></div>
+<nav class="drawer" id="drawer" aria-label="Menu"><button class="x" id="dx" aria-label="Close menu">×</button><a href="/features">Product</a><a href="/templates">Templates</a><a href="/use-cases">Use cases</a><a href="/pricing">Pricing</a><a href="/integrations">Integrations</a><div class="end"><a class="pill-btn pb-out" href="/login">Log in</a><a class="pill-btn pb-red" href="/signup">Start free</a></div></nav>
+
+
+<main>
+<section class="hero"><div class="w center">
+ <h1>Forms people <em>actually</em> finish.</h1>
+ <p class="sub">Build forms, surveys and quizzes free. Ask one question at a time, add logic and live calculations, take payments and bookings, and get unlimited responses from $15 a month.</p>
+ <div class="btns"><a class="pill-btn pb-red" href="/signup">Start building for free →</a><a class="pill-btn pb-out" href="/templates">Browse 900+ templates</a></div>
+ <p class="note">Free plan for good. No card needed.</p>
+
+ <div class="demo" id="demo" aria-label="A sample Haikuform form you can fill in">
+  <aside class="rail"><h4>13 of 30 question types</h4><ol id="rail"></ol><p>Click any type to jump to it. Every one is on the Free plan.</p></aside>
+  <div class="fbody">
+   <div class="ftop"><span class="url"><i></i><i></i><i></i>&nbsp;haikuform.com/f/website-quote</span><span class="est" id="est">Estimate $1,450</span></div>
+   <div class="prog"><b id="prog"></b></div>
+   <div class="stage" id="stage">
+    <div class="step" data-t="Short text"><div class="qn">1 → <span>Short text</span></div><h3>Hi there. What's your name?</h3><p class="hint">We'll use it on your quote.</p><input class="inp" id="nm" placeholder="Type your answer" autocomplete="off"></div>
+    <div class="step" data-t="Email"><div class="qn">2 → <span>Email</span></div><h3>Where should we send the quote, <b class="who">friend</b>?</h3><p class="hint">Checked as you type.</p><input class="inp" type="email" placeholder="name@company.com" autocomplete="off"></div>
+    <div class="step" data-t="Picture choice"><div class="qn">3 → <span>Picture choice</span></div><h3>What kind of website do you need?</h3><p class="hint">Changes the base price.</p>
+     <div class="pics" data-group="type">
+      <button class="pic sel" data-v="900" data-n="Business site"><svg viewBox="0 0 120 76"><rect x="14" y="12" width="92" height="10" rx="3" fill="#C9C6BF"/><rect x="14" y="28" width="56" height="30" rx="4" fill="#17181C"/><rect x="76" y="28" width="30" height="13" rx="3" fill="#E6E3DD"/><rect x="76" y="45" width="30" height="13" rx="3" fill="#E6E3DD"/></svg>Business site</button>
+      <button class="pic" data-v="1600" data-n="Online shop"><svg viewBox="0 0 120 76"><rect x="14" y="12" width="26" height="26" rx="4" fill="#17181C"/><rect x="47" y="12" width="26" height="26" rx="4" fill="#E6E3DD"/><rect x="80" y="12" width="26" height="26" rx="4" fill="#E6E3DD"/><rect x="14" y="44" width="20" height="6" rx="3" fill="#C9C6BF"/><rect x="47" y="44" width="20" height="6" rx="3" fill="#C9C6BF"/><rect x="80" y="44" width="20" height="6" rx="3" fill="#C9C6BF"/><rect x="14" y="56" width="12" height="8" rx="4" fill="#C93A23"/></svg>Online shop</button>
+      <button class="pic" data-v="700" data-n="Portfolio"><svg viewBox="0 0 120 76"><rect x="14" y="10" width="44" height="28" rx="4" fill="#17181C"/><rect x="62" y="10" width="44" height="56" rx="4" fill="#E6E3DD"/><rect x="14" y="42" width="44" height="24" rx="4" fill="#C9C6BF"/></svg>Portfolio</button>
+     </div></div>
+    <div class="step" data-t="Slider"><div class="qn">4 → <span>Slider</span></div><h3>How many pages?</h3><p class="hint">$60 a page after the first five.</p>
+     <div class="sl"><div class="sl-val"><span id="pgv">8</span> <small>pages</small></div><input type="range" id="pg" min="1" max="40" value="8" aria-label="Number of pages"><div class="ticks"><span>1</span><span>20</span><span>40</span></div></div></div>
+    <div class="step" data-t="Checkboxes"><div class="qn">5 → <span>Checkboxes</span></div><h3>Any extras?</h3><p class="hint">Pick as many as you like.</p>
+     <div class="chks"><label class="chk"><input type="checkbox" data-v="300" data-n="SEO setup">SEO setup<em>+$300</em></label><label class="chk"><input type="checkbox" data-v="450" data-n="Copywriting">Copywriting<em>+$450</em></label><label class="chk"><input type="checkbox" data-v="250" data-n="Logo design">Logo design<em>+$250</em></label><label class="chk"><input type="checkbox" data-v="200" data-n="Booking system">Booking system<em>+$200</em></label></div></div>
+    <div class="step" data-t="Dropdown"><div class="qn">6 → <span>Dropdown</span></div><h3>How soon do you need it?</h3><p class="hint">A rush adds 15%.</p>
+     <select class="sel-box" id="rush" aria-label="Timeline"><option value="1">In 6 to 8 weeks</option><option value="1">In 3 to 4 weeks</option><option value="1.15">In under 2 weeks (rush)</option><option value="1">No fixed date</option></select></div>
+    <div class="step" data-t="Calculation"><div class="qn">7 → <span>Calculation</span></div><h3>Here's your estimate so far</h3><p class="hint">Worked out from your answers. It updates if you go back and change one.</p>
+     <div class="calc" id="calc"></div></div>
+    <div class="step" data-t="Date"><div class="qn">8 → <span>Date</span></div><h3>When would you like to start?</h3><p class="hint">Weekends are off.</p>
+     <div class="cal"><div class="cal-h"><span>January 2027</span><span style="color:var(--muted);font-weight:500">‹ ›</span></div><div class="cal-g" id="cal"></div></div></div>
+    <div class="step" data-t="Booking"><div class="qn">9 → <span>Booking</span></div><h3>Pick a time for a 20-minute call</h3><p class="hint">Live from our calendar. Times in IST.</p>
+     <div class="book"><div class="days" id="days"><button class="sel"><b>Mon</b>14 Dec</button><button><b>Tue</b>15 Dec</button><button><b>Wed</b>16 Dec</button></div>
+     <div class="slots" id="slots"><button>10:00</button><button disabled>10:30</button><button>11:00</button><button>12:30</button><button disabled>14:00</button><button>15:00</button><button>15:30</button><button>16:30</button><button>17:00</button></div></div></div>
+    <div class="step" data-t="File upload"><div class="qn">10 → <span>File upload</span></div><h3>Got a brief or some examples?</h3><p class="hint">PDF, images or documents. Phone cameras work too.</p>
+     <div class="drop" id="drop" role="button" tabindex="0"><b>Drop a file here or click to choose</b>Up to 10 MB on Free, 100 MB on Pro</div>
+     <div class="file" id="file"><i>PDF</i><div class="bar">website-brief.pdf<small>240 KB</small><span><b id="fb"></b></span></div></div></div>
+    <div class="step" data-t="Opinion scale"><div class="qn">11 → <span>Opinion scale</span></div><h3>How set are you on the budget?</h3><p class="hint">0 means it can move, 10 means it's fixed.</p>
+     <div class="scale" id="scale"></div><div class="scale-l"><span>Flexible</span><span>Fixed</span></div></div>
+    <div class="step" data-t="Signature"><div class="qn">12 → <span>Signature</span></div><h3>Sign to accept the estimate</h3><p class="hint">Draw with your mouse or finger.</p>
+     <div class="sig"><canvas id="sig" aria-label="Signature pad"></canvas><span></span><em>Sign above the line</em><button id="clr">Clear</button></div></div>
+    <div class="step" data-t="Payment"><div class="qn">13 → <span>Payment</span></div><h3>Pay a deposit to book your slot</h3><p class="hint">Through your own Stripe, Razorpay or PayPal.</p>
+     <div class="pay"><div class="row"><span>Deposit (10%)</span><b id="dep">$145</b></div><div class="row" style="color:var(--muted)"><span>Balance on delivery</span><span id="bal">$1,305</span></div><div class="card">•••• •••• •••• 4242<b>Demo</b></div><span class="pay-fee fee">Haikuform fee: $0</span></div></div>
+    <div class="step" data-t="Done"><div class="done-s"><img src="/assets/brand/haikuform-mark.svg" alt=""><h3 style="margin:0 auto">Thanks, <span class="who">friend</span>. Your quote is on its way.</h3><div class="sum" id="sum"></div><div><button class="pill-btn pb-out" id="again">Start again</button> <a class="pill-btn pb-red" href="/signup">Build a form like this</a></div></div></div>
+    <div class="nav-row" id="navrow"><button class="ok" id="ok">OK ✓</button><small>press <b>Enter ↵</b></small><button class="back" id="back" aria-label="Previous question">↑</button></div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<div class="w"><div class="facts"><div><b>30</b><span>question types, all on the Free plan</span></div><div><b>900+</b><span>templates ready to publish</span></div><div><b>0%</b><span>of each payment, on every plan</span></div><div><b>$15</b><span>a month for unlimited responses</span></div></div></div>
+
+<section><div class="w center">
+ <span class="kick">Product</span><h2>One builder, four jobs</h2><p class="sub">Everything happens on the form itself. No settings maze.</p>
+ <div class="seg" role="tablist"><button role="tab" aria-selected="true" data-tab="0">Build</button><button role="tab" aria-selected="false" data-tab="1">Logic</button><button role="tab" aria-selected="false" data-tab="2">Payments</button><button role="tab" aria-selected="false" data-tab="3">Results</button></div>
+ <div class="panes">
+  <div class="pane on"><div><h3>Type straight onto the form</h3><p>Pick from 30 question types, write your question where people will read it, and drag to reorder.</p><ul><li>One question at a time, or classic</li><li>Multi-column rows and page breaks</li><li>Your fonts, colours and domain</li></ul></div>
+   <div class="mock"><div class="mrow"><i>1</i>What's your name?<span class="mtag">Short text</span></div><div class="mrow hl"><i>2</i>How did you hear about us?<span class="mtag">Multiple choice</span></div><div class="mrow"><i>3</i>Pick a time for a call<span class="mtag">Booking</span></div><div class="mrow"><i>4</i>Anything else?<span class="mtag">Long text</span></div></div></div>
+  <div class="pane"><div><h3>Ask only what applies</h3><p>Rules show, skip or end questions based on earlier answers. The flow map shows every path, so nothing breaks.</p><ul><li>Branch, skip and jump to endings</li><li>Calculated scores, prices and totals</li><li>Hidden fields and values from the link</li></ul></div>
+   <div class="mock"><div class="mrow"><i>?</i>How was your visit?</div><div class="mrow hl"><i>→</i>If “Not great”, ask what went wrong</div><div class="mrow"><i>→</i>If “Loved it”, show the review link</div><div class="mrow"><i>✓</i>Everyone else: thank you</div></div></div>
+  <div class="pane"><div><h3>Get paid in the same form</h3><p>Connect your own Stripe, Razorpay or PayPal account. Haikuform takes 0% of each payment, on every plan.</p><ul><li>Products, quantities and coupons</li><li>Bookings synced with your calendar</li><li>Receipts sent for you</li></ul></div>
+   <div class="mock"><div class="mrow"><i>1×</i>Two-day workshop<span class="mtag">₹2,000</span></div><div class="mrow"><i>1×</i>Lunch both days<span class="mtag">₹600</span></div><div class="mrow hl"><i>₹</i>Total due<span class="mtag" style="background:var(--ink);color:#fff">₹2,600</span></div><div class="mrow"><i>0</i>Haikuform fee<span class="mtag">₹0</span></div></div></div>
+  <div class="pane"><div><h3>See what people said</h3><p>Totals and charts fill in as answers arrive. Send everything to Sheets, Slack or your CRM the moment it lands.</p><ul><li>Drop-off by question</li><li>Cross-tabs and filters</li><li>Exports to CSV and Excel</li></ul></div>
+   <div class="mock"><div class="bars"><span style="height:80%" class="r"></span><span style="height:45%"></span><span style="height:22%"></span><span style="height:60%"></span><span style="height:35%"></span></div><div class="note"><b>128 responses</b> · 62% loved it · most drop-off at question 4</div></div></div>
+ </div>
+</div></section>
+
+<section class="silk"><div class="w center">
+ <span class="kick">Question types</span><h2>30 ways to ask, all free</h2><p class="sub">From a simple text box to payments, signatures and video answers. No question type is locked behind a plan.</p>
+ <div class="qt">
+  <div class="qg dark"><b>30</b><p>question types on every plan, including Free.</p><a class="pill-btn pb-red" href="/form-builder#question-types" style="align-self:flex-start;margin-top:14px">See them all</a></div>
+  <div class="qg"><h3>Text and contact <span>7</span></h3><ul><li>Short text</li><li>Long text</li><li>Email</li><li>Phone</li><li>Website</li><li>Number</li><li>Contact info</li></ul></div>
+  <div class="qg"><h3>Choice <span>7</span></h3><ul><li>Multiple choice</li><li>Checkboxes</li><li>Dropdown</li><li>Yes / no</li><li>Picture choice</li><li>Ranking</li><li>Matrix</li></ul></div>
+  <div class="qg"><h3>Scales <span>4</span></h3><ul><li>Rating</li><li>Opinion scale</li><li>Net Promoter Score</li><li>Slider</li></ul></div>
+  <div class="qg"><h3>Dates and places <span>5</span></h3><ul><li>Date</li><li>Time</li><li>Date and time</li><li>Date range</li><li>Address with suggestions</li></ul></div>
+  <div class="qg"><h3>Files and media <span>4</span></h3><ul><li>File upload with camera</li><li>Signature</li><li>Video answer</li><li>Audio answer</li></ul></div>
+  <div class="qg"><h3>Actions <span>4</span></h3><ul><li>Payment and products</li><li>Booking</li><li>Repeating group</li><li>Consent</li></ul></div>
+  <div class="qg"><h3>Layout <span>4</span></h3><ul><li>Welcome screen</li><li>Statement</li><li>Page break</li><li>Multi-column rows</li></ul></div>
+ </div>
+</div></section>
+
+<section><div class="w">
+ <div class="uc-head"><div><span class="kick">Use cases</span><h2>Made for the form you need today</h2><p class="sub" style="margin-top:12px">Six of the jobs people use Haikuform for most.</p></div><div class="arrows"><button id="pv" aria-label="Previous">←</button><button id="nx" aria-label="Next">→</button></div></div>
+ <div class="track" id="track">
+  <a class="uc" href="/lead-generation"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></span><div><h3>Lead generation</h3><p>Score answers and send hot leads to your CRM the moment they arrive.</p></div><div class="snip"><span>Budget over $5k <b>+20</b></span><span>Wants a call <b>+15</b></span><span>Lead score <b>85 · hot</b></span></div><span class="go">See how →</span></a>
+  <a class="uc" href="/customer-feedback"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><h3>Customer feedback</h3><p>NPS and CSAT forms people finish, with a follow-up that changes with the score.</p></div><div class="snip"><span>NPS this month <b>+46</b></span><span>Responses <b>312</b></span><span>Finished <b>91%</b></span></div><span class="go">See how →</span></a>
+  <a class="uc" href="/client-intake"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></span><div><h3>Client intake</h3><p>Details, files and signatures collected before the first call.</p></div><div class="snip"><span>brand-guide.pdf <b>2.1 MB</b></span><span>Signed <b>✓</b></span><span>Call booked <b>Tue 11:00</b></span></div><span class="go">See how →</span></a>
+  <a class="uc" href="/event-registration"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><div><h3>Event registration</h3><p>Tickets, sessions and payment in one short form.</p></div><div class="snip"><span>Seats left <b>18 of 120</b></span><span>Paid <b>₹2,000</b></span><span>Session <b>Day 2</b></span></div><span class="go">See how →</span></a>
+  <a class="uc" href="/quiz-maker"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6M12 17h.01"/></svg></span><div><h3>Quizzes</h3><p>Scored quizzes and personality outcomes with instant results.</p></div><div class="snip"><span>Score <b>8 of 10</b></span><span>Outcome <b>The planner</b></span><span>Time taken <b>1m 40s</b></span></div><span class="go">See how →</span></a>
+  <a class="uc" href="/survey-maker"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div><h3>Surveys</h3><p>Research with logic, cross-tabs and drop-off by question.</p></div><div class="snip"><span>Sample <b>1,240</b></span><span>Drop-off at Q7 <b>4%</b></span><span>Cross-tab <b>Age × plan</b></span></div><span class="go">See how →</span></a>
+ </div>
+</div></section>
+
+<section style="padding-top:0"><div class="w center">
+ <span class="kick">Templates</span><h2>Start from a form that already works</h2><p class="sub">900+ free templates, ready to publish as they are.</p>
+ <div class="filters" id="filters"><button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="biz">Business</button><button aria-pressed="false" data-f="evt">Events</button><button aria-pressed="false" data-f="edu">Education</button></div>
+ <div class="tg">
+  <a class="t" data-c="biz" href="/templates/contact-website/website-contact-form"><div class="pv"><div class="card"><span class="lb">Name</span><div class="fl"></div><span class="lb">Message</span><div class="ta"></div><span class="bt">Send</span></div></div><div class="meta"><b>Contact form</b><small>Business · 4 questions</small></div></a>
+  <a class="t" data-c="biz" href="/templates/sales-quotes/website-design-quote-form"><div class="pv"><div class="card"><div class="li"><span>Design · 8 pages</span><span>$1,080</span></div><div class="li"><span>SEO setup</span><span>$300</span></div><div class="li"><span>Rush</span><span>+15%</span></div><div class="tt"><span>Total</span><span>$1,587</span></div></div></div><div class="meta"><b>Quote request</b><small>Business · live total</small></div></a>
+  <a class="t" data-c="evt" href="/templates/events/event-registration-form"><div class="pv"><div class="tix"><div><span class="lb">Design workshop</span><b>Sat 9 Jan</b><span class="lb">2 days · Pune</span><span class="lb" style="margin-top:auto">Seat 24 of 40</span></div><div>₹2,000</div></div></div><div class="meta"><b>Workshop sign-up</b><small>Events · payment</small></div></a>
+  <a class="t" data-c="evt" href="/templates/events/wedding-rsvp-form"><div class="pv"><div class="card"><b style="font-size:13px">Will you join us?</b><div class="yn"><span class="on">Yes</span><span>No</span><span>Maybe</span></div><div class="ctr"><span class="lb">Guests</span><i>−</i><b>2</b><i>+</i></div></div></div><div class="meta"><b>RSVP</b><small>Events · 3 questions</small></div></a>
+  <a class="t" data-c="edu" href="/templates/education"><div class="pv"><div class="card"><div class="str"><span class="lb" style="color:var(--muted);letter-spacing:0;font-size:10px">Module 1</span><span>★★★★<em>★</em></span></div><div class="str"><span class="lb" style="color:var(--muted);letter-spacing:0;font-size:10px">Module 2</span><span>★★★★★</span></div><div class="str"><span class="lb" style="color:var(--muted);letter-spacing:0;font-size:10px">Module 3</span><span>★★★<em>★★</em></span></div><span class="lb">Would you recommend it?</span><div class="nps"><span>6</span><span>7</span><span>8</span><span class="on">9</span><span>10</span></div></div></div><div class="meta"><b>Course feedback</b><small>Education · ratings</small></div></a>
+  <a class="t" data-c="edu" href="/templates/trivia-quizzes/general-knowledge-trivia-quiz"><div class="pv"><div class="card" style="align-items:center;justify-content:center"><div class="ring"><b>8/10</b></div><span class="lb">You beat 72% of players</span></div></div><div class="meta"><b>Quiz with scores</b><small>Education · instant results</small></div></a>
+  <a class="t" data-c="biz" href="/templates/agencies-freelancers/agency-client-onboarding-form"><div class="pv"><div class="card"><span class="lb">Upload your files</span><div class="chipf"><i>PDF</i>brand-guide.pdf</div><div class="chipf"><i>PNG</i>logo.png</div><span class="lb" style="margin-top:4px">Signature</span><div class="sq"><svg viewBox="0 0 120 26" width="100%" height="26"><path d="M4 20c10-14 16-14 18-4s8 4 12-4 8 10 14 4 10-10 16-2 14 2 20-4" fill="none" stroke="#17181C" stroke-width="1.6"/></svg></div></div></div><div class="meta"><b>Client intake</b><small>Business · files and signature</small></div></a>
+  <a class="t" data-c="evt" href="/templates/nonprofit/nonprofit-volunteer-application-form"><div class="pv"><div class="card"><span class="lb">Pick your shifts · Saturday</span><div class="grid7"><span class="f">8:00</span><span class="on">10:00</span><span>12:00</span><span class="f">14:00</span><span>16:00</span><span class="on">18:00</span><span>20:00</span><span class="f">22:00</span></div><span class="lb" style="margin-top:auto">2 shifts picked · 5 open</span></div></div><div class="meta"><b>Volunteer sign-up</b><small>Events · time slots</small></div></a>
+ </div>
+ <p style="margin-top:28px"><a class="pill-btn pb-ink" href="/templates">Browse all templates</a></p>
+</div></section>
+
+<section class="silk"><div class="w center">
+ <span class="kick">Share</span><h2>Put your form anywhere</h2><p class="sub">One form, four ways to reach people. Answers land in the same place whichever way they come in.</p>
+ <div class="share">
+  <div class="sh"><div class="vis"><div class="linkbar">haikuform.com/f/quote<b>Copy</b></div></div><h3>A link</h3><p>Send it on WhatsApp, email or social, or use your own domain.</p></div>
+  <div class="sh"><div class="vis"><div class="qr" id="qr" aria-hidden="true"></div></div><h3>A QR code</h3><p>Print it on menus, posters and packaging. People scan and answer.</p></div>
+  <div class="sh"><div class="vis"><div class="emb"><i></i><i style="width:70%"></i><div><i></i><i></i><i style="width:40%"></i></div></div></div><h3>On your website</h3><p>Embed it in a page, with a snippet for any site or our WordPress plugin.</p></div>
+  <div class="sh"><div class="vis"><div class="pop"><div class="pg"></div><div class="md"><i></i><i></i><i style="width:50%"></i><b>Start</b></div></div></div><h3>As a pop-up</h3><p>Open it on a button click, on scroll or when someone is about to leave.</p></div>
+ </div>
+</div></section>
+
+<section><div class="w int">
+ <div><span class="kick">Integrations</span><h2>Answers go where your work happens</h2><p class="sub" style="margin-top:14px">Every response can go straight to your sheet, your inbox, your team chat or your CRM.</p>
+  <ul><li>Google Sheets, Slack and webhooks on every plan</li><li>HubSpot, Mailchimp, Airtable, Notion and Drive from Starter</li><li>Salesforce, Zoho CRM and Pipedrive from Pro</li><li>A REST API for everything else</li></ul>
+  <a class="pill-btn pb-ink" href="/integrations">See all integrations</a></div>
+ <div class="logos">
+  <span class="lg"><i>GS</i>Sheets</span><span class="lg"><i>SL</i>Slack</span><span class="lg"><i>HS</i>HubSpot</span><span class="lg"><i>SF</i>Salesforce</span>
+  <span class="lg"><i>MC</i>Mailchimp</span><span class="lg"><i>AT</i>Airtable</span><span class="lg"><i>NO</i>Notion</span><span class="lg"><i>GD</i>Drive</span>
+  <span class="lg"><i>ZO</i>Zoho CRM</span><span class="lg"><i>PD</i>Pipedrive</span><span class="lg"><i>GC</i>Calendar</span><span class="lg"><i>{ }</i>Webhooks</span>
+  <span class="lg"><i>ST</i>Stripe</span><span class="lg"><i>RP</i>Razorpay</span><span class="lg"><i>PP</i>PayPal</span><span class="lg"><i>API</i>REST API</span>
+ </div>
+</div></section>
+
+<section class="silk" id="calculators"><div class="w center">
+ <span class="kick">Calculators</span><h2>Work out what you'd pay</h2><p class="sub">Find the right Haikuform plan, or see what you'd save by switching from Typeform or Jotform.</p>
+ <div class="calcs">
+  <div class="cbox" id="finder">
+   <div class="cin"><h3>Find your plan</h3><p class="cdesc">Tell us how you'll use Haikuform.</p>
+    <label class="l" for="fresp">Responses a month <span id="frv">500</span></label><input type="range" id="fresp" min="0" max="12" value="2"><div class="ticks"><span>100</span><span>150,000</span></div>
+    <label class="l" for="fseat">People building forms <span id="fsv">1</span></label><input type="range" id="fseat" min="1" max="15" value="1"><div class="ticks"><span>Just me</span><span>15+</span></div>
+    <div class="opts"><label class="opt2"><input type="checkbox" id="fbrand">No Haikuform badge, my own domain</label>
+    <label class="opt2"><input type="checkbox" id="fsso">SSO and an audit log</label>
+    <label class="opt2"><input type="checkbox" id="fcli">Separate workspaces for clients</label></div>
+   </div>
+   <div class="cout res" aria-live="polite"><div class="nm">Your plan</div><div class="pr" id="fpn">Free</div><p id="fpd">Free for good.</p><div class="plist" id="fpl"><span class="on">Free</span><span>Starter</span><span>Pro</span><span>Business</span><span>Agency</span></div><a class="pill-btn pb-ink" href="/pricing" style="margin-top:22px;align-self:flex-start">Compare every plan</a></div>
+  </div>
+  <div class="cbox" id="switch">
+   <div class="cin"><h3>Switching from Typeform or Jotform?</h3><p class="cdesc">See the yearly cost for the same usage.</p>
+    <label class="l" for="sresp">Responses a month <span id="srv">1,000</span></label><input type="range" id="sresp" min="0" max="7" value="3"><div class="ticks"><span>100</span><span>10,000</span></div>
+    <label class="l" for="sform">Forms you keep live <span id="sfv">10</span></label><input type="range" id="sform" min="0" max="7" value="2"><div class="ticks"><span>1</span><span>150</span></div>
+    <label class="l" for="sseat">People building forms <span id="ssv">1</span></label><input type="range" id="sseat" min="1" max="5" value="1"><div class="ticks"><span>1</span><span>5</span></div>
+    <div class="srow"><label class="opt2"><input type="checkbox" id="sbrand" checked>Remove their branding</label>
+    <div class="tg2" id="sbill"><button aria-pressed="true" data-b="y">Yearly</button><button aria-pressed="false" data-b="m">Monthly</button></div></div>
+   </div>
+   <div class="cout">
+    <div class="vs" aria-live="polite">
+     <div class="vrow"><span class="vn">Typeform</span><span class="b"><i id="tfb"></i></span><span class="vp" id="tfp">—</span></div>
+     <div class="vrow"><span class="vn">Jotform</span><span class="b"><i id="jfb"></i></span><span class="vp" id="jfp">—</span></div>
+     <div class="vrow us"><span class="vn">Haikuform</span><span class="b"><i id="hfb"></i></span><span class="vp" id="hfp">—</span></div>
+    </div>
+    <div class="save"><div class="save-t"><span id="svl">You'd save at least</span><b><span id="sv">$0</span> <small>a year</small></b></div><a class="pill-btn pb-red" href="/signup">Switch for free</a></div>
+    <p class="fine">Prices are each company's list prices in US dollars, per year, before tax and without limited-time offers, read on their pricing pages on 11 December 2026. They can change. "Custom" means you'd need their Enterprise plan, which has no public price.</p>
+   </div>
+  </div>
+ </div>
+</div></section>
+<section><div class="w center">
+ <span class="kick">Pricing</span><h2>Pricing that starts at free</h2><p class="sub">Unlimited forms on every plan. 0% payment fees on every plan.</p>
+ <div class="tog"><button aria-pressed="true" data-b="y">Yearly · save ~20%</button><button aria-pressed="false" data-b="m">Monthly</button></div>
+ <div class="plans">
+  <div class="plan"><h3>Free</h3><div class="p">$0</div><small>Free for good</small><p>All 30 question types, logic, payments and bookings. 5,000 responses a month, fair use.</p><a class="pill-btn pb-out" href="/signup">Start free</a></div>
+  <div class="plan"><h3>Starter</h3><div class="p" data-y="$15" data-m="$19">$15</div><small>a month</small><p>No badge, a custom domain, AI drafting and 3 seats.</p><a class="pill-btn pb-out" href="/signup">Choose Starter</a></div>
+  <div class="plan pop"><span class="tag">Most popular</span><h3>Pro</h3><div class="p" data-y="$39" data-m="$49">$39</div><small>a month</small><p>Cross-tabs, CRM sync and 10 seats.</p><a class="pill-btn pb-red" href="/signup">Choose Pro</a></div>
+  <div class="plan"><h3>Business</h3><div class="p" data-y="$69" data-m="$89">$69</div><small>a month</small><p>SSO, SCIM, audit log and unlimited seats.</p><a class="pill-btn pb-out" href="/signup">Choose Business</a></div>
+  <div class="plan"><h3>Agency</h3><div class="p" data-y="$119" data-m="$149">$119</div><small>a month</small><p>10 client workspaces and full white-label.</p><a class="pill-btn pb-out" href="/signup">Choose Agency</a></div>
+ </div>
+ <p style="margin-top:20px"><a href="/pricing" style="color:var(--indigo);font-weight:500">Compare every feature →</a></p>
+</div></section>
+
+<section style="padding-top:0"><div class="w center">
+ <span class="kick">Security</span><h2>Your data, looked after</h2>
+ <div class="trust">
+  <div class="tr"><h3>Strong infrastructure</h3><p>Hosted on Supabase and Vercel, which hold SOC 2 Type 2 attestations for their infrastructure.</p></div>
+  <div class="tr"><h3>Know where it lives</h3><p>Data is stored in Sydney, Australia, by default. <a href="/data-residency" style="color:var(--indigo)">Data residency</a></p></div>
+  <div class="tr"><h3>Safe sign-in</h3><p>Two-factor sign-in on every plan. SAML SSO and SCIM on Business.</p></div>
+  <div class="tr"><h3>Control who sees what</h3><p>Roles and permissions from Starter. An audit log and retention rules on Business.</p></div>
+ </div>
+</div></section>
+
+<section class="silk"><div class="w">
+ <h2 class="center">Questions people ask</h2>
+ <div class="faq">
+  <details><summary>Is Haikuform really free?</summary><p>Yes. The Free plan has no time limit and needs no card. It includes all 30 question types, logic, payments, bookings and unlimited forms, with up to 5,000 responses a month under fair use.</p></details>
+  <details><summary>Can I take payments without extra fees?</summary><p>Yes. Connect your own Stripe, Razorpay or PayPal account. Haikuform takes 0% of each payment on every plan.</p></details>
+  <details><summary>Where is my data stored?</summary><p>By default in Sydney, Australia, on Supabase and Vercel, which hold SOC 2 Type 2 attestations for their infrastructure.</p></details>
+  <details><summary>Can I move my forms from Google Forms or Typeform?</summary><p>Yes. Paste a link and Haikuform imports the questions.</p></details>
+ </div>
+</div></section>
+
+<section><div class="w"><div class="big"><img src="/assets/brand/haikuform-mark.svg" alt=""><h2>Your first form takes about two minutes.</h2><p>Free for good. Unlimited responses from $15 a month.</p><a class="pill-btn pb-red" href="/signup">Start building for free →</a></div></div></section>
+</main>
+
+<footer><div class="w">
+ <div class="fcols"><div><img src="/assets/brand/haikuform-lockup-horizontal.svg" alt="Haikuform" height="28" style="height:28px"><p style="color:var(--muted);font-size:14px;margin-top:14px;max-width:30ch">The online form builder people actually enjoy filling in.</p></div>
+  <div><b>Product</b><a href="/form-builder">Form builder</a><a href="/survey-maker">Survey maker</a><a href="/quiz-maker">Quiz maker</a><a href="/ai-form-builder">AI form builder</a></div>
+  <div><b>Explore</b><a href="/templates">Templates</a><a href="/integrations">Integrations</a><a href="/use-cases">Use cases</a><a href="/pricing">Pricing</a></div>
+  <div><b>Company</b><a href="/about">About</a><a href="/contact">Contact</a><a href="/security">Security</a><a href="/changelog">Changelog</a></div>
+  <div><b>Legal</b><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a><a href="/legal/dpa">DPA</a><a href="/legal/cookies">Cookies</a></div></div>
+ <div class="fbot"><span>© 2026 AgentReady Labs Pvt Ltd</span><span>hello@haikuform.com</span></div>
+</div></footer>
+
+%%OPTBAR%%
+<script>
+(()=>{const $=id=>document.getElementById(id),$$=s=>[...document.querySelectorAll(s)],fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+/* header */
+const n=$('nav'),b=$('ddb'),dim=$('dim'),dr=$('drawer'),bu=$('burger');
+const close=()=>{n.classList.remove('open');b.setAttribute('aria-expanded','false');dim.classList.remove('on')};
+b.onclick=e=>{e.stopPropagation();const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);dim.classList.toggle('on',o)};
+document.addEventListener('click',e=>{if(!e.target.closest('.mega-panel')&&!e.target.closest('#ddb'))close()});
+const od=o=>{dr.classList.toggle('on',o);dim.classList.toggle('on',o);bu.setAttribute('aria-expanded',o);if(o)$('dx').focus();else bu.focus()};
+bu.onclick=()=>od(true);$('dx').onclick=()=>od(false);dim.onclick=()=>{close();if(dr.classList.contains('on'))od(false)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(n.classList.contains('open')){close();b.focus()}if(dr.classList.contains('on'))od(false)}});
+const sc=()=>n.classList.toggle('scrolled',scrollY>40);addEventListener('scroll',sc,{passive:true});sc();
+
+/* demo form */
+const steps=$$('.step'),rail=$('rail'),last=steps.length-1;let cur=0,visited=new Set([0]);
+steps.slice(0,last).forEach((s,i)=>{const li=document.createElement('li');li.innerHTML='<button><i>'+(i+1)+'</i>'+s.dataset.t+'</button>';li.firstChild.onclick=()=>go(i);rail.appendChild(li)});
+const st={type:900,typeN:'Business site',pages:8,extras:[],rush:1};
+const total=()=>{const pages=Math.max(0,st.pages-5)*60,ex=st.extras.reduce((a,x)=>a+x.v,0);return {pages,ex,sub:st.type+pages+ex,tot:(st.type+pages+ex)*st.rush}};
+const paint=()=>{const t=total();$('est').textContent='Estimate '+fmt(t.tot);
+ $('calc').innerHTML='<div><span>'+st.typeN+'</span><span>'+fmt(st.type)+'</span></div><div><span>'+st.pages+' pages ('+Math.max(0,st.pages-5)+' extra × $60)</span><span>'+fmt(t.pages)+'</span></div>'+st.extras.map(x=>'<div><span>'+x.n+'</span><span>'+fmt(x.v)+'</span></div>').join('')+(st.rush>1?'<div><span>Rush (+15%)</span><span>'+fmt(t.sub*.15)+'</span></div>':'')+'<div class="tot"><span>Estimate</span><span>'+fmt(t.tot)+'</span></div><small>A calculated field. Use it for quotes, scores, BMI, ROI or anything with a formula.</small>';
+ $('dep').textContent=fmt(t.tot*.1);$('bal').textContent=fmt(t.tot*.9)};
+const go=i=>{cur=Math.max(0,Math.min(last,i));visited.add(cur);steps.forEach((s,j)=>s.classList.toggle('on',j===cur));
+ [...rail.children].forEach((li,j)=>{const x=li.firstChild;x.classList.toggle('cur',j===cur);x.classList.toggle('done',visited.has(j)&&j!==cur&&j<cur)});
+ $('prog').style.width=(cur/last*100)+'%';$('navrow').style.display=cur===last?'none':'flex';$('back').style.visibility=cur?'visible':'hidden';
+ if(cur===last){const t=total();$('sum').innerHTML='<span>Site</span><span>'+st.typeN+', '+st.pages+' pages</span><span>Extras</span><span>'+(st.extras.map(x=>x.n).join(', ')||'None')+'</span><span>Estimate</span><span>'+fmt(t.tot)+'</span><span>Deposit</span><span>'+fmt(t.tot*.1)+' paid</span>'}
+ const f=steps[cur].querySelector('input.inp');if(f&&matchMedia('(min-width:821px)').matches&&$('demo').getBoundingClientRect().top<innerHeight)f.focus({preventScroll:true});
+ const r=rail.children[cur];if(r&&rail.scrollWidth>rail.clientWidth)rail.scrollTo({left:r.offsetLeft-20,behavior:'smooth'})};
+$('ok').onclick=()=>go(cur+1);$('back').onclick=()=>go(cur-1);$('again').onclick=()=>{visited=new Set([0]);go(0)};
+$('stage').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SELECT'){e.preventDefault();go(cur+1)}});
+$('nm').addEventListener('input',e=>$$('.who').forEach(w=>w.textContent=e.target.value.trim().split(' ')[0]||'friend'));
+$$('.pic').forEach(p=>p.onclick=()=>{$$('.pic').forEach(x=>x.classList.toggle('sel',x===p));st.type=+p.dataset.v;st.typeN=p.dataset.n;paint();setTimeout(()=>go(cur+1),350)});
+$('pg').oninput=e=>{st.pages=+e.target.value;$('pgv').textContent=st.pages;paint()};
+$$('.chk input').forEach(c=>c.onchange=()=>{st.extras=$$('.chk input').filter(x=>x.checked).map(x=>({n:x.dataset.n,v:+x.dataset.v}));paint()});
+$('rush').onchange=e=>{st.rush=+e.target.value;paint()};
+/* calendar: Jan 2027 starts Friday */
+const cal=$('cal');cal.innerHTML='MTWTFSS'.split('').map(d=>'<b>'+d+'</b>').join('')+'<span></span>'.repeat(4);
+for(let d=1;d<=31;d++){const wd=(4+d-1)%7,bt=document.createElement('button');bt.textContent=d;if(wd>4)bt.disabled=true;if(d===4)bt.classList.add('sel');bt.onclick=()=>{$$('#cal button').forEach(x=>x.classList.remove('sel'));bt.classList.add('sel')};cal.appendChild(bt)}
+$$('#days button').forEach(d=>d.onclick=()=>$$('#days button').forEach(x=>x.classList.toggle('sel',x===d)));
+$$('#slots button').forEach(s=>s.onclick=()=>$$('#slots button').forEach(x=>x.classList.toggle('sel',x===s)));
+const up=()=>{$('file').classList.add('on');setTimeout(()=>$('fb').style.width='100%',50)};$('drop').onclick=up;$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();up()}};
+const scale=$('scale');for(let i=0;i<=10;i++){const bt=document.createElement('button');bt.textContent=i;bt.onclick=()=>{$$('#scale button').forEach(x=>x.classList.toggle('sel',x===bt))};scale.appendChild(bt)}
+/* signature */
+const cv=$('sig'),cx=cv.getContext('2d');let drawing=false;const fit=()=>{const r=cv.getBoundingClientRect();if(!r.width)return;cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;cx.scale(devicePixelRatio,devicePixelRatio);cx.lineWidth=2.2;cx.lineCap='round';cx.strokeStyle='#17181C'};
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.onpointerdown=e=>{if(!cv.width||cv.width===300)fit();drawing=true;cx.beginPath();cx.moveTo(...pos(e));cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drawing)return;cx.lineTo(...pos(e));cx.stroke()};cv.onpointerup=()=>drawing=false;
+$('clr').onclick=()=>fit();new ResizeObserver(()=>{if(steps[11].classList.contains('on'))fit()}).observe(cv);
+paint();go(0);
+
+/* tabs, carousel, filters */
+const tabs=$$('[data-tab]'),panes=$$('.pane');tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x===t));panes.forEach((p,i)=>p.classList.toggle('on',i==t.dataset.tab))});
+const tr=$('track');$('nx').onclick=()=>tr.scrollBy({left:316,behavior:'smooth'});$('pv').onclick=()=>tr.scrollBy({left:-316,behavior:'smooth'});
+const fb=$$('[data-f]');fb.forEach(f=>f.onclick=()=>{fb.forEach(x=>x.setAttribute('aria-pressed',x===f));$$('.t').forEach(t=>t.style.display=f.dataset.f==='all'||t.dataset.c===f.dataset.f?'':'none')});
+/* qr pattern */
+const q='111111101100000101101110101101110101100000101111111101000000000110101011010110100110101101001010111111100',qr=$('qr');for(let i=0;i<81;i++){const c=document.createElement('i');if(q[i%q.length]!=='1')c.className='o';qr.appendChild(c)}
+/* pricing toggle */
+const bb=$$('.tog [data-b]');bb.forEach(x=>x.onclick=()=>{bb.forEach(y=>y.setAttribute('aria-pressed',y===x));$$('.p[data-y]').forEach(p=>p.textContent=p.dataset[x.dataset.b])});
+
+/* plan finder */
+const RESP=[100,250,500,1000,2500,5000,7500,10000,25000,50000,75000,100000,150000];
+const HP=[['Free','$0','Free for good. All 30 question types, logic, payments and bookings.',5000,1],['Starter','$15','a month. No badge, a custom domain and 3 seats.',10000,3],['Pro','$39','a month. CRM sync, cross-tabs and 10 seats.',25000,10],['Business','$69','a month. SSO, SCIM, audit log and unlimited seats.',50000,1e9],['Agency','$119','a month. 10 client workspaces and full white-label.',150000,1e9]];
+const finder=()=>{const r=RESP[+$('fresp').value],s=+$('fseat').value;$('frv').textContent=r.toLocaleString('en-US');$('fsv').textContent=s>=15?'15+':s;
+ let i=HP.findIndex(p=>r<=p[3]&&s<=p[4]);if(i<0)i=4;if($('fbrand').checked)i=Math.max(i,1);if($('fsso').checked)i=Math.max(i,3);if($('fcli').checked)i=4;
+ $('fpn').textContent=HP[i][0]+' · '+HP[i][1];$('fpd').textContent=HP[i][2]+(i>0?' Billed yearly.':'');[...$('fpl').children].forEach((x,j)=>x.classList.toggle('on',i===j))};
+['fresp','fseat','fbrand','fsso','fcli'].forEach(id=>$(id).addEventListener('input',finder));finder();
+
+/* switch calculator (list prices read 11 Dec 2026; [name, responses, seats, yearly $/mo, monthly $/mo, removes branding]) */
+const SR=[100,250,500,1000,2500,5000,7500,10000],SF=[1,5,10,25,50,75,100,150];let bill='y';
+/* [plan, responses a month, users, forms, $/mo billed yearly, $/mo billed monthly, removes branding] read 11 Dec 2026 */
+const U=1e9,TF=[['Basic',100,1,U,28,39,false],['Plus',1000,3,U,56,79,true],['Business',10000,5,U,91,129,true]];
+const JF=[['Starter',100,1,5,0,0,false],['Bronze',1000,1,25,34,39,true],['Silver',2500,1,50,39,49,true],['Gold',10000,1,100,99,129,true]];
+const HF=[['Free',5000,1,U,0,0,false],['Starter',10000,3,U,15,19,true],['Pro',25000,10,U,39,49,true]];
+const pick=(L,r,f,s,br)=>L.find(p=>r<=p[1]&&s<=p[2]&&f<=p[3]&&(!br||p[6]));
+const sw=()=>{const r=SR[+$('sresp').value],f=SF[+$('sform').value],s=+$('sseat').value,br=$('sbrand').checked;
+ $('srv').textContent=r.toLocaleString('en-US');$('sfv').textContent=f;$('ssv').textContent=s;
+ const yr=p=>p?(bill==='y'?p[4]:p[5])*12:null;const t=pick(TF,r,f,s,br),j=pick(JF,r,f,s,br),h=pick(HF,r,f,s,br);const ty=yr(t),jy=yr(j),hy=yr(h);
+ const why=who=>who==='Jotform'?(s>1?'Enterprise: paid plans are 1 user':f>100?'Enterprise: over 100 forms':'Enterprise plan'):'Enterprise plan';
+ const lab=(p,y,who)=>p?fmt(y)+'<small>'+who+' '+p[0]+'</small>':'Custom<small>'+why(who)+'</small>';
+ $('tfp').innerHTML=lab(t,ty,'Typeform');$('jfp').innerHTML=lab(j,jy,'Jotform');$('hfp').innerHTML=lab(h,hy,'Haikuform');
+ const max=Math.max(ty||0,jy||0,hy||0,1);
+ [['tfb',t,ty],['jfb',j,jy]].forEach(([id,p,y])=>{const el=$(id);el.style.width=(p?y/max*100:100)+'%';el.classList.toggle('cu',!p)});
+ $('hfb').style.width=Math.max(2,hy/max*100)+'%';
+ const known=[ty,jy].filter(x=>x!==null);
+ if(known.length){$('svl').textContent="You'd save at least";$('sv').textContent=fmt(Math.max(0,Math.min(...known)-hy))}
+ else{$('svl').textContent="Both need custom quotes. Haikuform costs";$('sv').textContent=fmt(hy)}};
+['sresp','sform','sseat','sbrand'].forEach(id=>$(id).addEventListener('input',sw));
+$$('#sbill button').forEach(x=>x.onclick=()=>{bill=x.dataset.b;$$('#sbill button').forEach(y=>y.setAttribute('aria-pressed',y===x));sw()});sw();
+})();
+</script>
+</body></html>

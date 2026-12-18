@@ -1,0 +1,376 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "mentorship-matching-form",
+  "title": "Mentorship matching form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Mentoring",
+  "description": "One form for mentors and mentees, each with their own questions, plus shared format and match preferences so you can pair people well.",
+  "tags": [
+    "mentorship matching",
+    "mentor",
+    "mentee",
+    "mentoring programme",
+    "matching",
+    "career support"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Mentorship matching form template | Haikuform",
+    "meta_description": "Match mentors and mentees with one form. Each path gets its own questions, then both share format, frequency and what matters in a match.",
+    "h1": "Mentorship matching form template",
+    "intro": "Use this template to run sign-ups for both sides of a mentoring programme. Mentors share their experience, topics and capacity; mentees share where they are and what they want to achieve. Both then pick format, frequency and what matters most in a match."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join the [Programme name] mentoring programme",
+    "description": "Whether you'd like to guide or be guided, start here. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How would you like to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As a mentor: I'd like to guide someone"
+        },
+        {
+          "id": "b",
+          "label": "As a mentee: I'd like guidance"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which field are you in, or hoping to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Technology"
+        },
+        {
+          "id": "b",
+          "label": "Business and management"
+        },
+        {
+          "id": "c",
+          "label": "Finance"
+        },
+        {
+          "id": "d",
+          "label": "Marketing and sales"
+        },
+        {
+          "id": "e",
+          "label": "Design and creative"
+        },
+        {
+          "id": "f",
+          "label": "Education"
+        },
+        {
+          "id": "g",
+          "label": "Healthcare"
+        },
+        {
+          "id": "h",
+          "label": "Law and policy"
+        },
+        {
+          "id": "i",
+          "label": "Nonprofit and social impact"
+        },
+        {
+          "id": "j",
+          "label": "Engineering and manufacturing"
+        },
+        {
+          "id": "k",
+          "label": "Other"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many years of experience do you have in this field?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "3 to 5"
+        },
+        {
+          "id": "b",
+          "label": "6 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 20"
+        },
+        {
+          "id": "d",
+          "label": "More than 20"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What could you help a mentee with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Career planning"
+        },
+        {
+          "id": "b",
+          "label": "Interview and CV practice"
+        },
+        {
+          "id": "c",
+          "label": "Starting a business"
+        },
+        {
+          "id": "d",
+          "label": "Leadership and managing people"
+        },
+        {
+          "id": "e",
+          "label": "Technical skills"
+        },
+        {
+          "id": "f",
+          "label": "Confidence and communication"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How many mentees could you take on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One"
+        },
+        {
+          "id": "b",
+          "label": "Two"
+        },
+        {
+          "id": "c",
+          "label": "Three or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which best describes where you are now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Student"
+        },
+        {
+          "id": "b",
+          "label": "Early in my career"
+        },
+        {
+          "id": "c",
+          "label": "Changing careers"
+        },
+        {
+          "id": "d",
+          "label": "Starting or running a business"
+        },
+        {
+          "id": "e",
+          "label": "Returning after a break"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What would you like help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Choosing a direction"
+        },
+        {
+          "id": "b",
+          "label": "Interview and CV practice"
+        },
+        {
+          "id": "c",
+          "label": "Starting a business"
+        },
+        {
+          "id": "d",
+          "label": "Growing into a leadership role"
+        },
+        {
+          "id": "e",
+          "label": "Technical skills"
+        },
+        {
+          "id": "f",
+          "label": "Confidence and communication"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would you like to have achieved by the end of the programme?",
+      "required": true,
+      "placeholder": "One or two goals is plenty"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online"
+        },
+        {
+          "id": "b",
+          "label": "In person in [City]"
+        },
+        {
+          "id": "c",
+          "label": "Either works"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How often would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every week"
+        },
+        {
+          "id": "b",
+          "label": "Every two weeks"
+        },
+        {
+          "id": "c",
+          "label": "Once a month"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "checkboxes",
+      "title": "What matters most to you in a match?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Same field"
+        },
+        {
+          "id": "b",
+          "label": "A similar career path"
+        },
+        {
+          "id": "c",
+          "label": "Same city"
+        },
+        {
+          "id": "d",
+          "label": "Same language"
+        },
+        {
+          "id": "e",
+          "label": "Shared interests outside work"
+        }
+      ],
+      "max_selected": 2
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'll follow the [Programme name] code of conduct and keep my meetings respectful and confidential.",
+      "link_label": "Code of conduct"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. We'll start looking for your match.",
+      "description": "Matches go out by [Date]. You'll get an email introducing you to your match with tips for the first meeting.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "customer-experience-audit-request",
+  "title": "Customer experience audit request",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Audit requests",
+  "description": "For CX consultants: take audit requests covering customer channels, volume, feedback collected, top complaints, focus areas and goals.",
+  "tags": [
+    "customer experience",
+    "cx audit",
+    "service design",
+    "consulting",
+    "customer journey",
+    "audit request"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Customer experience audit request template | Haikuform",
+    "meta_description": "Scope a CX audit from the first enquiry: channels, customer volume, feedback in place, top complaints, focus areas, goals and existing reports.",
+    "h1": "Customer experience audit request template",
+    "intro": "Use this form if you run customer experience audits or service design projects. Businesses list the channels customers use, rate their experience today, describe the complaints they hear most and choose where the audit should focus. They can attach survey results or journey maps they already have."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a customer experience audit",
+    "description": "Tell us how customers experience you today. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Where do customers deal with you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Website"
+        },
+        {
+          "id": "b",
+          "label": "Mobile app"
+        },
+        {
+          "id": "c",
+          "label": "Phone"
+        },
+        {
+          "id": "d",
+          "label": "Email"
+        },
+        {
+          "id": "e",
+          "label": "Live chat or messaging"
+        },
+        {
+          "id": "f",
+          "label": "In store or branch"
+        },
+        {
+          "id": "g",
+          "label": "Visits from our team"
+        },
+        {
+          "id": "h",
+          "label": "Social media"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Roughly how many customers do you serve a month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 500"
+        },
+        {
+          "id": "b",
+          "label": "500 to 5,000"
+        },
+        {
+          "id": "c",
+          "label": "5,000 to 50,000"
+        },
+        {
+          "id": "d",
+          "label": "More than 50,000"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which feedback do you collect today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Satisfaction surveys"
+        },
+        {
+          "id": "b",
+          "label": "Net promoter score"
+        },
+        {
+          "id": "c",
+          "label": "Online reviews"
+        },
+        {
+          "id": "d",
+          "label": "Support ticket data"
+        },
+        {
+          "id": "e",
+          "label": "We don't collect feedback yet"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How would you rate your customer experience today?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What do customers complain about most?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Where should the audit focus?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Getting started as a new customer"
+        },
+        {
+          "id": "b",
+          "label": "Support response times"
+        },
+        {
+          "id": "c",
+          "label": "Consistency across channels"
+        },
+        {
+          "id": "d",
+          "label": "Complaint handling"
+        },
+        {
+          "id": "e",
+          "label": "Loyalty and repeat business"
+        },
+        {
+          "id": "f",
+          "label": "Staff skills and scripts"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which result matters most to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fewer complaints"
+        },
+        {
+          "id": "b",
+          "label": "Higher satisfaction scores"
+        },
+        {
+          "id": "c",
+          "label": "More repeat customers"
+        },
+        {
+          "id": "d",
+          "label": "Lower cost to serve"
+        },
+        {
+          "id": "e",
+          "label": "Better online reviews"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Share any survey results, reports or journey maps",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 20
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "When would you like to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Flexible"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your audit request is in.",
+      "description": "[Your consultancy] will reply within [Number] working days with a proposed scope, timeline and fee for the audit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

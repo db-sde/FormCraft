@@ -1,0 +1,244 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "custom-pet-tag-order-form",
+  "title": "Custom pet tag order",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Custom orders",
+  "description": "Take orders for engraved pet ID tags: shape, size, finish, the text for each side, how it attaches and where to send it. Prices shown as placeholders.",
+  "tags": [
+    "pet tag",
+    "engraving",
+    "custom order",
+    "dog tag",
+    "cat tag",
+    "pet accessories"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Custom pet tag order form template | Haikuform",
+    "meta_description": "Take engraved pet ID tag orders with shape, size, finish, front and back text, fitting and delivery. A clear order form for pet accessory makers.",
+    "h1": "Custom pet tag order form template",
+    "intro": "Engraving errors are costly, so this form asks for each line of text separately and repeats the limits on every field. Customers choose shape, size and finish, type the front and back exactly as they want them, pick a ring or slide-on fitting and give a delivery address. You confirm the proof and take payment your usual way."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Design your pet's tag",
+    "description": "Choose the style, then type the text exactly as you want it engraved. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which shape would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Round"
+        },
+        {
+          "id": "b",
+          "label": "Bone"
+        },
+        {
+          "id": "c",
+          "label": "Heart"
+        },
+        {
+          "id": "d",
+          "label": "Rectangle"
+        },
+        {
+          "id": "e",
+          "label": "Paw print"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which size?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small, about 20 mm, for cats and small dogs ([Price])"
+        },
+        {
+          "id": "b",
+          "label": "Medium, about 25 mm ([Price])"
+        },
+        {
+          "id": "c",
+          "label": "Large, about 32 mm, for big dogs ([Price])"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which finish?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Finish 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Finish 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Finish 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Finish 4]"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Front of the tag: your pet's name",
+      "required": true,
+      "placeholder": "Up to [Number] characters",
+      "max_length": 14
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Back, line 1",
+      "required": true,
+      "placeholder": "e.g. a phone number",
+      "max_length": 20
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Back, line 2",
+      "required": false,
+      "max_length": 20
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Back, line 3",
+      "required": false,
+      "max_length": 20
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which font?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Classic"
+        },
+        {
+          "id": "b",
+          "label": "Rounded"
+        },
+        {
+          "id": "c",
+          "label": "Script"
+        },
+        {
+          "id": "d",
+          "label": "Bold block"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How should it attach?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Split ring"
+        },
+        {
+          "id": "b",
+          "label": "Split ring with a clip"
+        },
+        {
+          "id": "c",
+          "label": "Slide-on, for flat collars"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "number",
+      "title": "How many tags?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "unit": "tags"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "address",
+      "title": "Where should we send it?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your tag order is in.",
+      "description": "We'll email a proof of the engraving for you to check before we make it, with the total and how to pay. Most tags ship within [Number] days of approval.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

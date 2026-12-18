@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "content-creator-personality-quiz",
+  "title": "Content creator personality quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Creators",
+  "description": "Help new creators see whether they're an educator, entertainer, curator or storyteller, with formats and first post ideas for each.",
+  "tags": [
+    "content creator",
+    "creator",
+    "social media",
+    "youtube",
+    "personality quiz",
+    "content ideas"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Content creator personality quiz template | Haikuform",
+    "meta_description": "What kind of creator are you? A seven-question quiz for creator courses and communities: educator, entertainer, curator or storyteller, with ideas.",
+    "h1": "Content creator personality quiz template",
+    "intro": "Use this quiz in a creator course, newsletter or community to help people find the kind of content that suits them. Seven questions about what they enjoy sharing and how they like to work lead to one of four creator types, each with formats and first post ideas to try."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "educator",
+        "name": "Educator"
+      },
+      {
+        "id": "entertainer",
+        "name": "Entertainer"
+      },
+      {
+        "id": "curator",
+        "name": "Curator"
+      },
+      {
+        "id": "storyteller",
+        "name": "Storyteller"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What kind of creator are you?",
+    "description": "Seven questions about what you love to share. Takes about 3 minutes.",
+    "button": "Find my type"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Friends usually come to you for...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "An explanation of something tricky",
+          "outcome": "educator"
+        },
+        {
+          "id": "b",
+          "label": "A laugh when they've had a long day",
+          "outcome": "entertainer"
+        },
+        {
+          "id": "c",
+          "label": "Recommendations: what to read, watch or buy",
+          "outcome": "curator"
+        },
+        {
+          "id": "d",
+          "label": "A good story about what happened",
+          "outcome": "storyteller"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which post would you most like to make?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A step-by-step how-to",
+          "outcome": "educator"
+        },
+        {
+          "id": "b",
+          "label": "A sketch or reaction video",
+          "outcome": "entertainer"
+        },
+        {
+          "id": "c",
+          "label": "A roundup of the best finds this week",
+          "outcome": "curator"
+        },
+        {
+          "id": "d",
+          "label": "A behind-the-scenes look at your day",
+          "outcome": "storyteller"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What do you enjoy most about making content?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Seeing someone finally get it",
+          "outcome": "educator"
+        },
+        {
+          "id": "b",
+          "label": "Making people smile",
+          "outcome": "entertainer"
+        },
+        {
+          "id": "c",
+          "label": "Hunting for great things to share",
+          "outcome": "curator"
+        },
+        {
+          "id": "d",
+          "label": "Turning real moments into something people feel",
+          "outcome": "storyteller"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Pick a comment you'd love to get",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "This saved me hours",
+          "outcome": "educator"
+        },
+        {
+          "id": "b",
+          "label": "I watched this five times",
+          "outcome": "entertainer"
+        },
+        {
+          "id": "c",
+          "label": "Your picks never miss",
+          "outcome": "curator"
+        },
+        {
+          "id": "d",
+          "label": "I felt this",
+          "outcome": "storyteller"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How do you like to prepare?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Research and a clear outline",
+          "outcome": "educator"
+        },
+        {
+          "id": "b",
+          "label": "Improvise and keep the best bits",
+          "outcome": "entertainer"
+        },
+        {
+          "id": "c",
+          "label": "Collect links and notes all week",
+          "outcome": "curator"
+        },
+        {
+          "id": "d",
+          "label": "Write it out like a diary",
+          "outcome": "storyteller"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which format feels most natural?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Carousels and tutorials",
+          "outcome": "educator"
+        },
+        {
+          "id": "b",
+          "label": "Short videos with a punchline",
+          "outcome": "entertainer"
+        },
+        {
+          "id": "c",
+          "label": "Lists, threads and newsletters",
+          "outcome": "curator"
+        },
+        {
+          "id": "d",
+          "label": "Long captions, vlogs or podcasts",
+          "outcome": "storyteller"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What would you hate to be known for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Getting the facts wrong",
+          "outcome": "educator"
+        },
+        {
+          "id": "b",
+          "label": "Being boring",
+          "outcome": "entertainer"
+        },
+        {
+          "id": "c",
+          "label": "Sharing something low quality",
+          "outcome": "curator"
+        },
+        {
+          "id": "d",
+          "label": "Being fake",
+          "outcome": "storyteller"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_educator",
+      "title": "The educator",
+      "description": "You make hard things simple. Try a weekly how-to series, myth-busting posts and quick tips in carousels. First post idea: the one thing you wish someone had told you when you started.",
+      "button": {
+        "label": "Get the educator guide",
+        "url": null
+      },
+      "outcome": "educator"
+    },
+    {
+      "id": "end_entertainer",
+      "title": "The entertainer",
+      "description": "You bring the energy. Try short videos, trends with your own twist and recurring characters. First post idea: a funny take on a common problem in your niche.",
+      "button": {
+        "label": "Get the entertainer guide",
+        "url": null
+      },
+      "outcome": "entertainer"
+    },
+    {
+      "id": "end_curator",
+      "title": "The curator",
+      "description": "You have great taste and people trust it. Try weekly roundups, 'best of' lists and a newsletter. First post idea: five things you found this month that are worth someone's time.",
+      "button": {
+        "label": "Get the curator guide",
+        "url": null
+      },
+      "outcome": "curator"
+    },
+    {
+      "id": "end_storyteller",
+      "title": "The storyteller",
+      "description": "You turn everyday moments into something people remember. Try vlogs, longer captions and a podcast. First post idea: the story of how you got into this topic.",
+      "button": {
+        "label": "Get the storyteller guide",
+        "url": null
+      },
+      "outcome": "storyteller"
+    }
+  ]
+}

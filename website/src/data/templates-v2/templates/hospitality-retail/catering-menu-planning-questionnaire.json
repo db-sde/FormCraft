@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "catering-menu-planning-questionnaire",
+  "title": "Catering menu planning questionnaire",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Catering",
+  "description": "Sent after a catering booking: the client picks courses and dishes, service style, drinks and a tasting date, and shares allergies and the theme.",
+  "tags": [
+    "menu planning",
+    "catering menu",
+    "event menu",
+    "caterer",
+    "tasting",
+    "wedding catering"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Catering menu planning questionnaire template | Haikuform",
+    "meta_description": "After a catering booking, let clients choose courses, dishes, service style and drinks, flag allergies and book a tasting in one questionnaire.",
+    "h1": "Catering menu planning questionnaire template",
+    "intro": "Once a client has booked, menu planning often drags over many calls. This questionnaire collects their course count, starter, main and dessert picks, service style, vegetarian count and allergies, drinks and a tasting date. Swap the sample dishes for your own menu."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's plan your menu",
+    "description": "Pick your favourites and we'll turn them into a menu for your event. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your booking reference?",
+      "required": true,
+      "placeholder": "[Booking reference]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many courses would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Canapés only"
+        },
+        {
+          "id": "b",
+          "label": "Two courses"
+        },
+        {
+          "id": "c",
+          "label": "Three courses"
+        },
+        {
+          "id": "d",
+          "label": "Four or more courses"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Pick up to three starters",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Soup of the day"
+        },
+        {
+          "id": "b",
+          "label": "Chaat counter"
+        },
+        {
+          "id": "c",
+          "label": "Paneer tikka"
+        },
+        {
+          "id": "d",
+          "label": "Seasonal salad"
+        },
+        {
+          "id": "e",
+          "label": "Fish fry"
+        },
+        {
+          "id": "f",
+          "label": "Mini kebabs"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Pick up to four mains",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dal makhani"
+        },
+        {
+          "id": "b",
+          "label": "Vegetable biryani"
+        },
+        {
+          "id": "c",
+          "label": "Chicken curry"
+        },
+        {
+          "id": "d",
+          "label": "Grilled fish"
+        },
+        {
+          "id": "e",
+          "label": "Pasta bake"
+        },
+        {
+          "id": "f",
+          "label": "Seasonal vegetable dish"
+        }
+      ],
+      "max_selected": 4
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Pick up to two desserts",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gulab jamun"
+        },
+        {
+          "id": "b",
+          "label": "Ice cream counter"
+        },
+        {
+          "id": "c",
+          "label": "Fruit platter"
+        },
+        {
+          "id": "d",
+          "label": "Chocolate mousse"
+        },
+        {
+          "id": "e",
+          "label": "Kheer"
+        }
+      ],
+      "max_selected": 2
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How should the food be served?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Buffet"
+        },
+        {
+          "id": "b",
+          "label": "Plated, served at the table"
+        },
+        {
+          "id": "c",
+          "label": "Sharing platters on each table"
+        },
+        {
+          "id": "d",
+          "label": "Live counters"
+        },
+        {
+          "id": "e",
+          "label": "A mix of buffet and live counters"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "How many guests need a vegetarian meal?",
+      "required": true,
+      "min": 0,
+      "max": 5000,
+      "unit": "guests"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Which allergies should we plan for?",
+      "required": false,
+      "placeholder": "For example: 3 guests with a nut allergy"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What drinks would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Soft drinks and juices"
+        },
+        {
+          "id": "b",
+          "label": "Mocktail counter"
+        },
+        {
+          "id": "c",
+          "label": "Tea and coffee"
+        },
+        {
+          "id": "d",
+          "label": "Water only"
+        },
+        {
+          "id": "e",
+          "label": "We'll arrange drinks ourselves"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Would you like a tasting before the event?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "date",
+      "title": "Which day suits you for the tasting?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Share your theme, colours or table plan",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 4,
+      "max_mb": 10
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q13}}. Your menu choices are in.",
+      "description": "Our chef will send a draft menu for booking {{q1}} within [Number] working days. You can change dishes until [Number] days before the event.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

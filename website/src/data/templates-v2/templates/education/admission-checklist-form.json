@@ -1,0 +1,236 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "admission-checklist-form",
+  "title": "Admission document checklist",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Admissions",
+  "description": "Let applicants tick off which admission documents are ready, say when the rest will be, and upload marksheets and a photo in one place.",
+  "tags": [
+    "admission documents",
+    "document checklist",
+    "admissions",
+    "college admission",
+    "document upload",
+    "applicant"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Admission document checklist form template | Haikuform",
+    "meta_description": "Applicants confirm which admission documents are ready, give a date for missing ones and upload marksheets and a photo. Free checklist form.",
+    "h1": "Admission document checklist form template",
+    "intro": "Chasing missing papers slows every admission. With this template, applicants tick the documents they have, tell you when the rest will be ready and upload copies straight away. Applicants with everything ready skip the questions about missing papers, and your desk sees at a glance who's complete."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your admission documents",
+    "description": "Check what's ready and upload copies. Takes about 4 minutes.",
+    "button": "Start checklist"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "What you'll need",
+      "description": "Recent passport-size photo, mark sheets for [Qualifications], a leaving or transfer certificate and [Other document]. Please cover or blank out any identity numbers on copies before you upload them.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which programme have you applied for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Programme 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Programme 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Programme 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Programme 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Programme 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Programme 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Programme 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Programme 8]"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which documents do you have ready?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Passport-size photo"
+        },
+        {
+          "id": "b",
+          "label": "Mark sheets"
+        },
+        {
+          "id": "c",
+          "label": "Leaving or transfer certificate"
+        },
+        {
+          "id": "d",
+          "label": "Character or conduct certificate"
+        },
+        {
+          "id": "e",
+          "label": "Entrance test scorecard"
+        },
+        {
+          "id": "f",
+          "label": "Migration certificate"
+        },
+        {
+          "id": "g",
+          "label": "Scholarship or fee concession letter, if you have one"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Is everything on the list ready?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Which documents are still missing, and why?",
+      "required": true,
+      "placeholder": "For example: final mark sheet not issued yet"
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "When do you expect to have them?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload your mark sheets",
+      "required": true,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload a passport-size photo",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 2
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload any other documents you have ready",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your application reference number?",
+      "required": false,
+      "description": "It's in your acknowledgement email, if you have one."
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's the applicant's full name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's the applicant's email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's the best phone number to reach you?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "The copies I've uploaded are of genuine documents, and I'll bring the originals to verification on [Verification date]."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your documents are with the admissions desk.",
+      "description": "We'll check them within [Number] working days and email you if anything needs redoing. Missing documents can be sent later by filling this in again.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

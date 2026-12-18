@@ -1,0 +1,229 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "emergency-vet-visit-feedback",
+  "title": "Emergency vet visit feedback",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Veterinary",
+  "description": "Ask pet owners about an urgent or out-of-hours vet visit: how quickly their pet was seen, updates while waiting, costs explained up front and kindness.",
+  "tags": [
+    "emergency vet",
+    "vet feedback",
+    "out of hours vet",
+    "pet owners",
+    "veterinary clinic",
+    "urgent care"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Emergency vet visit feedback form template | Haikuform",
+    "meta_description": "Gather owner feedback after an urgent vet visit: time to be seen, updates, cost estimates, clear options, kindness and handover to their regular vet.",
+    "h1": "Emergency vet visit feedback form template",
+    "intro": "Urgent vet visits are stressful, and owners remember how they were treated. This form asks how quickly their pet was seen, whether they were kept updated, whether costs were explained before treatment and how kindly the team acted. It is gentle about visits that ended in loss, and owners choose whether they want a call."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your urgent visit",
+    "description": "We know these visits can be hard. Skip anything you'd rather not answer. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How did you come to us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Out of hours, our regular vet was closed"
+        },
+        {
+          "id": "b",
+          "label": "Referred by our regular vet"
+        },
+        {
+          "id": "c",
+          "label": "Walked in during the day"
+        },
+        {
+          "id": "d",
+          "label": "Called ahead first"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How soon did a vet or nurse first check your pet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within 15 minutes"
+        },
+        {
+          "id": "b",
+          "label": "15 to 30 minutes"
+        },
+        {
+          "id": "c",
+          "label": "30 to 60 minutes"
+        },
+        {
+          "id": "d",
+          "label": "More than an hour"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How well were you kept updated while you waited?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Were the likely costs explained before treatment started?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, clearly"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but the final bill was different"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        },
+        {
+          "id": "d",
+          "label": "There wasn't time, and that was okay"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How clearly did the vet explain the options?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not clearly",
+        "max": "Very clearly"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How kind and caring was the team?",
+      "required": true,
+      "scale": 5,
+      "shape": "heart"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Did we send the visit notes to your regular vet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        },
+        {
+          "id": "d",
+          "label": "We don't have a regular vet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Clinic name] to another pet owner?",
+      "required": false,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there anything you'd like us to know about your visit?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Would you like someone from the clinic to call you?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name and your pet's name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for telling us.",
+      "description": "We read every response. If you asked for a call, [Clinic manager] will be in touch within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "freight-shipping-quote-request",
+  "title": "Freight shipping quote request",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Logistics",
+  "description": "Shippers give the mode, route, cargo, packing, weight band and pickup-to-delivery window so you can quote road, sea or air freight.",
+  "tags": [
+    "freight quote",
+    "shipping quote",
+    "logistics",
+    "cargo",
+    "transport quote",
+    "export"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Freight shipping quote request template | Haikuform",
+    "meta_description": "Collect mode, route, cargo type, packing, weight band, special handling and dates so your logistics team can quote road, sea or air freight.",
+    "h1": "Freight shipping quote request template",
+    "intro": "A freight quote depends on a few facts that customers often leave out. This template asks for the mode, the route, what's being shipped and how it's packed, the weight band and piece count, any special handling and the pickup and delivery window, plus extras like customs clearance or cargo insurance."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "Get a freight quote",
+    "description": "Rough figures are fine; we'll confirm the details with you. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How should it move?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Road, full truckload"
+        },
+        {
+          "id": "b",
+          "label": "Road, part load"
+        },
+        {
+          "id": "c",
+          "label": "Sea freight"
+        },
+        {
+          "id": "d",
+          "label": "Air freight"
+        },
+        {
+          "id": "e",
+          "label": "Rail"
+        },
+        {
+          "id": "f",
+          "label": "Not sure, please suggest"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Is the shipment domestic or international?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within the country"
+        },
+        {
+          "id": "b",
+          "label": "Export"
+        },
+        {
+          "id": "c",
+          "label": "Import"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Pickup city and postcode",
+      "required": true,
+      "placeholder": "City, postcode and country"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Delivery city and postcode",
+      "required": true,
+      "placeholder": "City, postcode and country"
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "What are you shipping?",
+      "required": true,
+      "placeholder": "For example: packed machine parts, garments in cartons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How is it packed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pallets"
+        },
+        {
+          "id": "b",
+          "label": "Cartons or boxes"
+        },
+        {
+          "id": "c",
+          "label": "Crates"
+        },
+        {
+          "id": "d",
+          "label": "Loose or bulk"
+        },
+        {
+          "id": "e",
+          "label": "Full container"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's the total weight?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 100 kg"
+        },
+        {
+          "id": "b",
+          "label": "100 to 500 kg"
+        },
+        {
+          "id": "c",
+          "label": "500 kg to 2 tonnes"
+        },
+        {
+          "id": "d",
+          "label": "2 to 10 tonnes"
+        },
+        {
+          "id": "e",
+          "label": "Over 10 tonnes"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "How many pieces or pallets?",
+      "required": true,
+      "min": 1,
+      "max": 10000,
+      "unit": "pieces"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Does any of it need special handling?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fragile"
+        },
+        {
+          "id": "b",
+          "label": "Temperature controlled"
+        },
+        {
+          "id": "c",
+          "label": "Hazardous goods"
+        },
+        {
+          "id": "d",
+          "label": "Oversized or heavy lift"
+        },
+        {
+          "id": "e",
+          "label": "High value"
+        },
+        {
+          "id": "f",
+          "label": "None of these"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "date_range",
+      "title": "When is it ready for pickup, and when must it arrive?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "checkboxes",
+      "title": "Which extra services do you need?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Customs clearance"
+        },
+        {
+          "id": "b",
+          "label": "Cargo insurance"
+        },
+        {
+          "id": "c",
+          "label": "Warehousing"
+        },
+        {
+          "id": "d",
+          "label": "Door-to-door delivery"
+        },
+        {
+          "id": "e",
+          "label": "Loading and unloading"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name and company?",
+      "required": true,
+      "placeholder": "Name, company"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. Your request is with our freight desk.",
+      "description": "We'll send a quote as [Price] with transit time and validity within [Number] working hours, or call if we need more detail.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "new-hire-30-day-survey",
+  "title": "New hire 30-day survey",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Onboarding",
+  "description": "Check in with new starters after their first month: role fit, tools and access, goals, manager and team support, and what would have helped.",
+  "tags": [
+    "new hire survey",
+    "onboarding feedback",
+    "first month",
+    "30 day check-in",
+    "employee onboarding",
+    "new starter"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "New hire 30-day survey template | Haikuform",
+    "meta_description": "Ask new starters how their first month went: tools and access, clear goals, manager and team support and what would make onboarding easier.",
+    "h1": "New hire 30-day survey template",
+    "intro": "Send this a month after someone starts. It checks whether the job matches what was described, whether they had what they needed from week one, whether their goals are clear and how supported they feel. Fixing small onboarding gaps early is one of the cheapest ways to keep good people."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your first month",
+    "description": "One month in, we'd love to hear how it's going. Your answers go to HR, not your manager. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which team did you join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Team 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Team 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Team 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Team 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Team 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Team 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Team 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Team 8]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "The job is what I expected from the interviews.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Did you have your equipment, logins and access by the end of your first week?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What was missing, and is it sorted now?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "I'm clear on what I should achieve in my first 90 days.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How supported do you feel by your manager?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How welcome has your team made you feel?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What helped you most this month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "My onboarding buddy"
+        },
+        {
+          "id": "b",
+          "label": "Induction sessions"
+        },
+        {
+          "id": "c",
+          "label": "Written guides and documents"
+        },
+        {
+          "id": "d",
+          "label": "Shadowing colleagues"
+        },
+        {
+          "id": "e",
+          "label": "Regular one-to-ones with my manager"
+        },
+        {
+          "id": "f",
+          "label": "Team lunches and socials"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What one thing would have made your first month easier?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Your company] to a friend as a place to work?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you like someone from HR to get in touch?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, and welcome again.",
+      "description": "HR reads every response and shares themes, never names, with managers. If you asked for a chat, we'll be in touch this week.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

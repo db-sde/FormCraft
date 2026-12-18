@@ -1,0 +1,239 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "arts-therapy-programme-enquiry",
+  "title": "Arts therapy programme enquiry",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Therapy enquiries",
+  "description": "Let someone ask about an expressive arts programme for themselves, a group or a team: creative forms, format, timing and group size.",
+  "tags": [
+    "arts therapy",
+    "expressive arts",
+    "creative wellbeing",
+    "group programme",
+    "workshop enquiry",
+    "community group"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Arts therapy programme enquiry form template | Haikuform",
+    "meta_description": "Take enquiries for expressive arts programmes for individuals, groups or workplaces: art forms, format, group size and timing. Not for urgent help.",
+    "h1": "Arts therapy programme enquiry form template",
+    "intro": "Use this template for enquiries about your art, music, movement or drama programmes. Individuals skip the group questions; organisers tell you about their group's size and type. People describe what they'd like in their own words, and the form points anyone needing urgent help to [Support contact]."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Ask about our arts programmes",
+    "description": "Tell us a little about who it's for. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is the programme for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Me"
+        },
+        {
+          "id": "b",
+          "label": "A group I run or support"
+        },
+        {
+          "id": "c",
+          "label": "A team at my workplace"
+        },
+        {
+          "id": "d",
+          "label": "Someone I care for, as their parent, guardian or carer"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which creative forms interest you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Art and drawing"
+        },
+        {
+          "id": "b",
+          "label": "Music"
+        },
+        {
+          "id": "c",
+          "label": "Movement and dance"
+        },
+        {
+          "id": "d",
+          "label": "Drama"
+        },
+        {
+          "id": "e",
+          "label": "Writing"
+        },
+        {
+          "id": "f",
+          "label": "Clay and making"
+        },
+        {
+          "id": "g",
+          "label": "Open to any"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many people would take part?",
+      "required": true,
+      "min": 2,
+      "max": 60,
+      "unit": "people"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What kind of group is it?",
+      "required": true,
+      "placeholder": "For example: a community group, school staff, a carers' circle"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which format would suit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekly sessions"
+        },
+        {
+          "id": "b",
+          "label": "A short course of [Number] weeks"
+        },
+        {
+          "id": "c",
+          "label": "A one-day workshop"
+        },
+        {
+          "id": "d",
+          "label": "Online sessions"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What would you like from the programme?",
+      "required": false,
+      "placeholder": "In your own words, as much or as little as you like"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "When could sessions take place?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday daytime"
+        },
+        {
+          "id": "b",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "c",
+          "label": "Weekend"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything that would help everyone take part comfortably?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "statement",
+      "title": "Before you send this",
+      "description": "This form isn't for urgent support. If you or someone you know needs help now, contact [Support contact]. We'll talk through whether a programme is a good fit before anything is booked.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Organisation, if any",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}.",
+      "description": "[Programme lead] will reply within [Number] working days to arrange a short, no-commitment conversation.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

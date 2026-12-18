@@ -1,0 +1,334 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "advertising-recall-survey",
+  "title": "Advertising recall survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Ad research",
+  "description": "Find out which ads people remember without prompting, whether they recall yours, what stuck and how it made them feel.",
+  "tags": [
+    "ad recall",
+    "advertising research",
+    "brand recall",
+    "campaign tracking",
+    "ad effectiveness",
+    "awareness"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Advertising recall survey template | Haikuform",
+    "meta_description": "Measure unprompted and prompted ad recall, where people saw your ad, what they remember, how it felt and what they did next. Free ad recall survey.",
+    "h1": "Advertising recall survey template",
+    "intro": "Run this survey during or after a campaign to see whether your ads are being noticed. It asks which brands people remember first, before naming yours, so the recall is honest. People who don't remember your ad skip straight past the detail questions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Which ads do you remember?",
+    "description": "A few quick questions about ads you've come across lately. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Where have you noticed ads in the last [Time period]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "TV"
+        },
+        {
+          "id": "b",
+          "label": "Online video"
+        },
+        {
+          "id": "c",
+          "label": "Social media feeds"
+        },
+        {
+          "id": "d",
+          "label": "Radio or podcasts"
+        },
+        {
+          "id": "e",
+          "label": "Billboards and hoardings"
+        },
+        {
+          "id": "f",
+          "label": "Newspapers or magazines"
+        },
+        {
+          "id": "g",
+          "label": "In shops"
+        },
+        {
+          "id": "h",
+          "label": "Cinema"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which brands of [Product category] can you remember seeing ads for recently?",
+      "required": true,
+      "placeholder": "Name as many as come to mind, or write 'none'"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Do you remember seeing an ad for [Your brand] in the last [Time period]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, clearly"
+        },
+        {
+          "id": "b",
+          "label": "I think so"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Where did you see or hear it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "TV"
+        },
+        {
+          "id": "b",
+          "label": "Online video"
+        },
+        {
+          "id": "c",
+          "label": "Social media feeds"
+        },
+        {
+          "id": "d",
+          "label": "Radio or podcasts"
+        },
+        {
+          "id": "e",
+          "label": "Billboards and hoardings"
+        },
+        {
+          "id": "f",
+          "label": "Newspapers or magazines"
+        },
+        {
+          "id": "g",
+          "label": "In shops"
+        },
+        {
+          "id": "h",
+          "label": "Cinema"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What do you remember about it?",
+      "required": true,
+      "placeholder": "The story, people, music, a line, anything that stuck"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which of these was the ad mainly saying?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Message A]"
+        },
+        {
+          "id": "b",
+          "label": "[Message B]"
+        },
+        {
+          "id": "c",
+          "label": "[Message C]"
+        },
+        {
+          "id": "d",
+          "label": "I'm not sure"
+        }
+      ],
+      "randomize": true
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "How did the ad make you feel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Amused"
+        },
+        {
+          "id": "b",
+          "label": "Curious"
+        },
+        {
+          "id": "c",
+          "label": "Inspired"
+        },
+        {
+          "id": "d",
+          "label": "Reassured"
+        },
+        {
+          "id": "e",
+          "label": "Nothing much"
+        },
+        {
+          "id": "f",
+          "label": "Bored"
+        },
+        {
+          "id": "g",
+          "label": "Annoyed"
+        },
+        {
+          "id": "h",
+          "label": "Confused"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How much did you like it?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very much"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Since seeing it, have you done any of these?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Looked up [Your brand]"
+        },
+        {
+          "id": "b",
+          "label": "Visited a store or the website"
+        },
+        {
+          "id": "c",
+          "label": "Talked about it with someone"
+        },
+        {
+          "id": "d",
+          "label": "Bought from [Your brand]"
+        },
+        {
+          "id": "e",
+          "label": "None of these"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How often do you buy [Product category]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every week"
+        },
+        {
+          "id": "b",
+          "label": "Every month"
+        },
+        {
+          "id": "c",
+          "label": "A few times a year"
+        },
+        {
+          "id": "d",
+          "label": "Once a year or less"
+        },
+        {
+          "id": "e",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you like to enter the [Prize draw] for taking part?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "Where should we contact you if you win?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, that's really useful.",
+      "description": "Your answers help [Your brand] understand which ads people actually notice.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

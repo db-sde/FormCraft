@@ -1,0 +1,199 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "confidence-coaching-intake",
+  "title": "Confidence coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "A light, supportive intake on where clients want more confidence, what their inner critic tends to say, what steadies them and the next step they'd take.",
+  "tags": [
+    "confidence coaching",
+    "self-belief",
+    "inner critic",
+    "coaching intake",
+    "personal growth",
+    "life coach"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Confidence coaching intake template | Haikuform",
+    "meta_description": "A gentle intake for confidence coaching: where clients want more confidence, a moment they felt it, what steadies them and their next step.",
+    "h1": "Confidence coaching intake template",
+    "intro": "This intake is written to feel encouraging rather than like a test. Clients choose where they'd like more confidence, recall a moment when they felt it, and only share what their inner critic says if they want to. It finishes with the thing they'd do next month with a little more confidence, which gives the first session a clear aim."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Let's build on what's already there",
+    "description": "Short answers are fine, and you can skip anything optional. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Where would you like to feel more confident?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At work"
+        },
+        {
+          "id": "b",
+          "label": "Meeting new people"
+        },
+        {
+          "id": "c",
+          "label": "Speaking in groups"
+        },
+        {
+          "id": "d",
+          "label": "Making decisions"
+        },
+        {
+          "id": "e",
+          "label": "Trying new things"
+        },
+        {
+          "id": "f",
+          "label": "In how I see myself"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Think of a moment when you felt quietly confident. What was going on?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "When your inner critic speaks up, what does it usually say?",
+      "required": false,
+      "description": "A word or a line is plenty. Share only what you're comfortable with."
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What helps you feel steadier?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Preparing well"
+        },
+        {
+          "id": "b",
+          "label": "Talking to a friend"
+        },
+        {
+          "id": "c",
+          "label": "A walk or some exercise"
+        },
+        {
+          "id": "d",
+          "label": "Writing things down"
+        },
+        {
+          "id": "e",
+          "label": "Encouragement from others"
+        },
+        {
+          "id": "f",
+          "label": "Taking small steps"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What would you do next month if you felt a bit more confident?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you like your coach to work with you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gentle encouragement"
+        },
+        {
+          "id": "b",
+          "label": "Steady challenge"
+        },
+        {
+          "id": "c",
+          "label": "A mix of both"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Video call"
+        },
+        {
+          "id": "b",
+          "label": "Phone call"
+        },
+        {
+          "id": "c",
+          "label": "In person"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "A quick note about coaching",
+      "description": "Coaching helps you set goals and take steps towards them. It isn't medical or mental health care and doesn't replace a doctor, counsellor or therapist. If you ever need urgent help, contact [Support contact].",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q9}}.",
+      "description": "You've already taken the first step by filling this in. Your coach will be in touch to confirm your first session.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

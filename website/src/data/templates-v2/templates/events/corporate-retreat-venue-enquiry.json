@@ -1,0 +1,265 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "corporate-retreat-venue-enquiry",
+  "title": "Corporate retreat venue enquiry",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Venue enquiries",
+  "description": "For resorts and retreat venues: take company retreat enquiries with dates, group size, rooms, meeting space, activities, meals and budget band.",
+  "tags": [
+    "corporate retreat",
+    "offsite",
+    "team retreat",
+    "venue enquiry",
+    "resort",
+    "team building"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Corporate retreat venue enquiry template | Haikuform",
+    "meta_description": "Take offsite and retreat enquiries with dates, headcount, rooms, meeting space, activities, meal plan and budget per person in one form.",
+    "h1": "Corporate retreat venue enquiry template",
+    "intro": "Use this template on a resort, retreat centre or hotel website to take company offsite enquiries. Planners give the dates, headcount and rooms, the meeting space and activities they need and a budget band per person, so you can send a tailored proposal on the first reply."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan your team retreat with us",
+    "description": "Tell us what you have in mind. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of retreat are you planning?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leadership offsite"
+        },
+        {
+          "id": "b",
+          "label": "Whole-team retreat"
+        },
+        {
+          "id": "c",
+          "label": "Strategy or planning workshop"
+        },
+        {
+          "id": "d",
+          "label": "Sales kickoff"
+        },
+        {
+          "id": "e",
+          "label": "Reward trip"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "date_range",
+      "title": "Which dates are you considering?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Are your dates flexible?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many people are coming?",
+      "required": true,
+      "min": 2,
+      "max": 2000,
+      "unit": "people"
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many rooms will you need?",
+      "required": true,
+      "min": 0,
+      "max": 1000,
+      "unit": "rooms",
+      "description": "Count shared rooms once. Enter 0 if nobody is staying overnight."
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What meeting space do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One room for the whole group"
+        },
+        {
+          "id": "b",
+          "label": "Breakout rooms"
+        },
+        {
+          "id": "c",
+          "label": "An outdoor space for sessions"
+        },
+        {
+          "id": "d",
+          "label": "Screen, projector and sound"
+        },
+        {
+          "id": "e",
+          "label": "A video call setup for remote colleagues"
+        },
+        {
+          "id": "f",
+          "label": "No meeting space needed"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which activities interest you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Team-building games"
+        },
+        {
+          "id": "b",
+          "label": "Guided walks or treks"
+        },
+        {
+          "id": "c",
+          "label": "Adventure sports"
+        },
+        {
+          "id": "d",
+          "label": "Cooking or craft workshops"
+        },
+        {
+          "id": "e",
+          "label": "Yoga or wellness sessions"
+        },
+        {
+          "id": "f",
+          "label": "A gala dinner"
+        },
+        {
+          "id": "g",
+          "label": "Free time to explore"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which meal plan suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "All meals included"
+        },
+        {
+          "id": "b",
+          "label": "Breakfast and dinner"
+        },
+        {
+          "id": "c",
+          "label": "Breakfast only"
+        },
+        {
+          "id": "d",
+          "label": "We'll decide later"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What's your budget per person per night?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not set yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else we should plan for?",
+      "required": false,
+      "placeholder": "Accessibility needs, dietary needs, travel and transfers"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We're checking dates.",
+      "description": "Our events team will send availability and a proposal for {{q4}} guests within [Number] working days.",
+      "button": {
+        "label": "See our spaces",
+        "url": null
+      }
+    }
+  ]
+}

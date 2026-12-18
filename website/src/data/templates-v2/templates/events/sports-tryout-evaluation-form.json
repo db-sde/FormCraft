@@ -1,0 +1,221 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sports-tryout-evaluation-form",
+  "title": "Sports tryout evaluation",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Sports clubs",
+  "description": "A coach's score sheet for tryouts: technical skill, game sense, fitness, attitude and teamwork for each player, with a squad recommendation.",
+  "tags": [
+    "tryouts",
+    "player evaluation",
+    "coach",
+    "sports club",
+    "trials",
+    "squad selection",
+    "youth sport"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Sports tryout evaluation form template | Haikuform",
+    "meta_description": "Score each player at tryouts on skill, game sense, fitness, attitude and teamwork, add notes and recommend a squad. Built for coaches on the sideline.",
+    "h1": "Sports tryout evaluation form template",
+    "intro": "Coaches fill this in on a phone at the sideline, once per player. Players are identified by their tryout number and age group, and scored on five simple scales. The strengths and things to work on can be shared with players and their families after selection."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Tryout score sheet",
+    "description": "One sheet per player. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's the player's tryout number?",
+      "required": true,
+      "placeholder": "[Bib number]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which age group?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 10"
+        },
+        {
+          "id": "b",
+          "label": "Under 12"
+        },
+        {
+          "id": "c",
+          "label": "Under 14"
+        },
+        {
+          "id": "d",
+          "label": "Under 16"
+        },
+        {
+          "id": "e",
+          "label": "Under 18"
+        },
+        {
+          "id": "f",
+          "label": "Senior"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's their main position?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Position 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Position 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Position 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Position 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "Technical skills",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs a lot of work",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "Game sense and decisions",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs a lot of work",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Speed, fitness and movement",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs a lot of work",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "Attitude and coachability",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs a lot of work",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "Teamwork and communication",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs a lot of work",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What do you recommend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "First team"
+        },
+        {
+          "id": "b",
+          "label": "Development squad"
+        },
+        {
+          "id": "c",
+          "label": "Invite back for a second session"
+        },
+        {
+          "id": "d",
+          "label": "Not this season"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Strengths",
+      "required": true,
+      "placeholder": "What the player does well, in words you'd say to them"
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Things to work on",
+      "required": true,
+      "placeholder": "Two or three practical points"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Your name (evaluating coach)",
+      "required": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Player {{q1}} scored.",
+      "description": "Open a new sheet for the next player. [Head coach] will compare scores before selection.",
+      "button": {
+        "label": "Score next player",
+        "url": null
+      }
+    }
+  ]
+}

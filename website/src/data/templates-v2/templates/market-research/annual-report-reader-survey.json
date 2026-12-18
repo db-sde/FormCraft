@@ -1,0 +1,290 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "annual-report-reader-survey",
+  "title": "Annual report reader survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Stakeholder research",
+  "description": "Ask shareholders, staff, customers and partners how useful your annual report or business update was: what they read, clarity, balance and format.",
+  "tags": [
+    "annual report",
+    "stakeholder survey",
+    "investor relations",
+    "report feedback",
+    "corporate reporting",
+    "business update"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Annual report reader survey template | Haikuform",
+    "meta_description": "Find out who read your annual report, which sections helped, how clear and balanced it felt, and which format stakeholders want next year.",
+    "h1": "Annual report reader survey template",
+    "intro": "Link this survey from your annual report or business update to learn what readers value. Shareholders, employees, customers and partners say how much they read, which sections helped, how clear and balanced it felt and which format they'd like next time. Readers can volunteer for a small panel to review next year's draft."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us what you thought of [Report name]",
+    "description": "Help us make next year's report more useful. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which best describes you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Shareholder or investor"
+        },
+        {
+          "id": "b",
+          "label": "Employee"
+        },
+        {
+          "id": "c",
+          "label": "Customer"
+        },
+        {
+          "id": "d",
+          "label": "Supplier or partner"
+        },
+        {
+          "id": "e",
+          "label": "Analyst or journalist"
+        },
+        {
+          "id": "f",
+          "label": "Member of the local community"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How did you read [Report name]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The full PDF"
+        },
+        {
+          "id": "b",
+          "label": "The online version"
+        },
+        {
+          "id": "c",
+          "label": "The summary only"
+        },
+        {
+          "id": "d",
+          "label": "A printed copy"
+        },
+        {
+          "id": "e",
+          "label": "In a presentation or meeting"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much of it did you read?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "All of it"
+        },
+        {
+          "id": "b",
+          "label": "Most of it"
+        },
+        {
+          "id": "c",
+          "label": "A few sections"
+        },
+        {
+          "id": "d",
+          "label": "I skimmed it"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which sections were most useful?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Message from the leadership"
+        },
+        {
+          "id": "b",
+          "label": "Financial highlights"
+        },
+        {
+          "id": "c",
+          "label": "Strategy and outlook"
+        },
+        {
+          "id": "d",
+          "label": "Review of the year"
+        },
+        {
+          "id": "e",
+          "label": "Sustainability and impact"
+        },
+        {
+          "id": "f",
+          "label": "Governance"
+        },
+        {
+          "id": "g",
+          "label": "Customer and staff stories"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "The report was clear and easy to follow.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "It gave a balanced view of what went well and what didn't.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How was the length?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too short"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too long"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "rating",
+      "title": "Overall, how would you rate [Report name]?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What was missing or hard to follow?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Which format would you prefer next year?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A full report like this one"
+        },
+        {
+          "id": "b",
+          "label": "A short summary with a link to the detail"
+        },
+        {
+          "id": "c",
+          "label": "An interactive web page"
+        },
+        {
+          "id": "d",
+          "label": "A short video"
+        },
+        {
+          "id": "e",
+          "label": "A live briefing"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you join a small reader panel to review next year's draft?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for reading, and for telling us.",
+      "description": "Your feedback will shape the next [Report name]. If you joined the reader panel, [Your company] will contact you before the draft is ready.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

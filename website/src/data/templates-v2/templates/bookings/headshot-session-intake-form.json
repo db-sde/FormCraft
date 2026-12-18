@@ -1,0 +1,255 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "headshot-session-intake-form",
+  "title": "Headshot session intake form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Photo sessions",
+  "description": "Book headshots for one person or a whole team, with where they'll be used, background, outfit changes and how much retouching to do.",
+  "tags": [
+    "headshots",
+    "corporate headshots",
+    "team photos",
+    "profile photo",
+    "headshot booking",
+    "photographer"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "bookings",
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Headshot session intake form template | Haikuform",
+    "meta_description": "Book individual or team headshot sessions with the intended use, background, outfit changes, retouching level and a time slot in one short form.",
+    "h1": "Headshot session intake form template",
+    "intro": "Use this template to book headshot sessions. It asks where the photos will be used, so you can light and frame them to suit, then branches for teams to ask how many people and where to set up. Clients choose a background and a retouching level, share examples they like and pick a time from your calendar."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book your headshots",
+    "description": "Takes about 3 minutes, including picking a time.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Where will the headshots be used?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Professional networking profile"
+        },
+        {
+          "id": "b",
+          "label": "Company website or team page"
+        },
+        {
+          "id": "c",
+          "label": "Acting or casting"
+        },
+        {
+          "id": "d",
+          "label": "Speaker or author bio"
+        },
+        {
+          "id": "e",
+          "label": "Press and media"
+        },
+        {
+          "id": "f",
+          "label": "Personal social profiles"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Is this for you or a team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "A team"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many people need headshots?",
+      "required": true,
+      "min": 2,
+      "max": 300,
+      "unit": "people"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where should the team session happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At our studio"
+        },
+        {
+          "id": "b",
+          "label": "At your office"
+        },
+        {
+          "id": "c",
+          "label": "Either works"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which background would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Plain studio backdrop"
+        },
+        {
+          "id": "b",
+          "label": "Office or workplace"
+        },
+        {
+          "id": "c",
+          "label": "Outdoors"
+        },
+        {
+          "id": "d",
+          "label": "Match our existing team photos"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How many outfit changes per person?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One"
+        },
+        {
+          "id": "b",
+          "label": "Two"
+        },
+        {
+          "id": "c",
+          "label": "Three or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How much retouching would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Natural: light clean-up only"
+        },
+        {
+          "id": "b",
+          "label": "Polished: flyaways, stray marks and colour"
+        },
+        {
+          "id": "c",
+          "label": "Let the photographer decide"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload headshots you like the look of",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "booking",
+      "title": "Pick your session time",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Company or brand name",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your session is booked.",
+      "description": "You'll get a confirmation email with what to wear, what to bring and how to find us.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

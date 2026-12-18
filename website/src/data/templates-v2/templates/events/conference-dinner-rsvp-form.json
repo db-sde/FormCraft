@@ -1,0 +1,243 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "conference-dinner-rsvp-form",
+  "title": "Conference dinner RSVP form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Formal dinners",
+  "description": "Confirm places at a conference closing or gala dinner, with a guest's name, seating preference, dietary needs, transport back and access needs.",
+  "tags": [
+    "conference dinner",
+    "gala dinner",
+    "delegate dinner",
+    "seating plan",
+    "dietary requirements",
+    "conference"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Conference dinner RSVP form template | Haikuform",
+    "meta_description": "Confirm delegates for a conference gala or closing dinner: guests, seating preferences, dietary needs, shuttle back and access needs at the venue.",
+    "h1": "Conference dinner RSVP form template",
+    "intro": "Send this to registered delegates before a conference dinner. It confirms who's coming and whether they bring a guest, asks how they'd like to be seated so you can build a good table plan, and collects dietary needs, transport back and any help needed at the venue."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Conference name] dinner",
+    "description": "Join fellow delegates on [Date] at [Venue]. Please reply by [RSVP date]. Takes about 3 minutes.",
+    "button": "Reply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Will you attend the dinner?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Will a partner or guest join you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No"
+        },
+        {
+          "id": "b",
+          "label": "Yes, one guest"
+        }
+      ],
+      "description": "Guest places are limited. We'll confirm yours by email."
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Your guest's full name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How would you like to be seated?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "With colleagues from my organisation"
+        },
+        {
+          "id": "b",
+          "label": "Mixed with other delegates"
+        },
+        {
+          "id": "c",
+          "label": "With people from my track or topic"
+        },
+        {
+          "id": "d",
+          "label": "No preference"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Anyone in particular you'd like to sit with?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Any dietary needs for you or your guest?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Jain"
+        },
+        {
+          "id": "d",
+          "label": "Halal"
+        },
+        {
+          "id": "e",
+          "label": "Gluten-free"
+        },
+        {
+          "id": "f",
+          "label": "Nut allergy"
+        },
+        {
+          "id": "g",
+          "label": "None"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How will you get back after dinner?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Walking to my hotel"
+        },
+        {
+          "id": "b",
+          "label": "Conference shuttle, please"
+        },
+        {
+          "id": "c",
+          "label": "Taxi or my own car"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Do you need step-free access or any other help at the venue?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What would help?",
+      "required": true,
+      "placeholder": "For example: a seat near the door, a quiet table"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your name, as on your delegate badge",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Booking reference",
+      "required": false,
+      "placeholder": "From your registration email"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your reply is saved.",
+      "description": "If you're coming, your table number will be on your badge or at the dinner entrance.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sponsor-readiness-check",
+  "title": "Sponsorship readiness check",
+  "kind": "quiz",
+  "category": "nonprofit",
+  "subcategory": "Fundraising",
+  "description": "A seven-question self-check that tells a nonprofit, club or event whether it's ready to approach sponsors and what to prepare first.",
+  "tags": [
+    "sponsorship",
+    "sponsor readiness",
+    "fundraising",
+    "nonprofit",
+    "self-assessment",
+    "partnerships"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Sponsorship readiness check template | Haikuform",
+    "meta_description": "Help a nonprofit, club or event see if it's ready to pitch sponsors. Seven questions, three stages and clear next steps for each.",
+    "h1": "Sponsorship readiness check template",
+    "intro": "Use this self-assessment with your team, or offer it to groups you support, before anyone writes to a sponsor. It looks at your story, results, audience numbers, what you can offer and who will look after sponsors, then suggests what to prepare next."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "foundations",
+        "name": "Build your foundations"
+      },
+      {
+        "id": "nearly",
+        "name": "Nearly ready"
+      },
+      {
+        "id": "ready",
+        "name": "Ready to approach sponsors"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Are you ready to approach sponsors?",
+    "description": "7 quick questions about your organisation. Answer as things are today.",
+    "button": "Check readiness"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Can you explain what you do and who benefits in one short paragraph?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not yet, it takes a while to explain",
+          "outcome": "foundations"
+        },
+        {
+          "id": "b",
+          "label": "Roughly, but it changes each time",
+          "outcome": "nearly"
+        },
+        {
+          "id": "c",
+          "label": "Yes, and the whole team tells it the same way",
+          "outcome": "ready"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Can you show what you achieved last year?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "We don't track results yet",
+          "outcome": "foundations"
+        },
+        {
+          "id": "b",
+          "label": "We have stories but few numbers",
+          "outcome": "nearly"
+        },
+        {
+          "id": "c",
+          "label": "Yes, with numbers, photos and quotes",
+          "outcome": "ready"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Do you know the size of your audience?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not really",
+          "outcome": "foundations"
+        },
+        {
+          "id": "b",
+          "label": "Roughly, from social media",
+          "outcome": "nearly"
+        },
+        {
+          "id": "c",
+          "label": "Yes: members, attendees, followers and email list, with figures",
+          "outcome": "ready"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What could you offer a sponsor in return?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "We haven't thought about it",
+          "outcome": "foundations"
+        },
+        {
+          "id": "b",
+          "label": "A logo on our materials",
+          "outcome": "nearly"
+        },
+        {
+          "id": "c",
+          "label": "A set of benefits at different levels, priced in bands",
+          "outcome": "ready"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Do you have a sponsorship deck or one-pager?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No",
+          "outcome": "foundations"
+        },
+        {
+          "id": "b",
+          "label": "A draft we're not happy with",
+          "outcome": "nearly"
+        },
+        {
+          "id": "c",
+          "label": "Yes, up to date and easy to tailor",
+          "outcome": "ready"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Do you know which organisations to approach?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Anyone who might say yes",
+          "outcome": "foundations"
+        },
+        {
+          "id": "b",
+          "label": "A few names we've heard of",
+          "outcome": "nearly"
+        },
+        {
+          "id": "c",
+          "label": "A short list whose goals match ours, with a contact for each",
+          "outcome": "ready"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who would look after sponsors once they sign?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No one has time for that",
+          "outcome": "foundations"
+        },
+        {
+          "id": "b",
+          "label": "Whoever is free at the time",
+          "outcome": "nearly"
+        },
+        {
+          "id": "c",
+          "label": "A named person, with a plan for reporting back",
+          "outcome": "ready"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Where should we send your readiness summary?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_foundations",
+      "title": "Build your foundations first",
+      "description": "Sponsors back groups that can show who they reach and what they achieve. Start by writing your one-paragraph story, tracking a few results and counting your audience. In [Number] months you'll have a much stronger pitch.",
+      "button": {
+        "label": "Get the starter checklist",
+        "url": null
+      },
+      "outcome": "foundations"
+    },
+    {
+      "id": "end_nearly",
+      "title": "Nearly ready",
+      "description": "You have the makings of a good pitch. Turn your stories into numbers, set out two or three benefit levels and polish a one-pager. Then test it with one friendly organisation before a wider push.",
+      "button": {
+        "label": "See next steps",
+        "url": null
+      },
+      "outcome": "nearly"
+    },
+    {
+      "id": "end_ready",
+      "title": "Ready to approach sponsors",
+      "description": "You know your story, your audience and what you can offer. Start with your short list, tailor the deck to each one and agree who will report back to sponsors through the year.",
+      "button": {
+        "label": "Start your outreach plan",
+        "url": null
+      },
+      "outcome": "ready"
+    }
+  ]
+}

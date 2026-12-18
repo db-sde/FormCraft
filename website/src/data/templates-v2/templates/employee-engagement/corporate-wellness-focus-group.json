@@ -1,0 +1,256 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "corporate-wellness-focus-group",
+  "title": "Workplace wellbeing focus group sign-up",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Wellbeing at work",
+  "description": "Invite staff to a focus group on wellbeing benefits: topics, how they'd like to take part, sessions, and how their comments are used.",
+  "tags": [
+    "focus group",
+    "employee wellbeing",
+    "wellbeing benefits",
+    "staff voice",
+    "hr",
+    "corporate wellness"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Workplace wellbeing focus group sign-up template | Haikuform",
+    "meta_description": "Recruit employees for a focus group on wellbeing benefits: topics, in-person or online, session times and how comments are shared without names.",
+    "h1": "Workplace wellbeing focus group sign-up template",
+    "intro": "Use this template when HR wants staff views before changing wellbeing benefits. People pick the topics they'd like to discuss and how to take part, from a group session to written feedback. It explains that notes are shared as themes without names, and doesn't ask about anyone's own health."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help shape our wellbeing benefits",
+    "description": "Join a [Number]-minute focus group. Takes about 3 minutes to sign up.",
+    "button": "Sign up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which wellbeing topics would you like to talk about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Flexible working"
+        },
+        {
+          "id": "b",
+          "label": "Fitness and movement"
+        },
+        {
+          "id": "c",
+          "label": "Mental wellbeing support"
+        },
+        {
+          "id": "d",
+          "label": "Money and financial education"
+        },
+        {
+          "id": "e",
+          "label": "Family and caring support"
+        },
+        {
+          "id": "f",
+          "label": "Food at work"
+        },
+        {
+          "id": "g",
+          "label": "Rest and quiet spaces"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you like to take part?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In-person group at [Office]"
+        },
+        {
+          "id": "b",
+          "label": "Online group"
+        },
+        {
+          "id": "c",
+          "label": "A one-to-one chat instead"
+        },
+        {
+          "id": "d",
+          "label": "Written feedback only"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which sessions could you join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Session 1 date and time]"
+        },
+        {
+          "id": "b",
+          "label": "[Session 2 date and time]"
+        },
+        {
+          "id": "c",
+          "label": "[Session 3 date and time]"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How long have you worked here?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 1 year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 5 years"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "dropdown",
+      "title": "Which area do you work in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Operations"
+        },
+        {
+          "id": "b",
+          "label": "Sales"
+        },
+        {
+          "id": "c",
+          "label": "Customer service"
+        },
+        {
+          "id": "d",
+          "label": "Finance"
+        },
+        {
+          "id": "e",
+          "label": "People and HR"
+        },
+        {
+          "id": "f",
+          "label": "Technology"
+        },
+        {
+          "id": "g",
+          "label": "Marketing"
+        },
+        {
+          "id": "h",
+          "label": "Facilities"
+        },
+        {
+          "id": "i",
+          "label": "Leadership"
+        },
+        {
+          "id": "j",
+          "label": "Another area"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Do you manage people?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Is there anything that would help you take part comfortably?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "How we use what you say",
+      "description": "Notes are shared as themes, without names. You can leave a session at any time, and taking part has no effect on your role.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'm happy for my comments to be included, without my name, in the summary for [Leadership team]."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}.",
+      "description": "[HR contact] will send a calendar invite for your session, or a short written-feedback form if that's what you chose.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "holiday-dinner-rsvp-form",
+  "title": "Holiday dinner RSVP form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Party RSVPs",
+  "description": "An RSVP for a festive dinner, whether it's Thanksgiving, Diwali, Christmas or Eid: who's coming, food needs, an offer to bring something and help getting there.",
+  "tags": [
+    "holiday dinner",
+    "festive dinner rsvp",
+    "diwali dinner",
+    "christmas dinner",
+    "eid dinner",
+    "thanksgiving",
+    "family dinner"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Holiday dinner RSVP form template | Haikuform",
+    "meta_description": "Plan a festive dinner for family or friends: who's coming, adults and children, food needs and allergies, who's bringing what, and lifts or stays.",
+    "h1": "Holiday dinner RSVP form template",
+    "intro": "Use this RSVP for any festive meal you host, from Diwali to Christmas, Eid or Thanksgiving. Guests confirm who's coming and share food needs and allergies, and they can offer to bring a dish, drinks or decorations. It also asks who needs a lift or a bed for the night."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join us for [Festival] dinner",
+    "description": "We'd love to have you at our table on [Date]. Takes about 3 minutes.",
+    "button": "Reply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Will you join us for dinner?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, for the whole evening"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but only for dessert"
+        },
+        {
+          "id": "c",
+          "label": "Sorry, we can't come this year"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many adults are coming, including you?",
+      "required": true,
+      "min": 1,
+      "max": 12,
+      "unit": "adults"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "And how many children?",
+      "required": false,
+      "min": 0,
+      "max": 12,
+      "unit": "children"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Any food needs we should cook for?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Jain (no root vegetables)"
+        },
+        {
+          "id": "d",
+          "label": "Halal"
+        },
+        {
+          "id": "e",
+          "label": "No beef"
+        },
+        {
+          "id": "f",
+          "label": "No pork"
+        },
+        {
+          "id": "g",
+          "label": "No alcohol in the food"
+        },
+        {
+          "id": "h",
+          "label": "Gluten-free"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Any allergies the cook should know about?",
+      "required": false,
+      "placeholder": "Nuts, shellfish, dairy..."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Would you like to bring something?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A dish to share"
+        },
+        {
+          "id": "b",
+          "label": "A dessert"
+        },
+        {
+          "id": "c",
+          "label": "Drinks"
+        },
+        {
+          "id": "d",
+          "label": "Flowers or decorations"
+        },
+        {
+          "id": "e",
+          "label": "Nothing, we'll just come"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What would you like to bring?",
+      "required": true,
+      "placeholder": "So we don't end up with three of the same"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Do you need a lift or somewhere to stay?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, we're sorted"
+        },
+        {
+          "id": "b",
+          "label": "A lift would help"
+        },
+        {
+          "id": "c",
+          "label": "We'd like to stay over"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name, or your family's"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "Best number to reach you",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. We've noted your reply.",
+      "description": "We'll be in touch closer to [Date] with timings. Whether you're coming or not, we're sending you warm wishes for [Festival].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

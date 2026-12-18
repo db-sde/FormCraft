@@ -1,0 +1,261 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lifestyle-design-coaching-intake",
+  "title": "Lifestyle design coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Find out how clients' weeks look now, what they want more and less of, their priorities and who else their changes will affect.",
+  "tags": [
+    "lifestyle design",
+    "coaching intake",
+    "work-life balance",
+    "routines",
+    "priorities",
+    "life coach"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Lifestyle design coaching intake template | Haikuform",
+    "meta_description": "Map a client's current week, what they want more and less of, their ideal ordinary week, top priority and who else is affected by the changes.",
+    "h1": "Lifestyle design coaching intake template",
+    "intro": "Lifestyle design starts with an honest look at how the weeks actually go. This intake asks clients to describe a typical week, choose what they want more and less of, and sketch an ordinary week they'd happily repeat. If other people in the household are part of the plans, it asks how they feel about the changes; otherwise it skips ahead."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Design your weeks",
+    "description": "Think about ordinary weeks, not holidays. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "long_text",
+      "title": "Describe a typical week right now",
+      "required": true,
+      "placeholder": "Work, home, rest, the bits that fill the gaps"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What would you like more of in your weeks?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Rest"
+        },
+        {
+          "id": "b",
+          "label": "Time outdoors"
+        },
+        {
+          "id": "c",
+          "label": "Time with people I love"
+        },
+        {
+          "id": "d",
+          "label": "Creative work"
+        },
+        {
+          "id": "e",
+          "label": "Movement"
+        },
+        {
+          "id": "f",
+          "label": "Learning"
+        },
+        {
+          "id": "g",
+          "label": "Quiet time alone"
+        },
+        {
+          "id": "h",
+          "label": "Travel"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "And less of?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Commuting"
+        },
+        {
+          "id": "b",
+          "label": "Screens"
+        },
+        {
+          "id": "c",
+          "label": "Meetings"
+        },
+        {
+          "id": "d",
+          "label": "Chores"
+        },
+        {
+          "id": "e",
+          "label": "Rushing between things"
+        },
+        {
+          "id": "f",
+          "label": "Saying yes when I mean no"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Describe an ordinary week you'd be happy to repeat",
+      "required": true,
+      "placeholder": "Not a holiday, a normal week that feels right"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which priority comes first for you right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Time"
+        },
+        {
+          "id": "b",
+          "label": "Freedom over where I live or work"
+        },
+        {
+          "id": "c",
+          "label": "A steady income"
+        },
+        {
+          "id": "d",
+          "label": "Health and energy"
+        },
+        {
+          "id": "e",
+          "label": "Relationships"
+        },
+        {
+          "id": "f",
+          "label": "Meaningful work"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How much change are you hoping for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small tweaks to my routine"
+        },
+        {
+          "id": "b",
+          "label": "A few bigger shifts"
+        },
+        {
+          "id": "c",
+          "label": "A whole new way of living"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Are other people in your household part of these plans?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "How do they feel about the changes you have in mind?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Video call"
+        },
+        {
+          "id": "b",
+          "label": "Phone call"
+        },
+        {
+          "id": "c",
+          "label": "In person"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "statement",
+      "title": "A quick note about coaching",
+      "description": "Coaching helps you set goals and take steps towards them. It isn't medical or mental health care and doesn't replace a doctor, counsellor or therapist. If you ever need urgent help, contact [Support contact].",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}.",
+      "description": "In our first session we'll compare your typical week with the one you'd like, and pick one change to try first.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

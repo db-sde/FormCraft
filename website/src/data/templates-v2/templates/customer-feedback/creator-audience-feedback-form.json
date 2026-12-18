@@ -1,0 +1,287 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "creator-audience-feedback-form",
+  "title": "Audience feedback for creators",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Creators and media",
+  "description": "Let viewers, listeners and readers tell you what they enjoy, what to make next, the length and pace they like and how they'd support your work.",
+  "tags": [
+    "creator",
+    "audience survey",
+    "youtube",
+    "podcast",
+    "content ideas",
+    "viewer feedback",
+    "newsletter"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Audience feedback form for creators | Haikuform",
+    "meta_description": "Ask your audience what they enjoy, what to make next, the length and posting pace they like and whether they'd join a membership or buy merch.",
+    "h1": "Audience feedback form for creators",
+    "intro": "Pin this form under a video, in your show notes or in a newsletter. Your audience tells you which formats they follow, what they want more of and their best idea for your next piece. People who want a shout-out for their idea can leave a handle at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help me decide what to make next",
+    "description": "I read every answer. Takes about 3 minutes.",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What do you follow me for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Long videos"
+        },
+        {
+          "id": "b",
+          "label": "Short clips"
+        },
+        {
+          "id": "c",
+          "label": "Podcast episodes"
+        },
+        {
+          "id": "d",
+          "label": "Live streams"
+        },
+        {
+          "id": "e",
+          "label": "Newsletter or written posts"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you been following?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a month"
+        },
+        {
+          "id": "b",
+          "label": "1 to 6 months"
+        },
+        {
+          "id": "c",
+          "label": "6 months to a year"
+        },
+        {
+          "id": "d",
+          "label": "More than a year"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much of what I post do you catch?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Almost everything"
+        },
+        {
+          "id": "b",
+          "label": "Most of it"
+        },
+        {
+          "id": "c",
+          "label": "Now and then"
+        },
+        {
+          "id": "d",
+          "label": "Only when something pops up"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which recent piece did you enjoy most?",
+      "required": false,
+      "placeholder": "Title or topic"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What would you like more of?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tutorials and how-tos"
+        },
+        {
+          "id": "b",
+          "label": "Behind the scenes"
+        },
+        {
+          "id": "c",
+          "label": "Reviews and comparisons"
+        },
+        {
+          "id": "d",
+          "label": "Answering your questions"
+        },
+        {
+          "id": "e",
+          "label": "Collaborations with other creators"
+        },
+        {
+          "id": "f",
+          "label": "Longer deep dives"
+        },
+        {
+          "id": "g",
+          "label": "Series and challenges"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What should I make next?",
+      "required": true,
+      "placeholder": "A topic, a question you want answered or a format to try"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What length suits you best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under a minute"
+        },
+        {
+          "id": "b",
+          "label": "1 to 5 minutes"
+        },
+        {
+          "id": "c",
+          "label": "5 to 15 minutes"
+        },
+        {
+          "id": "d",
+          "label": "15 to 30 minutes"
+        },
+        {
+          "id": "e",
+          "label": "Longer is fine if it's good"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How do you feel about how often I post?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too often"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "I'd like more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Would you support the channel in any of these ways?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "A membership with extras"
+        },
+        {
+          "id": "b",
+          "label": "Buying merch"
+        },
+        {
+          "id": "c",
+          "label": "A paid workshop or course"
+        },
+        {
+          "id": "d",
+          "label": "Live meet-ups"
+        },
+        {
+          "id": "e",
+          "label": "Just watching is enough for me"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else you'd like to tell me?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "If I use your idea, would you like a shout-out?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What name or handle should I use?",
+      "required": true,
+      "placeholder": "@yourhandle"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for helping shape what comes next.",
+      "description": "Keep an eye on [Main channel]. Your idea might be in an upcoming piece.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

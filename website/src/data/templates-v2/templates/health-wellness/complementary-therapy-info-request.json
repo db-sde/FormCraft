@@ -1,0 +1,223 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "complementary-therapy-info-request",
+  "title": "Complementary therapy information request",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Therapy enquiries",
+  "description": "Let people ask about massage, reflexology or craniosacral therapy, get prices or book a first session, without health claims.",
+  "tags": [
+    "complementary therapy",
+    "reflexology",
+    "massage",
+    "craniosacral",
+    "therapy enquiry",
+    "wellness practice"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Complementary therapy info request template | Haikuform",
+    "meta_description": "Take enquiries for massage, reflexology and craniosacral therapy: information, prices or a first session, with times, location and a safety note.",
+    "h1": "Complementary therapy information request template",
+    "intro": "Use this template on a therapist's or wellness centre's site. People choose the therapies they want to hear about and whether they want information, prices or a first session. Anyone who only wants information skips straight to their details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Ask about our therapies",
+    "description": "Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which therapies would you like to hear about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Massage"
+        },
+        {
+          "id": "b",
+          "label": "Reflexology"
+        },
+        {
+          "id": "c",
+          "label": "Craniosacral therapy"
+        },
+        {
+          "id": "d",
+          "label": "Aromatherapy massage"
+        },
+        {
+          "id": "e",
+          "label": "Indian head massage"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What would you like from us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Information only"
+        },
+        {
+          "id": "b",
+          "label": "Information and prices"
+        },
+        {
+          "id": "c",
+          "label": "To book a first session"
+        },
+        {
+          "id": "d",
+          "label": "To buy a gift voucher"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Have you had any of these therapies before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, never"
+        },
+        {
+          "id": "b",
+          "label": "Once or twice"
+        },
+        {
+          "id": "c",
+          "label": "Yes, regularly"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "When would sessions suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday daytime"
+        },
+        {
+          "id": "b",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "c",
+          "label": "Saturday"
+        },
+        {
+          "id": "d",
+          "label": "Sunday"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Where would you like your sessions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At [Practice name]"
+        },
+        {
+          "id": "b",
+          "label": "A home visit"
+        },
+        {
+          "id": "c",
+          "label": "At my workplace"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe and comfortable during a session?",
+      "required": false,
+      "placeholder": "In your own words"
+    },
+    {
+      "id": "q7",
+      "type": "statement",
+      "title": "About our therapies",
+      "description": "We offer these therapies for relaxation and comfort. They don't replace medical care, and we don't claim to treat any condition. If you're unsure whether a therapy is right for you, check with your doctor.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Keep in touch",
+      "required": false,
+      "text": "Send me occasional news and offers from [Practice name]."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}.",
+      "description": "[Therapist name] will reply within [Number] working days with the information you asked for.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

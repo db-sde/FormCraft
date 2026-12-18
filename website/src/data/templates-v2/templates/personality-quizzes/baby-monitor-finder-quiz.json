@@ -1,0 +1,277 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "baby-monitor-finder-quiz",
+  "title": "Baby monitor finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Baby and kids",
+  "description": "Help parents choose an audio, long-range audio, video or wifi baby monitor from their home, routine and the features they'd use.",
+  "tags": [
+    "baby monitor",
+    "nursery",
+    "baby shop",
+    "parents",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Baby monitor finder quiz template | Haikuform",
+    "meta_description": "Match parents to an audio, long-range, video or wifi baby monitor from their home, routine and features they'd use. A quiz for baby shops.",
+    "h1": "Baby monitor finder quiz template",
+    "intro": "This quiz helps parents compare baby monitor types by features: sound only or video, a separate parent unit or a phone app, and how far it needs to reach. It makes no safety promises, and each result reminds parents to follow the maker's set-up instructions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "audio",
+        "name": "Audio monitor"
+      },
+      {
+        "id": "range",
+        "name": "Long-range audio"
+      },
+      {
+        "id": "video",
+        "name": "Video monitor"
+      },
+      {
+        "id": "wifi",
+        "name": "Wifi monitor"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find a baby monitor that fits your home",
+    "description": "Six quick questions about your home and routine. About 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What do you want from a monitor?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "To hear when the baby stirs",
+          "outcome": "audio"
+        },
+        {
+          "id": "b",
+          "label": "To see as well as hear",
+          "outcome": "video"
+        },
+        {
+          "id": "c",
+          "label": "To check in from my phone",
+          "outcome": "wifi"
+        },
+        {
+          "id": "d",
+          "label": "To hear from the garden or far end of the house",
+          "outcome": "range"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How big is your home?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A flat or small house",
+          "outcome": "audio"
+        },
+        {
+          "id": "b",
+          "label": "Several floors or thick walls",
+          "outcome": "range"
+        },
+        {
+          "id": "c",
+          "label": "Medium-sized",
+          "outcome": "video"
+        },
+        {
+          "id": "d",
+          "label": "Size doesn't matter, we have good wifi",
+          "outcome": "wifi"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Would you rather use a separate parent unit or your phone?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A separate unit, kept simple",
+          "outcome": "audio"
+        },
+        {
+          "id": "b",
+          "label": "A unit with a screen",
+          "outcome": "video"
+        },
+        {
+          "id": "c",
+          "label": "My phone, with an app",
+          "outcome": "wifi"
+        },
+        {
+          "id": "d",
+          "label": "A clip-on unit I can carry outside",
+          "outcome": "range"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who else will check in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just us at home",
+          "outcome": "audio"
+        },
+        {
+          "id": "b",
+          "label": "Grandparents or a carer, at home",
+          "outcome": "video"
+        },
+        {
+          "id": "c",
+          "label": "Family who are away from home",
+          "outcome": "wifi"
+        },
+        {
+          "id": "d",
+          "label": "Whoever is working in the garden or workshop",
+          "outcome": "range"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which extras would you use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Two-way talk",
+          "outcome": "video"
+        },
+        {
+          "id": "b",
+          "label": "Night vision",
+          "outcome": "video"
+        },
+        {
+          "id": "c",
+          "label": "Room temperature display",
+          "outcome": "audio"
+        },
+        {
+          "id": "d",
+          "label": "Clips and video history in an app",
+          "outcome": "wifi"
+        },
+        {
+          "id": "e",
+          "label": "Out-of-range alert",
+          "outcome": "range"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]",
+          "outcome": "audio"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]",
+          "outcome": "range"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]",
+          "outcome": "video"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]",
+          "outcome": "wifi"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_audio",
+      "title": "An audio monitor suits you",
+      "description": "A simple sound monitor with a light display lets you hear the nursery without extras you won't use. See our [Audio monitor range]. A monitor is a helpful extra, not a replacement for checking on your baby, so follow the maker's set-up instructions.",
+      "button": {
+        "label": "Shop audio monitors",
+        "url": null
+      },
+      "outcome": "audio"
+    },
+    {
+      "id": "end_range",
+      "title": "A long-range audio monitor suits you",
+      "description": "A stronger signal and an out-of-range alert help in bigger homes and gardens. Browse our [Long-range range]. A monitor is a helpful extra, not a replacement for checking on your baby, so follow the maker's set-up instructions.",
+      "button": {
+        "label": "Shop long-range monitors",
+        "url": null
+      },
+      "outcome": "range"
+    },
+    {
+      "id": "end_video",
+      "title": "A video monitor with a parent unit suits you",
+      "description": "A dedicated screen with night vision and two-way talk works without wifi. Keep the camera and its cable well out of the baby's reach, as the instructions say. See our [Video monitor range].",
+      "button": {
+        "label": "Shop video monitors",
+        "url": null
+      },
+      "outcome": "video"
+    },
+    {
+      "id": "end_wifi",
+      "title": "A wifi monitor with an app suits you",
+      "description": "Watch from your phone at home or away, and share access with family. Protect the app account with a strong, unique sign-in and keep the camera and cable out of reach. Explore our [Wifi monitor range].",
+      "button": {
+        "label": "Shop wifi monitors",
+        "url": null
+      },
+      "outcome": "wifi"
+    }
+  ]
+}

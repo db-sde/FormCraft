@@ -1,0 +1,278 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "pilates-studio-intake",
+  "title": "Pilates studio intake",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Fitness classes",
+  "description": "Welcome a new Pilates client: mat or reformer, experience, goals, format, intro option and class times, with a safety note.",
+  "tags": [
+    "pilates",
+    "reformer pilates",
+    "mat pilates",
+    "studio intake",
+    "new client",
+    "core strength"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Pilates studio intake form template | Haikuform",
+    "meta_description": "Onboard new Pilates clients with mat or reformer choice, experience, goals, class format and intro options. Free intake form for studios.",
+    "h1": "Pilates studio intake form template",
+    "intro": "Use this template for anyone new to your studio. It asks whether they want mat or reformer classes and only asks about reformer experience when it matters, then covers goals, group or private sessions, intro packages and the times they can make."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Welcome to [Studio name]",
+    "description": "Help us find your first class. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which type of Pilates are you interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mat"
+        },
+        {
+          "id": "b",
+          "label": "Reformer"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        },
+        {
+          "id": "d",
+          "label": "Not sure, help me choose"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How much Pilates have you done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None yet"
+        },
+        {
+          "id": "b",
+          "label": "A few classes"
+        },
+        {
+          "id": "c",
+          "label": "Regularly in the past"
+        },
+        {
+          "id": "d",
+          "label": "I practise regularly now"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Have you used a reformer before?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What would you like Pilates to help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Core strength"
+        },
+        {
+          "id": "b",
+          "label": "Posture"
+        },
+        {
+          "id": "c",
+          "label": "Flexibility"
+        },
+        {
+          "id": "d",
+          "label": "Balance"
+        },
+        {
+          "id": "e",
+          "label": "Muscle tone"
+        },
+        {
+          "id": "f",
+          "label": "Support another sport"
+        },
+        {
+          "id": "g",
+          "label": "Getting back into exercise"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which format suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Group class"
+        },
+        {
+          "id": "b",
+          "label": "Private session"
+        },
+        {
+          "id": "c",
+          "label": "Duet with a friend"
+        },
+        {
+          "id": "d",
+          "label": "Online mat class"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which way in would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Intro session to learn the equipment"
+        },
+        {
+          "id": "b",
+          "label": "Beginner course of [Number] classes"
+        },
+        {
+          "id": "c",
+          "label": "Single drop-in class"
+        },
+        {
+          "id": "d",
+          "label": "Class pack"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which times work for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday early morning"
+        },
+        {
+          "id": "b",
+          "label": "Weekday mid-morning"
+        },
+        {
+          "id": "c",
+          "label": "Weekday lunchtime"
+        },
+        {
+          "id": "d",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "e",
+          "label": "Weekend morning"
+        },
+        {
+          "id": "f",
+          "label": "Weekend afternoon"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe during Pilates?",
+      "required": false,
+      "placeholder": "In your own words. Share only what you're comfortable with."
+    },
+    {
+      "id": "q9",
+      "type": "statement",
+      "title": "If you're unsure, check first",
+      "description": "If you're not sure whether Pilates is right for you, please check with your doctor before your first session. Your instructor will offer options for every exercise.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}.",
+      "description": "We'll email you a suggested first class and what to wear. Grip socks are [Required or recommended] for reformer sessions.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "dessert-order-form",
+  "title": "Dessert order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Food orders",
+  "description": "Take orders for dessert boxes by size and quantity, with an occasion, an optional message card, dietary needs and pickup or delivery.",
+  "tags": [
+    "dessert order",
+    "dessert box",
+    "sweets order",
+    "gift box",
+    "home baker",
+    "brownies"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Dessert order form template | Haikuform",
+    "meta_description": "Take dessert box orders with box size, quantity, occasion, a message card, eggless or vegan options and pickup or delivery. Free dessert order form.",
+    "h1": "Dessert order form template",
+    "intro": "Use this template for dessert boxes from a home kitchen, patisserie or sweet shop. Customers choose desserts, box size and quantity, add a gift message if they want one and pick a date. The delivery address only appears when they choose delivery."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Order a dessert box",
+    "description": "Choose your treats and when you need them. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which desserts would you like in your box?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Brownies"
+        },
+        {
+          "id": "b",
+          "label": "Cheesecake jars"
+        },
+        {
+          "id": "c",
+          "label": "Macarons"
+        },
+        {
+          "id": "d",
+          "label": "Tiramisu cups"
+        },
+        {
+          "id": "e",
+          "label": "Cupcakes"
+        },
+        {
+          "id": "f",
+          "label": "Assorted mini desserts"
+        },
+        {
+          "id": "g",
+          "label": "Traditional sweets"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which box size?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Box of 4"
+        },
+        {
+          "id": "b",
+          "label": "Box of 6"
+        },
+        {
+          "id": "c",
+          "label": "Box of 12"
+        },
+        {
+          "id": "d",
+          "label": "Party box of 24"
+        }
+      ],
+      "description": "Boxes start at [Price]. We'll confirm the total before we bake."
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many boxes?",
+      "required": true,
+      "min": 1,
+      "max": 50,
+      "unit": "boxes"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's the occasion?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Birthday"
+        },
+        {
+          "id": "b",
+          "label": "Anniversary"
+        },
+        {
+          "id": "c",
+          "label": "Thank-you gift"
+        },
+        {
+          "id": "d",
+          "label": "Festival"
+        },
+        {
+          "id": "e",
+          "label": "Office treat"
+        },
+        {
+          "id": "f",
+          "label": "Just because"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Would you like a message card in the box?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What should the card say?",
+      "required": false,
+      "placeholder": "Up to 120 characters",
+      "max_length": 120
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Any dietary needs?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Eggless"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Nut-free"
+        },
+        {
+          "id": "d",
+          "label": "Lower sugar"
+        },
+        {
+          "id": "e",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "When do you need it?",
+      "required": true,
+      "include_time": false,
+      "description": "We need at least [Notice period] notice."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Pickup or delivery?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pickup from [Your kitchen]"
+        },
+        {
+          "id": "b",
+          "label": "Delivery within [Area]"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "address",
+      "title": "Where should we deliver?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Your email for the confirmation",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your dessert order is in.",
+      "description": "We'll message you to confirm the total of [Price] and how to pay. Your box will be ready on {{q8}}.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "blended-family-coaching-intake",
+  "title": "Blended family coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "For families coming together: how long the household has been together, children's age bands, routines to work on and who will join sessions.",
+  "tags": [
+    "blended family",
+    "stepfamily",
+    "family coaching",
+    "coaching intake",
+    "co-parenting",
+    "routines"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Blended family coaching intake template | Haikuform",
+    "meta_description": "Prepare blended family coaching: household timeline, children's age bands, routines to work on, what's going well and who joins sessions.",
+    "h1": "Blended family coaching intake template",
+    "intro": "This intake helps a family coach understand a household that is coming together. It asks how long they've been together, the age bands of the children, the routines that need work and who will take part in sessions. Arrangements with other homes are asked about only when they apply, and no child is named or assessed."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your family, your way",
+    "description": "About 5 minutes. No names of children are needed.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How long has your household been together?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 3 years"
+        },
+        {
+          "id": "e",
+          "label": "We haven't moved in together yet"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many children are part of the family, including any who live with you part-time?",
+      "required": true,
+      "min": 0,
+      "max": 12,
+      "unit": "children"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which age bands are they in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 5"
+        },
+        {
+          "id": "b",
+          "label": "5 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 15"
+        },
+        {
+          "id": "d",
+          "label": "16 to 18"
+        },
+        {
+          "id": "e",
+          "label": "Over 18"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which routines would you like to work on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mornings and school runs"
+        },
+        {
+          "id": "b",
+          "label": "Mealtimes"
+        },
+        {
+          "id": "c",
+          "label": "House rules"
+        },
+        {
+          "id": "d",
+          "label": "Handovers between homes"
+        },
+        {
+          "id": "e",
+          "label": "Screen time"
+        },
+        {
+          "id": "f",
+          "label": "Celebrations and holidays"
+        },
+        {
+          "id": "g",
+          "label": "Chores"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What's going well that you'd like to keep?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What would you most like to change?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who will join the sessions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "Me and my partner"
+        },
+        {
+          "id": "c",
+          "label": "My partner and I, with older children for some sessions"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Are parents from another household involved in day-to-day arrangements?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there anything your coach should know about arrangements with the other home?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "statement",
+      "title": "About family coaching",
+      "description": "Coaching helps your household agree routines and ways of talking. It isn't therapy, legal advice or mediation. If anyone is unsafe or you need urgent help, contact [Support contact].",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "description": "The adult who will be the main contact."
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}.",
+      "description": "Your coach will suggest a first session and let you know whether to come alone or with your partner.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

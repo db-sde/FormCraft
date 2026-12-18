@@ -1,0 +1,271 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "book-club-member-profile",
+  "title": "Book club member profile",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Book clubs",
+  "description": "Learn each book club member's favourite genres, reading pace, formats and the meeting style they enjoy, so picks and meetups suit the group.",
+  "tags": [
+    "book club",
+    "reading group",
+    "member profile",
+    "genres",
+    "reading pace",
+    "meetups"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Book club member profile template | Haikuform",
+    "meta_description": "Get to know your book club: favourite genres, reading pace, book length, formats, meeting style and the books members want to read next.",
+    "h1": "Book club member profile template",
+    "intro": "Use this template when starting a book club or welcoming new readers. Members share the genres they love, how fast they read and how they like to meet, plus a book they'd suggest and one they couldn't finish. It makes choosing books and dates much easier."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about you as a reader",
+    "description": "So we can pick books and meetups that suit everyone. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which genres do you enjoy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Literary fiction"
+        },
+        {
+          "id": "b",
+          "label": "Crime and thrillers"
+        },
+        {
+          "id": "c",
+          "label": "Fantasy and science fiction"
+        },
+        {
+          "id": "d",
+          "label": "Romance"
+        },
+        {
+          "id": "e",
+          "label": "Historical fiction"
+        },
+        {
+          "id": "f",
+          "label": "Biography and memoir"
+        },
+        {
+          "id": "g",
+          "label": "History and ideas"
+        },
+        {
+          "id": "h",
+          "label": "Poetry"
+        },
+        {
+          "id": "i",
+          "label": "Books in translation"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many books do you usually finish in a month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than one"
+        },
+        {
+          "id": "b",
+          "label": "About one"
+        },
+        {
+          "id": "c",
+          "label": "Two or three"
+        },
+        {
+          "id": "d",
+          "label": "More than three"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What length of book suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 250 pages"
+        },
+        {
+          "id": "b",
+          "label": "250 to 400 pages"
+        },
+        {
+          "id": "c",
+          "label": "Long reads are welcome"
+        },
+        {
+          "id": "d",
+          "label": "Length doesn't matter"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which formats do you read in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Print"
+        },
+        {
+          "id": "b",
+          "label": "E-book"
+        },
+        {
+          "id": "c",
+          "label": "Audiobook"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What kind of meeting do you enjoy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A relaxed chat over food and drinks"
+        },
+        {
+          "id": "b",
+          "label": "A structured discussion with prepared questions"
+        },
+        {
+          "id": "c",
+          "label": "A bit of both"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        },
+        {
+          "id": "c",
+          "label": "Switch between the two"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which times work for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "b",
+          "label": "Saturday daytime"
+        },
+        {
+          "id": "c",
+          "label": "Sunday daytime"
+        },
+        {
+          "id": "d",
+          "label": "Weekend evenings"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Which book would you love the group to read?",
+      "required": true,
+      "placeholder": "Title and author"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Which book couldn't you finish?",
+      "required": false,
+      "placeholder": "We won't judge"
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Would you like to host or lead a discussion one month?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "First name"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Happy reading.",
+      "description": "We'll use everyone's answers to plan the next few picks. Look out for the next meetup details from [Organiser].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

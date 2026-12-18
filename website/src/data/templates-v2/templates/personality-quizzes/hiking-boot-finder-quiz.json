@@ -1,0 +1,279 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hiking-boot-finder-quiz",
+  "title": "Hiking boot finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Outdoors and sport",
+  "description": "Recommend trail shoes, lightweight mid boots, waterproof walking boots or backpacking boots from trail type, weather and load carried.",
+  "tags": [
+    "hiking boots",
+    "walking boots",
+    "trail shoes",
+    "outdoor store",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Hiking boot finder quiz template | Haikuform",
+    "meta_description": "Match walkers to trail shoes, light mid boots, waterproof boots or backpacking boots by trail, weather and pack weight. For outdoor stores.",
+    "h1": "Hiking boot finder quiz template",
+    "intro": "This quiz helps outdoor store customers choose footwear for the walks they actually do. It asks about trail type, weather, trip length and how heavy their pack is, then suggests a boot or shoe type and invites them in for a fitting."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "trail",
+        "name": "Trail shoes"
+      },
+      {
+        "id": "mid",
+        "name": "Lightweight mid boots"
+      },
+      {
+        "id": "waterproof",
+        "name": "Waterproof walking boots"
+      },
+      {
+        "id": "backpack",
+        "name": "Backpacking boots"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find your hiking footwear",
+    "description": "Seven quick questions about your walks. About 2 minutes.",
+    "button": "Find my boots"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of trails do you walk?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Well-kept paths and park trails",
+          "outcome": "trail"
+        },
+        {
+          "id": "b",
+          "label": "Mixed paths with some rocks and roots",
+          "outcome": "mid"
+        },
+        {
+          "id": "c",
+          "label": "Muddy fields and wet hillsides",
+          "outcome": "waterproof"
+        },
+        {
+          "id": "d",
+          "label": "Rough, rocky routes over several days",
+          "outcome": "backpack"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's the weather usually like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dry and warm",
+          "outcome": "trail"
+        },
+        {
+          "id": "b",
+          "label": "Mostly dry, with the odd shower",
+          "outcome": "mid"
+        },
+        {
+          "id": "c",
+          "label": "Wet, cold or monsoon-season walks",
+          "outcome": "waterproof"
+        },
+        {
+          "id": "d",
+          "label": "Anything, it can change fast",
+          "outcome": "backpack"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long are your walks?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A couple of hours",
+          "outcome": "trail"
+        },
+        {
+          "id": "b",
+          "label": "Half a day",
+          "outcome": "mid"
+        },
+        {
+          "id": "c",
+          "label": "A full day",
+          "outcome": "waterproof"
+        },
+        {
+          "id": "d",
+          "label": "Several days with overnight stops",
+          "outcome": "backpack"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How heavy is your pack?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just water and a snack",
+          "outcome": "trail"
+        },
+        {
+          "id": "b",
+          "label": "A light daypack",
+          "outcome": "mid"
+        },
+        {
+          "id": "c",
+          "label": "A full daypack with layers",
+          "outcome": "waterproof"
+        },
+        {
+          "id": "d",
+          "label": "A big pack with camping gear",
+          "outcome": "backpack"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How much ankle support do you want?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None, I like freedom of movement",
+          "outcome": "trail"
+        },
+        {
+          "id": "b",
+          "label": "A little, around the ankle",
+          "outcome": "mid"
+        },
+        {
+          "id": "c",
+          "label": "A good amount, on uneven ground",
+          "outcome": "waterproof"
+        },
+        {
+          "id": "d",
+          "label": "Plenty, with a stiff sole",
+          "outcome": "backpack"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What matters most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Light and quick on my feet",
+          "outcome": "trail"
+        },
+        {
+          "id": "b",
+          "label": "Comfortable straight out of the box",
+          "outcome": "mid"
+        },
+        {
+          "id": "c",
+          "label": "Dry feet",
+          "outcome": "waterproof"
+        },
+        {
+          "id": "d",
+          "label": "Durability over many trips",
+          "outcome": "backpack"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your usual shoe size, if you know it?",
+      "required": false,
+      "placeholder": "For example, [Size]"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_trail",
+      "title": "Trail shoes suit you",
+      "description": "Light, flexible trail shoes with a grippy sole are great for dry, well-kept paths. See our [Trail shoe range].",
+      "button": {
+        "label": "Shop trail shoes",
+        "url": null
+      },
+      "outcome": "trail"
+    },
+    {
+      "id": "end_mid",
+      "title": "Lightweight mid boots suit you",
+      "description": "A light boot that covers the ankle adds a little support without the weight of a full boot. Browse our [Mid boot range].",
+      "button": {
+        "label": "Shop mid boots",
+        "url": null
+      },
+      "outcome": "mid"
+    },
+    {
+      "id": "end_waterproof",
+      "title": "Waterproof walking boots suit you",
+      "description": "A waterproof lining and deeper tread keep you comfortable on wet, muddy days. Wear the socks you hike in when you try them. See our [Waterproof boot range].",
+      "button": {
+        "label": "Shop waterproof boots",
+        "url": null
+      },
+      "outcome": "waterproof"
+    },
+    {
+      "id": "end_backpack",
+      "title": "Backpacking boots suit you",
+      "description": "A stiffer sole, strong ankle support and tough uppers carry heavy packs over rough ground for days. Break them in before a big trip. Book a [Boot fitting] at [Your store].",
+      "button": {
+        "label": "Book a boot fitting",
+        "url": null
+      },
+      "outcome": "backpack"
+    }
+  ]
+}

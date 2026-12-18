@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "feedback-receiving-style-quiz",
+  "title": "Feedback receiving style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Workplace",
+  "description": "Show people how they tend to take feedback, fix it fast, reflect, question or talk it through, with tips for them and their managers.",
+  "tags": [
+    "feedback",
+    "self-awareness",
+    "managers",
+    "team building",
+    "one-to-ones",
+    "training"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Feedback receiving style quiz template | Haikuform",
+    "meta_description": "How do you take feedback? A seven-question quiz for teams and trainers with four styles, a tip for each person and a tip for their manager.",
+    "h1": "Feedback receiving style quiz template",
+    "intro": "Pair this with the feedback giving style quiz in a team workshop, or use it before one-to-ones. Seven everyday situations show how someone tends to take feedback, and each result has a tip for them and a tip for anyone giving them feedback."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "fixer",
+        "name": "Fast fixer"
+      },
+      {
+        "id": "reflector",
+        "name": "Reflector"
+      },
+      {
+        "id": "questioner",
+        "name": "Questioner"
+      },
+      {
+        "id": "talker",
+        "name": "Talker-through"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "How do you take feedback?",
+    "description": "Seven everyday situations. Go with your first instinct.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Your manager says a presentation needs work. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Start fixing it straight away",
+          "outcome": "fixer"
+        },
+        {
+          "id": "b",
+          "label": "Go quiet and think it over",
+          "outcome": "reflector"
+        },
+        {
+          "id": "c",
+          "label": "Ask exactly which parts and why",
+          "outcome": "questioner"
+        },
+        {
+          "id": "d",
+          "label": "Talk it through with them there and then",
+          "outcome": "talker"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you like to get feedback?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A short list of changes",
+          "outcome": "fixer"
+        },
+        {
+          "id": "b",
+          "label": "In writing, so I can read it twice",
+          "outcome": "reflector"
+        },
+        {
+          "id": "c",
+          "label": "With examples and reasons",
+          "outcome": "questioner"
+        },
+        {
+          "id": "d",
+          "label": "In a conversation",
+          "outcome": "talker"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "The day after tough feedback, you...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Have already made the changes",
+          "outcome": "fixer"
+        },
+        {
+          "id": "b",
+          "label": "Have a clearer view than yesterday",
+          "outcome": "reflector"
+        },
+        {
+          "id": "c",
+          "label": "Come back with a few questions",
+          "outcome": "questioner"
+        },
+        {
+          "id": "d",
+          "label": "Have chatted it over with a friend",
+          "outcome": "talker"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Feedback is most useful when it's...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Practical",
+          "outcome": "fixer"
+        },
+        {
+          "id": "b",
+          "label": "Thoughtful",
+          "outcome": "reflector"
+        },
+        {
+          "id": "c",
+          "label": "Backed by evidence",
+          "outcome": "questioner"
+        },
+        {
+          "id": "d",
+          "label": "Two-way",
+          "outcome": "talker"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Someone praises your work in a meeting. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Say thanks and move on",
+          "outcome": "fixer"
+        },
+        {
+          "id": "b",
+          "label": "Feel quietly pleased and think about it later",
+          "outcome": "reflector"
+        },
+        {
+          "id": "c",
+          "label": "Ask what made it work, so you can repeat it",
+          "outcome": "questioner"
+        },
+        {
+          "id": "d",
+          "label": "Thank the people who helped",
+          "outcome": "talker"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What helps most after hard feedback?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A clear next step",
+          "outcome": "fixer"
+        },
+        {
+          "id": "b",
+          "label": "Some time and space",
+          "outcome": "reflector"
+        },
+        {
+          "id": "c",
+          "label": "Understanding the reasons",
+          "outcome": "questioner"
+        },
+        {
+          "id": "d",
+          "label": "Someone to talk to",
+          "outcome": "talker"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which phrase sounds most like you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "'Got it, on it.'",
+          "outcome": "fixer"
+        },
+        {
+          "id": "b",
+          "label": "'Let me think about that.'",
+          "outcome": "reflector"
+        },
+        {
+          "id": "c",
+          "label": "'Can you give me an example?'",
+          "outcome": "questioner"
+        },
+        {
+          "id": "d",
+          "label": "'Can we talk it through?'",
+          "outcome": "talker"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_fixer",
+      "title": "The fast fixer",
+      "description": "You turn feedback into action quickly. Tip for you: pause long enough to check you've understood the real issue. Tip for your manager: give one clear priority, not a long list.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "fixer"
+    },
+    {
+      "id": "end_reflector",
+      "title": "The reflector",
+      "description": "You take feedback in and think it through. Tip for you: let people know you're reflecting, so silence isn't misread. Tip for your manager: share feedback in writing and follow up a day later.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "reflector"
+    },
+    {
+      "id": "end_questioner",
+      "title": "The questioner",
+      "description": "You want to understand the why. Tip for you: say upfront that questions help you, so they don't sound like pushback. Tip for your manager: bring an example or two.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "questioner"
+    },
+    {
+      "id": "end_talker",
+      "title": "The talker-through",
+      "description": "You make sense of feedback in conversation. Tip for you: note your next step before the chat ends. Tip for your manager: leave time to talk rather than sending a message.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "talker"
+    }
+  ]
+}

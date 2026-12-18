@@ -1,0 +1,242 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-coaching-request-form",
+  "title": "Coaching request form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Learning and development",
+  "description": "Staff ask for a workplace coach: what they want to work on, what should change, how they'd like to meet and whether their manager knows.",
+  "tags": [
+    "coaching request",
+    "employee coaching",
+    "leadership coaching",
+    "learning and development",
+    "career growth",
+    "internal coaching"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Employee coaching request form template | Haikuform",
+    "meta_description": "Let employees request a coach with their goals, focus areas, preferred format and how often to meet, plus whether their manager is involved.",
+    "h1": "Employee coaching request form template",
+    "intro": "Use this template to run requests for your internal or external coaching programme. Employees pick up to three focus areas, describe what they want to be different, and choose a format and rhythm that suits them. It also asks whether their manager knows, so you can plan time for sessions without making approval a barrier to asking."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a coach",
+    "description": "Tell us what you'd like to work on and we'll find a good match. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What would you like coaching on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leading a team"
+        },
+        {
+          "id": "b",
+          "label": "Communication and presence"
+        },
+        {
+          "id": "c",
+          "label": "Managing workload and priorities"
+        },
+        {
+          "id": "d",
+          "label": "Moving into a new role"
+        },
+        {
+          "id": "e",
+          "label": "Career direction"
+        },
+        {
+          "id": "f",
+          "label": "Handling difficult conversations"
+        },
+        {
+          "id": "g",
+          "label": "Working across teams"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What would you like to be different after coaching?",
+      "required": true,
+      "placeholder": "For example, running meetings with more confidence"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's prompting this now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A new role or promotion"
+        },
+        {
+          "id": "b",
+          "label": "Feedback I've received"
+        },
+        {
+          "id": "c",
+          "label": "A goal I've set myself"
+        },
+        {
+          "id": "d",
+          "label": "A change in my team"
+        },
+        {
+          "id": "e",
+          "label": "I'm ready to grow"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of coaching suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-to-one with a coach"
+        },
+        {
+          "id": "b",
+          "label": "Small group coaching"
+        },
+        {
+          "id": "c",
+          "label": "A few short sessions on one topic"
+        },
+        {
+          "id": "d",
+          "label": "Not sure, happy to be advised"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How often could you meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekly"
+        },
+        {
+          "id": "b",
+          "label": "Every two weeks"
+        },
+        {
+          "id": "c",
+          "label": "Monthly"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Video call"
+        },
+        {
+          "id": "b",
+          "label": "In person at the office"
+        },
+        {
+          "id": "c",
+          "label": "Either"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Does your manager know you're asking for coaching?",
+      "required": true,
+      "description": "You don't need their approval to ask, but it helps us plan time for sessions."
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you like your manager involved in setting your goals?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything a coach should know before you start?",
+      "required": false,
+      "placeholder": "Times that don't work, past coaching, what you'd like in a coach"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your role and team?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your request is in.",
+      "description": "[L&D team] will suggest a coach within [Number] working days and set up a short first chat.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

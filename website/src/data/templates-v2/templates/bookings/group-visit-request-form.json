@@ -1,0 +1,266 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "group-visit-request-form",
+  "title": "Group visit request",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Group visits",
+  "description": "Let schools, clubs and companies request a group visit to a farm, factory or museum with dates, group size, ages, activities and access needs.",
+  "tags": [
+    "group visit",
+    "school trip",
+    "educational visit",
+    "factory tour",
+    "farm visit",
+    "museum group booking"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Group visit request form template | Haikuform",
+    "meta_description": "Take group visit requests from schools, clubs and companies: preferred dates, group size, ages, supervisors, activities and access needs.",
+    "h1": "Group visit request form template",
+    "intro": "Farms, factories, museums and visitor centres can use this form to take requests for group visits. Organisers choose what the visit should include, give preferred and backup dates, group size and ages, and tell you about access or dietary needs. You get everything needed to confirm a slot and plan staff before you reply."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan a group visit",
+    "description": "Tell us about your group and we'll check availability. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of group are you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "School or college class"
+        },
+        {
+          "id": "b",
+          "label": "Youth club or scouts"
+        },
+        {
+          "id": "c",
+          "label": "Company or team"
+        },
+        {
+          "id": "d",
+          "label": "Community or seniors' group"
+        },
+        {
+          "id": "e",
+          "label": "Tour group"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What would you like the visit to include?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Guided tour"
+        },
+        {
+          "id": "b",
+          "label": "Hands-on activity or workshop"
+        },
+        {
+          "id": "c",
+          "label": "Talk from an expert"
+        },
+        {
+          "id": "d",
+          "label": "Tasting or demonstration"
+        },
+        {
+          "id": "e",
+          "label": "Lunch or refreshments"
+        },
+        {
+          "id": "f",
+          "label": "Free time to explore"
+        },
+        {
+          "id": "g",
+          "label": "Shop visit"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "What's your preferred visit date?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "Do you have a backup date?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What time of day suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Midday"
+        },
+        {
+          "id": "c",
+          "label": "Afternoon"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many visitors in total?",
+      "required": true,
+      "min": 5,
+      "max": 300,
+      "unit": "people"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What ages are in the group?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 8"
+        },
+        {
+          "id": "b",
+          "label": "8 to 12"
+        },
+        {
+          "id": "c",
+          "label": "13 to 17"
+        },
+        {
+          "id": "d",
+          "label": "Adults"
+        },
+        {
+          "id": "e",
+          "label": "Mixed ages"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "How many adults or supervisors will come with them?",
+      "required": true,
+      "min": 1,
+      "max": 60,
+      "unit": "adults"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything we should know to keep everyone safe and comfortable?",
+      "required": false,
+      "placeholder": "Access needs, allergies or dietary needs, learning goals for the visit"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How will you travel here?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Coach or bus"
+        },
+        {
+          "id": "b",
+          "label": "Cars"
+        },
+        {
+          "id": "c",
+          "label": "Public transport"
+        },
+        {
+          "id": "d",
+          "label": "Walking"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which school or organisation are you from?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name and role?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. Your request is in.",
+      "description": "[Your venue] will check availability for {{q3}} and reply within [Number] working days with a confirmation and visit details.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

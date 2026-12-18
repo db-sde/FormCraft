@@ -1,0 +1,276 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "makeup-consultation-form",
+  "title": "Makeup consultation form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Makeup artists",
+  "description": "Plan a makeup appointment or lesson: the occasion, the look, how the skin behaves, products loved and anything that has irritated skin or eyes.",
+  "tags": [
+    "makeup consultation",
+    "makeup artist",
+    "makeup lesson",
+    "party makeup",
+    "beauty consultation",
+    "shade match"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Makeup consultation form template | Haikuform",
+    "meta_description": "Plan makeup appointments and lessons with the occasion, look, skin type, favourite products, past irritations and shade-match photos.",
+    "h1": "Makeup consultation form template",
+    "intro": "Use this template before a makeup appointment, a one-to-one lesson or a product-matching session. Clients choose what they want, and only those booking makeup for an occasion are asked about the event and date. They describe the look and their skin in plain terms and flag anything that has bothered their skin or eyes before."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your makeup consultation",
+    "description": "Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Makeup done for an occasion"
+        },
+        {
+          "id": "b",
+          "label": "A one-to-one makeup lesson"
+        },
+        {
+          "id": "c",
+          "label": "Help choosing products that suit me"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's the occasion?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Party or festival"
+        },
+        {
+          "id": "b",
+          "label": "Photo shoot"
+        },
+        {
+          "id": "c",
+          "label": "Work event or interview"
+        },
+        {
+          "id": "d",
+          "label": "Graduation or prom"
+        },
+        {
+          "id": "e",
+          "label": "Date night"
+        },
+        {
+          "id": "f",
+          "label": "Family function"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When is it?",
+      "required": true,
+      "include_time": true,
+      "description": "The time you need to be ready by."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which look do you have in mind?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Barely there and natural"
+        },
+        {
+          "id": "b",
+          "label": "Soft and glowing"
+        },
+        {
+          "id": "c",
+          "label": "Classic glam"
+        },
+        {
+          "id": "d",
+          "label": "Bold eyes or lips"
+        },
+        {
+          "id": "e",
+          "label": "Creative or editorial"
+        },
+        {
+          "id": "f",
+          "label": "Not sure, help me choose"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How does your skin usually behave?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dry or tight"
+        },
+        {
+          "id": "b",
+          "label": "Shiny by midday"
+        },
+        {
+          "id": "c",
+          "label": "Shiny on the forehead and nose only"
+        },
+        {
+          "id": "d",
+          "label": "Comfortable most days"
+        },
+        {
+          "id": "e",
+          "label": "It changes a lot"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Has anything bothered your skin or eyes before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fragrance"
+        },
+        {
+          "id": "b",
+          "label": "Lash glue"
+        },
+        {
+          "id": "c",
+          "label": "Latex sponges"
+        },
+        {
+          "id": "d",
+          "label": "Certain foundations"
+        },
+        {
+          "id": "e",
+          "label": "Mascara"
+        },
+        {
+          "id": "f",
+          "label": "None that I know of"
+        }
+      ],
+      "allow_other": true,
+      "description": "We'll avoid these and can patch test a product first if you'd like."
+    },
+    {
+      "id": "q7",
+      "type": "statement",
+      "title": "A quick note",
+      "description": "If you have a skin condition or irritation right now, please check with a doctor before your appointment. Tell us what to work around and we will.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Which products do you use now and love?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload a photo of your face in natural light",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10,
+      "description": "Optional. It helps us match your shade before we meet."
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload looks you'd like to try",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is_not",
+        "value": "a"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}.",
+      "description": "We'll get back to you within [Number] working days to confirm a time and what to bring.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

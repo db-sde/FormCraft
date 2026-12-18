@@ -1,0 +1,248 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "desk-assignment-request",
+  "title": "Desk and locker request",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace",
+  "description": "Staff ask for a permanent desk, a locker, a desk move, or hand one back, with location, days in office and desk needs.",
+  "tags": [
+    "desk request",
+    "locker request",
+    "workplace",
+    "facilities",
+    "office move",
+    "hot desk"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Desk and locker request form template | Haikuform",
+    "meta_description": "Let staff request a desk or locker, ask to move, or hand one back, with location preference, office days and desk needs. For facilities teams.",
+    "h1": "Desk and locker request form template",
+    "intro": "Give your facilities team one place for desk and locker requests. Staff choose what they need, their preferred floor, how often they're in and any desk preferences. People handing a desk or locker back skip straight to the number and date. Nobody is asked to share personal or health reasons."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a desk or locker",
+    "description": "About 3 minutes. [Facilities team] replies within [Number] working days.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A permanent desk"
+        },
+        {
+          "id": "b",
+          "label": "A locker only"
+        },
+        {
+          "id": "c",
+          "label": "A desk and a locker"
+        },
+        {
+          "id": "d",
+          "label": "To move to a different desk"
+        },
+        {
+          "id": "e",
+          "label": "To hand back a desk or locker"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which location would you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Location 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Location 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Location 3]"
+        },
+        {
+          "id": "d",
+          "label": "No preference"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many days a week are you usually in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1"
+        },
+        {
+          "id": "b",
+          "label": "2"
+        },
+        {
+          "id": "c",
+          "label": "3"
+        },
+        {
+          "id": "d",
+          "label": "4"
+        },
+        {
+          "id": "e",
+          "label": "5"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What would you like at your desk?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Near my team"
+        },
+        {
+          "id": "b",
+          "label": "Quiet area"
+        },
+        {
+          "id": "c",
+          "label": "Sit-stand desk"
+        },
+        {
+          "id": "d",
+          "label": "Near a window"
+        },
+        {
+          "id": "e",
+          "label": "Extra monitor"
+        },
+        {
+          "id": "f",
+          "label": "Close to lifts or exits"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Locker size",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Standard"
+        },
+        {
+          "id": "b",
+          "label": "Large"
+        },
+        {
+          "id": "c",
+          "label": "Any size"
+        },
+        {
+          "id": "d",
+          "label": "I don't need a locker"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false,
+      "description": "You don't need to share personal or health reasons. For workplace adjustments, [HR contact] can help in private."
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Current desk or locker number",
+      "required": false,
+      "description": "Only if you're moving or handing one back."
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "From which date?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your team or department",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Your request is in.",
+      "description": "[Facilities team] will confirm your desk or locker by email.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

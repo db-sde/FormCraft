@@ -1,0 +1,197 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "meeting-feedback-form",
+  "title": "Meeting feedback form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Meetings",
+  "description": "A quick anonymous check after a recurring meeting: was it on time, useful, needed, clear on outcomes and fair, and what should change.",
+  "tags": [
+    "meeting feedback",
+    "meeting survey",
+    "meeting effectiveness",
+    "team meetings",
+    "productivity",
+    "anonymous feedback"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Meeting feedback form template | Haikuform",
+    "meta_description": "Ask attendees if a meeting started on time, was useful, needed them and ended with clear outcomes, then decide whether to shorten or drop it.",
+    "h1": "Meeting feedback form template",
+    "intro": "Send this to attendees after a recurring meeting to see if it's worth everyone's time. It covers timekeeping, agenda, usefulness, whether people needed to be there and whether decisions and owners were clear. The last question asks how it should run next time, from keeping it as is to replacing it with written updates."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Was that meeting worth it?",
+    "description": "Anonymous and quick. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which meeting was it?",
+      "required": false,
+      "placeholder": "Meeting title or date"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Did the meeting start and end on time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Both on time"
+        },
+        {
+          "id": "b",
+          "label": "Started late"
+        },
+        {
+          "id": "c",
+          "label": "Ran over"
+        },
+        {
+          "id": "d",
+          "label": "Started late and ran over"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Was there a clear agenda before the meeting?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How useful was this meeting for you?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not useful",
+        "max": "Very useful"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Did you need to be there?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I contributed"
+        },
+        {
+          "id": "b",
+          "label": "Yes, I needed the information"
+        },
+        {
+          "id": "c",
+          "label": "A written update would have been enough"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Did the meeting end with clear decisions and owners?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What was unclear about the outcomes?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "Did everyone get a fair chance to speak?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Completely"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How should this meeting run next time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keep it as it is"
+        },
+        {
+          "id": "b",
+          "label": "Make it shorter"
+        },
+        {
+          "id": "c",
+          "label": "Hold it less often"
+        },
+        {
+          "id": "d",
+          "label": "Invite fewer people"
+        },
+        {
+          "id": "e",
+          "label": "Replace it with written updates"
+        },
+        {
+          "id": "f",
+          "label": "Stop it"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any other suggestions?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. That's useful.",
+      "description": "[Meeting owner] will look at the answers and share any changes before the next one.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

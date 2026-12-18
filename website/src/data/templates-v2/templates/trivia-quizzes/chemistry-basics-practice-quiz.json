@@ -1,0 +1,347 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "chemistry-basics-practice-quiz",
+  "title": "Chemistry basics practice quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Practice quizzes",
+  "description": "Ten graded chemistry basics on atoms, the periodic table, bonding, acids and bases and reactions, with an explanation after every answer.",
+  "tags": [
+    "chemistry quiz",
+    "practice quiz",
+    "periodic table",
+    "atoms",
+    "acids and bases",
+    "exam revision"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Chemistry basics practice quiz template | Haikuform",
+    "meta_description": "A graded chemistry basics quiz: atomic structure, periodic table, bonding, pH, neutralisation, isotopes and the mole, with explanations.",
+    "h1": "Chemistry basics practice quiz template",
+    "intro": "Use this quiz to check the foundations of school chemistry before moving on. Ten questions cover atomic structure, the periodic table, bonding, acids and bases, isotopes and the mole. Students see why each answer is right straight away, and the result suggests what to go over."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "welcome": {
+    "title": "Chemistry basics practice quiz",
+    "description": "10 questions, about 6 minutes. Explanations appear after each answer.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which particle in the nucleus has a positive charge?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Electron"
+        },
+        {
+          "id": "b",
+          "label": "Neutron"
+        },
+        {
+          "id": "c",
+          "label": "Proton",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Photon"
+        }
+      ],
+      "explanation": "Protons are positive, neutrons have no charge, and electrons, outside the nucleus, are negative."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What does an element's atomic number tell you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The number of protons in its atoms",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "The number of neutrons in its atoms"
+        },
+        {
+          "id": "c",
+          "label": "Its mass in grams"
+        },
+        {
+          "id": "d",
+          "label": "How many bonds it forms"
+        }
+      ],
+      "explanation": "The atomic number is the number of protons, and it is what makes each element different."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which element has the symbol Na?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nitrogen"
+        },
+        {
+          "id": "b",
+          "label": "Neon"
+        },
+        {
+          "id": "c",
+          "label": "Nickel"
+        },
+        {
+          "id": "d",
+          "label": "Sodium",
+          "correct": true
+        }
+      ],
+      "explanation": "Na comes from natrium, the Latin name for sodium."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What are the elements in group 18 of the periodic table called?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Alkali metals"
+        },
+        {
+          "id": "b",
+          "label": "Halogens"
+        },
+        {
+          "id": "c",
+          "label": "Noble gases",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Transition metals"
+        }
+      ],
+      "explanation": "Group 18 holds the noble gases, such as helium, neon and argon, which have full outer shells and rarely react."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What kind of bond forms when two atoms share a pair of electrons?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ionic bond"
+        },
+        {
+          "id": "b",
+          "label": "Covalent bond",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Metallic bond"
+        },
+        {
+          "id": "d",
+          "label": "Hydrogen bond"
+        }
+      ],
+      "explanation": "Sharing electrons is covalent bonding; transferring them to form ions is ionic bonding."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "A solution has a pH of 2. What is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Strongly acidic",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Neutral"
+        },
+        {
+          "id": "c",
+          "label": "Weakly alkaline"
+        },
+        {
+          "id": "d",
+          "label": "Strongly alkaline"
+        }
+      ],
+      "explanation": "pH values below 7 are acidic, and the lower the number, the stronger the acid."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "An acid reacts with a base to make a salt and water. What is this reaction called?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Combustion"
+        },
+        {
+          "id": "b",
+          "label": "Neutralisation",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Oxidation"
+        },
+        {
+          "id": "d",
+          "label": "Decomposition"
+        }
+      ],
+      "explanation": "In neutralisation, the acid and base cancel each other out to form a salt and water."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Isotopes of the same element have different numbers of which particle?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Protons"
+        },
+        {
+          "id": "b",
+          "label": "Electrons"
+        },
+        {
+          "id": "c",
+          "label": "Neutrons",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Nuclei"
+        }
+      ],
+      "explanation": "Isotopes share the same number of protons but have different numbers of neutrons, so their masses differ."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Roughly how many particles are in one mole of a substance?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "6.022 × 10^23",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "3.0 × 10^8"
+        },
+        {
+          "id": "c",
+          "label": "1.6 × 10^-19"
+        },
+        {
+          "id": "d",
+          "label": "9.8 × 10^2"
+        }
+      ],
+      "explanation": "One mole contains about 6.022 × 10^23 particles, known as the Avogadro constant."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What does iron need in order to rust?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Oxygen and water",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Nitrogen only"
+        },
+        {
+          "id": "c",
+          "label": "Carbon dioxide only"
+        },
+        {
+          "id": "d",
+          "label": "Heat only"
+        }
+      ],
+      "explanation": "Rusting needs both oxygen and water; iron kept in dry air or in water without oxygen doesn't rust."
+    }
+  ],
+  "endings": [
+    {
+      "id": "low",
+      "title": "{{score}} out of 10. Back to basics.",
+      "description": "Go over atomic structure and the periodic table first. Everything else in chemistry builds on them.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "mid",
+      "title": "{{score}} out of 10. A solid start.",
+      "description": "Read the explanations for the ones you missed, especially bonding and the mole, then try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "high",
+      "title": "{{score}} out of 10. Great chemistry.",
+      "description": "Your foundations are strong. You're ready for balancing equations and mole calculations.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

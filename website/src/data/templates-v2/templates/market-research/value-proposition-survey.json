@@ -1,0 +1,230 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "value-proposition-survey",
+  "title": "Value proposition survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Concept testing",
+  "description": "Test which benefits of your product or service matter most to buyers, which matter least, and how well their current option delivers.",
+  "tags": [
+    "value proposition",
+    "benefit testing",
+    "product marketing",
+    "positioning",
+    "customer needs",
+    "concept test"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Value proposition survey template | Haikuform",
+    "meta_description": "Rate the importance of each benefit, pick the one that matters most and least, and see how well current options deliver. Free value proposition survey.",
+    "h1": "Value proposition survey template",
+    "intro": "Before you write a landing page or pitch, find out which benefits actually move people. Respondents rate the importance of each benefit, choose the most and least important, explain why, and say how well what they use today delivers. The gaps show where your value proposition should lead."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What matters most to you?",
+    "description": "Rate a few benefits of [Product]. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "About [Product]",
+      "description": "[One or two sentences describing what your product or service does and who it's for.]",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How important is it to you that [Benefit 1]?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not important",
+        "max": "Essential"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How important is it to you that [Benefit 2]?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not important",
+        "max": "Essential"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How important is it to you that [Benefit 3]?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not important",
+        "max": "Essential"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How important is it to you that [Benefit 4]?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not important",
+        "max": "Essential"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "If you could only have one, which would you pick?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Benefit 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Benefit 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Benefit 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Benefit 4]"
+        }
+      ],
+      "randomize": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which matters least to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Benefit 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Benefit 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Benefit 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Benefit 4]"
+        }
+      ],
+      "randomize": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Why does {{q6}} matter most to you?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What do you use for this today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Competitor or alternative 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Competitor or alternative 2]"
+        },
+        {
+          "id": "c",
+          "label": "A manual workaround"
+        },
+        {
+          "id": "d",
+          "label": "Nothing yet"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "How well does that deliver on {{q6}}?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very poorly",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q11",
+      "type": "opinion_scale",
+      "title": "Based on these benefits, how likely would you be to try [Product]?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unlikely",
+        "max": "Very likely"
+      }
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "Is there a benefit we missed that would matter to you?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, that tells us a lot.",
+      "description": "Your answers help [Your company] lead with what matters to people like you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

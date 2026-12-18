@@ -1,0 +1,258 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "trade-show-exhibitor-registration",
+  "title": "Trade show exhibitor registration",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Exhibitors",
+  "description": "Register exhibitors for a B2B trade show: sector, stand type and size, what's on show, power and services, heavy items, staff passes and a logo for the catalogue.",
+  "tags": [
+    "trade show",
+    "exhibitor registration",
+    "expo",
+    "stand booking",
+    "exhibition",
+    "b2b event",
+    "staff passes"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Trade show exhibitor registration template | Haikuform",
+    "meta_description": "Register trade show exhibitors: stand type and size, products on show, power and internet, heavy machinery, staff passes and a catalogue logo.",
+    "h1": "Trade show exhibitor registration template",
+    "intro": "Built for organisers of business trade shows and expos. Exhibitors choose shell scheme, space only or a table-top stand, list the services they need from power to rigging, and flag heavy machinery so your floor team can plan the build-up. Staff pass numbers and the catalogue logo come in the same form."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Exhibit at [Show name]",
+    "description": "[Dates] at [Venue]. Register your stand and tell us what you need. Takes about 5 minutes.",
+    "button": "Register"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which sector are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Manufacturing"
+        },
+        {
+          "id": "b",
+          "label": "Technology and software"
+        },
+        {
+          "id": "c",
+          "label": "Food and beverage"
+        },
+        {
+          "id": "d",
+          "label": "Healthcare products"
+        },
+        {
+          "id": "e",
+          "label": "Construction and materials"
+        },
+        {
+          "id": "f",
+          "label": "Retail and consumer goods"
+        },
+        {
+          "id": "g",
+          "label": "Logistics and transport"
+        },
+        {
+          "id": "h",
+          "label": "Professional services"
+        },
+        {
+          "id": "i",
+          "label": "Education and training"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What kind of stand do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Shell scheme: walls, name board and lighting included"
+        },
+        {
+          "id": "b",
+          "label": "Space only: we bring our own build"
+        },
+        {
+          "id": "c",
+          "label": "Table-top stand"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which stand size?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Size 1, for example 3 x 3 m]"
+        },
+        {
+          "id": "b",
+          "label": "[Size 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Size 3]"
+        },
+        {
+          "id": "d",
+          "label": "Larger, let's talk"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What will you show on the stand?",
+      "required": true,
+      "placeholder": "Products, live demos, launches"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What will your stand need?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Standard power"
+        },
+        {
+          "id": "b",
+          "label": "Extra power for machinery"
+        },
+        {
+          "id": "c",
+          "label": "Wired internet"
+        },
+        {
+          "id": "d",
+          "label": "Water and drainage"
+        },
+        {
+          "id": "e",
+          "label": "Rigging from the ceiling"
+        },
+        {
+          "id": "f",
+          "label": "Storage space"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Will you bring heavy machinery or vehicles onto the floor?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Tell us about the heaviest item",
+      "required": true,
+      "placeholder": "What it is, rough weight and size, and how it will be moved in"
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "How many staff passes do you need?",
+      "required": true,
+      "min": 1,
+      "max": 30,
+      "unit": "passes"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Company name for the catalogue and stand sign",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your name and job title",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "file_upload",
+      "title": "Upload your logo for the show catalogue",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 1,
+      "max_mb": 10
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I've read the exhibitor manual and will send our stand plan and risk assessment before build-up."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your stand request is in.",
+      "description": "[Show team] will confirm your stand number, build-up times and the next steps by email within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

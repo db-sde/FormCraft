@@ -1,0 +1,219 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "return-to-work-form",
+  "title": "Return to work form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Leave and absence",
+  "description": "Plan an employee's return after leave: start date, any changes that would help in their own words, catch-up needs and a chat with their manager.",
+  "tags": [
+    "return to work",
+    "back to work",
+    "after leave",
+    "phased return",
+    "workplace adjustments",
+    "hr form"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Return to work form template | Haikuform",
+    "meta_description": "Help employees come back after leave with a form for their return date, helpful changes in their own words, catch-up needs and a manager check-in.",
+    "h1": "Return to work form template",
+    "intro": "Use this when someone is coming back after parental leave, a sabbatical, caring for someone or time off for any reason. It focuses on what will help them settle back in, like a phased start, different hours for a while or a catch-up on what's changed, and never asks for medical details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "contact_first": "Internal staff form: filed against a known employee who is coming back from leave.",
+  "welcome": {
+    "title": "Welcome back",
+    "description": "This helps us plan your return around what works for you. Only you, your manager and [HR team] see it. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Your team and manager",
+      "required": true,
+      "placeholder": "e.g. Customer success, [Manager name]"
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "What date are you planning to come back?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of leave are you returning from?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Parental or adoption leave"
+        },
+        {
+          "id": "b",
+          "label": "Sabbatical or career break"
+        },
+        {
+          "id": "c",
+          "label": "Caring for someone"
+        },
+        {
+          "id": "d",
+          "label": "Time off sick"
+        },
+        {
+          "id": "e",
+          "label": "Prefer not to say"
+        }
+      ],
+      "allow_other": true,
+      "description": "This only helps us plan. You don't need to give any details."
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Would any changes help you settle back in?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which of these would help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A phased start with shorter days at first"
+        },
+        {
+          "id": "b",
+          "label": "Different hours or days for a while"
+        },
+        {
+          "id": "c",
+          "label": "Some days working from home"
+        },
+        {
+          "id": "d",
+          "label": "Lighter or different duties for a while"
+        },
+        {
+          "id": "e",
+          "label": "Changes to my desk, chair or equipment"
+        },
+        {
+          "id": "f",
+          "label": "More regular breaks"
+        },
+        {
+          "id": "g",
+          "label": "A quiet space during the day"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Tell us in your own words what would make the return easier",
+      "required": false,
+      "placeholder": "Only share what you're comfortable with"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What would you like to catch up on?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Changes in the team"
+        },
+        {
+          "id": "b",
+          "label": "Projects and priorities"
+        },
+        {
+          "id": "c",
+          "label": "New tools or processes"
+        },
+        {
+          "id": "d",
+          "label": "Training I've missed"
+        },
+        {
+          "id": "e",
+          "label": "Nothing, I'm up to speed"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Would you like a return-to-work chat with your manager?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, on my first day"
+        },
+        {
+          "id": "b",
+          "label": "Yes, in my first week"
+        },
+        {
+          "id": "c",
+          "label": "No thanks, not needed"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else you'd like us to know?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}. We're looking forward to having you back.",
+      "description": "[Manager or HR team] will be in touch before {{q3}} to confirm your plan. You can ask to change it at any time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

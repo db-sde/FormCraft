@@ -1,0 +1,171 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "toolbox-talk-attendance-form",
+  "title": "Toolbox talk sign-in sheet",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Safety briefings",
+  "description": "Workers sign in to a short safety briefing from their phone: the topic, date and site, whether it was clear, and a typed confirmation they attended.",
+  "tags": [
+    "toolbox talk",
+    "safety briefing",
+    "attendance",
+    "sign-in sheet",
+    "construction",
+    "site safety"
+  ],
+  "estimated_minutes": 1,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Toolbox talk sign-in sheet template | Haikuform",
+    "meta_description": "Replace the paper sign-in sheet for toolbox talks. Workers record topic, site and attendance from a QR code and flag anything that wasn't clear.",
+    "h1": "Toolbox talk sign-in sheet template",
+    "intro": "Show this form's QR code at the end of each toolbox talk. Every worker confirms the topic and site, says whether anything wasn't clear and types their name to confirm they attended. You get a dated attendance record for each talk and a list of questions to answer at the next one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Toolbox talk sign-in",
+    "description": "Sign in after the talk. Takes about a minute.",
+    "button": "Sign in"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which talk did you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Today's topic]"
+        },
+        {
+          "id": "b",
+          "label": "Working at height"
+        },
+        {
+          "id": "c",
+          "label": "Manual handling"
+        },
+        {
+          "id": "d",
+          "label": "Housekeeping, slips and trips"
+        },
+        {
+          "id": "e",
+          "label": "Hot works"
+        },
+        {
+          "id": "f",
+          "label": "Safety equipment"
+        },
+        {
+          "id": "g",
+          "label": "Plant and vehicle safety"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Date of the talk",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which site are you on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Site 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Site 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Site 3]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Who led the talk?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Was everything in the talk clear?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What wasn't clear, or what would you like to ask?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Have you seen anything on site that relates to this topic?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Which company or trade are you with?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Confirm your attendance",
+      "required": true,
+      "text": "I attended this talk and understood the main points."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. You're signed in.",
+      "description": "Your attendance is recorded against this talk. Ask [Supervisor] if anything comes up later.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

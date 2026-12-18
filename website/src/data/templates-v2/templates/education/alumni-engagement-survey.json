@@ -1,0 +1,313 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "alumni-engagement-survey",
+  "title": "Alumni engagement survey",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Alumni",
+  "description": "Ask graduates what they want from the alumni association: benefits, events, how often to hear from you and what keeps them from taking part.",
+  "tags": [
+    "alumni engagement",
+    "alumni association",
+    "alumni benefits",
+    "member survey",
+    "alumni relations",
+    "anonymous survey"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Alumni engagement survey template | Haikuform",
+    "meta_description": "Find out what alumni value, which events and channels they prefer, what stops them taking part and whether they'd pay a membership fee.",
+    "h1": "Alumni engagement survey template",
+    "intro": "Plan the alumni association's year around what graduates actually want. This anonymous survey asks how connected they feel, which benefits and events matter, how often they'd like to hear from you and what gets in the way. The answers tell you where to spend a small budget."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What do you want from the alumni association?",
+    "description": "It's anonymous and takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "opinion_scale",
+      "title": "How connected do you feel to [Institution] today?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very connected"
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How often do you hear from the alumni association now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every week"
+        },
+        {
+          "id": "b",
+          "label": "Every month"
+        },
+        {
+          "id": "c",
+          "label": "A few times a year"
+        },
+        {
+          "id": "d",
+          "label": "Hardly ever"
+        },
+        {
+          "id": "e",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Is that too much, too little or about right?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too much"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too little"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which benefits would matter most to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Careers advice and job board"
+        },
+        {
+          "id": "b",
+          "label": "Networking events"
+        },
+        {
+          "id": "c",
+          "label": "Mentoring, as a mentor or mentee"
+        },
+        {
+          "id": "d",
+          "label": "Online learning or library access"
+        },
+        {
+          "id": "e",
+          "label": "Discounts on further study"
+        },
+        {
+          "id": "f",
+          "label": "Reunions and social events"
+        },
+        {
+          "id": "g",
+          "label": "News about the institution"
+        }
+      ],
+      "max_selected": 3,
+      "description": "Pick up to three."
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which events would you come to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online talks"
+        },
+        {
+          "id": "b",
+          "label": "Local meetups in my city"
+        },
+        {
+          "id": "c",
+          "label": "Homecoming on campus"
+        },
+        {
+          "id": "d",
+          "label": "Industry networking evenings"
+        },
+        {
+          "id": "e",
+          "label": "Family days"
+        },
+        {
+          "id": "f",
+          "label": "Sports and fitness events"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "How would you like to hear from us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email newsletter"
+        },
+        {
+          "id": "b",
+          "label": "Messaging app group"
+        },
+        {
+          "id": "c",
+          "label": "Social media"
+        },
+        {
+          "id": "d",
+          "label": "Text message"
+        },
+        {
+          "id": "e",
+          "label": "Printed magazine"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What stops you taking part more?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not enough time"
+        },
+        {
+          "id": "b",
+          "label": "Events are too far away"
+        },
+        {
+          "id": "c",
+          "label": "I don't hear about them in time"
+        },
+        {
+          "id": "d",
+          "label": "Events don't feel relevant to me"
+        },
+        {
+          "id": "e",
+          "label": "Cost"
+        },
+        {
+          "id": "f",
+          "label": "I don't know anyone going"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Would you pay a yearly membership fee for extra benefits?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Only if it's free"
+        },
+        {
+          "id": "b",
+          "label": "Up to [Band 1] a year"
+        },
+        {
+          "id": "c",
+          "label": "[Band 1] to [Band 2] a year"
+        },
+        {
+          "id": "d",
+          "label": "More than [Band 2] a year"
+        },
+        {
+          "id": "e",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend staying involved to a fellow graduate?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "If the association did one thing differently, what should it be?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "When did you graduate?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "In the last 5 years"
+        },
+        {
+          "id": "b",
+          "label": "6 to 15 years ago"
+        },
+        {
+          "id": "c",
+          "label": "16 to 30 years ago"
+        },
+        {
+          "id": "d",
+          "label": "More than 30 years ago"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for helping shape the association.",
+      "description": "We'll share what we heard, and what we're changing, in the next alumni newsletter.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "budget-request-form",
+  "title": "Budget request form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Finance requests",
+  "description": "Teams ask for budget for a project or initiative: the purpose, a cost band, how it splits, what it achieves and what happens without it.",
+  "tags": [
+    "budget request",
+    "funding request",
+    "business case",
+    "team budget",
+    "finance approval",
+    "project budget"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Budget request form template | Haikuform",
+    "meta_description": "Let teams request budget for a project with its purpose, amount band, breakdown, expected results and approver. A clear budget request form for finance.",
+    "h1": "Budget request form template",
+    "intro": "Use this when a team needs money set aside for a project, campaign, event or hire of outside help, rather than a single purchase. It asks for the case in plain words, the size of the ask as a band, how it splits over time, how you'll know it worked and what happens if it isn't funded, so finance can compare requests fairly."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a budget",
+    "description": "Make the case for your project in a few minutes. You can attach a spreadsheet at the end.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's the budget for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A project or initiative"
+        },
+        {
+          "id": "b",
+          "label": "A marketing campaign"
+        },
+        {
+          "id": "c",
+          "label": "An event"
+        },
+        {
+          "id": "d",
+          "label": "Outside help: agency, contractor or consultant"
+        },
+        {
+          "id": "e",
+          "label": "Tools or software for a team"
+        },
+        {
+          "id": "f",
+          "label": "Training for a team"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Give it a short name",
+      "required": true,
+      "placeholder": "e.g. Customer onboarding refresh, Q3"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What problem or opportunity does it address?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much are you asking for in total?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Band 3] to [Band 4]"
+        },
+        {
+          "id": "e",
+          "label": "More than [Band 4]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Is it a one-off or ongoing cost?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-off"
+        },
+        {
+          "id": "b",
+          "label": "Ongoing, every month"
+        },
+        {
+          "id": "c",
+          "label": "Ongoing, every quarter"
+        },
+        {
+          "id": "d",
+          "label": "A mix of both"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "date_range",
+      "title": "Over what period will it be spent?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "How will you know it worked?",
+      "required": true,
+      "placeholder": "The results you expect and how you'll measure them"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What happens if it isn't funded, or is only partly funded?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Attach a cost breakdown or quotes",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "text/csv"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Who in your team approves this?",
+      "required": true,
+      "placeholder": "Name of your budget holder or manager"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which team are you in?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. Your request for {{q2}} is with finance.",
+      "description": "[Finance team] reviews requests on [Review day]. You'll hear back by email with a decision or questions.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

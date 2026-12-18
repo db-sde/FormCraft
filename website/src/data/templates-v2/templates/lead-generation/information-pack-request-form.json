@@ -1,0 +1,237 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "information-pack-request-form",
+  "title": "Information pack request",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Brochure requests",
+  "description": "Let people request a brochure, prospectus or price list by email or post, and tell you what they want to know and when they'll decide.",
+  "tags": [
+    "brochure request",
+    "information pack",
+    "prospectus",
+    "price list",
+    "lead capture",
+    "download"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "address",
+    "logic",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Information pack request form template | Haikuform",
+    "meta_description": "Send brochures, prospectuses and price lists on request, by email or post. Learn what each person wants to know, and capture campaign source.",
+    "h1": "Information pack request form template",
+    "intro": "Use this form on a course, programme, property or product page to hand out your information pack. People choose the pack and tell you what they'd like to know and when they'll decide, and they only give a postal address when they want a printed copy. Campaign source is captured quietly for your reports."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "Get the information pack",
+    "description": "Takes about 2 minutes. We'll send it straight away.",
+    "button": "Get my pack"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which pack would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Programme or product 1] brochure"
+        },
+        {
+          "id": "b",
+          "label": "[Programme or product 2] brochure"
+        },
+        {
+          "id": "c",
+          "label": "Full prospectus"
+        },
+        {
+          "id": "d",
+          "label": "Price list"
+        },
+        {
+          "id": "e",
+          "label": "All of them"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which best describes you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Looking for myself"
+        },
+        {
+          "id": "b",
+          "label": "Looking for my child or a family member"
+        },
+        {
+          "id": "c",
+          "label": "Looking on behalf of my company"
+        },
+        {
+          "id": "d",
+          "label": "Researching for someone else"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What would you most like to know about?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fees and payment options"
+        },
+        {
+          "id": "b",
+          "label": "Schedule and duration"
+        },
+        {
+          "id": "c",
+          "label": "Who it's for and requirements"
+        },
+        {
+          "id": "d",
+          "label": "Results and outcomes"
+        },
+        {
+          "id": "e",
+          "label": "Support along the way"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "When are you hoping to decide?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Just browsing"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "email",
+      "title": "Which email should we send it to?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q7",
+      "type": "phone",
+      "title": "Phone number, if you'd like a call",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you like to receive it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "By email"
+        },
+        {
+          "id": "b",
+          "label": "A printed copy by post"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Where should we post it?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your organisation] can send me this pack and follow up about it. I can opt out at any time.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q5}}. Your pack is on its way.",
+      "description": "Check your inbox in the next few minutes. Printed copies usually arrive within [Number] working days.",
+      "button": {
+        "label": "Book a call",
+        "url": null
+      }
+    }
+  ]
+}

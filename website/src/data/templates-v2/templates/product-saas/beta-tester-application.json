@@ -1,0 +1,229 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "beta-tester-application",
+  "title": "Beta tester application",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Beta programmes",
+  "description": "Pick beta testers for your software by the devices they use, what they'd use it for and how much time they can give each week.",
+  "tags": [
+    "beta tester",
+    "beta programme",
+    "early access",
+    "software testing",
+    "tester application",
+    "product feedback"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Beta tester application form template | Haikuform",
+    "meta_description": "Choose beta testers for your app or software by device, use case, weekly time and feedback style, with a beta confidentiality note. Free template.",
+    "h1": "Beta tester application form template",
+    "intro": "Use this template before a software beta to build a balanced tester group. It asks which devices people can test on, what they'd use the product for, how much time they have and how they like to give feedback, so you can cover every platform and use case. Testers agree to keep the beta private."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help us test [Product] early",
+    "description": "We're choosing a small group of testers. Takes about 3 minutes.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which devices could you test on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Laptop or desktop computer"
+        },
+        {
+          "id": "b",
+          "label": "Phone running iOS"
+        },
+        {
+          "id": "c",
+          "label": "Phone running Android"
+        },
+        {
+          "id": "d",
+          "label": "Tablet"
+        },
+        {
+          "id": "e",
+          "label": "Computer running Linux"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What would you mostly use [Product] for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "My own work"
+        },
+        {
+          "id": "b",
+          "label": "My team at work"
+        },
+        {
+          "id": "c",
+          "label": "A side project or small business"
+        },
+        {
+          "id": "d",
+          "label": "Study"
+        },
+        {
+          "id": "e",
+          "label": "Just curious"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What problem would you like [Product] to solve for you?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much time could you give each week?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 1 hour"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 hours"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 hours"
+        },
+        {
+          "id": "d",
+          "label": "More than 5 hours"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "How are you happy to share feedback?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short in-app surveys"
+        },
+        {
+          "id": "b",
+          "label": "Bug reports"
+        },
+        {
+          "id": "c",
+          "label": "30-minute video calls"
+        },
+        {
+          "id": "d",
+          "label": "A short written diary over a week"
+        },
+        {
+          "id": "e",
+          "label": "A group chat with other testers"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How comfortable are you using software that isn't finished yet?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "I'd find it frustrating",
+        "max": "Bring on the rough edges"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Have you tested software before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never"
+        },
+        {
+          "id": "b",
+          "label": "Once or twice"
+        },
+        {
+          "id": "c",
+          "label": "Several times"
+        },
+        {
+          "id": "d",
+          "label": "It's part of my job"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Company or team, if any",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Beta terms",
+      "required": true,
+      "text": "If I'm chosen, I'll keep what I see in the beta private and won't post screenshots publicly, as set out in the [Beta terms].",
+      "link_label": "Beta terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your application is in.",
+      "description": "We'll pick testers by [Date] and email everyone who applied, chosen or not.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

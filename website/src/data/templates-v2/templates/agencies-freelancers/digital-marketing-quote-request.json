@@ -1,0 +1,297 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "digital-marketing-quote-request",
+  "title": "Digital marketing quote request",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Quote requests",
+  "description": "Price a multi-channel marketing retainer: channels, main goal, current setup, fee and ad spend bands, commitment length and how hands-on the client wants to be.",
+  "tags": [
+    "digital marketing",
+    "marketing agency",
+    "marketing quote",
+    "retainer",
+    "ads",
+    "agency pricing"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Digital marketing quote request template | Haikuform",
+    "meta_description": "Get the channels, goals, current setup, fee and ad budget bands and contract length you need to quote a multi-channel digital marketing retainer.",
+    "h1": "Digital marketing quote request template",
+    "intro": "Use this when a prospect wants more than one channel looked after. Unlike a single SEO or social brief, it asks which channels to price, the one goal that matters most, what they do today, separate bands for your fee and their ad spend, how long they'll commit and how much sign-off they want."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get a marketing quote",
+    "description": "Tell us what you need and we'll send a tailored proposal. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which channels should we quote for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Search ads"
+        },
+        {
+          "id": "b",
+          "label": "Social media ads"
+        },
+        {
+          "id": "c",
+          "label": "Search engine optimisation"
+        },
+        {
+          "id": "d",
+          "label": "Social media content"
+        },
+        {
+          "id": "e",
+          "label": "Email marketing"
+        },
+        {
+          "id": "f",
+          "label": "Content and blogging"
+        },
+        {
+          "id": "g",
+          "label": "Creator and influencer campaigns"
+        },
+        {
+          "id": "h",
+          "label": "Tracking and reporting"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's the main goal?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More leads or enquiries"
+        },
+        {
+          "id": "b",
+          "label": "More online sales"
+        },
+        {
+          "id": "c",
+          "label": "More store visits"
+        },
+        {
+          "id": "d",
+          "label": "Brand awareness"
+        },
+        {
+          "id": "e",
+          "label": "Launching a new product"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Who are your customers?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Consumers"
+        },
+        {
+          "id": "b",
+          "label": "Other businesses"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who handles marketing today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nobody yet"
+        },
+        {
+          "id": "b",
+          "label": "We do it ourselves"
+        },
+        {
+          "id": "c",
+          "label": "Another agency"
+        },
+        {
+          "id": "d",
+          "label": "A mix of in-house and agency"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What's worked so far, and what hasn't?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's your monthly budget for agency fees?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "And your monthly ad spend, separate from fees?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No paid ads"
+        },
+        {
+          "id": "b",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 2]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How long would you like to work together?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A 3-month trial"
+        },
+        {
+          "id": "b",
+          "label": "6 months"
+        },
+        {
+          "id": "c",
+          "label": "12 months"
+        },
+        {
+          "id": "d",
+          "label": "A one-off project"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How involved do you want to be day to day?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Hands off, just results",
+        "max": "Approve everything"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your website or main social page?",
+      "required": true,
+      "placeholder": "[Your website]"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name and company?",
+      "required": true,
+      "placeholder": "Name, company"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Stay in touch?",
+      "required": false,
+      "text": "[Your agency] can send me occasional marketing tips and updates. I can unsubscribe at any time."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your proposal is on its way.",
+      "description": "We'll review your channels and goals and send a proposal within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

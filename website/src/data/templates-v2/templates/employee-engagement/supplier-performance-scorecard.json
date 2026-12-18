@@ -1,0 +1,216 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "supplier-performance-scorecard",
+  "title": "Supplier performance scorecard",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Supplier management",
+  "description": "Score a goods supplier on quality, delivery, price and service for a period, note rejections and decide what happens next.",
+  "tags": [
+    "supplier scorecard",
+    "supplier performance",
+    "vendor rating",
+    "procurement",
+    "supplier review",
+    "quality"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Supplier performance scorecard template | Haikuform",
+    "meta_description": "Rate suppliers on quality, on-time delivery, price and service, log late orders and rejections, and record a keep, review or replace decision.",
+    "h1": "Supplier performance scorecard template",
+    "intro": "Use this scorecard to review the suppliers you buy goods from, month by month or quarter by quarter. Buyers and store teams rate four areas on the same scale, count late or short orders and note any rejections, so you can compare suppliers fairly and agree improvement plans with evidence."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Rate a supplier",
+    "description": "Answer for the period you choose. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which supplier are you rating?",
+      "required": true,
+      "placeholder": "Supplier"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What do they supply?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Raw materials"
+        },
+        {
+          "id": "b",
+          "label": "Packaging"
+        },
+        {
+          "id": "c",
+          "label": "Finished goods for resale"
+        },
+        {
+          "id": "d",
+          "label": "Parts and components"
+        },
+        {
+          "id": "e",
+          "label": "Office supplies and consumables"
+        },
+        {
+          "id": "f",
+          "label": "Logistics and transport"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which period does this cover?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Last month"
+        },
+        {
+          "id": "b",
+          "label": "Last quarter"
+        },
+        {
+          "id": "c",
+          "label": "Last six months"
+        },
+        {
+          "id": "d",
+          "label": "Last year"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "Quality: goods match the spec with few defects",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "Delivery: orders arrive complete and on time",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "Price: costs are competitive and invoices are correct",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Service: easy to reach and quick to fix problems",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "About how many orders were late or short in this period?",
+      "required": false,
+      "min": 0,
+      "max": 1000,
+      "unit": "orders"
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Were there any quality rejections or returns?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What happened, and how did the supplier respond?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What should happen next with this supplier?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keep as is"
+        },
+        {
+          "id": "b",
+          "label": "Keep and agree an improvement plan"
+        },
+        {
+          "id": "c",
+          "label": "Put on review"
+        },
+        {
+          "id": "d",
+          "label": "Look for an alternative supplier"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "Any other comments",
+      "required": false
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name and team?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Scorecard saved.",
+      "description": "[Procurement team] combines scorecards each quarter and shares the results with suppliers at their review meeting.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

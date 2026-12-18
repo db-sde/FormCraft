@@ -1,0 +1,302 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "work-style-productivity-quiz",
+  "title": "Productivity style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Workplace",
+  "description": "Show people how they get things done, planner, sprinter, juggler or steady pacer, with one productivity habit to try for their style.",
+  "tags": [
+    "productivity",
+    "time management",
+    "focus",
+    "workplace",
+    "planning",
+    "personality quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Productivity style quiz template | Haikuform",
+    "meta_description": "Planner, sprinter, juggler or steady pacer? A seven-question productivity style quiz for teams, coaches and apps, with a habit to try for each.",
+    "h1": "Productivity style quiz template",
+    "intro": "This quiz looks at how people move through their to-do list. Seven questions about deadlines, energy and lists show whether someone is a planner, sprinter, juggler or steady pacer, and each result suggests one habit and a way to work with people who have a different style."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "planner",
+        "name": "Planner"
+      },
+      {
+        "id": "sprinter",
+        "name": "Sprinter"
+      },
+      {
+        "id": "juggler",
+        "name": "Juggler"
+      },
+      {
+        "id": "steady",
+        "name": "Steady pacer"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "What's your productivity style?",
+    "description": "Seven questions about deadlines, lists and energy.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "A project is due in two weeks. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Break it into daily steps today",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Do most of it in a burst near the end",
+          "outcome": "sprinter"
+        },
+        {
+          "id": "c",
+          "label": "Fit it in around five other things",
+          "outcome": "juggler"
+        },
+        {
+          "id": "d",
+          "label": "Do a little every day",
+          "outcome": "steady"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Your to-do list is...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Colour-coded and up to date",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "A few big things in my head",
+          "outcome": "sprinter"
+        },
+        {
+          "id": "c",
+          "label": "Several lists in different places",
+          "outcome": "juggler"
+        },
+        {
+          "id": "d",
+          "label": "Short, and the same most days",
+          "outcome": "steady"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "When do you get the most done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "When the plan is clear",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "When a deadline is close",
+          "outcome": "sprinter"
+        },
+        {
+          "id": "c",
+          "label": "When lots is happening at once",
+          "outcome": "juggler"
+        },
+        {
+          "id": "d",
+          "label": "At my usual time each day",
+          "outcome": "steady"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "An urgent request interrupts you. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fit it into the plan",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Drop everything and blitz it",
+          "outcome": "sprinter"
+        },
+        {
+          "id": "c",
+          "label": "Add it to the pile and keep going",
+          "outcome": "juggler"
+        },
+        {
+          "id": "d",
+          "label": "Finish what you're doing first",
+          "outcome": "steady"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What drains you most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Last-minute changes",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Long, slow projects",
+          "outcome": "sprinter"
+        },
+        {
+          "id": "c",
+          "label": "Doing only one thing all day",
+          "outcome": "juggler"
+        },
+        {
+          "id": "d",
+          "label": "Constant rushing",
+          "outcome": "steady"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Pick a tool you'd keep",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A calendar",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "A timer",
+          "outcome": "sprinter"
+        },
+        {
+          "id": "c",
+          "label": "A notes app",
+          "outcome": "juggler"
+        },
+        {
+          "id": "d",
+          "label": "A habit tracker",
+          "outcome": "steady"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Colleagues count on you to...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Know what happens next",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Pull it off under pressure",
+          "outcome": "sprinter"
+        },
+        {
+          "id": "c",
+          "label": "Keep lots of plates spinning",
+          "outcome": "juggler"
+        },
+        {
+          "id": "d",
+          "label": "Deliver, every time",
+          "outcome": "steady"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_planner",
+      "title": "The planner",
+      "description": "You like to see the whole route. Habit to try: leave one free block each day for the unexpected. With sprinters, agree a check-in date rather than daily steps.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "planner"
+    },
+    {
+      "id": "end_sprinter",
+      "title": "The sprinter",
+      "description": "You do your best work in focused bursts. Habit to try: set your own earlier deadline so there's time to review. With planners, share a rough timeline up front.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "sprinter"
+    },
+    {
+      "id": "end_juggler",
+      "title": "The juggler",
+      "description": "You thrive on variety. Habit to try: keep one list in one place and pick three priorities each morning. With steady pacers, give them a heads-up before switching things around.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "juggler"
+    },
+    {
+      "id": "end_steady",
+      "title": "The steady pacer",
+      "description": "Consistency is your strength. Habit to try: protect your best hours for your hardest work. With jugglers, agree which requests can wait until tomorrow.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "outcome": "steady"
+    }
+  ]
+}

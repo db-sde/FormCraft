@@ -1,0 +1,247 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "membership-renewal-form",
+  "title": "Membership renewal form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Membership",
+  "description": "Let members renew for another term, choose how they'd like to help this year, confirm or update their details and pay their dues in one go.",
+  "tags": [
+    "membership renewal",
+    "renew membership",
+    "club dues",
+    "society",
+    "member details",
+    "annual renewal"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "payments",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Membership renewal form template | Haikuform",
+    "meta_description": "Renew club or society memberships each year. Members pick a term, update changed details only when needed and pay their dues online.",
+    "h1": "Membership renewal form template",
+    "intro": "Send this template to members when their renewal is due. They choose their membership and term, say how they'd like to get involved this year and only fill in new contact details if something has changed. Dues are paid at the end, so the receipt goes to the right email."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Renew your membership for [Year]",
+    "description": "Thanks for staying with [Your group]. Takes about 3 minutes.",
+    "button": "Renew now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which membership are you renewing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Membership type 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Membership type 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Membership type 3]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long would you like to renew for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 year"
+        },
+        {
+          "id": "b",
+          "label": "2 years"
+        },
+        {
+          "id": "c",
+          "label": "3 years"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which activities would you like to hear about this year?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Regular meetings"
+        },
+        {
+          "id": "b",
+          "label": "Social events"
+        },
+        {
+          "id": "c",
+          "label": "Trips and outings"
+        },
+        {
+          "id": "d",
+          "label": "Talks and workshops"
+        },
+        {
+          "id": "e",
+          "label": "Volunteering days"
+        },
+        {
+          "id": "f",
+          "label": "Newsletter only"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Would you like to help out this year?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "How could you help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Welcoming new members"
+        },
+        {
+          "id": "b",
+          "label": "Setting up at events"
+        },
+        {
+          "id": "c",
+          "label": "Writing for the newsletter"
+        },
+        {
+          "id": "d",
+          "label": "Joining a working group"
+        },
+        {
+          "id": "e",
+          "label": "Standing for the committee"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's your membership number?",
+      "required": true,
+      "placeholder": "It's on your last receipt or card"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Has your email, phone or address changed since you last renewed?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your new email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your new phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "address",
+      "title": "What's your new postal address?",
+      "required": false,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "payment",
+      "title": "Pay your renewal dues",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "[Your group] membership renewal",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "My details above are correct and [Your group] can contact me about my membership."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q7}}. Your membership is renewed.",
+      "description": "A receipt is on its way. Your renewed membership runs until [Renewal end date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

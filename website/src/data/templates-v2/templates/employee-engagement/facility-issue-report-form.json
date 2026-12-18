@@ -1,0 +1,208 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "facility-issue-report-form",
+  "title": "Facility issue report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Facilities",
+  "description": "Let staff and students report broken lights, leaks, heating, washroom and furniture problems in offices or on campus, with the exact spot and a photo.",
+  "tags": [
+    "facility issue",
+    "facilities request",
+    "building maintenance",
+    "office repairs",
+    "campus maintenance",
+    "leak report"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Facility issue report form template | Haikuform",
+    "meta_description": "Collect reports of leaks, broken lights, heating faults and washroom problems in offices or on campus, with the building, room, urgency and a photo.",
+    "h1": "Facility issue report form template",
+    "intro": "Give everyone in your building one place to flag what's broken. People pick the kind of problem, say exactly where it is and how much it's getting in the way, and add a photo. Anything that puts someone at risk is sent to your emergency number first."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report a building problem",
+    "description": "Tell us what's wrong and where. Takes about 2 minutes.",
+    "button": "Report it"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "yes_no",
+      "title": "Is anyone at risk right now, for example from water near electrics, sparks or a gas smell?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "statement",
+      "title": "Please call [Facilities emergency line] now",
+      "description": "Phone first so someone can make it safe straight away. Then finish this report so we have the details on record.",
+      "button": "I've called, continue",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What kind of problem is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lights not working or flickering"
+        },
+        {
+          "id": "b",
+          "label": "Leak, drip or damp"
+        },
+        {
+          "id": "c",
+          "label": "Too hot or too cold"
+        },
+        {
+          "id": "d",
+          "label": "Power socket or electrical fault"
+        },
+        {
+          "id": "e",
+          "label": "Washroom or toilet problem"
+        },
+        {
+          "id": "f",
+          "label": "Door, window or lock"
+        },
+        {
+          "id": "g",
+          "label": "Broken furniture or fittings"
+        },
+        {
+          "id": "h",
+          "label": "Lift or stairs"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which building is it in?",
+      "required": true,
+      "placeholder": "[Building 1], [Building 2]..."
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Exactly where is it?",
+      "required": true,
+      "placeholder": "Floor, room number, or 'next to the kitchen on level 2'"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Describe the problem",
+      "required": true,
+      "placeholder": "What you noticed, and since when"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How much is it getting in the way?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not much, fix when convenient"
+        },
+        {
+          "id": "b",
+          "label": "It's annoying, a few people affected"
+        },
+        {
+          "id": "c",
+          "label": "A room or area can't be used"
+        },
+        {
+          "id": "d",
+          "label": "A whole floor or building is affected"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add a photo if it helps",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Can we go into the room to fix it without you there?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, any time"
+        },
+        {
+          "id": "b",
+          "label": "Yes, outside meeting times"
+        },
+        {
+          "id": "c",
+          "label": "No, please arrange a time with me"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your work or student email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your report is logged.",
+      "description": "[Facilities team] will look at it and email you when it's booked in. Urgent problems are handled the same day.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

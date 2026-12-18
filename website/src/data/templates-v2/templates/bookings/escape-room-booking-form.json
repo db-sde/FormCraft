@@ -1,0 +1,220 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "escape-room-booking-form",
+  "title": "Escape room booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Activity bookings",
+  "description": "Book a game at your escape room: which room, how many players, experience level, the occasion and a time slot, plus add-ons and anything that helps everyone play safely.",
+  "tags": [
+    "escape room",
+    "booking",
+    "group activity",
+    "team outing",
+    "birthday",
+    "puzzle room"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "bookings",
+    "recall"
+  ],
+  "seo": {
+    "title": "Escape room booking form template | Haikuform",
+    "meta_description": "Take escape room bookings with room choice, group size, experience, occasion, time slot and add-ons like photos or a celebration table.",
+    "h1": "Escape room booking form template",
+    "intro": "Use this booking form for your escape rooms. Players pick a room or ask for help choosing, tell you how many are coming and how experienced they are so your game host can set hints, and book a slot from your calendar. Birthdays and team outings can add photos or a celebration table."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book your escape",
+    "description": "Pick a room, a time and your team. Takes about 3 minutes.",
+    "button": "Book now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which room would you like to play?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Room 1], great for beginners"
+        },
+        {
+          "id": "b",
+          "label": "[Room 2], medium"
+        },
+        {
+          "id": "c",
+          "label": "[Room 3], hard"
+        },
+        {
+          "id": "d",
+          "label": "Help me choose"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many players?",
+      "required": true,
+      "min": 2,
+      "max": 10,
+      "unit": "players",
+      "description": "Rooms take [Number] to [Number] players."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Have any of you played an escape room before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "First time for all of us"
+        },
+        {
+          "id": "b",
+          "label": "A mix"
+        },
+        {
+          "id": "c",
+          "label": "We're experienced"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's the occasion?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just for fun"
+        },
+        {
+          "id": "b",
+          "label": "Birthday"
+        },
+        {
+          "id": "c",
+          "label": "Team outing"
+        },
+        {
+          "id": "d",
+          "label": "Date"
+        },
+        {
+          "id": "e",
+          "label": "Family day out"
+        },
+        {
+          "id": "f",
+          "label": "Bachelor or bachelorette party"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Is anyone in your group under [Age]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No"
+        },
+        {
+          "id": "b",
+          "label": "Yes, and an adult will play with them"
+        }
+      ],
+      "description": "Players under [Age] must play with an adult."
+    },
+    {
+      "id": "q6",
+      "type": "booking",
+      "title": "Pick your time slot",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Any add-ons?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Team photo at the end"
+        },
+        {
+          "id": "b",
+          "label": "Celebration table with cake"
+        },
+        {
+          "id": "c",
+          "label": "Private lounge for 30 minutes after the game"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything we should know so everyone can play safely and comfortably?",
+      "required": false,
+      "placeholder": "For example: someone prefers not to be in a fully dark room"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Name for the booking",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I've read the house rules: we'll arrive [Number] minutes early, and phones stay in the lockers during the game."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're booked, {{q9}}.",
+      "description": "Your confirmation and directions are on their way. Arrive [Number] minutes early for the briefing.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

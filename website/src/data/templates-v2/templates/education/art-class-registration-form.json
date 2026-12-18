@@ -1,0 +1,248 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "art-class-registration-form",
+  "title": "Art class registration",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Classes",
+  "description": "Register adults, teens or children for art classes: medium, level, course type, times, an optional materials kit and the class fee.",
+  "tags": [
+    "art class",
+    "painting class",
+    "pottery class",
+    "drawing class",
+    "class registration",
+    "art studio"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "payments"
+  ],
+  "seo": {
+    "title": "Art class registration form template | Haikuform",
+    "meta_description": "Register students for drawing, painting, pottery and mixed media classes, with level, course type, times, a materials kit add-on and fee payment.",
+    "h1": "Art class registration form template",
+    "intro": "This template fills art classes and workshops with students who know what they've signed up for. People choose a medium, level and course type, say what they'd like to make, and decide whether to add a starter materials kit before paying. Parents register children."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Make something at [Your studio]",
+    "description": "Parents or guardians register anyone under 18. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who's the class for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Adult (18 and over)"
+        },
+        {
+          "id": "b",
+          "label": "Teen (13 to 17)"
+        },
+        {
+          "id": "c",
+          "label": "Child (6 to 12)"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which medium?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Drawing and sketching"
+        },
+        {
+          "id": "b",
+          "label": "Watercolour"
+        },
+        {
+          "id": "c",
+          "label": "Acrylic painting"
+        },
+        {
+          "id": "d",
+          "label": "Oil painting"
+        },
+        {
+          "id": "e",
+          "label": "Pottery and clay"
+        },
+        {
+          "id": "f",
+          "label": "Printmaking"
+        },
+        {
+          "id": "g",
+          "label": "Mixed media"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's the student's level?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never tried it"
+        },
+        {
+          "id": "b",
+          "label": "Dabbled a little"
+        },
+        {
+          "id": "c",
+          "label": "Some classes before"
+        },
+        {
+          "id": "d",
+          "label": "Confident and building a portfolio"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which kind of class?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Number]-week term course"
+        },
+        {
+          "id": "b",
+          "label": "One-day workshop"
+        },
+        {
+          "id": "c",
+          "label": "Drop-in open studio"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "When could you come?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Would you like a starter materials kit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, add the kit for my medium (+[Kit price])"
+        },
+        {
+          "id": "b",
+          "label": "No, I'll bring my own from the materials list"
+        },
+        {
+          "id": "c",
+          "label": "I'll decide after the first class"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What would you like to make or get better at?",
+      "required": false,
+      "placeholder": "A portrait, a set of mugs, looser brushwork..."
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's the student's full name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name, if you're registering someone else?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "payment",
+      "title": "Pay the class fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "[Class name], plus the materials kit if you chose one",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Studio rules",
+      "required": true,
+      "text": "I understand classes can get messy and the student will wear old clothes or an apron.",
+      "link_label": "Studio rules"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're booked in.",
+      "description": "We'll email the start date, the materials list and directions to [Your studio]. Kits are handed out at the first class.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

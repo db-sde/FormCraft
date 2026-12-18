@@ -1,0 +1,284 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "adventure-race-team-intake",
+  "title": "Adventure race team intake",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Race entries",
+  "description": "Register an adventure racing team: race and course, team name and size, disciplines, required gear and hire needs, with the captain's details.",
+  "tags": [
+    "adventure race",
+    "multisport",
+    "team race",
+    "race entry",
+    "orienteering",
+    "mountain biking",
+    "kayaking"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Adventure race team intake form template | Haikuform",
+    "meta_description": "Enter adventure racing teams with race date, course, team size, disciplines, mandatory gear checks and kit hire, then the captain's contact details.",
+    "h1": "Adventure race team intake form template",
+    "intro": "Use this template for multisport races where teams run, bike, paddle and navigate together. Captains pick the race date and course, name the team, say which disciplines they're confident in and tick off the mandatory gear. Hire requests only appear for teams that need kit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Enter your team",
+    "description": "The team captain fills this in for everyone. Takes about 5 minutes.",
+    "button": "Start entry"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which race are you entering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Race 1] on [Date]"
+        },
+        {
+          "id": "b",
+          "label": "[Race 2] on [Date]"
+        },
+        {
+          "id": "c",
+          "label": "[Race 3] on [Date]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which course?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sprint, around [Distance]"
+        },
+        {
+          "id": "b",
+          "label": "Classic, around [Distance]"
+        },
+        {
+          "id": "c",
+          "label": "Expedition, over [Number] days"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's your team called?",
+      "required": true,
+      "placeholder": "Team name"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many people are in the team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2"
+        },
+        {
+          "id": "b",
+          "label": "3"
+        },
+        {
+          "id": "c",
+          "label": "4"
+        },
+        {
+          "id": "d",
+          "label": "5 or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which category are you entering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Open"
+        },
+        {
+          "id": "b",
+          "label": "Masters, every member over [Age]"
+        },
+        {
+          "id": "c",
+          "label": "Corporate"
+        },
+        {
+          "id": "d",
+          "label": "First-timers"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which disciplines is your team confident in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Trail running"
+        },
+        {
+          "id": "b",
+          "label": "Mountain biking"
+        },
+        {
+          "id": "c",
+          "label": "Kayaking or canoeing"
+        },
+        {
+          "id": "d",
+          "label": "Navigation with map and compass"
+        },
+        {
+          "id": "e",
+          "label": "Abseiling or ropes"
+        },
+        {
+          "id": "f",
+          "label": "Open-water swimming"
+        },
+        {
+          "id": "g",
+          "label": "Night navigation"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How experienced is the team overall?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "All first-timers",
+        "max": "Seasoned racers"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which mandatory gear does the team already have?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bikes and helmets for everyone"
+        },
+        {
+          "id": "b",
+          "label": "Buoyancy aids"
+        },
+        {
+          "id": "c",
+          "label": "Head torches"
+        },
+        {
+          "id": "d",
+          "label": "First aid kit"
+        },
+        {
+          "id": "e",
+          "label": "Map case and compass"
+        },
+        {
+          "id": "f",
+          "label": "Waterproof layers"
+        },
+        {
+          "id": "g",
+          "label": "Emergency blanket for each member"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Do you need to hire any gear from us?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What would you like to hire?",
+      "required": true,
+      "placeholder": "Item and how many"
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep your team safe on the course?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Team captain's name",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Captain's email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "Captain's phone number",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Team {{q3}} is entered.",
+      "description": "We'll email the race pack, gear check times and start list to {{q13}} closer to race day.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "study-skills-coaching-intake",
+  "title": "Study skills coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Prepare study skills coaching for students: stage, subjects, habits to build, study time and goals. A parent or guardian fills it in for under-18s.",
+  "tags": [
+    "study skills",
+    "student coaching",
+    "exam preparation",
+    "coaching intake",
+    "study habits",
+    "revision"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Study skills coaching intake template | Haikuform",
+    "meta_description": "Prepare study skills coaching with stage, subjects, habits to build, weekly study time and goals. Parents or guardians complete it for under-18s.",
+    "h1": "Study skills coaching intake template",
+    "intro": "Use this intake for study skills or exam coaching. Adult students fill it in themselves; for anyone under 18, a parent or guardian completes it and gives their own contact details, and only the student's first name is asked. It covers the student's stage, subjects, the study habits to build and the goal for the next term or exam."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Study smarter",
+    "description": "If the student is under 18, a parent or guardian should fill this in. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is filling in this form?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm the student, and I'm 18 or over"
+        },
+        {
+          "id": "b",
+          "label": "I'm a parent or guardian of a student under 18"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's the student's first name?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which stage is the student at?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Middle school"
+        },
+        {
+          "id": "b",
+          "label": "Secondary school"
+        },
+        {
+          "id": "c",
+          "label": "Final school years"
+        },
+        {
+          "id": "d",
+          "label": "College or university"
+        },
+        {
+          "id": "e",
+          "label": "Studying for a professional exam"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which subjects or exams are the main focus?",
+      "required": true,
+      "placeholder": "For example: maths and physics, final exams"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which habits would you like to build?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Planning a study timetable"
+        },
+        {
+          "id": "b",
+          "label": "Taking useful notes"
+        },
+        {
+          "id": "c",
+          "label": "Revising effectively"
+        },
+        {
+          "id": "d",
+          "label": "Remembering what's learned"
+        },
+        {
+          "id": "e",
+          "label": "Focusing without the phone"
+        },
+        {
+          "id": "f",
+          "label": "Exam technique"
+        },
+        {
+          "id": "g",
+          "label": "Starting assignments early"
+        },
+        {
+          "id": "h",
+          "label": "Asking for help"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How many hours a week of study happen outside class?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 3"
+        },
+        {
+          "id": "b",
+          "label": "3 to 6"
+        },
+        {
+          "id": "c",
+          "label": "6 to 10"
+        },
+        {
+          "id": "d",
+          "label": "More than 10"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What's the main goal for the next term or exam?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything that helps the student learn well?",
+      "required": false,
+      "placeholder": "For example: short bursts, studying with music, a quiet corner"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How would you like sessions to run?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online"
+        },
+        {
+          "id": "b",
+          "label": "In person"
+        },
+        {
+          "id": "c",
+          "label": "Either"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "description": "If you're a parent or guardian, your own name."
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep these answers to plan coaching sessions. If the student is under 18, I'm their parent or guardian and agree to them taking part.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}.",
+      "description": "Your coach will be in touch to arrange a first session and suggest a simple study plan to try in the first week.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "graduation-party-rsvp-form",
+  "title": "Graduation party RSVP form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Party RSVPs",
+  "description": "An RSVP for an open-house graduation party: when guests will drop in, adults and children, food needs, advice for the graduate and a photo for the memory board.",
+  "tags": [
+    "graduation party",
+    "grad party rsvp",
+    "open house",
+    "graduate",
+    "celebration",
+    "memory board"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Graduation party RSVP form template | Haikuform",
+    "meta_description": "Plan a graduation party or open house: arrival times, headcount, food needs, advice for the graduate and photos for a memory board.",
+    "h1": "Graduation party RSVP form template",
+    "intro": "Graduation parties often run as an open house, so this RSVP asks when guests plan to drop in as well as how many are coming. Guests can leave a wish or a piece of advice for the graduate and share a photo for the memory board, and those who can't come can still send their wishes."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Graduate name] has graduated",
+    "description": "Come and celebrate with us on [Date], from [Start time] to [End time]. Takes about 3 minutes.",
+    "button": "Reply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Can you come to the party?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Sorry, I can't make it"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "When do you plan to arrive?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At the start, around [Start time]"
+        },
+        {
+          "id": "b",
+          "label": "Somewhere in the middle"
+        },
+        {
+          "id": "c",
+          "label": "Later on"
+        }
+      ],
+      "description": "It's an open house, so come when it suits you. This helps us time the food."
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many adults are coming, including you?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "adults"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "And how many children?",
+      "required": false,
+      "min": 0,
+      "max": 10,
+      "unit": "children"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Any food needs?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Jain (no onion or garlic)"
+        },
+        {
+          "id": "d",
+          "label": "Gluten-free"
+        },
+        {
+          "id": "e",
+          "label": "Dairy-free"
+        },
+        {
+          "id": "f",
+          "label": "Nut allergy"
+        },
+        {
+          "id": "g",
+          "label": "No special needs"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Share a wish or a piece of advice for [Graduate name]'s next chapter",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Would you like to add a photo to the memory board?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'll upload one now"
+        },
+        {
+          "id": "b",
+          "label": "I'll bring a printed one"
+        },
+        {
+          "id": "c",
+          "label": "No thanks"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload your photo",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "Best number for party updates",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Your reply is in.",
+      "description": "[Graduate name] will love reading your words. If you're coming, look out for directions and parking tips before [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

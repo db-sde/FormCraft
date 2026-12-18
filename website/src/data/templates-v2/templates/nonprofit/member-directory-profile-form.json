@@ -1,0 +1,251 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "member-directory-profile-form",
+  "title": "Member directory profile",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Member directories",
+  "description": "Let members of a club, society or association choose whether they're listed, exactly which details show and how others can reach them.",
+  "tags": [
+    "member directory",
+    "privacy choices",
+    "member profile",
+    "association",
+    "club",
+    "networking"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Member directory profile form template | Haikuform",
+    "meta_description": "Build a members-only directory where each member chooses what's shown, adds a short bio and says how fellow members can help or reach them.",
+    "h1": "Member directory profile form template",
+    "intro": "Use this template to build or refresh a members' directory for a club, society, residents' association or chamber. Each member decides who can see their listing and which details appear, adds a short bio and interests, and says what they're happy to help others with. Anyone who opts out goes straight to the last step."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your listing in the [Your group] directory",
+    "description": "You choose what other members see. Takes about 4 minutes.",
+    "button": "Set up my listing"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Would you like to appear in the member directory?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, visible to all members"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but only to the committee"
+        },
+        {
+          "id": "c",
+          "label": "No, please leave me out"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which details can we show?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Name"
+        },
+        {
+          "id": "b",
+          "label": "Photo"
+        },
+        {
+          "id": "c",
+          "label": "Email address"
+        },
+        {
+          "id": "d",
+          "label": "Phone number"
+        },
+        {
+          "id": "e",
+          "label": "Neighbourhood or area"
+        },
+        {
+          "id": "f",
+          "label": "Profession or business"
+        },
+        {
+          "id": "g",
+          "label": "Interests"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "How should your profession or business appear?",
+      "required": false,
+      "placeholder": "For example: Architect, or Owner of [Business]"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which of the group's activities are you into?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Activity 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Activity 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Activity 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Activity 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Activity 5]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Write a short bio",
+      "required": false,
+      "placeholder": "Two or three lines other members will see",
+      "max_length": 300
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What are you happy to help other members with?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Advice in my line of work"
+        },
+        {
+          "id": "b",
+          "label": "Lifts to events"
+        },
+        {
+          "id": "c",
+          "label": "Lending tools or equipment"
+        },
+        {
+          "id": "d",
+          "label": "Introductions"
+        },
+        {
+          "id": "e",
+          "label": "Help with a language"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How should members get in touch with you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "By email"
+        },
+        {
+          "id": "b",
+          "label": "By phone or WhatsApp"
+        },
+        {
+          "id": "c",
+          "label": "Through the committee first"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add a photo for your listing",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your group] can keep these choices on file and update the directory to match. I can change them at any time."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Your directory choices are saved.",
+      "description": "Listings are updated every [How often]. Fill this form in again whenever you'd like to change something.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

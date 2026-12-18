@@ -1,0 +1,226 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "healthcare-staff-reference-check",
+  "title": "Healthcare staff reference check",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "References",
+  "description": "A reference form for clinics and care providers hiring support workers, healthcare assistants or practice managers: conduct with patients, records and suitability.",
+  "tags": [
+    "reference check",
+    "healthcare recruitment",
+    "care worker",
+    "practice manager",
+    "employment reference",
+    "clinic hiring"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Healthcare staff reference check template | Haikuform",
+    "meta_description": "Reference form for clinics and care providers: dates, role, patient care, reliability, records, confidentiality, concerns about suitability and re-hire.",
+    "h1": "Healthcare staff reference check template",
+    "intro": "Hiring for patient-facing roles needs more than a general reference. This form asks a referee about the candidate's care for patients, reliability, record keeping, confidentiality and use of procedures, and whether they know of any reason the person shouldn't work with patients or people who need support. It asks nothing about the candidate's health or sickness record."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Reference request from [Your organisation]",
+    "description": "Thank you for helping. Your answers are shared only with the hiring team. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which role is this reference for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clinical support worker or healthcare assistant"
+        },
+        {
+          "id": "b",
+          "label": "Care worker"
+        },
+        {
+          "id": "c",
+          "label": "Practice manager"
+        },
+        {
+          "id": "d",
+          "label": "Receptionist or patient coordinator"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Candidate's full name",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How do you know the candidate?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I was their line manager"
+        },
+        {
+          "id": "b",
+          "label": "I was a senior colleague"
+        },
+        {
+          "id": "c",
+          "label": "I worked alongside them"
+        },
+        {
+          "id": "d",
+          "label": "I supervised their training or placement"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "date_range",
+      "title": "When did they work with you?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How kind and respectful were they with patients or people they supported?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How reliable and punctual were they?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How accurate were their records, and how well did they keep information confidential?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How well did they follow procedures and work with the team?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What are their main strengths in this kind of role?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Do you know of any reason they shouldn't work with patients or people who need support?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Please give the facts you're able to share",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Would you employ them again in a similar role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Yes, with some reservations"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        },
+        {
+          "id": "d",
+          "label": "Our policy doesn't allow us to say"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Your name, job title and organisation",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "Your work email, in case we need to confirm this reference",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your reference.",
+      "description": "[Your organisation]'s hiring team may contact you to confirm it. Your answers are kept with the candidate's recruitment file.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "visitor-sign-in-form",
+  "title": "Visitor sign-in form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Front desk",
+  "description": "Visitors to an office, factory or site sign in at reception: who they are, who they're seeing, why, contractor work, and the site rules.",
+  "tags": [
+    "visitor sign in",
+    "visitor log",
+    "reception",
+    "front desk",
+    "contractor sign in",
+    "visitor management"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Visitor sign-in form template | Haikuform",
+    "meta_description": "A tablet or QR sign-in for offices, factories and sites: name, host, reason, contractor work, vehicle and agreement to the site rules.",
+    "h1": "Visitor sign-in form template",
+    "intro": "Use this template on a reception tablet or a QR code at the gate. Visitors give their name and phone first because the visitor list is also your fire roll call, then say who they're seeing and why. Contractors are asked about higher-risk work, and everyone reads the site rules before entering."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "contact_first": "Sign-in register: the visitor list doubles as the fire roll call, so each entry starts with who is on site.",
+  "welcome": {
+    "title": "Welcome to [Your company]",
+    "description": "Please sign in. Takes about a minute.",
+    "button": "Sign in"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which company are you from?",
+      "required": false
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Who are you here to see?",
+      "required": true,
+      "placeholder": "[Host]"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's the reason for your visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Meeting"
+        },
+        {
+          "id": "b",
+          "label": "Interview"
+        },
+        {
+          "id": "c",
+          "label": "Delivery or collection"
+        },
+        {
+          "id": "d",
+          "label": "Contractor or maintenance work"
+        },
+        {
+          "id": "e",
+          "label": "Event or training"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Will your work involve any of these?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Working at height"
+        },
+        {
+          "id": "b",
+          "label": "Welding, cutting or other hot work"
+        },
+        {
+          "id": "c",
+          "label": "Switching off power or water"
+        },
+        {
+          "id": "d",
+          "label": "Entering restricted areas"
+        },
+        {
+          "id": "e",
+          "label": "None of these"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Vehicle registration, if you parked on site",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "Site rules",
+      "description": "Wear your visitor badge at all times. If the alarm sounds, leave by the nearest exit and go to [Assembly point]. Stay with your host in restricted areas.",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I've read the site rules and will follow them during my visit."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is_not",
+        "value": "d"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Welcome, {{q1}}.",
+      "description": "Please collect your badge from reception. {{q4}} will be with you shortly.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

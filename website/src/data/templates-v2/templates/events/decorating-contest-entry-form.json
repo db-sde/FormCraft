@@ -1,0 +1,227 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "decorating-contest-entry-form",
+  "title": "Decorating contest entry form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Community contests",
+  "description": "Take entries for a Halloween, Diwali or holiday decorating contest: category, theme, photos, best viewing time and how judges can see it.",
+  "tags": [
+    "decorating contest",
+    "diwali",
+    "halloween",
+    "holiday lights",
+    "community contest",
+    "house decorating",
+    "rangoli"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Decorating contest entry form template | Haikuform",
+    "meta_description": "Collect entries for a Halloween, Diwali or holiday decorating contest with photos, category, theme and judging visit details.",
+    "h1": "Decorating contest entry form template",
+    "intro": "Use this form for a neighbourhood, society or town decorating contest. Entrants pick the contest and category, describe their theme and upload photos, then say when the display looks best and whether judges can see it from the street. Contact details and the address come last, with a choice about what gets shared."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Enter [Contest name]",
+    "description": "Show us your display. Entries close on [Closing date]. About 4 minutes.",
+    "button": "Enter now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which contest are you entering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Halloween house"
+        },
+        {
+          "id": "b",
+          "label": "Diwali lights and rangoli"
+        },
+        {
+          "id": "c",
+          "label": "Winter holiday lights"
+        },
+        {
+          "id": "d",
+          "label": "[Other contest]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which category?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Whole house or building front"
+        },
+        {
+          "id": "b",
+          "label": "Balcony or window"
+        },
+        {
+          "id": "c",
+          "label": "Door and entrance"
+        },
+        {
+          "id": "d",
+          "label": "Garden or lawn"
+        },
+        {
+          "id": "e",
+          "label": "Group entry from a building or street"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Does your display have a theme or title?",
+      "required": false,
+      "placeholder": "For example: Haunted harbour"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Tell the judges about your display",
+      "required": true,
+      "placeholder": "What you made, what you used and anything handmade"
+    },
+    {
+      "id": "q5",
+      "type": "file_upload",
+      "title": "Upload photos of your display",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 15
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When does it look best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In daylight"
+        },
+        {
+          "id": "b",
+          "label": "After dark"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Can judges see it from the street or a shared space?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "When could judges visit?",
+      "required": true,
+      "include_time": true,
+      "description": "We'll confirm the time with you first."
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "address",
+      "title": "Where is the display?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Organiser] may share my photos and display title. My full address and contact details won't be published."
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Safety and rules",
+      "required": true,
+      "text": "My display is safely installed, and I've read the contest rules.",
+      "link_label": "Contest rules"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're entered, {{q9}}.",
+      "description": "Judging takes place between [Start date] and [End date]. Winners are announced on [Date]. Good luck with your display.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

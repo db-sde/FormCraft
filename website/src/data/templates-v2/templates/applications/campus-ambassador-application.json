@@ -1,0 +1,268 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "campus-ambassador-application",
+  "title": "Campus ambassador application",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Ambassador programmes",
+  "description": "Recruit student reps on campus for your brand or app: college, year, clubs, reach, a first-month plan and their availability through the semester.",
+  "tags": [
+    "campus ambassador",
+    "student ambassador",
+    "student rep",
+    "college marketing",
+    "university",
+    "ambassador programme"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Campus ambassador application form template | Haikuform",
+    "meta_description": "Recruit campus ambassadors: college, year, clubs and societies, student reach, past events and a first-month plan for your brand or app.",
+    "h1": "Campus ambassador application form template",
+    "intro": "Use this template to find student reps who can bring your brand or app to their campus. It asks which college they're at, which clubs and committees they're part of, an event they've helped run and how they'd introduce you in their first month. Students who can't commit for the semester are told when the next intake opens."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Become a [Your brand] campus ambassador",
+    "description": "Represent us on your campus, run events and earn [Reward]. Takes about 5 minutes.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which college or university are you at?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which year of study are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "First year"
+        },
+        {
+          "id": "b",
+          "label": "Second year"
+        },
+        {
+          "id": "c",
+          "label": "Third year"
+        },
+        {
+          "id": "d",
+          "label": "Final year"
+        },
+        {
+          "id": "e",
+          "label": "Postgraduate"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "What are you studying?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Engineering and technology"
+        },
+        {
+          "id": "b",
+          "label": "Business and commerce"
+        },
+        {
+          "id": "c",
+          "label": "Arts and humanities"
+        },
+        {
+          "id": "d",
+          "label": "Science"
+        },
+        {
+          "id": "e",
+          "label": "Law"
+        },
+        {
+          "id": "f",
+          "label": "Medicine and health"
+        },
+        {
+          "id": "g",
+          "label": "Design and media"
+        },
+        {
+          "id": "h",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What are you involved in on campus?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Student council or union"
+        },
+        {
+          "id": "b",
+          "label": "Fest or events committee"
+        },
+        {
+          "id": "c",
+          "label": "Clubs or societies"
+        },
+        {
+          "id": "d",
+          "label": "Sports teams"
+        },
+        {
+          "id": "e",
+          "label": "Residence or hostel committee"
+        },
+        {
+          "id": "f",
+          "label": "Placement or careers cell"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "Roughly how many students could you reach in a week?",
+      "required": true,
+      "min": 0,
+      "max": 50000,
+      "unit": "students",
+      "description": "Through clubs, class groups and your own channels."
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Tell us about an event or campaign you've helped run on campus",
+      "required": true,
+      "placeholder": "What it was, your part in it and how many came"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "How would you introduce [Your app] to students in your first month?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How many hours a week could you give?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2 to 4 hours"
+        },
+        {
+          "id": "b",
+          "label": "5 to 8 hours"
+        },
+        {
+          "id": "c",
+          "label": "More than 8 hours"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Can you stay with the programme from [Start date] to [End date]?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your college or personal email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "file_upload",
+      "title": "Upload your CV, if you have one",
+      "required": false,
+      "accept": [
+        "application/pdf"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] can contact me about this application and the ambassador programme."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "not-now"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your application is in.",
+      "description": "We review applications every [Number] weeks and will email you either way. Shortlisted students get a short video call.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "not-now",
+      "title": "Thanks for your interest.",
+      "description": "The programme needs ambassadors for the whole semester. Applications for the next intake open on [Next intake date], so we'd love to hear from you then.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

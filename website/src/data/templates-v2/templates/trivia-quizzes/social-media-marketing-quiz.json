@@ -1,0 +1,347 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "social-media-marketing-quiz",
+  "title": "Social media marketing quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Business knowledge",
+  "description": "Ten platform-neutral questions on reach, engagement, click-through rate, testing, user content and disclosing paid posts, with explanations.",
+  "tags": [
+    "social media",
+    "marketing",
+    "digital marketing",
+    "training",
+    "knowledge quiz",
+    "practice quiz"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Social media marketing quiz template | Haikuform",
+    "meta_description": "Test social media marketing basics: reach, impressions, engagement, CTR, A/B tests and ad disclosure. Ten platform-neutral questions with explanations.",
+    "h1": "Social media marketing quiz template",
+    "intro": "Trainers, agencies and marketing courses can use this quiz to check the core ideas behind social media marketing without tying them to any one platform. It covers the terms people meet in every dashboard and the basics of testing and honest promotion, with a short explanation after each answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "welcome": {
+    "title": "Social media marketing quiz",
+    "description": "Ten questions on the ideas behind every platform. No platform-specific tricks.",
+    "button": "Start the quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's the difference between reach and impressions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Reach counts unique people who saw a post; impressions count every time it was shown",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Reach counts likes; impressions count comments"
+        },
+        {
+          "id": "c",
+          "label": "They mean exactly the same thing"
+        },
+        {
+          "id": "d",
+          "label": "Reach is for paid posts only; impressions are for organic posts"
+        }
+      ],
+      "explanation": "One person seeing a post three times adds one to reach and three to impressions."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Engagement rate usually measures...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "How many followers you gained"
+        },
+        {
+          "id": "b",
+          "label": "Interactions such as likes, comments, shares and saves relative to reach or followers",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "How much you spent on ads"
+        },
+        {
+          "id": "d",
+          "label": "How often you post"
+        }
+      ],
+      "explanation": "It shows how many of the people who saw your content actually interacted with it."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How is click-through rate (CTR) calculated?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clicks divided by impressions",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Followers divided by posts"
+        },
+        {
+          "id": "c",
+          "label": "Likes divided by comments"
+        },
+        {
+          "id": "d",
+          "label": "Sales divided by clicks"
+        }
+      ],
+      "explanation": "CTR shows what share of the times something was shown led to a click."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What is user-generated content?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Posts written by the brand's own team"
+        },
+        {
+          "id": "b",
+          "label": "Content created by customers or fans about a brand",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Ads that target specific users"
+        },
+        {
+          "id": "d",
+          "label": "Automated replies to comments"
+        }
+      ],
+      "explanation": "Photos, reviews and videos made by real customers can build trust when shared with permission."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "In an A/B test, you should...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Change several things at once to save time"
+        },
+        {
+          "id": "b",
+          "label": "Compare two versions that differ in one element",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Show each version to the same person twice"
+        },
+        {
+          "id": "d",
+          "label": "Only test on your most engaged followers"
+        }
+      ],
+      "explanation": "Changing one thing at a time tells you which change made the difference."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What does 'organic reach' mean?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "People reached without paid promotion",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "People reached in rural areas"
+        },
+        {
+          "id": "c",
+          "label": "Reach from eco-friendly brands"
+        },
+        {
+          "id": "d",
+          "label": "Reach from influencers only"
+        }
+      ],
+      "explanation": "Organic reach comes from followers, shares and search, not from paid ads."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is the main job of a hashtag?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "To make a post longer"
+        },
+        {
+          "id": "b",
+          "label": "To group posts by topic so people can find them",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "To hide a post from search"
+        },
+        {
+          "id": "d",
+          "label": "To turn a post into an ad"
+        }
+      ],
+      "explanation": "Hashtags help people discover posts about a topic they follow or search for."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "A creator is paid to post about your product. What should the post do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clearly show it's an ad or paid partnership",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Avoid mentioning the brand"
+        },
+        {
+          "id": "c",
+          "label": "Only mention it in the comments"
+        },
+        {
+          "id": "d",
+          "label": "Nothing special is needed"
+        }
+      ],
+      "explanation": "Advertising standards in many countries, including India, expect paid promotions to be clearly disclosed."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "In marketing, a 'conversion' is...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Changing a post from video to image"
+        },
+        {
+          "id": "b",
+          "label": "When someone takes the action you wanted, like signing up or buying",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Switching to a new platform"
+        },
+        {
+          "id": "d",
+          "label": "Translating a post"
+        }
+      ],
+      "explanation": "Conversions are the actions that matter to the business, beyond views and likes."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What is social listening?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Replying to every comment within an hour"
+        },
+        {
+          "id": "b",
+          "label": "Tracking what people say online about your brand, competitors and topics",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Playing music in videos"
+        },
+        {
+          "id": "d",
+          "label": "Posting the same content on every platform"
+        }
+      ],
+      "explanation": "Listening helps you spot questions, complaints and trends early."
+    }
+  ],
+  "endings": [
+    {
+      "id": "low",
+      "title": "{{score}} out of 10. A good place to start.",
+      "description": "Read the explanations and have another go. [Your course] covers these basics step by step.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "mid",
+      "title": "{{score}} out of 10. Solid basics.",
+      "description": "You know the main ideas. Review the ones you missed and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "high",
+      "title": "{{score}} out of 10. Social media savvy.",
+      "description": "You know your reach from your impressions. Share your score with your team.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

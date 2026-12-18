@@ -1,0 +1,237 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "team-challenge-registration",
+  "title": "Team challenge registration",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Challenges",
+  "description": "Register people for a step, fundraising or office challenge: start a team, join one or be placed, then set a personal goal and tracking method.",
+  "tags": [
+    "team challenge",
+    "step challenge",
+    "fundraising challenge",
+    "office challenge",
+    "registration",
+    "teams"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Team challenge registration form template | Haikuform",
+    "meta_description": "Register people for a step, distance, fundraising or office challenge. Captains create teams, others join one or get placed.",
+    "h1": "Team challenge registration form template",
+    "intro": "Use this template for a workplace step challenge, a fundraising month or a friendly office contest. Captains name their team and size, others join an existing team or ask to be placed, and everyone sets a personal goal. Branches skip questions that don't apply."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Sign up for the [Challenge name]",
+    "description": "Runs from [Start date] to [End date]. Takes about 3 minutes.",
+    "button": "Sign up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which challenge are you joining?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Step challenge"
+        },
+        {
+          "id": "b",
+          "label": "Fundraising challenge"
+        },
+        {
+          "id": "c",
+          "label": "Running or cycling distance challenge"
+        },
+        {
+          "id": "d",
+          "label": "Office puzzle or quiz challenge"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Are you starting a team or joining one?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Starting a new team as captain"
+        },
+        {
+          "id": "b",
+          "label": "Joining an existing team"
+        },
+        {
+          "id": "c",
+          "label": "Please put me in a team"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's your team called?",
+      "required": true,
+      "placeholder": "Team name"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many people will be on your team, including you?",
+      "required": true,
+      "min": 2,
+      "max": 12,
+      "unit": "people"
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Which team are you joining?",
+      "required": true,
+      "placeholder": "Team name, as your captain gave it"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's your personal goal?",
+      "required": true,
+      "placeholder": "For example: 8,000 steps a day, or [Band 1] raised"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How will you track your progress?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone step counter or fitness app"
+        },
+        {
+          "id": "b",
+          "label": "Fitness watch"
+        },
+        {
+          "id": "c",
+          "label": "Writing it down myself"
+        },
+        {
+          "id": "d",
+          "label": "Not needed for this challenge"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What T-shirt size would you like?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which team, department or office are you in at work?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'll take part at my own pace and stop if anything feels unsafe."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're in, {{q9}}.",
+      "description": "We'll email the challenge guide and leaderboard link before [Start date]. Good luck to you and your team.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

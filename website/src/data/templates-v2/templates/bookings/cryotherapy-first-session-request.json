@@ -1,0 +1,160 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cryotherapy-first-session-request",
+  "title": "Cryotherapy first session request",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Wellness bookings",
+  "description": "Book a first cryotherapy session: choose the treatment and a time, ask for a walk-through, and share anything staff need to keep you safe.",
+  "tags": [
+    "cryotherapy",
+    "cold therapy",
+    "first session",
+    "wellness booking",
+    "recovery studio",
+    "cryo facial"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "bookings",
+    "recall"
+  ],
+  "seo": {
+    "title": "Cryotherapy first session request template | Haikuform",
+    "meta_description": "Let new clients pick a cryotherapy treatment and time slot, ask for a walk-through and share safety notes before their first session.",
+    "h1": "Cryotherapy first session request template",
+    "intro": "Use this template for first-time cryotherapy clients. They choose whole-body, local or a cryo facial, pick a slot from your calendar and can ask for a walk-through first. A free-text safety question and a reminder to check with a doctor if unsure come before the booking is confirmed."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book your first cryotherapy session",
+    "description": "Choose a treatment and a time. Takes about 3 minutes.",
+    "button": "Book"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which treatment would you like to try?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Whole-body cryotherapy"
+        },
+        {
+          "id": "b",
+          "label": "Local cryotherapy for one area"
+        },
+        {
+          "id": "c",
+          "label": "Cryo facial"
+        },
+        {
+          "id": "d",
+          "label": "Not sure, I'd like advice"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What brings you to cryotherapy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Part of my recovery after training"
+        },
+        {
+          "id": "b",
+          "label": "Part of a wellness routine"
+        },
+        {
+          "id": "c",
+          "label": "A friend recommended it"
+        },
+        {
+          "id": "d",
+          "label": "Curious to try it"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "booking",
+      "title": "Pick a time for your first session",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 10,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Would you like a short walk-through of the chamber before you start?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe during cryotherapy?",
+      "required": false,
+      "placeholder": "In your own words"
+    },
+    {
+      "id": "q6",
+      "type": "statement",
+      "title": "Before your session",
+      "description": "Cryotherapy isn't right for everyone. If you're unsure, please check with your doctor first. Our team will go through a short safety check with you on the day.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Session guidelines",
+      "required": true,
+      "text": "I'll arrive [Number] minutes early in dry clothes and follow staff guidance during the session."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're booked, {{q7}}.",
+      "description": "We've sent the details to {{q8}}. Bring dry socks; we provide gloves, slippers and ear protection.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

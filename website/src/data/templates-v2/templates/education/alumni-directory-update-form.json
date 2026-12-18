@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "alumni-directory-update-form",
+  "title": "Alumni directory update",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Alumni",
+  "description": "Let graduates update their job, city and industry, and choose exactly what appears in the alumni directory and who can see it.",
+  "tags": [
+    "alumni directory",
+    "alumni update",
+    "graduate records",
+    "alumni network",
+    "privacy",
+    "alumni association"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Alumni directory update form template | Haikuform",
+    "meta_description": "Keep your alumni directory current. Graduates update their role, city and industry and choose what's listed and who sees it. Free template.",
+    "h1": "Alumni directory update form template",
+    "intro": "Directories go stale fast. This template lets graduates tell you what they do now, where they live and what they're happy to be contacted about, and it puts them in charge of their listing: which details show and who can see them. Anyone who'd rather not be listed skips straight to the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Update your alumni listing",
+    "description": "Tell us what's new and choose how you appear in the [Institution] directory. Takes about 3 minutes.",
+    "button": "Update my details"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "number",
+      "title": "Which year did you graduate?",
+      "required": true,
+      "min": 1950,
+      "max": 2040
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which programme or course did you study?",
+      "required": true,
+      "placeholder": "For example: [Programme name]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What are you doing now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Working for an organisation"
+        },
+        {
+          "id": "b",
+          "label": "Running my own business"
+        },
+        {
+          "id": "c",
+          "label": "Freelancing or consulting"
+        },
+        {
+          "id": "d",
+          "label": "Further study"
+        },
+        {
+          "id": "e",
+          "label": "Career break"
+        },
+        {
+          "id": "f",
+          "label": "Retired"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What's your current role and organisation?",
+      "required": false,
+      "placeholder": "Role, organisation"
+    },
+    {
+      "id": "q5",
+      "type": "dropdown",
+      "title": "Which industry are you in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Education"
+        },
+        {
+          "id": "b",
+          "label": "Technology"
+        },
+        {
+          "id": "c",
+          "label": "Finance and banking"
+        },
+        {
+          "id": "d",
+          "label": "Healthcare"
+        },
+        {
+          "id": "e",
+          "label": "Manufacturing"
+        },
+        {
+          "id": "f",
+          "label": "Media and creative"
+        },
+        {
+          "id": "g",
+          "label": "Public sector"
+        },
+        {
+          "id": "h",
+          "label": "Nonprofit"
+        },
+        {
+          "id": "i",
+          "label": "Retail and consumer"
+        },
+        {
+          "id": "j",
+          "label": "Consulting"
+        },
+        {
+          "id": "k",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Which city and country do you live in?",
+      "required": true,
+      "placeholder": "City, country"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who should be able to see your listing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "All verified alumni"
+        },
+        {
+          "id": "b",
+          "label": "Only my graduating year"
+        },
+        {
+          "id": "c",
+          "label": "Only [Institution] staff"
+        },
+        {
+          "id": "d",
+          "label": "Please don't list me"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which details can we show in your listing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Name and graduating year"
+        },
+        {
+          "id": "b",
+          "label": "Programme"
+        },
+        {
+          "id": "c",
+          "label": "Current role and organisation"
+        },
+        {
+          "id": "d",
+          "label": "Industry"
+        },
+        {
+          "id": "e",
+          "label": "City and country"
+        },
+        {
+          "id": "f",
+          "label": "Email address"
+        }
+      ],
+      "min_selected": 1
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What are you open to hearing from other alumni about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mentoring a student or recent graduate"
+        },
+        {
+          "id": "b",
+          "label": "Hiring and job leads"
+        },
+        {
+          "id": "c",
+          "label": "Business ideas and partnerships"
+        },
+        {
+          "id": "d",
+          "label": "Catching up with old classmates"
+        },
+        {
+          "id": "e",
+          "label": "Nothing for now"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Add a profile photo for the directory",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What was your name when you studied with us, if different?",
+      "required": false
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Which email should we use for alumni news?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Institution] can keep these details in its alumni records and show the parts I chose in the directory.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your details are updated.",
+      "description": "Changes to the directory show within [Number] working days. You can update or remove your listing at any time by filling this in again.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

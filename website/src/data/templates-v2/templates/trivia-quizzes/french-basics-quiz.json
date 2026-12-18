@@ -1,0 +1,347 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "french-basics-quiz",
+  "title": "French basics quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Languages",
+  "description": "A ten-question practice quiz for beginners on everyday French words, greetings, numbers and simple grammar, with an explanation for each answer.",
+  "tags": [
+    "french",
+    "language learning",
+    "beginners",
+    "vocabulary",
+    "grammar",
+    "practice quiz"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "French basics quiz template | Haikuform",
+    "meta_description": "Test beginner French: greetings, days, numbers, articles and the verbs être and avoir. Ten questions with an explanation for every answer.",
+    "h1": "French basics quiz template",
+    "intro": "Language schools, tutors and teachers can use this quiz to check beginner French after the first few lessons. It covers greetings, days of the week, numbers, articles and the two most useful verbs, and explains each answer so learners can fix mistakes as they go."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "welcome": {
+    "title": "French basics quiz",
+    "description": "Ten questions for beginners. Take your time.",
+    "button": "Commencer"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How do you say 'thank you' in French?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Merci",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Bonjour"
+        },
+        {
+          "id": "c",
+          "label": "S'il vous plaît"
+        },
+        {
+          "id": "d",
+          "label": "Pardon"
+        }
+      ],
+      "explanation": "Merci means thank you. S'il vous plaît means please."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What does 'bonsoir' mean?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Good morning"
+        },
+        {
+          "id": "b",
+          "label": "Good evening",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Goodbye"
+        },
+        {
+          "id": "d",
+          "label": "Good night"
+        }
+      ],
+      "explanation": "Bonsoir is good evening. Bonjour is used during the day, and bonne nuit means good night."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which word goes in the gap: '___ maison' (the house)?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Le"
+        },
+        {
+          "id": "b",
+          "label": "La",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Les"
+        },
+        {
+          "id": "d",
+          "label": "Un"
+        }
+      ],
+      "explanation": "Maison is a feminine noun, so it takes la."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Complete the sentence: 'Je ___ étudiant.' (I am a student)",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "suis",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "es"
+        },
+        {
+          "id": "c",
+          "label": "est"
+        },
+        {
+          "id": "d",
+          "label": "sommes"
+        }
+      ],
+      "explanation": "Être goes je suis, tu es, il est, nous sommes."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Complete the sentence: 'Nous ___ un chat.' (We have a cat)",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "avez"
+        },
+        {
+          "id": "b",
+          "label": "ont"
+        },
+        {
+          "id": "c",
+          "label": "avons",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "ai"
+        }
+      ],
+      "explanation": "Avoir goes j'ai, tu as, il a, nous avons, vous avez, ils ont."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What number is 'soixante-dix'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "60"
+        },
+        {
+          "id": "b",
+          "label": "70",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "80"
+        },
+        {
+          "id": "d",
+          "label": "90"
+        }
+      ],
+      "explanation": "Soixante-dix is sixty plus ten, so 70."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which day is 'mercredi'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        }
+      ],
+      "explanation": "Lundi, mardi, mercredi: mercredi is Wednesday."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How do you ask 'Where is the station?'",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Où est la gare ?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Quand est la gare ?"
+        },
+        {
+          "id": "c",
+          "label": "Qui est la gare ?"
+        },
+        {
+          "id": "d",
+          "label": "Comment est la gare ?"
+        }
+      ],
+      "explanation": "Où means where. Quand is when, qui is who and comment is how."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which word for 'you' is polite or used for more than one person?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tu"
+        },
+        {
+          "id": "b",
+          "label": "Vous",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Toi"
+        },
+        {
+          "id": "d",
+          "label": "Te"
+        }
+      ],
+      "explanation": "Vous is formal and also plural. Tu is for one friend or family member."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What does 'Il fait froid' mean?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It's hot"
+        },
+        {
+          "id": "b",
+          "label": "It's raining"
+        },
+        {
+          "id": "c",
+          "label": "It's cold",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "It's windy"
+        }
+      ],
+      "explanation": "Froid means cold. Chaud means hot, and il pleut means it's raining."
+    }
+  ],
+  "endings": [
+    {
+      "id": "low",
+      "title": "{{score}} out of 10. Bon début.",
+      "description": "That's a good start. Read the explanations, practise the two verbs and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "mid",
+      "title": "{{score}} out of 10. Très bien.",
+      "description": "You know the basics well. Review the ones you missed before the next lesson.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "high",
+      "title": "{{score}} out of 10. Excellent.",
+      "description": "You're ready for the next level. Ask [Your school] about the next course.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

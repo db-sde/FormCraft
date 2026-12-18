@@ -1,0 +1,218 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "research-participant-experience-survey",
+  "title": "Research participant experience survey",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Research",
+  "description": "Ask people who took part in a clinical or academic study how it went: information, consent, visits, expenses, respect, and whether they'd take part again.",
+  "tags": [
+    "research participants",
+    "study feedback",
+    "participant experience",
+    "clinical research",
+    "academic study",
+    "volunteers"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Research participant experience survey | Haikuform",
+    "meta_description": "Ask study participants about information, consent, visit scheduling, expenses and respect, and whether they'd join another study. Anonymous by default.",
+    "h1": "Research participant experience survey template",
+    "intro": "Research teams use this survey at the end of a study, or partway through a long one, to check that taking part felt fair and well run. It asks about the information people got before joining, whether they felt free to ask questions or stop, the time involved, expenses and how staff treated them. Participants can ask for a plain-language summary of the results."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was taking part in [Study name]?",
+    "description": "Your answers won't affect your place in this or any future study. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of study did you take part in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A clinical study at a hospital or clinic"
+        },
+        {
+          "id": "b",
+          "label": "A university research study"
+        },
+        {
+          "id": "c",
+          "label": "An interview or survey study"
+        },
+        {
+          "id": "d",
+          "label": "An online or app-based study"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long were you involved?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A single visit or session"
+        },
+        {
+          "id": "b",
+          "label": "Up to a month"
+        },
+        {
+          "id": "c",
+          "label": "1 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "More than 6 months"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "Before you joined, how clear was the information about what taking part would involve?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not clear",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How free did you feel to ask questions or stop taking part?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not free",
+        "max": "Completely free"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Was the time you spent on the study what you expected?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "About what I expected"
+        },
+        {
+          "id": "b",
+          "label": "More than I expected"
+        },
+        {
+          "id": "c",
+          "label": "Less than I expected"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Were your travel or other costs paid back?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, quickly"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but it took a long time"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        },
+        {
+          "id": "d",
+          "label": "I had no costs"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How respectfully did the study team treat you?",
+      "required": true,
+      "scale": 5,
+      "shape": "heart"
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How likely are you to take part in another study?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What would have made taking part easier?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Would you like a plain-language summary of the results when they're ready?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "Where should we send the summary?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for taking part.",
+      "description": "Research depends on people like you. If you asked for a summary, [Study team] will email it when the results are published.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

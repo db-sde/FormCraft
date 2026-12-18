@@ -1,0 +1,244 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "alumni-reunion-feedback-survey",
+  "title": "Alumni reunion feedback",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Alumni",
+  "description": "Ask alumni how the reunion went, from venue and food to the programme and price, and what format they'd like next time.",
+  "tags": [
+    "reunion feedback",
+    "alumni reunion",
+    "homecoming",
+    "event feedback",
+    "alumni events",
+    "batch reunion"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Alumni reunion feedback survey template | Haikuform",
+    "meta_description": "Find out what alumni loved about the reunion and what to change: venue, food, programme, ticket price and the format they want next time.",
+    "h1": "Alumni reunion feedback survey template",
+    "intro": "Send this the day after a reunion or homecoming while memories are fresh. Alumni rate the venue, food and programme, tell you whether the ticket felt fair and pick the format they'd come back for. There's room to share photos too, so the committee gets material for the next invite."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was the reunion?",
+    "description": "Your answers help the committee plan the next one. Takes about 3 minutes.",
+    "button": "Share feedback"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "rating",
+      "title": "Overall, how was the [Reunion name]?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What were the highlights for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Catching up with classmates"
+        },
+        {
+          "id": "b",
+          "label": "The campus tour"
+        },
+        {
+          "id": "c",
+          "label": "Talks and speeches"
+        },
+        {
+          "id": "d",
+          "label": "Dinner"
+        },
+        {
+          "id": "e",
+          "label": "Music and entertainment"
+        },
+        {
+          "id": "f",
+          "label": "Photo corner"
+        },
+        {
+          "id": "g",
+          "label": "Meeting faculty again"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How was the venue?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How was the food and drink?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How was the programme on the day?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How did the ticket price feel for what you got?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Great value"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "A bit high"
+        },
+        {
+          "id": "d",
+          "label": "Too high"
+        },
+        {
+          "id": "e",
+          "label": "I had a free place"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How was the length of the event?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too short"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "Too long"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How likely are you to tell a classmate to come to the next reunion?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which format would you like next time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The same again"
+        },
+        {
+          "id": "b",
+          "label": "A weekend away"
+        },
+        {
+          "id": "c",
+          "label": "Smaller meetups by city"
+        },
+        {
+          "id": "d",
+          "label": "A family day on campus"
+        },
+        {
+          "id": "e",
+          "label": "An online catch-up for those far away"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What's one thing the committee should change?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Got photos from the day? Share them with the committee",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 10,
+      "max_mb": 20
+    },
+    {
+      "id": "q12",
+      "type": "number",
+      "title": "Which year did you graduate?",
+      "required": false,
+      "min": 1950,
+      "max": 2040
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": false,
+      "description": "Optional. Leave blank to answer anonymously."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for coming, and for the feedback.",
+      "description": "The committee reads every answer before planning the next reunion. Photos you shared may appear in the alumni newsletter.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "building-tour-booking-form",
+  "title": "Heritage building tour booking",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Tours and activities",
+  "description": "Book a tour of a historic library, hall or building with tour type, slot, group size, language, interests and access needs.",
+  "tags": [
+    "heritage tour",
+    "building tour",
+    "library tour",
+    "historic building",
+    "museum visit",
+    "architecture tour"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "bookings",
+    "recall"
+  ],
+  "seo": {
+    "title": "Heritage building tour booking form template | Haikuform",
+    "meta_description": "Book tours of a historic library, hall or building with tour type, time slot, group size, language, interests and access needs. Free booking form.",
+    "h1": "Heritage building tour booking form template",
+    "intro": "Use this template for historic libraries, town halls, palaces and old campuses that run guided visits. Visitors choose a tour and slot from your calendar, share what interests them and any access needs, and see the house rules before they book."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a tour of [Building name]",
+    "description": "Choose your tour and time. Takes about 2 minutes.",
+    "button": "Book a tour"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which tour would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Highlights tour, 45 minutes"
+        },
+        {
+          "id": "b",
+          "label": "Architecture and history tour, 90 minutes"
+        },
+        {
+          "id": "c",
+          "label": "Rare collections tour, by request"
+        },
+        {
+          "id": "d",
+          "label": "Family trail for children"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "booking",
+      "title": "Choose a date and time",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many visitors?",
+      "required": true,
+      "min": 1,
+      "max": 25,
+      "unit": "visitors"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which language?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "English"
+        },
+        {
+          "id": "b",
+          "label": "Hindi"
+        },
+        {
+          "id": "c",
+          "label": "[Local language]"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What interests you most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "The architecture"
+        },
+        {
+          "id": "b",
+          "label": "Restoration work"
+        },
+        {
+          "id": "c",
+          "label": "Rare books and archives"
+        },
+        {
+          "id": "d",
+          "label": "Stories of the people who built it"
+        },
+        {
+          "id": "e",
+          "label": "Good spots for photos"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Would any of these help?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Step-free route"
+        },
+        {
+          "id": "b",
+          "label": "Seats along the way"
+        },
+        {
+          "id": "c",
+          "label": "Large-print guide"
+        },
+        {
+          "id": "d",
+          "label": "Sign language interpreter"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "statement",
+      "title": "Before you visit",
+      "description": "Bags larger than [Size] go in the cloakroom. Photos without flash are welcome in most rooms, and the [Reading room] stays silent.",
+      "button": "Sounds good",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your tour is booked.",
+      "description": "Please arrive 10 minutes early at [Entrance]. Tickets are [Price] per visitor, paid at the entrance.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

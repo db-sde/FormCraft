@@ -1,0 +1,215 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "special-service-rsvp-form",
+  "title": "Special service RSVP form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Faith communities",
+  "description": "Plan a special or sunrise service at your place of worship: who's coming and when, help that would make it easier to attend, and offers to help on the day.",
+  "tags": [
+    "special service",
+    "sunrise service",
+    "place of worship",
+    "congregation",
+    "community",
+    "volunteers",
+    "rsvp"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Special service RSVP form template | Haikuform",
+    "meta_description": "Plan a sunrise or special service: party size, service time, seating and access help, a lift to the service and volunteers for the day.",
+    "h1": "Special service RSVP form template",
+    "intro": "Use this RSVP for a festival service, sunrise service, anniversary or any service where you expect more people than usual. It tells you how many to plan for at each time, who would like a lift, a reserved seat or large print, and who can help with welcoming, music or refreshments."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Service name]",
+    "description": "Join us on [Date] at [Place of worship]. Let us know you're coming so we can plan seats and help. Takes about 2 minutes.",
+    "button": "Reply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Will you join us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Hoping to, not sure yet"
+        },
+        {
+          "id": "c",
+          "label": "No, but I'll watch online if it's streamed"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many people in your party, including you?",
+      "required": true,
+      "min": 1,
+      "max": 15,
+      "unit": "people"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which service time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Time 1, for example the sunrise service]"
+        },
+        {
+          "id": "b",
+          "label": "[Time 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Time 3]"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Would any of these make it easier for you to attend?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "A reserved seat near the door"
+        },
+        {
+          "id": "b",
+          "label": "Step-free entry"
+        },
+        {
+          "id": "c",
+          "label": "A lift to the service"
+        },
+        {
+          "id": "d",
+          "label": "Large-print order of service"
+        },
+        {
+          "id": "e",
+          "label": "Seats near the hearing loop"
+        },
+        {
+          "id": "f",
+          "label": "Space for a pram or wheelchair"
+        },
+        {
+          "id": "g",
+          "label": "Children's corner during the service"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Would you like to help on the day?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "How could you help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Welcoming people at the door"
+        },
+        {
+          "id": "b",
+          "label": "Setting up chairs or flowers"
+        },
+        {
+          "id": "c",
+          "label": "Music or choir"
+        },
+        {
+          "id": "d",
+          "label": "A reading"
+        },
+        {
+          "id": "e",
+          "label": "Serving refreshments afterwards"
+        },
+        {
+          "id": "f",
+          "label": "Clearing up"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "Best number to reach you",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q8}}.",
+      "description": "We've noted your reply. If you asked for a lift or a reserved seat, [Coordinator] will be in touch before [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

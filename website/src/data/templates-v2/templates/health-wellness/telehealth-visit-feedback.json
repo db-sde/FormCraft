@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "telehealth-visit-feedback",
+  "title": "Video appointment feedback",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Patient experience",
+  "description": "After a video appointment, ask how joining went, the sound and picture, privacy, time with the clinician and whether the patient would choose video again.",
+  "tags": [
+    "telehealth feedback",
+    "video consultation",
+    "online appointment",
+    "virtual visit",
+    "patient experience",
+    "remote care"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Video appointment feedback template | Haikuform",
+    "meta_description": "Find out how video appointments work for patients: joining, call quality, privacy, time with the clinician and whether they'd pick video again.",
+    "h1": "Video appointment feedback template",
+    "intro": "Send this survey straight after a video appointment. It checks the technical side, from the device used to any dropped calls, and the human side: whether the patient could talk privately, had enough time and would choose video again. People who had no technical trouble skip the problem question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How did your video appointment go?",
+    "description": "Takes about 3 minutes. No names needed.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What did you use for the appointment?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone"
+        },
+        {
+          "id": "b",
+          "label": "Tablet"
+        },
+        {
+          "id": "c",
+          "label": "Laptop or computer"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How easy was it to join the call?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How were the sound and picture?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No problems"
+        },
+        {
+          "id": "b",
+          "label": "Small problems, but we managed"
+        },
+        {
+          "id": "c",
+          "label": "The call dropped and we reconnected"
+        },
+        {
+          "id": "d",
+          "label": "We couldn't finish on video"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What went wrong with the call?",
+      "required": true,
+      "placeholder": "For example: no sound, the link didn't open, the picture froze"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Were you able to talk privately where you were?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Mostly"
+        },
+        {
+          "id": "c",
+          "label": "No, others could hear me"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How private and secure did the appointment feel?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Completely"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Did you have enough time with [Clinician type]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "It felt rushed"
+        },
+        {
+          "id": "c",
+          "label": "It ran over"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What was good about having it on video?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No travel"
+        },
+        {
+          "id": "b",
+          "label": "Less time off work or study"
+        },
+        {
+          "id": "c",
+          "label": "No waiting room"
+        },
+        {
+          "id": "d",
+          "label": "Easier to fit around caring duties"
+        },
+        {
+          "id": "e",
+          "label": "Nothing in particular"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Would you choose a video appointment again?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, for most appointments"
+        },
+        {
+          "id": "b",
+          "label": "Yes, for some appointments"
+        },
+        {
+          "id": "c",
+          "label": "No, I'd rather be seen in person"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What would make video appointments better?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "[Your clinic] uses these answers to decide which appointments to offer on video.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

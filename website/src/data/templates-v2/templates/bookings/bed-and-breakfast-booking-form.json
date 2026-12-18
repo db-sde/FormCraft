@@ -1,0 +1,250 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "bed-and-breakfast-booking-form",
+  "title": "Bed and breakfast booking request",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Stays",
+  "description": "Take booking requests for a B&B or guesthouse with nights, guests, rooms, arrival time and breakfast preferences.",
+  "tags": [
+    "bed and breakfast",
+    "b&b booking",
+    "guesthouse",
+    "room booking",
+    "homestay",
+    "breakfast"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Bed and breakfast booking request form | Haikuform",
+    "meta_description": "Take B&B and guesthouse booking requests with nights, guests, rooms, arrival time, breakfast choice and dietary needs. Free booking request form.",
+    "h1": "Bed and breakfast booking request form template",
+    "intro": "Use this template for a B&B, guesthouse or homestay that confirms bookings by hand. Guests choose nights, rooms and arrival time, then tell you how they like breakfast; the breakfast time and dietary questions are skipped for anyone who doesn't want breakfast. You reply with availability and the rate."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Stay with us at [Your B&B]",
+    "description": "Send a booking request and we'll confirm within [Number] hours.",
+    "button": "Request a stay"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date_range",
+      "title": "Which nights would you like to stay?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many adults?",
+      "required": true,
+      "min": 1,
+      "max": 12,
+      "unit": "adults"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many children?",
+      "required": false,
+      "min": 0,
+      "max": 8,
+      "unit": "children",
+      "description": "Under [Age]. Cots are free on request."
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which rooms would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Double room"
+        },
+        {
+          "id": "b",
+          "label": "Twin room"
+        },
+        {
+          "id": "c",
+          "label": "Family room"
+        },
+        {
+          "id": "d",
+          "label": "Single room"
+        },
+        {
+          "id": "e",
+          "label": "Garden room with its own entrance"
+        }
+      ],
+      "description": "Rooms start from [Price] a night. We'll confirm availability and the rate."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What time will you arrive?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Before 2 pm"
+        },
+        {
+          "id": "b",
+          "label": "2 to 5 pm"
+        },
+        {
+          "id": "c",
+          "label": "5 to 8 pm"
+        },
+        {
+          "id": "d",
+          "label": "After 8 pm"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you like your breakfast?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full cooked breakfast"
+        },
+        {
+          "id": "b",
+          "label": "Continental"
+        },
+        {
+          "id": "c",
+          "label": "Local breakfast of the day"
+        },
+        {
+          "id": "d",
+          "label": "No breakfast, thanks"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What time would you like breakfast?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "7 to 8 am"
+        },
+        {
+          "id": "b",
+          "label": "8 to 9 am"
+        },
+        {
+          "id": "c",
+          "label": "9 to 10 am"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Any dietary needs for breakfast?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Eggless"
+        },
+        {
+          "id": "d",
+          "label": "No gluten"
+        },
+        {
+          "id": "e",
+          "label": "None"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything that would make your stay easier?",
+      "required": false,
+      "placeholder": "Parking, a ground-floor room, a celebration"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Lead guest's name",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand the booking is confirmed only when [Your B&B] replies, and the cancellation policy applies.",
+      "link_label": "Cancellation policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your request is with us.",
+      "description": "We'll check the rooms and reply within [Number] hours with the rate and how to confirm.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

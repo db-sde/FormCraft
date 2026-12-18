@@ -1,0 +1,254 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hackathon-participant-survey",
+  "title": "Hackathon participant survey",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Post-event feedback",
+  "description": "Ask hackers how the event went: organisation, mentors, judging, prizes, what they got out of it, what to fix and whether they'd come again.",
+  "tags": [
+    "hackathon",
+    "hackathon feedback",
+    "participant survey",
+    "post-event survey",
+    "mentors",
+    "developer events"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Hackathon participant survey template | Haikuform",
+    "meta_description": "Collect hackathon feedback on organisation, mentors, judging, prizes and what participants gained, plus fixes for next time and whether they'd return.",
+    "h1": "Hackathon participant survey template",
+    "intro": "Send this to participants as soon as the demos are done. It covers how they took part, the organisation, mentors, how clear the judging was, how the prizes landed, what people got out of it and what to fix. People who didn't meet a mentor skip that rating."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was [Hackathon name]?",
+    "description": "You built something. Now help us build a better hackathon. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How did you take part?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "With a team I came with"
+        },
+        {
+          "id": "b",
+          "label": "With a team I formed at the event"
+        },
+        {
+          "id": "c",
+          "label": "Solo"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "How would you rate the hackathon overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How well was it organised (schedule, venue or platform, food, Wi-Fi)?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Did you work with a mentor?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How helpful were the mentors?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not helpful",
+        "max": "Very helpful"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How clear were the problem statements and judging criteria?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unclear",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How did you feel about the prizes?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Motivating and fair"
+        },
+        {
+          "id": "b",
+          "label": "Fair, but not why I came"
+        },
+        {
+          "id": "c",
+          "label": "The criteria felt unclear"
+        },
+        {
+          "id": "d",
+          "label": "They didn't matter to me"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What did you get out of it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Learned a new technology"
+        },
+        {
+          "id": "b",
+          "label": "A project for my portfolio"
+        },
+        {
+          "id": "c",
+          "label": "New collaborators"
+        },
+        {
+          "id": "d",
+          "label": "Job or internship leads"
+        },
+        {
+          "id": "e",
+          "label": "Feedback on an idea"
+        },
+        {
+          "id": "f",
+          "label": "A lot of fun"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What should we improve?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More hacking time"
+        },
+        {
+          "id": "b",
+          "label": "Better Wi-Fi or platform"
+        },
+        {
+          "id": "c",
+          "label": "More food options"
+        },
+        {
+          "id": "d",
+          "label": "More mentors"
+        },
+        {
+          "id": "e",
+          "label": "Clearer problem statements"
+        },
+        {
+          "id": "f",
+          "label": "A better rest area"
+        },
+        {
+          "id": "g",
+          "label": "Earlier information before the event"
+        }
+      ],
+      "max_selected": 3,
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Hackathon name] to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you come to the next one?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "Anything else you'd like the organisers to know?",
+      "required": false
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Want to hear first about the next hackathon? Leave your email",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for hacking with us.",
+      "description": "The [Organising team] will read every answer before planning the next [Hackathon name].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "work-relationships-coaching-intake",
+  "title": "Work relationships coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Prepare coaching on a strained or stuck working relationship, in general terms: who it's with by role, how it feels, what's been tried and the goal.",
+  "tags": [
+    "work relationships",
+    "workplace conflict",
+    "coaching intake",
+    "colleagues",
+    "manager relationship",
+    "collaboration"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Work relationships coaching intake template | Haikuform",
+    "meta_description": "Prepare coaching on working relationships by role, not name: how things feel, how long, what's been tried, any formal process and the goal.",
+    "h1": "Work relationships coaching intake template",
+    "intro": "This intake helps clients describe a working relationship they want to improve without naming anyone or sharing private details about others. It asks who it's with by role, how things feel, how long it's been that way and what they've tried. If HR or a formal process is already involved, it explains how coaching fits alongside it."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Better working relationships",
+    "description": "Please describe things in general terms and leave out names. About 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which working relationships would you like to improve?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "With my manager"
+        },
+        {
+          "id": "b",
+          "label": "With a peer or colleague"
+        },
+        {
+          "id": "c",
+          "label": "With someone I manage"
+        },
+        {
+          "id": "d",
+          "label": "With a client or customer"
+        },
+        {
+          "id": "e",
+          "label": "With another team"
+        },
+        {
+          "id": "f",
+          "label": "With a business partner"
+        }
+      ],
+      "description": "Roles only, no names."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you describe things right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A bit awkward"
+        },
+        {
+          "id": "b",
+          "label": "Tense"
+        },
+        {
+          "id": "c",
+          "label": "We avoid each other"
+        },
+        {
+          "id": "d",
+          "label": "There's been a falling-out"
+        },
+        {
+          "id": "e",
+          "label": "Fine, but could be much better"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "In general terms, what's been happening?",
+      "required": true,
+      "description": "Please don't include names or anything private about other people."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How long has it been like this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A few weeks"
+        },
+        {
+          "id": "b",
+          "label": "A few months"
+        },
+        {
+          "id": "c",
+          "label": "Over a year"
+        },
+        {
+          "id": "d",
+          "label": "As long as we've worked together"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What have you tried so far?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Talking it through directly"
+        },
+        {
+          "id": "b",
+          "label": "Asking my manager for help"
+        },
+        {
+          "id": "c",
+          "label": "Asking HR for help"
+        },
+        {
+          "id": "d",
+          "label": "Mediation"
+        },
+        {
+          "id": "e",
+          "label": "Giving it time"
+        },
+        {
+          "id": "f",
+          "label": "Nothing yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Is HR or a formal process involved at the moment?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "statement",
+      "title": "How coaching fits alongside",
+      "description": "Coaching runs alongside any formal process and doesn't replace it. Your coach won't take sides or contact anyone at your workplace, and the formal process stays the place for decisions.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would a better working relationship look like day to day?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}.",
+      "description": "Your coach will use this to plan the first session. We'll focus on what's in your hands: how you respond, prepare and talk.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

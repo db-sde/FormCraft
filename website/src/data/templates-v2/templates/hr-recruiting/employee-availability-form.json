@@ -1,0 +1,166 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-availability-form",
+  "title": "Employee availability form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Scheduling",
+  "description": "Ask shift workers which days and shifts they can work next week, their maximum hours and any dates off, before you build the rota.",
+  "tags": [
+    "availability",
+    "shift planning",
+    "rota",
+    "staff scheduling",
+    "part time",
+    "roster"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Employee availability form template | Haikuform",
+    "meta_description": "Plan rotas faster. Staff share the days, shifts and hours they can work, plus dates off and extra-shift cover. Free employee availability form.",
+    "h1": "Employee availability form template",
+    "intro": "Use this template each week or month before you make the rota. Team members pick the days and shifts they can work, their maximum hours and any time off, and say whether they can cover extra shifts at short notice."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your availability",
+    "description": "Takes about 2 minutes. Please send it by [Day] so we can plan the rota.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Which week is this for?",
+      "required": true,
+      "include_time": false,
+      "description": "Pick the Monday of the week"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which days can you work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        },
+        {
+          "id": "f",
+          "label": "Saturday"
+        },
+        {
+          "id": "g",
+          "label": "Sunday"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which shifts suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Evening"
+        },
+        {
+          "id": "d",
+          "label": "Night"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "What's the most hours you can work that week?",
+      "required": true,
+      "min": 0,
+      "max": 80,
+      "unit": "hours"
+    },
+    {
+      "id": "q5",
+      "type": "date_range",
+      "title": "Any dates you can't work?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Can you cover extra shifts at short notice?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Which location or team are you in?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your availability is in.",
+      "description": "The rota goes out on [Day]. Message your manager if anything changes before then.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

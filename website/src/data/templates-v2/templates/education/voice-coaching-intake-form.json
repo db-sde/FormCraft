@@ -1,0 +1,289 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "voice-coaching-intake-form",
+  "title": "Voice coaching intake form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching and lessons",
+  "description": "Get to know a new singing or speaking student: goals, training so far, favourite styles, a short voice recording and the times that suit them.",
+  "tags": [
+    "voice coaching",
+    "singing lessons",
+    "vocal coach",
+    "public speaking",
+    "voice lessons",
+    "music teacher"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "audio",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Voice coaching intake form template | Haikuform",
+    "meta_description": "Welcome singing and speaking students with their goals, experience, styles, a one-minute voice sample, lesson format and preferred times.",
+    "h1": "Voice coaching intake form template",
+    "intro": "Send this template to new singing or speaking students before the first lesson. It asks what they want to work on and how much training they've had, skips the music questions for speaking-only students, and lets them record a short sample so you can hear where to begin. A brief note suggests a doctor's check for ongoing hoarseness or pain."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Start your voice lessons",
+    "description": "Takes about 4 minutes. You can record a short sample on the way.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What would you like to work on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Singing"
+        },
+        {
+          "id": "b",
+          "label": "Speaking and presenting"
+        },
+        {
+          "id": "c",
+          "label": "Singing and speaking"
+        },
+        {
+          "id": "d",
+          "label": "An audition or exam"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which singing styles do you enjoy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pop"
+        },
+        {
+          "id": "b",
+          "label": "Western classical"
+        },
+        {
+          "id": "c",
+          "label": "Indian classical"
+        },
+        {
+          "id": "d",
+          "label": "Film songs"
+        },
+        {
+          "id": "e",
+          "label": "Musical theatre"
+        },
+        {
+          "id": "f",
+          "label": "Jazz or soul"
+        },
+        {
+          "id": "g",
+          "label": "Devotional"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much training have you had?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None yet"
+        },
+        {
+          "id": "b",
+          "label": "Some lessons in the past"
+        },
+        {
+          "id": "c",
+          "label": "Regular lessons now"
+        },
+        {
+          "id": "d",
+          "label": "I perform or speak professionally"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What are your goals for the next few months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More confidence"
+        },
+        {
+          "id": "b",
+          "label": "A wider range"
+        },
+        {
+          "id": "c",
+          "label": "Breath control and stamina"
+        },
+        {
+          "id": "d",
+          "label": "Clearer speech"
+        },
+        {
+          "id": "e",
+          "label": "Ready for a performance"
+        },
+        {
+          "id": "f",
+          "label": "Ready for an exam or audition"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Is there a song or speech you'd like to start with?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "audio",
+      "title": "Record a short sample of your voice",
+      "required": false,
+      "max_seconds": 60,
+      "description": "Sing or speak for up to a minute. It helps your coach plan the first lesson."
+    },
+    {
+      "id": "q7",
+      "type": "statement",
+      "title": "Looking after your voice",
+      "description": "If you've had hoarseness or pain when using your voice for more than a couple of weeks, please see a doctor before starting lessons.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you like to have lessons?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        },
+        {
+          "id": "c",
+          "label": "Either"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How often?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekly"
+        },
+        {
+          "id": "b",
+          "label": "Every two weeks"
+        },
+        {
+          "id": "c",
+          "label": "A short intensive course"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which times suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}.",
+      "description": "Your coach will listen to your sample and suggest a first lesson time within [Number] days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

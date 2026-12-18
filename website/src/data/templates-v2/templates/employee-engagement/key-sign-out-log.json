@@ -1,0 +1,213 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "key-sign-out-log",
+  "title": "Key and equipment sign-out log",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Assets and keys",
+  "description": "Track who takes keys, access cards, laptops or tools, what for, when they're due back, and the condition they come back in.",
+  "tags": [
+    "key log",
+    "sign out sheet",
+    "equipment checkout",
+    "key register",
+    "tool loan",
+    "asset tracking"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Key and equipment sign-out log template | Haikuform",
+    "meta_description": "Track keys, access cards, laptops and tools: who took them, why, when they're due back and the condition they were returned in.",
+    "h1": "Key and equipment sign-out log template",
+    "intro": "Use this template at reception, a site office or a store room so every key, card, laptop or tool is signed out and back in. People taking an item give a reason and a return time and accept responsibility; people returning one record its condition, and damage gets a short description."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Sign out or return",
+    "description": "Takes under 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keys"
+        },
+        {
+          "id": "b",
+          "label": "Access card"
+        },
+        {
+          "id": "c",
+          "label": "Laptop"
+        },
+        {
+          "id": "d",
+          "label": "Camera or AV kit"
+        },
+        {
+          "id": "e",
+          "label": "Tools"
+        },
+        {
+          "id": "f",
+          "label": "Vehicle keys"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Key number or asset tag",
+      "required": true,
+      "placeholder": "[Tag number]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Are you taking it or returning it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Taking it"
+        },
+        {
+          "id": "b",
+          "label": "Returning it"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What condition is it in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Same as when I took it"
+        },
+        {
+          "id": "b",
+          "label": "Minor wear"
+        },
+        {
+          "id": "c",
+          "label": "Damaged"
+        },
+        {
+          "id": "d",
+          "label": "Parts missing"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What's damaged or missing?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What do you need it for?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "When will you bring it back?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Responsibility",
+      "required": true,
+      "text": "I'm responsible for this item until I return it, and I'll report loss or damage straight away."
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which team or department are you in?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "{{q2}} is logged.",
+      "description": "Thanks, {{q9}}. If you're running late with a return, tell [Reception or site office].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

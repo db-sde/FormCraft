@@ -1,0 +1,283 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cordless-drill-finder-quiz",
+  "title": "Cordless drill finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Tools and DIY",
+  "description": "Recommend a drill driver, hammer drill, impact driver or twin kit from the jobs someone has planned and the materials they work with.",
+  "tags": [
+    "cordless drill",
+    "power tools",
+    "diy",
+    "hardware store",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Cordless drill finder quiz template | Haikuform",
+    "meta_description": "Help DIYers choose a drill driver, hammer drill, impact driver or twin kit from their jobs and materials. A quick quiz for hardware stores.",
+    "h1": "Cordless drill finder quiz template",
+    "intro": "Customers ask for a drill when they might need a hammer drill for brick or an impact driver for long screws. This quiz asks about the jobs, materials and how often they work, then recommends the right tool type and battery set-up from your range."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "driver",
+        "name": "Drill driver"
+      },
+      {
+        "id": "hammer",
+        "name": "Hammer drill"
+      },
+      {
+        "id": "impact",
+        "name": "Impact driver"
+      },
+      {
+        "id": "kit",
+        "name": "Twin kit"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find the right cordless drill",
+    "description": "Six quick questions about your jobs. About 2 minutes.",
+    "button": "Find my drill"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which jobs do you have planned?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Putting up shelves on brick or concrete walls",
+          "outcome": "hammer"
+        },
+        {
+          "id": "b",
+          "label": "Assembling flat-pack furniture",
+          "outcome": "driver"
+        },
+        {
+          "id": "c",
+          "label": "Building a deck or fence with long screws",
+          "outcome": "impact"
+        },
+        {
+          "id": "d",
+          "label": "Hanging pictures on plasterboard",
+          "outcome": "driver"
+        },
+        {
+          "id": "e",
+          "label": "Fixing anchors into masonry",
+          "outcome": "hammer"
+        },
+        {
+          "id": "f",
+          "label": "A full renovation with lots of everything",
+          "outcome": "kit"
+        }
+      ],
+      "min_selected": 1
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What will you drill into most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wood, plastic and thin metal",
+          "outcome": "driver"
+        },
+        {
+          "id": "b",
+          "label": "Brick, block or stone",
+          "outcome": "hammer"
+        },
+        {
+          "id": "c",
+          "label": "Lots of timber and thick boards",
+          "outcome": "impact"
+        },
+        {
+          "id": "d",
+          "label": "All of the above",
+          "outcome": "kit"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often will you use it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A few times a year",
+          "outcome": "driver"
+        },
+        {
+          "id": "b",
+          "label": "Most weekends",
+          "outcome": "hammer"
+        },
+        {
+          "id": "c",
+          "label": "Daily, it's part of my work",
+          "outcome": "kit"
+        },
+        {
+          "id": "d",
+          "label": "In bursts during big projects",
+          "outcome": "impact"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What matters most when you hold it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Light and compact for tight spots",
+          "outcome": "driver"
+        },
+        {
+          "id": "b",
+          "label": "Power to get through hard walls",
+          "outcome": "hammer"
+        },
+        {
+          "id": "c",
+          "label": "Driving screws fast without wrist strain",
+          "outcome": "impact"
+        },
+        {
+          "id": "d",
+          "label": "Two tools so I don't keep swapping bits",
+          "outcome": "kit"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Do you already own tools that use a battery system?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, this is my first cordless tool",
+          "outcome": "driver"
+        },
+        {
+          "id": "b",
+          "label": "Yes, and I'd like to add to it",
+          "outcome": "impact"
+        },
+        {
+          "id": "c",
+          "label": "No, and I want a full set to grow into",
+          "outcome": "kit"
+        },
+        {
+          "id": "d",
+          "label": "Not sure",
+          "outcome": "hammer"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]",
+          "outcome": "driver"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]",
+          "outcome": "hammer"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]",
+          "outcome": "impact"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]",
+          "outcome": "kit"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_driver",
+      "title": "A drill driver suits you",
+      "description": "A drill driver handles wood, plastic and light metal, and drives screws for furniture and fittings. Choose one with a clutch so you don't overtighten. See our [Drill driver range].",
+      "button": {
+        "label": "Shop drill drivers",
+        "url": null
+      },
+      "outcome": "driver"
+    },
+    {
+      "id": "end_hammer",
+      "title": "A hammer drill suits you",
+      "description": "A hammer drill adds a hammer action for brick and block, and works as a normal drill when that's switched off. Use masonry bits and wear eye protection. Browse our [Hammer drill range].",
+      "button": {
+        "label": "Shop hammer drills",
+        "url": null
+      },
+      "outcome": "hammer"
+    },
+    {
+      "id": "end_impact",
+      "title": "An impact driver suits you",
+      "description": "An impact driver drives long screws and bolts quickly with less twist in your wrist. It takes hex-shank bits. Pair it with a drill if you also need to bore holes. See our [Impact driver range].",
+      "button": {
+        "label": "Shop impact drivers",
+        "url": null
+      },
+      "outcome": "impact"
+    },
+    {
+      "id": "end_kit",
+      "title": "A twin kit suits you",
+      "description": "A hammer drill and impact driver sharing one battery system covers almost every job, with no bit swapping. Look for two batteries and a fast charger. Explore our [Twin kit range].",
+      "button": {
+        "label": "Shop twin kits",
+        "url": null
+      },
+      "outcome": "kit"
+    }
+  ]
+}

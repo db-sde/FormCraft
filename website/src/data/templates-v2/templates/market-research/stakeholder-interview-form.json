@@ -1,0 +1,246 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "stakeholder-interview-form",
+  "title": "Stakeholder interview guide",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Stakeholder research",
+  "description": "A structured note-taking guide for stakeholder interviews on a change, rebrand or programme design: goals, concerns, support level and follow-ups.",
+  "tags": [
+    "stakeholder interview",
+    "discovery interview",
+    "change management",
+    "rebrand research",
+    "programme design",
+    "interview notes"
+  ],
+  "estimated_minutes": 10,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Stakeholder interview guide template | Haikuform",
+    "meta_description": "Run consistent stakeholder interviews for a change, rebrand or new programme: goals, success, concerns, support level, needs and follow-ups.",
+    "h1": "Stakeholder interview guide template",
+    "intro": "When several people interview stakeholders for the same project, notes come back in a dozen formats. This guide gives every interviewer the same questions and the same scales, so you can compare leadership, staff, customer and partner views side by side. It also records whether the person can be quoted by name."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Stakeholder interview: [Project name]",
+    "description": "Interviewer: fill this in during or straight after the conversation. Allow about 10 minutes.",
+    "button": "Begin notes"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which project is this interview for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Project 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Project 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Project 3]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which stakeholder group are they in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leadership"
+        },
+        {
+          "id": "b",
+          "label": "Staff"
+        },
+        {
+          "id": "c",
+          "label": "Customers or users"
+        },
+        {
+          "id": "d",
+          "label": "Partners or suppliers"
+        },
+        {
+          "id": "e",
+          "label": "Board or investors"
+        },
+        {
+          "id": "f",
+          "label": "Community"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When did the interview take place?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How was it held?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Video call"
+        },
+        {
+          "id": "c",
+          "label": "Phone"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What's their role, and how does the project affect them?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How well do they understand what's planned?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Fully"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What do they see as the main goal, and what would success look like to them?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What concerns or risks did they raise?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How do they feel about the project overall?",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "min": "Strongly against",
+        "max": "Strongly for"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "What do they need to support it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More information"
+        },
+        {
+          "id": "b",
+          "label": "A say in decisions"
+        },
+        {
+          "id": "c",
+          "label": "Training"
+        },
+        {
+          "id": "d",
+          "label": "Time or resources"
+        },
+        {
+          "id": "e",
+          "label": "Regular updates"
+        },
+        {
+          "id": "f",
+          "label": "Nothing more"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Key quotes, in their words",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Can we quote them by name?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, by name"
+        },
+        {
+          "id": "b",
+          "label": "Only by role"
+        },
+        {
+          "id": "c",
+          "label": "No, anonymous only"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "long_text",
+      "title": "What follow-ups did you agree?",
+      "required": false,
+      "placeholder": "Who does what, by when"
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "Interviewer's name",
+      "required": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Interview notes saved.",
+      "description": "[Project lead] will pull every interview into one summary of themes before [Readout date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

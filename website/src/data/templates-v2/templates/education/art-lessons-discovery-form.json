@@ -1,0 +1,277 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "art-lessons-discovery-form",
+  "title": "Art lessons discovery form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Lessons",
+  "description": "Before enrolling, adults or parents share the learner's preferred mediums, experience, goals, format and times, with an optional artwork sample.",
+  "tags": [
+    "art lessons",
+    "art classes",
+    "drawing",
+    "painting",
+    "art teacher",
+    "discovery form"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Art lessons discovery form template | Haikuform",
+    "meta_description": "Find the right art lessons for each learner: mediums, experience, goals, group or private, studio or online, times and a sample of their work.",
+    "h1": "Art lessons discovery form template",
+    "intro": "Use this template before a learner joins your art lessons. It asks which mediums they want to try, their experience and goals, whether they'd like group or private lessons in the studio or online, and when they're free. Parents fill it in for children, and the age question only shows when the lessons are for a child or teen."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's find the right art lessons",
+    "description": "A few questions about what you'd like to make and learn. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who are the lessons for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Me, as an adult"
+        },
+        {
+          "id": "b",
+          "label": "My child"
+        },
+        {
+          "id": "c",
+          "label": "My teenager"
+        },
+        {
+          "id": "d",
+          "label": "A family or small group"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How old is the learner?",
+      "required": true,
+      "min": 4,
+      "max": 17,
+      "unit": "years"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which mediums would you like to explore?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Drawing and sketching"
+        },
+        {
+          "id": "b",
+          "label": "Watercolour"
+        },
+        {
+          "id": "c",
+          "label": "Acrylic"
+        },
+        {
+          "id": "d",
+          "label": "Oil painting"
+        },
+        {
+          "id": "e",
+          "label": "Digital illustration"
+        },
+        {
+          "id": "f",
+          "label": "Clay and sculpture"
+        },
+        {
+          "id": "g",
+          "label": "Printmaking"
+        },
+        {
+          "id": "h",
+          "label": "Mixed media"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much experience is there?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Complete beginner"
+        },
+        {
+          "id": "b",
+          "label": "Some practice at home"
+        },
+        {
+          "id": "c",
+          "label": "Has taken classes before"
+        },
+        {
+          "id": "d",
+          "label": "Confident, wants to refine"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What would you like to get out of the lessons?",
+      "required": true,
+      "placeholder": "For example: build a portfolio, relax, draw people"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which format suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In the studio"
+        },
+        {
+          "id": "b",
+          "label": "Live online"
+        },
+        {
+          "id": "c",
+          "label": "Recorded lessons with feedback"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Group or private?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small group"
+        },
+        {
+          "id": "b",
+          "label": "Private one-to-one"
+        },
+        {
+          "id": "c",
+          "label": "Either"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "When are you free?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Saturdays"
+        },
+        {
+          "id": "e",
+          "label": "Sundays"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Share a piece of recent artwork",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "description": "If the lessons are for a child, the parent or guardian's name."
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}.",
+      "description": "[Your studio] will suggest the best class or lesson plan within [Number] days, with a trial lesson date.",
+      "button": {
+        "label": "See classes",
+        "url": null
+      }
+    }
+  ]
+}

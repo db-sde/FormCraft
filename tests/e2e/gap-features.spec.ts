@@ -256,18 +256,15 @@ test.describe("developer spec gap features", () => {
     }
   });
 
-  test("security and developer pages use the approved wording and the limits table", async ({
+  test("the website's security page says what Haikuform has and hasn't been audited for", async ({
     page,
   }) => {
+    // The marketing website (18 Dec 2026); npm run check:claims checks
+    // every page's wording too.
     await page.goto("/security");
     await expect(
-      page.getByText("Hosted on SOC 2 audited infrastructure (Vercel, Supabase)").first(),
+      page.getByText("Haikuform has not completed its own SOC 2 audit").first(),
     ).toBeVisible();
     await expect(page.getByText(/Haikuform is SOC ?2 compliant/i)).toHaveCount(0);
-    await page.goto("/developers");
-    await expect(page.getByRole("table")).toContainText("5,000");
-    await expect(page.getByRole("table")).toContainText("No daily cap (fair use)");
-    await page.goto("/pricing");
-    await expect(page.getByRole("heading", { name: "API limits" })).toBeVisible();
   });
 });

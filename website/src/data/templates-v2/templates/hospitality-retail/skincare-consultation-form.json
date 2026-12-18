@@ -1,0 +1,299 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "skincare-consultation-form",
+  "title": "Skincare routine consultation form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Skin and beauty",
+  "description": "Build a skincare routine around a client's current steps, products, goals, sensitivities, sun and budget. Not medical advice; skin conditions go to a doctor.",
+  "tags": [
+    "skincare consultation",
+    "skincare routine",
+    "beauty consultation",
+    "esthetician",
+    "skin care",
+    "product advice"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Skincare routine consultation form template | Haikuform",
+    "meta_description": "Plan skincare routines with goals, how skin feels, current steps and products, past irritations, sun exposure, time and budget. No diagnosis.",
+    "h1": "Skincare routine consultation form template",
+    "intro": "Use this template before recommending a skincare routine. Clients share their goals, how their skin feels during the day, the products they use now and anything that has irritated their skin, plus how much time and money they want to spend. It opens with a clear note that the consultation is about routines and products, and that skin conditions are for a doctor."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your skincare consultation",
+    "description": "Takes about 4 minutes. There are no wrong answers.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Before you start",
+      "description": "This consultation is about routines and products. We don't diagnose skin conditions. If you have a rash, a sore that won't heal, a changing mole or anything that worries you, please see a doctor or dermatologist.",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What would you like your routine to help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hydration"
+        },
+        {
+          "id": "b",
+          "label": "Dullness or uneven tone"
+        },
+        {
+          "id": "c",
+          "label": "Oil and shine"
+        },
+        {
+          "id": "d",
+          "label": "Occasional breakouts"
+        },
+        {
+          "id": "e",
+          "label": "Fine lines"
+        },
+        {
+          "id": "f",
+          "label": "Better sun protection habits"
+        },
+        {
+          "id": "g",
+          "label": "A simpler routine"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How does your skin feel by midday?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tight or dry"
+        },
+        {
+          "id": "b",
+          "label": "Shiny all over"
+        },
+        {
+          "id": "c",
+          "label": "Shiny on the forehead and nose only"
+        },
+        {
+          "id": "d",
+          "label": "Comfortable"
+        },
+        {
+          "id": "e",
+          "label": "It changes a lot"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many steps is your routine now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None"
+        },
+        {
+          "id": "b",
+          "label": "1 or 2 steps"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 steps"
+        },
+        {
+          "id": "d",
+          "label": "More than 5"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Which products do you use morning and night?",
+      "required": true,
+      "placeholder": "Cleanser, moisturiser, sunscreen, serums, anything else"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Has any product irritated your skin before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fragrance"
+        },
+        {
+          "id": "b",
+          "label": "Exfoliating acids"
+        },
+        {
+          "id": "c",
+          "label": "Retinoids"
+        },
+        {
+          "id": "d",
+          "label": "Essential oils"
+        },
+        {
+          "id": "e",
+          "label": "Certain sunscreens"
+        },
+        {
+          "id": "f",
+          "label": "None that I know of"
+        }
+      ],
+      "allow_other": true,
+      "description": "We'll leave these out and suggest patch testing anything new."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How much of your day is spent outdoors?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mostly indoors"
+        },
+        {
+          "id": "b",
+          "label": "About an hour"
+        },
+        {
+          "id": "c",
+          "label": "Much of the day"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How long do you want your routine to take?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 2 minutes"
+        },
+        {
+          "id": "b",
+          "label": "About 5 minutes"
+        },
+        {
+          "id": "c",
+          "label": "10 minutes or more"
+        },
+        {
+          "id": "d",
+          "label": "I enjoy a long routine"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What's your monthly skincare budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload a photo of your skin in natural light",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10,
+      "description": "Optional, and only seen by your consultant."
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}.",
+      "description": "Your consultant will send a simple morning and evening routine within [Number] working days. Patch test anything new for a day or two before using it all over.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

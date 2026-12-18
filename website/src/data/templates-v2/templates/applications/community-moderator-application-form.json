@@ -1,0 +1,195 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-moderator-application-form",
+  "title": "Community moderator application form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Community roles",
+  "description": "Recruit volunteer moderators and helpers for an online community, with availability, experience and a real moderation scenario.",
+  "tags": [
+    "moderator application",
+    "community",
+    "discord",
+    "volunteer moderator",
+    "online community",
+    "staff application"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Community moderator application form template | Haikuform",
+    "meta_description": "Find moderators and helpers for your online community. Ask about time zone, hours, experience and how they would handle a heated thread.",
+    "h1": "Community moderator application form template",
+    "intro": "Use this template to recruit moderators for a Discord server, forum, WhatsApp community or member group. It asks about time and experience, skips the experience question for first-timers, and includes a short scenario that shows how each person would handle a real situation."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help us look after [Community name]",
+    "description": "Takes about 5 minutes. There are no wrong answers to the scenario.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which role are you applying for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Moderator"
+        },
+        {
+          "id": "b",
+          "label": "Welcome team"
+        },
+        {
+          "id": "c",
+          "label": "Event host"
+        },
+        {
+          "id": "d",
+          "label": "Content helper"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you been part of the community?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 3 months"
+        },
+        {
+          "id": "b",
+          "label": "3 to 12 months"
+        },
+        {
+          "id": "c",
+          "label": "1 to 2 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 2 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many hours a week could you give?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 to 2"
+        },
+        {
+          "id": "b",
+          "label": "3 to 5"
+        },
+        {
+          "id": "c",
+          "label": "6 to 10"
+        },
+        {
+          "id": "d",
+          "label": "More than 10"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which time zone are you in?",
+      "required": true,
+      "placeholder": "For example, IST"
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Have you moderated a community before?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Tell us about that experience",
+      "required": false,
+      "placeholder": "Where, how big, and what you did"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Two members start arguing in a public channel and it's getting personal. What do you do?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Why would you like this role?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your username in the community?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I've read the [Community name] guidelines and agree to follow them as a moderator."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your application is in.",
+      "description": "The team reviews applications every [Day]. We'll message you as {{q9}} either way.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

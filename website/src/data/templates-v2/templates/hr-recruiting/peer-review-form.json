@@ -1,0 +1,219 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "peer-review-form",
+  "title": "Peer feedback form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Performance reviews",
+  "description": "Give a colleague focused feedback on one project: their top strengths with an example, one area to grow and how it should be shared.",
+  "tags": [
+    "peer feedback",
+    "peer review",
+    "colleague feedback",
+    "project feedback",
+    "performance review",
+    "strengths"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Peer feedback form template | Haikuform",
+    "meta_description": "Collect peer feedback on one shared project: top strengths with a real example, one growth area, a practical tip and how to share it.",
+    "h1": "Peer feedback form template",
+    "intro": "Use this short form when you want peer input on a specific piece of work, not a full 360 review. Colleagues pick a person's top strengths, describe a moment that showed them, choose one area to grow and suggest something to try. They also choose whether the feedback is shared with their name, without it or only with the manager."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Feedback for a colleague",
+    "description": "Think of one project you worked on together. Be specific and kind. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Who is this feedback for?",
+      "required": true,
+      "placeholder": "Your colleague's full name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which project or piece of work did you share?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How closely did you work together?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "A few times a week"
+        },
+        {
+          "id": "c",
+          "label": "Now and then"
+        },
+        {
+          "id": "d",
+          "label": "Only on this project"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What were {{q1}}'s biggest strengths on this work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clear communication"
+        },
+        {
+          "id": "b",
+          "label": "Reliable follow-through"
+        },
+        {
+          "id": "c",
+          "label": "Creative ideas"
+        },
+        {
+          "id": "d",
+          "label": "Helping others"
+        },
+        {
+          "id": "e",
+          "label": "Calm under pressure"
+        },
+        {
+          "id": "f",
+          "label": "Attention to detail"
+        },
+        {
+          "id": "g",
+          "label": "Making decisions"
+        },
+        {
+          "id": "h",
+          "label": "Organising the work"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Describe a moment when one of those strengths made a difference",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which one area would help {{q1}} grow most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sharing updates earlier"
+        },
+        {
+          "id": "b",
+          "label": "Asking for help sooner"
+        },
+        {
+          "id": "c",
+          "label": "Giving others room to contribute"
+        },
+        {
+          "id": "d",
+          "label": "Prioritising"
+        },
+        {
+          "id": "e",
+          "label": "Speaking up in meetings"
+        },
+        {
+          "id": "f",
+          "label": "Writing things down"
+        },
+        {
+          "id": "g",
+          "label": "Taking on stretch tasks"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What could they try differently next time?",
+      "required": true,
+      "placeholder": "Something specific they can act on"
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How much would you like to work with {{q1}} again?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not keen",
+        "max": "Very keen"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How should we share this feedback?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "With my name"
+        },
+        {
+          "id": "b",
+          "label": "Without my name"
+        },
+        {
+          "id": "c",
+          "label": "Only with their manager"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "description": "[HR team] keeps this on file even if you choose not to be named."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "It will be shared the way you chose, as part of the [Review cycle] review.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

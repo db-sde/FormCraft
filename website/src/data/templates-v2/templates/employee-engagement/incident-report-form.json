@@ -1,0 +1,206 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "incident-report-form",
+  "title": "Incident report form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace safety",
+  "description": "Record workplace injuries, near misses and property damage with the time, place, witnesses and photos, so nothing is lost.",
+  "tags": [
+    "incident report",
+    "accident report",
+    "near miss",
+    "workplace safety",
+    "damage report",
+    "health and safety"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Incident report form template | Haikuform",
+    "meta_description": "Report workplace accidents, injuries, near misses and damage with time, place, witnesses and photos. Free incident report form template.",
+    "h1": "Incident report form template",
+    "intro": "Use this template so staff can report an accident, injury, near miss or damage while the details are fresh. It skips the injury questions when nobody was hurt, takes photos of the scene and asks who reported it at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report an incident",
+    "description": "Fill this in as soon as you can after the incident. Takes about 4 minutes.",
+    "button": "Start report"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of incident are you reporting?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Injury or illness"
+        },
+        {
+          "id": "b",
+          "label": "Near miss"
+        },
+        {
+          "id": "c",
+          "label": "Damage to property or equipment"
+        },
+        {
+          "id": "d",
+          "label": "Vehicle incident"
+        },
+        {
+          "id": "e",
+          "label": "Security or theft"
+        },
+        {
+          "id": "f",
+          "label": "Unsafe condition"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When did it happen?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Where did it happen?",
+      "required": true,
+      "placeholder": "Site, floor, room or area"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What happened?",
+      "required": true,
+      "placeholder": "Describe what happened, step by step, as you saw it"
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Was anyone hurt?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Who was hurt, and what were their injuries?",
+      "required": true,
+      "placeholder": "Name, injury and the body part affected"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What treatment was given?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "None needed"
+        },
+        {
+          "id": "b",
+          "label": "First aid on site"
+        },
+        {
+          "id": "c",
+          "label": "Seen by a doctor or clinic"
+        },
+        {
+          "id": "d",
+          "label": "Taken to hospital"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Were there any witnesses?",
+      "required": false,
+      "placeholder": "Names and how to reach them"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add photos of the scene or damage",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What has been done since to make it safe?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your role or team?",
+      "required": false
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "The details in this report are accurate as far as I know."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your report is in.",
+      "description": "[Safety lead] will review it and may contact you for more detail. If someone needs urgent help, call [Local emergency number] now.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

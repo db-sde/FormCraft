@@ -1,0 +1,234 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "dental-implant-info-request",
+  "title": "Dental implant information request",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Dental enquiries",
+  "description": "Let people request a dental implant information pack by email or post and, if they like, ask for a consultation at a time that suits them.",
+  "tags": [
+    "dental implants",
+    "information pack",
+    "dental enquiry",
+    "consultation request",
+    "dental clinic",
+    "brochure request"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Dental implant information request template | Haikuform",
+    "meta_description": "Send dental implant information packs by email or post and offer a consultation. Asks what people want to know, not their dental history.",
+    "h1": "Dental implant information request template",
+    "intro": "Use this template for people researching implants. They pick the topics they want covered and how to receive the pack, and can ask for a consultation in person or by video. Consultation questions are skipped for people who only want to read first."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get our implant information pack",
+    "description": "Takes about 3 minutes. No dental history needed.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What would you like to know about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "How implants work"
+        },
+        {
+          "id": "b",
+          "label": "How long treatment takes"
+        },
+        {
+          "id": "c",
+          "label": "Costs and payment plans"
+        },
+        {
+          "id": "d",
+          "label": "What happens at a consultation"
+        },
+        {
+          "id": "e",
+          "label": "Other options besides implants"
+        },
+        {
+          "id": "f",
+          "label": "Aftercare"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which describes your interest best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Replacing one tooth"
+        },
+        {
+          "id": "b",
+          "label": "Replacing several teeth"
+        },
+        {
+          "id": "c",
+          "label": "A full-arch option"
+        },
+        {
+          "id": "d",
+          "label": "Asking for a family member"
+        },
+        {
+          "id": "e",
+          "label": "Just researching"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How would you like the pack?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "By email"
+        },
+        {
+          "id": "b",
+          "label": "Printed, by post"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Would you like to book a consultation too?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you prefer the consultation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person at [Clinic name]"
+        },
+        {
+          "id": "b",
+          "label": "Video call"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which times suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday morning"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "d",
+          "label": "Saturday"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Where should we post the pack?",
+      "required": false,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ],
+      "description": "Only needed for a printed pack."
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Clinic name] can send me the information I asked for and contact me about it."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your pack is on its way, {{q7}}.",
+      "description": "The email version arrives within a few minutes. Printed packs take [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

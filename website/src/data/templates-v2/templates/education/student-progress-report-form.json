@@ -1,0 +1,203 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "student-progress-report-form",
+  "title": "Student progress report",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Reports",
+  "description": "Let teachers write a progress report for parents: period, student, a scale for each area, attendance, strengths, next steps and how to help at home.",
+  "tags": [
+    "progress report",
+    "report card",
+    "student report",
+    "parent report",
+    "teacher report",
+    "school report"
+  ],
+  "estimated_minutes": 10,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Student progress report template | Haikuform",
+    "meta_description": "Write student progress reports for parents with a scale per learning area, attendance, strengths, next steps and ideas for helping at home.",
+    "h1": "Student progress report template",
+    "intro": "Teachers fill this in once per student at the end of a term. Each learning area gets a simple scale from working towards to exceeding, then the teacher adds strengths, next steps and how parents can help at home. The form flags when a parent meeting would be useful."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Progress report",
+    "description": "One form per student. Takes about 10 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which reporting period is this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Term 1"
+        },
+        {
+          "id": "b",
+          "label": "Term 2"
+        },
+        {
+          "id": "c",
+          "label": "Term 3"
+        },
+        {
+          "id": "d",
+          "label": "End of year"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Student's full name",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Class or section",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "Reading and writing",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Working towards",
+        "max": "Exceeding"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "Maths",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Working towards",
+        "max": "Exceeding"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Science",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Working towards",
+        "max": "Exceeding"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "Effort and attitude to learning",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Working towards",
+        "max": "Exceeding"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "Working with others",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Working towards",
+        "max": "Exceeding"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Attendance this period",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Excellent"
+        },
+        {
+          "id": "b",
+          "label": "Good"
+        },
+        {
+          "id": "c",
+          "label": "Some missed days"
+        },
+        {
+          "id": "d",
+          "label": "Many missed days"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Strengths this period",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Next steps",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "How parents can help at home",
+      "required": false
+    },
+    {
+      "id": "q13",
+      "type": "yes_no",
+      "title": "Would a meeting with the parents be useful?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "Teacher's name",
+      "required": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Report saved for {{q2}}.",
+      "description": "Reports are shared with parents on [Date]. If you asked for a meeting, the office will offer the family a time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

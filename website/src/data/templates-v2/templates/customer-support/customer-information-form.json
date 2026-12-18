@@ -1,0 +1,231 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "customer-information-form",
+  "title": "Customer information form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Account setup",
+  "description": "Set up a new customer account in one go: the account holder, a billing contact, billing and delivery addresses, invoice preferences and how to reach them.",
+  "tags": [
+    "customer information",
+    "new customer",
+    "account setup",
+    "customer onboarding",
+    "billing details",
+    "trade account"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Customer information form template | Haikuform",
+    "meta_description": "Collect new customer account details: account holder, billing contact, billing and delivery addresses, invoice preferences and contact choices.",
+    "h1": "Customer information form template",
+    "intro": "Use this when a new customer opens an account with you, whether they're a person or a business. It records who holds the account, who should get invoices, where to bill and deliver, and how they'd like to hear from you, so your team can set up the account without a back-and-forth. It asks for no card or bank details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "contact_first": "Account record: the form exists to open an account in the customer's name, so who they are comes first.",
+  "welcome": {
+    "title": "Set up your account with [Your company]",
+    "description": "We'll use these details to open your account. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Is this account for you or for a business?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "A business or organisation"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Business name",
+      "required": true,
+      "placeholder": "As it should appear on invoices"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Your job title",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "What's the billing address?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Should orders be delivered to the same address?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "What's the delivery address?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Should invoices go to someone else, like an accounts team?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "Which email address should invoices go to?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Do you need a purchase order number on invoices?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, every time"
+        },
+        {
+          "id": "b",
+          "label": "Sometimes"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q13",
+      "type": "checkboxes",
+      "title": "How would you like to hear from us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "Phone"
+        },
+        {
+          "id": "c",
+          "label": "WhatsApp"
+        },
+        {
+          "id": "d",
+          "label": "Text message"
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] can keep these details to run my account, as described in the privacy policy.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}. Your account details are in.",
+      "description": "[Your company] will set up your account and email you a reference number within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

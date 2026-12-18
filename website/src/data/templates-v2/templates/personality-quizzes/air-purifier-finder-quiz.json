@@ -1,0 +1,307 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "air-purifier-finder-quiz",
+  "title": "Air purifier finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Home and kitchen",
+  "description": "Match shoppers to a compact bedroom, large-room, pet-hair, smoke and odour or smart air purifier from room size, pets, smoke and noise.",
+  "tags": [
+    "air purifier",
+    "home appliances",
+    "electronics store",
+    "indoor air",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring",
+    "recall"
+  ],
+  "seo": {
+    "title": "Air purifier finder quiz template | Haikuform",
+    "meta_description": "Recommend an air purifier type from room size, pets, smoke, odours and noise. A product-finder quiz for appliance and electronics shops.",
+    "h1": "Air purifier finder quiz template",
+    "intro": "This quiz helps appliance shoppers choose an air purifier by the room it will run in, pets, smoke or cooking smells and how quiet it must be. It records the room size so your team can check the purifier's rated room coverage, and makes no health claims."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "compact",
+        "name": "Compact bedroom"
+      },
+      {
+        "id": "large",
+        "name": "Large room"
+      },
+      {
+        "id": "pet",
+        "name": "Pet hair"
+      },
+      {
+        "id": "smoke",
+        "name": "Smoke and odour"
+      },
+      {
+        "id": "smart",
+        "name": "Smart purifier"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find the right air purifier",
+    "description": "Seven quick questions about your room. About 2 minutes.",
+    "button": "Find my purifier"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "number",
+      "title": "Roughly how big is the room?",
+      "required": true,
+      "min": 20,
+      "max": 2000,
+      "unit": "sq ft",
+      "description": "A guess is fine. We use it to check room coverage."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which room is it for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bedroom or nursery",
+          "outcome": "compact"
+        },
+        {
+          "id": "b",
+          "label": "Large living area or open-plan space",
+          "outcome": "large"
+        },
+        {
+          "id": "c",
+          "label": "A room where pets spend their day",
+          "outcome": "pet"
+        },
+        {
+          "id": "d",
+          "label": "Kitchen or a room near a busy road",
+          "outcome": "smoke"
+        },
+        {
+          "id": "e",
+          "label": "Several rooms, moved around",
+          "outcome": "smart"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What would you most like it to deal with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Everyday dust",
+          "outcome": "compact"
+        },
+        {
+          "id": "b",
+          "label": "Pet hair and dander",
+          "outcome": "pet"
+        },
+        {
+          "id": "c",
+          "label": "Smoke and cooking smells",
+          "outcome": "smoke"
+        },
+        {
+          "id": "d",
+          "label": "Seasonal dust and pollen across a big space",
+          "outcome": "large"
+        },
+        {
+          "id": "e",
+          "label": "I want to see what's in the air",
+          "outcome": "smart"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How quiet does it need to be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Whisper-quiet, it runs while I sleep",
+          "outcome": "compact"
+        },
+        {
+          "id": "b",
+          "label": "Quiet enough for TV and calls",
+          "outcome": "large"
+        },
+        {
+          "id": "c",
+          "label": "Some noise is fine if it works hard",
+          "outcome": "smoke"
+        },
+        {
+          "id": "d",
+          "label": "I'll set a schedule so it runs when I'm out",
+          "outcome": "smart"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Does anyone smoke or burn incense or candles nearby?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, often",
+          "outcome": "smoke"
+        },
+        {
+          "id": "b",
+          "label": "Now and then",
+          "outcome": "large"
+        },
+        {
+          "id": "c",
+          "label": "No, but we have pets",
+          "outcome": "pet"
+        },
+        {
+          "id": "d",
+          "label": "No",
+          "outcome": "compact"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you want to control it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A simple dial or button",
+          "outcome": "compact"
+        },
+        {
+          "id": "b",
+          "label": "An app and air-quality display",
+          "outcome": "smart"
+        },
+        {
+          "id": "c",
+          "label": "Auto mode that adjusts itself",
+          "outcome": "large"
+        },
+        {
+          "id": "d",
+          "label": "Easy-to-clean pre-filter is all I need",
+          "outcome": "pet"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]",
+          "outcome": "compact"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]",
+          "outcome": "pet"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]",
+          "outcome": "smoke"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]",
+          "outcome": "large"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_compact",
+      "title": "A compact bedroom purifier suits you",
+      "description": "A small purifier with a fine particle filter and a quiet night mode suits bedrooms. Check its rated room size against the {{q1}} sq ft you gave. See our [Compact range].",
+      "button": {
+        "label": "Shop compact purifiers",
+        "url": null
+      },
+      "outcome": "compact"
+    },
+    {
+      "id": "end_large",
+      "title": "A large-room purifier suits you",
+      "description": "A higher airflow model covers big, open spaces and has an auto mode. Match the rated room size to your {{q1}} sq ft. Browse our [Large-room range].",
+      "button": {
+        "label": "Shop large-room purifiers",
+        "url": null
+      },
+      "outcome": "large"
+    },
+    {
+      "id": "end_pet",
+      "title": "A pet-hair purifier suits you",
+      "description": "A washable pre-filter catches hair before it reaches the main filter, so the filter lasts longer. See our [Pet range] and plan regular filter changes.",
+      "button": {
+        "label": "Shop pet purifiers",
+        "url": null
+      },
+      "outcome": "pet"
+    },
+    {
+      "id": "end_smoke",
+      "title": "A smoke and odour purifier suits you",
+      "description": "An activated carbon filter alongside the particle filter helps with smoke and cooking smells. Carbon filters need changing as the maker states. Explore our [Smoke and odour range].",
+      "button": {
+        "label": "Shop odour purifiers",
+        "url": null
+      },
+      "outcome": "smoke"
+    },
+    {
+      "id": "end_smart",
+      "title": "A smart purifier suits you",
+      "description": "An air-quality sensor, app control and schedules let you see readings and run it when it's needed. See our [Smart purifier range].",
+      "button": {
+        "label": "Shop smart purifiers",
+        "url": null
+      },
+      "outcome": "smart"
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "leadership-presence-coaching-intake",
+  "title": "Leadership presence coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Prepare presence coaching for leaders: the situations that matter, feedback they've had, an optional 360 report and what success would look like.",
+  "tags": [
+    "leadership presence",
+    "executive presence",
+    "leadership coaching",
+    "coaching intake",
+    "360 feedback",
+    "influence"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Leadership presence coaching intake template | Haikuform",
+    "meta_description": "Prepare leadership presence coaching with key situations, feedback received, an optional 360 upload, confidence in high-stakes moments and goals.",
+    "h1": "Leadership presence coaching intake template",
+    "intro": "This intake helps a coach understand where a leader wants to show up differently: board meetings, team updates, tough conversations or client pitches. It collects the feedback they've heard, in their own words, and lets them upload a recent 360 or review if they have one. The last questions turn that into goals people around them would notice."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How do you want to show up?",
+    "description": "About 5 minutes. Everything you share stays between you and your coach.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your current role?",
+      "required": true,
+      "placeholder": "Title and area"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "In which situations would you like more presence?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leading team meetings"
+        },
+        {
+          "id": "b",
+          "label": "Presenting to senior leaders or a board"
+        },
+        {
+          "id": "c",
+          "label": "Speaking up in group discussions"
+        },
+        {
+          "id": "d",
+          "label": "Difficult conversations"
+        },
+        {
+          "id": "e",
+          "label": "Meeting clients or partners"
+        },
+        {
+          "id": "f",
+          "label": "Online meetings"
+        },
+        {
+          "id": "g",
+          "label": "Leading through change"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What feedback have you had about how you come across?",
+      "required": false,
+      "description": "Paraphrase is fine. No need to name who said it."
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Do you have a recent 360 or review report you'd like to share?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "file_upload",
+      "title": "Upload the report",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How confident do you feel in high-stakes moments?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "labels": {
+        "min": "Not at all",
+        "max": "Fully confident"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Think of a leader whose presence you admire. What do they do that you'd like to do?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "If this coaching worked, what would people around you notice?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}.",
+      "description": "Your coach will read your answers and any report you shared, then suggest a focus for the first session.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

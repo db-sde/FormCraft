@@ -1,0 +1,202 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "security-concern-report-form",
+  "title": "Security concern report form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Security",
+  "description": "Report a non-emergency security concern at a site or venue: suspicious behaviour, tailgating, theft, damage or broken locks and cameras.",
+  "tags": [
+    "security",
+    "suspicious activity",
+    "security report",
+    "theft",
+    "site security",
+    "venue safety"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Security concern report form template | Haikuform",
+    "meta_description": "Let staff report suspicious behaviour, tailgating, theft and broken locks or cameras that aren't emergencies, with time, place, photos and descriptions.",
+    "h1": "Security concern report form template",
+    "intro": "Not every security worry needs a call to the police, but each one should reach your security team. This template opens with a clear reminder to call for help in an emergency, then records what was seen, where and when, and whether it has happened before. People choose whether they want a follow-up."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report a security concern",
+    "description": "For worries that aren't emergencies. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Is anyone in danger right now?",
+      "description": "This form isn't watched around the clock. If someone is in danger or a crime is happening now, call [Local emergency number] first.",
+      "button": "It's not an emergency",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's your concern about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Someone acting suspiciously"
+        },
+        {
+          "id": "b",
+          "label": "A stranger in a staff-only area"
+        },
+        {
+          "id": "c",
+          "label": "Someone following others through a secure door"
+        },
+        {
+          "id": "d",
+          "label": "Theft or missing items"
+        },
+        {
+          "id": "e",
+          "label": "Damage or graffiti"
+        },
+        {
+          "id": "f",
+          "label": "An unattended bag or package"
+        },
+        {
+          "id": "g",
+          "label": "Broken lock, camera or lighting"
+        },
+        {
+          "id": "h",
+          "label": "Threatening or aggressive behaviour"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Where did you notice it?",
+      "required": true,
+      "placeholder": "Site, entrance, floor or car park"
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When did you notice it?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What did you see?",
+      "required": true,
+      "placeholder": "What happened and anything that stood out"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Can you describe anyone involved?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Describe them",
+      "required": true,
+      "placeholder": "Clothing, build, anything they carried, vehicle, which way they went"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Have you noticed this before?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add photos, only if it was safe to take them",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*"
+      ],
+      "max_files": 3,
+      "max_mb": 25
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Would you like us to follow up with you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, please get in touch"
+        },
+        {
+          "id": "b",
+          "label": "No, I just wanted to report it"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for telling us.",
+      "description": "[Security team] reviews every report. If you see the same thing again, report it again: patterns help us act.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

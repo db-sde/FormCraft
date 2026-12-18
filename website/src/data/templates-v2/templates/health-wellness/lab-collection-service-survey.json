@@ -1,0 +1,218 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lab-collection-service-survey",
+  "title": "Lab sample collection feedback",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Patient experience",
+  "description": "Ask patients about a sample collection at home or at a collection centre: timing, hygiene, comfort, preparation instructions and how the report arrived.",
+  "tags": [
+    "lab feedback",
+    "sample collection",
+    "home collection",
+    "diagnostic centre",
+    "blood test",
+    "patient experience"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Lab sample collection feedback template | Haikuform",
+    "meta_description": "Get feedback on home and centre sample collection: arrival time, hygiene, comfort, preparation instructions and report delivery, with a recommend score.",
+    "h1": "Lab sample collection feedback template",
+    "intro": "Send this survey once a patient's report is out. Home collection customers rate whether the collector arrived on time and followed hygiene steps; centre visitors rate the wait and the centre. Everyone tells you how comfortable the collection felt, whether the preparation instructions were clear and whether the report arrived when promised."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was your sample collection?",
+    "description": "Takes about 3 minutes. Your answers help [Lab name] improve.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where was your sample collected?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At home"
+        },
+        {
+          "id": "b",
+          "label": "At a collection centre"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Did the collector arrive in the booked time window?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, on time"
+        },
+        {
+          "id": "b",
+          "label": "Up to 30 minutes late"
+        },
+        {
+          "id": "c",
+          "label": "More than 30 minutes late"
+        },
+        {
+          "id": "d",
+          "label": "They came early"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How well did the collector follow hygiene steps, like fresh gloves and a sealed kit?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not well",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How long did you wait at the centre?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 10 minutes"
+        },
+        {
+          "id": "b",
+          "label": "10 to 20 minutes"
+        },
+        {
+          "id": "c",
+          "label": "20 to 40 minutes"
+        },
+        {
+          "id": "d",
+          "label": "More than 40 minutes"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How clean and comfortable was the centre?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How comfortable did the collector make you feel?",
+      "required": true,
+      "scale": 5,
+      "shape": "heart"
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How clear were the instructions to prepare, like fasting or timing?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not clear",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Did your report arrive when we said it would?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, on time"
+        },
+        {
+          "id": "b",
+          "label": "A little late"
+        },
+        {
+          "id": "c",
+          "label": "Very late"
+        },
+        {
+          "id": "d",
+          "label": "I haven't received it yet"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Lab name] to a friend or family member?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What could we do better?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "If your report hasn't arrived, contact [Lab contact] and we'll look into it straight away.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

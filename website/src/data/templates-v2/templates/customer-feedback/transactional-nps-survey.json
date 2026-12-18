@@ -1,0 +1,235 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "transactional-nps-survey",
+  "title": "Transactional NPS survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Customer loyalty",
+  "description": "Send NPS right after a purchase, support chat, delivery or visit. Promoters, passives and detractors each get their own follow-up questions.",
+  "tags": [
+    "nps",
+    "net promoter score",
+    "transactional nps",
+    "customer loyalty",
+    "touchpoint survey",
+    "reviews",
+    "referrals"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Transactional NPS survey template | Haikuform",
+    "meta_description": "Measure NPS right after a purchase, support chat or delivery, with separate follow-ups for promoters, passives and detractors.",
+    "h1": "Transactional NPS survey template",
+    "intro": "Unlike a yearly relationship NPS, this survey goes out straight after one interaction, so the score tells you how that moment went. Promoters are invited to leave a review or refer a friend, passives say what would earn a 9 or 10, and detractors pick what went wrong and can ask for a call to put it right."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "order_id",
+    "touchpoint"
+  ],
+  "welcome": {
+    "title": "A quick question about your recent experience",
+    "description": "One score and a couple of follow-ups. About 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What was your most recent experience with us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I bought something"
+        },
+        {
+          "id": "b",
+          "label": "I got help from support"
+        },
+        {
+          "id": "c",
+          "label": "I received a delivery"
+        },
+        {
+          "id": "d",
+          "label": "I had a visit or appointment"
+        },
+        {
+          "id": "e",
+          "label": "I renewed or upgraded"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "Based on that experience, how likely are you to recommend [Your company] to a friend or colleague?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What made it a good experience?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Would you help us spread the word?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leave a review"
+        },
+        {
+          "id": "b",
+          "label": "Refer a friend"
+        },
+        {
+          "id": "c",
+          "label": "Share a short testimonial"
+        },
+        {
+          "id": "d",
+          "label": "Not right now"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What would have made it a 9 or a 10?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What went wrong?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It took too long"
+        },
+        {
+          "id": "b",
+          "label": "The product didn't meet my expectations"
+        },
+        {
+          "id": "c",
+          "label": "Staff weren't helpful"
+        },
+        {
+          "id": "d",
+          "label": "The price"
+        },
+        {
+          "id": "e",
+          "label": "I had to contact you more than once"
+        },
+        {
+          "id": "f",
+          "label": "Delivery or setup problems"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Tell us a little more, so we can fix it",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "May we contact you about your feedback?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "lte",
+        "value": 6
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "lte",
+        "value": 8
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the score and the detail.",
+      "description": "We review every answer within [Number] working days. If you asked us to get in touch, look out for a message from [Your company].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

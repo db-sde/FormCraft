@@ -1,0 +1,272 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cat-litter-finder-quiz",
+  "title": "Cat litter finder",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Product finders",
+  "description": "Suggests a litter type, from clumping clay to plant-based or paper pellets, based on the home, the cleaning routine and what the cat likes.",
+  "tags": [
+    "cat litter",
+    "cat supplies",
+    "product finder",
+    "pet shop",
+    "cat owners",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Cat litter finder quiz template | Haikuform",
+    "meta_description": "Help cat owners choose a litter type by home, cleaning habits, dust, weight and their cat's habits. A product finder quiz for pet shops.",
+    "h1": "Cat litter finder quiz template",
+    "intro": "Litter aisles are confusing. This quiz asks six questions about the home, how often the tray gets cleaned, whether weight or dust matters and what the cat is used to, then suggests a litter type with tips for switching, linked to your own products."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "clay",
+        "name": "Clumping clay"
+      },
+      {
+        "id": "crystal",
+        "name": "Crystal"
+      },
+      {
+        "id": "plant",
+        "name": "Plant-based"
+      },
+      {
+        "id": "paper",
+        "name": "Paper pellets"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Find the right litter",
+    "description": "Six questions about your cat and your routine. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How do you like to clean the tray?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Scoop clumps every day",
+          "outcome": "clay"
+        },
+        {
+          "id": "b",
+          "label": "Stir it and change it all every week or two",
+          "outcome": "crystal"
+        },
+        {
+          "id": "c",
+          "label": "Scoop, and flush or compost where allowed",
+          "outcome": "plant"
+        },
+        {
+          "id": "d",
+          "label": "Change it all often, it's easy",
+          "outcome": "paper"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What bothers you most about litter?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Smells that linger",
+          "outcome": "crystal"
+        },
+        {
+          "id": "b",
+          "label": "Dust when pouring",
+          "outcome": "paper"
+        },
+        {
+          "id": "c",
+          "label": "Heavy bags to carry",
+          "outcome": "plant"
+        },
+        {
+          "id": "d",
+          "label": "Clumps that fall apart",
+          "outcome": "clay"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Where's the litter tray?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A small flat or bathroom",
+          "outcome": "crystal"
+        },
+        {
+          "id": "b",
+          "label": "A utility room with space",
+          "outcome": "clay"
+        },
+        {
+          "id": "c",
+          "label": "Somewhere I'd like to keep natural",
+          "outcome": "plant"
+        },
+        {
+          "id": "d",
+          "label": "In a quiet room set up for a new kitten",
+          "outcome": "paper"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's your cat used to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fine, sandy litter",
+          "outcome": "clay"
+        },
+        {
+          "id": "b",
+          "label": "Pellets",
+          "outcome": "paper"
+        },
+        {
+          "id": "c",
+          "label": "Crystals or beads",
+          "outcome": "crystal"
+        },
+        {
+          "id": "d",
+          "label": "Wood, grass or corn-type litter",
+          "outcome": "plant"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How many cats share the tray?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Several cats",
+          "outcome": "clay"
+        },
+        {
+          "id": "b",
+          "label": "One cat, and I'm out a lot",
+          "outcome": "crystal"
+        },
+        {
+          "id": "c",
+          "label": "One young kitten",
+          "outcome": "paper"
+        },
+        {
+          "id": "d",
+          "label": "One or two, and we care about waste",
+          "outcome": "plant"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which matters most when you buy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Easy daily scooping",
+          "outcome": "clay"
+        },
+        {
+          "id": "b",
+          "label": "Lasting longest between changes",
+          "outcome": "crystal"
+        },
+        {
+          "id": "c",
+          "label": "Made from renewable materials",
+          "outcome": "plant"
+        },
+        {
+          "id": "d",
+          "label": "Low dust and soft on paws",
+          "outcome": "paper"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_clay",
+      "outcome": "clay",
+      "title": "Clumping clay litter",
+      "description": "It forms firm clumps that are quick to scoop daily, and suits busy multi-cat homes. Try [Clumping litter range]. Mix it with the old litter over a week when switching.",
+      "button": {
+        "label": "See clumping litter",
+        "url": null
+      }
+    },
+    {
+      "id": "end_crystal",
+      "outcome": "crystal",
+      "title": "Crystal (silica) litter",
+      "description": "Light to carry and good at holding smells between full changes. Try [Crystal litter range]. Keep the tray topped up and change it fully as the pack suggests.",
+      "button": {
+        "label": "See crystal litter",
+        "url": null
+      }
+    },
+    {
+      "id": "end_plant",
+      "outcome": "plant",
+      "title": "Plant-based litter",
+      "description": "Made from materials like wood, grass or corn, and often lighter. Try [Plant-based range]. Check your local rules before flushing or composting.",
+      "button": {
+        "label": "See plant-based litter",
+        "url": null
+      }
+    },
+    {
+      "id": "end_paper",
+      "outcome": "paper",
+      "title": "Paper pellet litter",
+      "description": "Low in dust and soft underfoot, so many owners choose it for kittens. Try [Paper pellet range]. Change it often, as pellets don't clump.",
+      "button": {
+        "label": "See paper litter",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "garden-design-consultation-form",
+  "title": "Garden design consultation form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Garden and landscaping",
+  "description": "Scope a garden, terrace or balcony design: the space, sun, how it'll be used, style, features, upkeep, a budget band and photos.",
+  "tags": [
+    "garden design",
+    "landscaping",
+    "terrace garden",
+    "balcony garden",
+    "landscape quote",
+    "garden makeover"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Garden design consultation form template | Haikuform",
+    "meta_description": "Scope garden and terrace design jobs with space type, size, sun, uses, style, features, upkeep, budget band and photos before a site visit.",
+    "h1": "Garden design consultation form template",
+    "intro": "Use this template for garden, terrace and balcony design enquiries. Clients describe the space, how much sun it gets and how they want to use it, then choose a style and the features they'd like. Photos of the space and an honest answer about upkeep help you suggest a design they can keep looking good."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan your garden",
+    "description": "Takes about 4 minutes. Have a few photos of the space ready.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of space is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Back garden"
+        },
+        {
+          "id": "b",
+          "label": "Front garden"
+        },
+        {
+          "id": "c",
+          "label": "Terrace or rooftop"
+        },
+        {
+          "id": "d",
+          "label": "Balcony"
+        },
+        {
+          "id": "e",
+          "label": "Courtyard"
+        },
+        {
+          "id": "f",
+          "label": "Farmhouse or large plot"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "Roughly how big is it?",
+      "required": false,
+      "min": 10,
+      "max": 100000,
+      "unit": "sq ft",
+      "description": "A rough guess is fine."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much sun does it get?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full sun most of the day"
+        },
+        {
+          "id": "b",
+          "label": "Half sun, half shade"
+        },
+        {
+          "id": "c",
+          "label": "Mostly shade"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "How would you like to use it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Relaxing and reading"
+        },
+        {
+          "id": "b",
+          "label": "Entertaining and dining"
+        },
+        {
+          "id": "c",
+          "label": "Growing vegetables and herbs"
+        },
+        {
+          "id": "d",
+          "label": "Children's play"
+        },
+        {
+          "id": "e",
+          "label": "Space for pets"
+        },
+        {
+          "id": "f",
+          "label": "Attracting birds and wildlife"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which style appeals to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lush and tropical"
+        },
+        {
+          "id": "b",
+          "label": "Neat and formal"
+        },
+        {
+          "id": "c",
+          "label": "Cottage and flowering"
+        },
+        {
+          "id": "d",
+          "label": "Modern and minimal"
+        },
+        {
+          "id": "e",
+          "label": "Natural and wild"
+        },
+        {
+          "id": "f",
+          "label": "Mostly edible"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which features would you like?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Seating area"
+        },
+        {
+          "id": "b",
+          "label": "Lawn"
+        },
+        {
+          "id": "c",
+          "label": "Paving or paths"
+        },
+        {
+          "id": "d",
+          "label": "Water feature"
+        },
+        {
+          "id": "e",
+          "label": "Lighting"
+        },
+        {
+          "id": "f",
+          "label": "Pergola or shade"
+        },
+        {
+          "id": "g",
+          "label": "Raised beds"
+        },
+        {
+          "id": "h",
+          "label": "Drip irrigation"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything to keep or remove?",
+      "required": false,
+      "placeholder": "Trees, structures or plants"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How much time can you give to looking after it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Very little"
+        },
+        {
+          "id": "b",
+          "label": "An hour or two a week"
+        },
+        {
+          "id": "c",
+          "label": "I love gardening"
+        },
+        {
+          "id": "d",
+          "label": "We'll have a gardener"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload photos of the space",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 8,
+      "max_mb": 10,
+      "description": "Wide shots from a few corners help most."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What's your budget band?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "address",
+      "title": "Where is the garden?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}.",
+      "description": "We'll review your photos and get in touch within [Number] working days to arrange a site visit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

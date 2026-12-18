@@ -1,0 +1,275 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sustainability-habits-survey",
+  "title": "Sustainability habits survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Consumer research",
+  "description": "Learn which everyday green habits people already have, which they'd like to pick up, and what gets in the way, from cost to missing recycling.",
+  "tags": [
+    "sustainability",
+    "green habits",
+    "eco-friendly",
+    "recycling",
+    "consumer research",
+    "climate"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Sustainability habits survey template | Haikuform",
+    "meta_description": "Ask people about everyday green habits, the ones they want to start, what stops them and what would help, from refill stations to clear labels.",
+    "h1": "Sustainability habits survey template",
+    "intro": "Brands, councils, housing societies and campus groups can use this survey to see where people really are on everyday sustainability. It covers current habits, habits they'd like to build, barriers and what would help, plus how willing they are to pay a little more for greener products."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your everyday green habits",
+    "description": "No judgement, just honest answers. Takes about 3 minutes and is anonymous.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which of these do you do regularly?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Carry a reusable bag"
+        },
+        {
+          "id": "b",
+          "label": "Carry a reusable bottle or cup"
+        },
+        {
+          "id": "c",
+          "label": "Separate dry and wet waste"
+        },
+        {
+          "id": "d",
+          "label": "Compost food scraps"
+        },
+        {
+          "id": "e",
+          "label": "Walk, cycle or take public transport"
+        },
+        {
+          "id": "f",
+          "label": "Buy second-hand"
+        },
+        {
+          "id": "g",
+          "label": "Repair instead of replace"
+        },
+        {
+          "id": "h",
+          "label": "Switch off and save electricity"
+        },
+        {
+          "id": "i",
+          "label": "Save water at home"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which would you like to do more of?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cut single-use plastic"
+        },
+        {
+          "id": "b",
+          "label": "Compost"
+        },
+        {
+          "id": "c",
+          "label": "Travel greener"
+        },
+        {
+          "id": "d",
+          "label": "Buy second-hand"
+        },
+        {
+          "id": "e",
+          "label": "Repair more"
+        },
+        {
+          "id": "f",
+          "label": "Save energy"
+        },
+        {
+          "id": "g",
+          "label": "Save water"
+        },
+        {
+          "id": "h",
+          "label": "Eat more local, seasonal food"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What makes green habits hard for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cost"
+        },
+        {
+          "id": "b",
+          "label": "Time"
+        },
+        {
+          "id": "c",
+          "label": "No recycling or compost collection nearby"
+        },
+        {
+          "id": "d",
+          "label": "Confusing labels"
+        },
+        {
+          "id": "e",
+          "label": "Others at home aren't on board"
+        },
+        {
+          "id": "f",
+          "label": "Not sure it makes a difference"
+        },
+        {
+          "id": "g",
+          "label": "Few green options in shops"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How much do you think your own choices make a difference?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very little",
+        "max": "A lot"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How often do you look for a greener option when you shop?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Always"
+        },
+        {
+          "id": "b",
+          "label": "Often"
+        },
+        {
+          "id": "c",
+          "label": "Sometimes"
+        },
+        {
+          "id": "d",
+          "label": "Rarely"
+        },
+        {
+          "id": "e",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How much more would you pay for a greener version of something you buy often?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nothing more"
+        },
+        {
+          "id": "b",
+          "label": "Up to 5% more"
+        },
+        {
+          "id": "c",
+          "label": "5% to 10% more"
+        },
+        {
+          "id": "d",
+          "label": "More than 10%"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What would help you most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Doorstep recycling"
+        },
+        {
+          "id": "b",
+          "label": "Refill stations nearby"
+        },
+        {
+          "id": "c",
+          "label": "Discounts on greener products"
+        },
+        {
+          "id": "d",
+          "label": "Clear, honest labels"
+        },
+        {
+          "id": "e",
+          "label": "Repair and swap events"
+        },
+        {
+          "id": "f",
+          "label": "Simple tips and reminders"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Which green habit are you proudest of?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for sharing.",
+      "description": "Every answer helps [Your organisation] make greener choices easier for everyone.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

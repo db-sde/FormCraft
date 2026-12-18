@@ -1,0 +1,280 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "web-project-intake-questionnaire",
+  "title": "Website redesign questionnaire",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "An audit-style intake for redesigns: what's wrong with the current site, which pages to keep or drop, who owns content and what must not break.",
+  "tags": [
+    "website redesign",
+    "site audit",
+    "web design",
+    "client intake",
+    "content audit",
+    "agency"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Website redesign questionnaire template | Haikuform",
+    "meta_description": "Audit a client's current website before a redesign: problems, pages to keep or drop, content owners, must-keep features, platform and budget.",
+    "h1": "Website redesign questionnaire template",
+    "intro": "Use this questionnaire when a client already has a website and wants it rebuilt. Instead of starting from scratch, it audits what's there: what isn't working, which pages earn their place, who owns the content, what must keep working (links, forms, bookings, the shop) and whether the platform can change."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's review your current site",
+    "description": "Have your website open while you answer. About 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's the address of your current website?",
+      "required": true,
+      "placeholder": "[Your website]"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What isn't working about it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It looks dated"
+        },
+        {
+          "id": "b",
+          "label": "It's slow"
+        },
+        {
+          "id": "c",
+          "label": "It's hard for us to update"
+        },
+        {
+          "id": "d",
+          "label": "It doesn't work well on phones"
+        },
+        {
+          "id": "e",
+          "label": "Few enquiries or sales"
+        },
+        {
+          "id": "f",
+          "label": "Hard to find in search"
+        },
+        {
+          "id": "g",
+          "label": "Visitors get lost"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "Overall, how happy are you with the current site?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Which pages work well and should stay?",
+      "required": true,
+      "placeholder": "Page names and why they work"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Which pages could be dropped or merged?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Roughly how many pages does the site have?",
+      "required": true,
+      "min": 1,
+      "unit": "pages"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who looks after the content today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Marketing team"
+        },
+        {
+          "id": "b",
+          "label": "The owner"
+        },
+        {
+          "id": "c",
+          "label": "Each department for its own pages"
+        },
+        {
+          "id": "d",
+          "label": "Nobody in particular"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What's the plan for words and images?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Reuse most of what's there"
+        },
+        {
+          "id": "b",
+          "label": "Rewrite some pages"
+        },
+        {
+          "id": "c",
+          "label": "Write everything new"
+        },
+        {
+          "id": "d",
+          "label": "We'll need help writing"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What must keep working after the redesign?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Existing page addresses for search"
+        },
+        {
+          "id": "b",
+          "label": "Contact and enquiry forms"
+        },
+        {
+          "id": "c",
+          "label": "Online bookings"
+        },
+        {
+          "id": "d",
+          "label": "Online shop"
+        },
+        {
+          "id": "e",
+          "label": "Customer log-in area"
+        },
+        {
+          "id": "f",
+          "label": "Links to our CRM"
+        },
+        {
+          "id": "g",
+          "label": "Analytics tracking"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Can the website platform change?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "We'd like to keep our platform"
+        },
+        {
+          "id": "b",
+          "label": "Open to a change"
+        },
+        {
+          "id": "c",
+          "label": "We need to move off it"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload any traffic reports or a list of pages",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*",
+        "text/csv"
+      ],
+      "max_files": 5,
+      "max_mb": 20
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Your name and company",
+      "required": true,
+      "placeholder": "Name, company"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. We'll review your site.",
+      "description": "[Your studio] will send a short audit and a redesign plan within [Number] working days.",
+      "button": {
+        "label": "Book a call",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "member-referral-form",
+  "title": "Member referral form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Referrals",
+  "description": "Let members of your gym, club or coworking space invite a friend for a guest visit, pick their reward and check the friend is happy to be contacted.",
+  "tags": [
+    "member referral",
+    "guest pass",
+    "bring a friend",
+    "referral reward",
+    "gym referral",
+    "club referral"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Member referral form template | Haikuform",
+    "meta_description": "Let members invite a friend for a guest visit, choose a referral reward and confirm the friend agreed to hear from you. Free member referral form.",
+    "h1": "Member referral form template",
+    "intro": "Use this template for gyms, clubs, coworking spaces and studios that reward members for bringing friends. Members choose what the friend would enjoy, a visit date and their reward, and confirm the friend agreed to be contacted before sharing any details. It's built for existing members, unlike a general refer-a-friend form for customers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Bring a friend to [Your club]",
+    "description": "Invite someone you think would enjoy it. Takes about 2 minutes.",
+    "button": "Invite a friend"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which location would your friend visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Location 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Location 2]"
+        },
+        {
+          "id": "c",
+          "label": "Whichever is closest to them"
+        },
+        {
+          "id": "d",
+          "label": "Online membership"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What would your friend enjoy most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A free guest visit with you"
+        },
+        {
+          "id": "b",
+          "label": "A guided tour"
+        },
+        {
+          "id": "c",
+          "label": "A class or session as your guest"
+        },
+        {
+          "id": "d",
+          "label": "Just information on memberships"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When would they like to come?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Has your friend said it's fine for us to contact them?",
+      "required": true,
+      "description": "We only get in touch with people who know you've referred them."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which reward would you like if they join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A free month"
+        },
+        {
+          "id": "b",
+          "label": "Two guest passes"
+        },
+        {
+          "id": "c",
+          "label": "[Merchandise item]"
+        },
+        {
+          "id": "d",
+          "label": "Donate it to [Cause]"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Your friend's name",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "email",
+      "title": "Your friend's email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "Your friend's phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your member number",
+      "required": false,
+      "description": "It's on your [Member card or app]."
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end_ask"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. We'll invite {{q6}}.",
+      "description": "We'll send {{q6}} a guest invitation in the next [Number] days. When they join, your reward is added to your account.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_ask",
+      "title": "Please check with your friend first",
+      "description": "We only contact people who've agreed to hear from us. Once they're happy, come back and fill this in again.",
+      "button": {
+        "label": "Back to start",
+        "url": null
+      }
+    }
+  ]
+}

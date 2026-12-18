@@ -1,0 +1,176 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fundraiser-product-order-form",
+  "title": "Fundraiser product sales form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Fundraising",
+  "description": "Scouts, schools and clubs take orders for fundraiser products like cookies, candles or calendars, credited to the seller, with delivery or pick-up.",
+  "tags": [
+    "fundraiser order",
+    "school fundraiser",
+    "scout fundraiser",
+    "product sale",
+    "charity sale",
+    "club fundraiser"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "payments",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Fundraiser product sales form template | Haikuform",
+    "meta_description": "Take orders for fundraiser products, credit each sale to the student or scout who made it, and collect payment online. Free template.",
+    "h1": "Fundraiser product sales form template",
+    "intro": "Use this template when your school, scout group or club sells products to raise money. Supporters choose products and quantities, say which seller they're backing, and pick seller delivery or pick-up. The address is asked only for delivery, and supporters can add a little extra when they pay."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Support [Group name]",
+    "description": "Every order helps fund [What the money is for]. Takes about 3 minutes.",
+    "button": "Order now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What would you like to order?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Product 1] at [Price]"
+        },
+        {
+          "id": "b",
+          "label": "[Product 2] at [Price]"
+        },
+        {
+          "id": "c",
+          "label": "[Product 3] at [Price]"
+        },
+        {
+          "id": "d",
+          "label": "[Product 4] at [Price]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "How many of each?",
+      "required": true,
+      "placeholder": "For example: [Product 1] x 2"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which seller are you supporting?",
+      "required": true,
+      "placeholder": "Their first name and class, troop or team"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How would you like to get your order?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The seller delivers it to me"
+        },
+        {
+          "id": "b",
+          "label": "I'll pick it up at [Pick-up point] on [Date]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "address",
+      "title": "Where should it be delivered?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "A note for the seller",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay for your order",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Your order total. Add a little extra if you'd like to give more to [Group name].",
+      "allow_custom_amount": true
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Stay in touch",
+      "required": false,
+      "text": "Keep me posted about [Group name]'s future fundraisers."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q7}}.",
+      "description": "Your order is in and {{q3}} gets the credit. We'll be in touch about delivery or pick-up.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

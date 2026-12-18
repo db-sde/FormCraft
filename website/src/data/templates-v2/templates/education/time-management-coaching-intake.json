@@ -1,0 +1,220 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "time-management-coaching-intake",
+  "title": "Time management coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Learn where a client's time goes, which planning tools they use, the pattern they want to change and how often they'd like to meet.",
+  "tags": [
+    "time management",
+    "productivity coaching",
+    "coaching intake",
+    "planning",
+    "focus",
+    "work habits"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Time management coaching intake template | Haikuform",
+    "meta_description": "Prepare time management coaching: where the day goes, hours of focused work, planning tools, the pattern to change and meeting rhythm.",
+    "h1": "Time management coaching intake template",
+    "intro": "Use this intake before the first productivity or time management session. Clients show where their working day goes, how much focused time they get, which tools they already use and which pattern sounds most like them. A question about what they'd do with five spare hours a week gives the coaching a goal from day one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Where does your time go?",
+    "description": "Answer for a typical working week. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Where does most of your time go on a working day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Meetings"
+        },
+        {
+          "id": "b",
+          "label": "Email and messages"
+        },
+        {
+          "id": "c",
+          "label": "Focused work"
+        },
+        {
+          "id": "d",
+          "label": "Admin"
+        },
+        {
+          "id": "e",
+          "label": "Travel"
+        },
+        {
+          "id": "f",
+          "label": "Interruptions"
+        },
+        {
+          "id": "g",
+          "label": "Caring for others"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "On a typical day, how many hours of focused work do you get?",
+      "required": true,
+      "min": 0,
+      "max": 12,
+      "unit": "hours"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which tools do you use to plan?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Paper diary or notebook"
+        },
+        {
+          "id": "b",
+          "label": "Calendar app"
+        },
+        {
+          "id": "c",
+          "label": "To-do list app"
+        },
+        {
+          "id": "d",
+          "label": "Spreadsheet"
+        },
+        {
+          "id": "e",
+          "label": "Sticky notes"
+        },
+        {
+          "id": "f",
+          "label": "Nothing regular"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which sounds most like you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I plan, but the plans fall apart"
+        },
+        {
+          "id": "b",
+          "label": "I don't really plan"
+        },
+        {
+          "id": "c",
+          "label": "I'm busy all day, but not on what matters"
+        },
+        {
+          "id": "d",
+          "label": "I struggle to switch off after work"
+        },
+        {
+          "id": "e",
+          "label": "I say yes to too much"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How well does your current routine work for you?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What would you do with an extra five hours a week?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Is there a deadline or commitment on your mind right now?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How often would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekly"
+        },
+        {
+          "id": "b",
+          "label": "Every two weeks"
+        },
+        {
+          "id": "c",
+          "label": "Monthly"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Time well spent.",
+      "description": "Before we meet, try noting what you do every hour for two working days. We'll look at it together.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

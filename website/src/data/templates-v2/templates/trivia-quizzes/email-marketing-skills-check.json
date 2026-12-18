@@ -1,0 +1,347 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "email-marketing-skills-check",
+  "title": "Email marketing skills check",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Marketing skills",
+  "description": "Ten questions on email marketing basics: open and click rates, bounces, opt-in, preheaders, authentication, segmentation and accessibility.",
+  "tags": [
+    "email marketing",
+    "marketing quiz",
+    "skills check",
+    "digital marketing",
+    "training",
+    "quiz"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Email marketing skills check quiz | Haikuform",
+    "meta_description": "Test email marketing basics: open and click rates, bounces, double opt-in, preheaders, SPF and DKIM, segmentation and alt text. 10 questions.",
+    "h1": "Email marketing skills check",
+    "intro": "Use this ten-question quiz to check email marketing basics for new marketers, interns or a training session. It covers common metrics, bounces, opt-in, preheader text, sender authentication, segmentation and accessible images, with a short explanation after every answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "welcome": {
+    "title": "How well do you know email marketing?",
+    "description": "10 questions, about 5 minutes. You'll see the right answer after each one.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "In email reports, what does CTR stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Click-through rate",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Customer total reach"
+        },
+        {
+          "id": "c",
+          "label": "Campaign tracking report"
+        },
+        {
+          "id": "d",
+          "label": "Contact turnover rate"
+        }
+      ],
+      "explanation": "CTR is click-through rate: the share of recipients who clicked a link."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How is open rate usually calculated?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Opens divided by emails delivered",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Opens divided by your whole list"
+        },
+        {
+          "id": "c",
+          "label": "Clicks divided by opens"
+        },
+        {
+          "id": "d",
+          "label": "Emails sent divided by opens"
+        }
+      ],
+      "explanation": "Most tools divide opens by delivered emails, so bounces don't drag the rate down."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What is a hard bounce?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A permanent failure, such as an address that doesn't exist",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "A full inbox"
+        },
+        {
+          "id": "c",
+          "label": "An email marked as spam"
+        },
+        {
+          "id": "d",
+          "label": "An email opened but not clicked"
+        }
+      ],
+      "explanation": "Hard bounces are permanent, so those addresses should be removed. A full inbox is a soft bounce."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What does double opt-in mean?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New subscribers confirm by clicking a link in a confirmation email",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "People must sign up twice"
+        },
+        {
+          "id": "c",
+          "label": "You email each subscriber twice a week"
+        },
+        {
+          "id": "d",
+          "label": "Two people approve every campaign"
+        }
+      ],
+      "explanation": "Double opt-in checks the address is real and the person really wants your emails."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What is preheader text?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The short preview shown after the subject line in many inboxes",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "The sender's name"
+        },
+        {
+          "id": "c",
+          "label": "Code that tracks opens"
+        },
+        {
+          "id": "d",
+          "label": "The legal text in the footer"
+        }
+      ],
+      "explanation": "The preheader is the preview line many inboxes show, so it's a second chance to earn the open."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which step does most to help emails reach the inbox?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Setting up SPF, DKIM and DMARC for your sending domain",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Writing the subject line in capitals"
+        },
+        {
+          "id": "c",
+          "label": "Adding more images"
+        },
+        {
+          "id": "d",
+          "label": "Sending from a free personal email address"
+        }
+      ],
+      "explanation": "These records prove you're allowed to send for your domain, which mailbox providers check."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is A/B testing in email?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sending two versions to sample groups to see which performs better",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Sending the same email twice"
+        },
+        {
+          "id": "c",
+          "label": "Checking an email in two browsers"
+        },
+        {
+          "id": "d",
+          "label": "Splitting a long email into two parts"
+        }
+      ],
+      "explanation": "You change one thing, such as the subject line, and send the winner to the rest of the list."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What is list segmentation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Splitting your list into groups by shared traits or behaviour",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Deleting old subscribers"
+        },
+        {
+          "id": "c",
+          "label": "Buying a new list"
+        },
+        {
+          "id": "d",
+          "label": "Sending every email to everyone"
+        }
+      ],
+      "explanation": "Segments let you send more relevant emails, which usually lifts engagement."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What does click-to-open rate measure?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clicks as a share of opens",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Opens as a share of sends"
+        },
+        {
+          "id": "c",
+          "label": "Unsubscribes as a share of clicks"
+        },
+        {
+          "id": "d",
+          "label": "Bounces as a share of sends"
+        }
+      ],
+      "explanation": "It shows how well the content worked for the people who actually opened."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Why add alt text to images?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It shows when images don't load and is read by screen readers",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "It makes images load faster"
+        },
+        {
+          "id": "c",
+          "label": "It hides the image from spam filters"
+        },
+        {
+          "id": "d",
+          "label": "It adds a caption under every image"
+        }
+      ],
+      "explanation": "Alt text keeps the message clear when images are off and makes emails more accessible."
+    }
+  ],
+  "endings": [
+    {
+      "id": "low",
+      "title": "{{score}} out of 10. A good place to start.",
+      "description": "Read the explanations again, then try a short course on email metrics and deliverability.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "mid",
+      "title": "{{score}} out of 10. Solid basics.",
+      "description": "You know the main ideas. Brush up on the ones you missed, especially deliverability and testing.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "high",
+      "title": "{{score}} out of 10. Inbox ready.",
+      "description": "You know your email marketing basics well. Try planning a test for your next campaign.",
+      "button": {
+        "label": "Done",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

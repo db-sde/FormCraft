@@ -1,0 +1,244 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "chatbot-satisfaction-survey",
+  "title": "Chatbot satisfaction survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Chat and messaging",
+  "description": "Ask people straight after a chat whether your assistant solved their problem, how the hand-off to a person went and what it should learn next.",
+  "tags": [
+    "chatbot",
+    "chat feedback",
+    "virtual assistant",
+    "live chat",
+    "csat",
+    "customer service",
+    "hand-off"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Chatbot satisfaction survey template | Haikuform",
+    "meta_description": "Find out if your chatbot solved the problem, how smooth the hand-off to a person was and what blocked people, with an optional follow-up.",
+    "h1": "Chatbot satisfaction survey template",
+    "intro": "Show this survey when a chat closes. It asks what the person came for, whether the assistant sorted it out and, only when it didn't, how the hand-off to your team went. The answers show which questions your bot should learn next and where people give up."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "conversation_id",
+    "channel"
+  ],
+  "welcome": {
+    "title": "How did the chat go?",
+    "description": "Two minutes of feedback helps us make the assistant more useful.",
+    "button": "Rate the chat"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What did you come to the chat for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Track an order"
+        },
+        {
+          "id": "b",
+          "label": "A question about a product or service"
+        },
+        {
+          "id": "c",
+          "label": "A problem with my account"
+        },
+        {
+          "id": "d",
+          "label": "A billing or payment question"
+        },
+        {
+          "id": "e",
+          "label": "Change or cancel something"
+        },
+        {
+          "id": "f",
+          "label": "Make a complaint"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Did the assistant sort it out?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, fully"
+        },
+        {
+          "id": "b",
+          "label": "Partly"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Were you passed to someone on our team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, and they helped"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but I'm still waiting"
+        },
+        {
+          "id": "c",
+          "label": "No, but I wanted to be"
+        },
+        {
+          "id": "d",
+          "label": "No, I didn't need to be"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How easy was it to get what you needed?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What got in the way, if anything?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "It didn't understand my question"
+        },
+        {
+          "id": "b",
+          "label": "The answers were too general"
+        },
+        {
+          "id": "c",
+          "label": "It went round in circles"
+        },
+        {
+          "id": "d",
+          "label": "It took too long to reach a person"
+        },
+        {
+          "id": "e",
+          "label": "I had to repeat myself to the person"
+        },
+        {
+          "id": "f",
+          "label": "Nothing got in the way"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How clear were the answers you got?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Confusing",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Overall, how would you rate the chat?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What should the assistant be able to help with that it can't today?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you like someone from our team to follow up?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for rating the chat.",
+      "description": "We read this feedback every week to teach the assistant new answers and to spot where people need a person sooner.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

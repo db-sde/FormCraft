@@ -1,0 +1,247 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "vendor-table-registration-form",
+  "title": "Vendor and dealer table registration",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Vendors and stalls",
+  "description": "Sellers at a craft market, fan convention or fair book a table: what they sell, handmade or resale, table size, days, table sharing and photos of their stall.",
+  "tags": [
+    "vendor registration",
+    "dealer table",
+    "craft market",
+    "convention",
+    "artist alley",
+    "market stall",
+    "fair"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Vendor and dealer table registration template | Haikuform",
+    "meta_description": "Let sellers book a table at your market, convention or fair: what they sell, handmade or resale, table size, days, sharing and stall photos.",
+    "h1": "Vendor and dealer table registration template",
+    "intro": "For craft markets, fan conventions, book fairs and school fairs where sellers book tables. It shows you the mix of handmade and resale goods, which days each seller wants, who is sharing a table and what extras they need, with photos to help you choose a balanced line-up."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a table at [Event name]",
+    "description": "[Dates] at [Venue]. Applications close [Closing date]. Takes about 4 minutes.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What will you sell?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Handmade crafts"
+        },
+        {
+          "id": "b",
+          "label": "Art and prints"
+        },
+        {
+          "id": "c",
+          "label": "Comics, books and collectibles"
+        },
+        {
+          "id": "d",
+          "label": "Food to take home"
+        },
+        {
+          "id": "e",
+          "label": "Clothing and accessories"
+        },
+        {
+          "id": "f",
+          "label": "Vintage and second-hand"
+        },
+        {
+          "id": "g",
+          "label": "Games and toys"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Is everything on your table made by you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "All handmade or my own designs"
+        },
+        {
+          "id": "b",
+          "label": "A mix of handmade and resale"
+        },
+        {
+          "id": "c",
+          "label": "All resale or wholesale"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What table size would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Half table"
+        },
+        {
+          "id": "b",
+          "label": "Full table"
+        },
+        {
+          "id": "c",
+          "label": "Two tables"
+        },
+        {
+          "id": "d",
+          "label": "Corner spot, if available"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which days will you trade?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Day 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Day 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Day 3]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Will you share your table with another seller?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Who will you share with?",
+      "required": true,
+      "placeholder": "Their stall or business name"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Anything else you need?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "An extra chair"
+        },
+        {
+          "id": "b",
+          "label": "A power point"
+        },
+        {
+          "id": "c",
+          "label": "A spot near the entrance"
+        },
+        {
+          "id": "d",
+          "label": "A gazebo space (outdoor events)"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add photos of your products or a past stall",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Stall or business name",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I won't sell counterfeit, unlicensed or restricted items, and I'll hold any local trading permits I need."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your application is in.",
+      "description": "We'll let you know by [Date] whether you have a table. Places are offered to keep a good mix of sellers.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "pos-support-request-form",
+  "title": "Point of sale support request",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Technical support",
+  "description": "Shops report till, card reader, receipt printer or sales sync problems, say whether they can still take payments, and attach a photo of the error.",
+  "tags": [
+    "pos support",
+    "point of sale",
+    "card reader",
+    "till problem",
+    "retail support",
+    "billing machine"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Point of sale support request form template | Haikuform",
+    "meta_description": "Let shops report till, card reader, printer and sync problems with the error, device and whether they can still trade, so urgent cases are seen first.",
+    "h1": "Point of sale support request form template",
+    "intro": "For POS providers and in-house retail IT. Store staff pick the device and the symptom, say whether they can still take payments, describe the error and what they've tried, and add a photo of the screen. The answer to 'can you still trade?' lets your team see urgent tickets at a glance."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get help with your till",
+    "description": "Tell us what's not working. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which device has the problem?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Till or POS terminal"
+        },
+        {
+          "id": "b",
+          "label": "Card reader"
+        },
+        {
+          "id": "c",
+          "label": "Receipt printer"
+        },
+        {
+          "id": "d",
+          "label": "Barcode scanner"
+        },
+        {
+          "id": "e",
+          "label": "Cash drawer"
+        },
+        {
+          "id": "f",
+          "label": "Back-office app or dashboard"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's happening?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It won't switch on or start"
+        },
+        {
+          "id": "b",
+          "label": "It won't connect"
+        },
+        {
+          "id": "c",
+          "label": "Payments are being declined or failing"
+        },
+        {
+          "id": "d",
+          "label": "Error message on screen"
+        },
+        {
+          "id": "e",
+          "label": "Sales or stock not syncing"
+        },
+        {
+          "id": "f",
+          "label": "It's very slow or freezing"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Can you still take payments right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, normally"
+        },
+        {
+          "id": "b",
+          "label": "Only some payment types"
+        },
+        {
+          "id": "c",
+          "label": "No, we can't take payments"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What does the error say, or what are you seeing?",
+      "required": false,
+      "placeholder": "Copy the error message or code if there is one"
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When did it start?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What have you tried?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Restarted the device"
+        },
+        {
+          "id": "b",
+          "label": "Checked cables and power"
+        },
+        {
+          "id": "c",
+          "label": "Checked Wi-Fi or internet"
+        },
+        {
+          "id": "d",
+          "label": "Logged out and back in"
+        },
+        {
+          "id": "e",
+          "label": "Nothing yet"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add a photo of the screen or device",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Store name and location",
+      "required": true,
+      "placeholder": "e.g. [Store name], [Area]"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Merchant or store ID",
+      "required": false,
+      "placeholder": "Shown on your receipts or dashboard"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Best time to call you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Right away"
+        },
+        {
+          "id": "b",
+          "label": "Before we open"
+        },
+        {
+          "id": "c",
+          "label": "During quiet hours"
+        },
+        {
+          "id": "d",
+          "label": "After closing"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Support has your request.",
+      "description": "If you can't take payments, we'll call within [Number] minutes. Otherwise we'll be in touch within [Number] hours.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

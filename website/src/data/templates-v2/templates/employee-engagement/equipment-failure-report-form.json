@@ -1,0 +1,238 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "equipment-failure-report-form",
+  "title": "Equipment failure report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Maintenance",
+  "description": "Report a machine or device that has stopped working: what it's doing, the impact on work, whether it's unsafe and a photo or video for the repair team.",
+  "tags": [
+    "equipment failure",
+    "breakdown report",
+    "machine fault",
+    "maintenance request",
+    "downtime",
+    "repair"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Equipment failure report template | Haikuform",
+    "meta_description": "Report broken machines and devices fast: symptoms, error codes, impact on work, safety status and a photo, so maintenance fixes the right thing first.",
+    "h1": "Equipment failure report template",
+    "intro": "When a machine stops, the repair team needs to know what's wrong and how much it matters. This template collects the symptoms and any error code, how badly work is affected and whether the equipment is unsafe, with a photo or short video. Urgent breakdowns stand out from minor faults."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report broken equipment",
+    "description": "Takes about 3 minutes. If it's unsafe, stop using it first.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What type of equipment is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Production machine"
+        },
+        {
+          "id": "b",
+          "label": "Vehicle or forklift"
+        },
+        {
+          "id": "c",
+          "label": "Kitchen equipment"
+        },
+        {
+          "id": "d",
+          "label": "Heating, cooling or ventilation"
+        },
+        {
+          "id": "e",
+          "label": "Lift or hoist"
+        },
+        {
+          "id": "f",
+          "label": "Office or IT equipment"
+        },
+        {
+          "id": "g",
+          "label": "Power tools"
+        },
+        {
+          "id": "h",
+          "label": "Lab or test device"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which machine or device is it?",
+      "required": true,
+      "placeholder": "[Asset tag] or a short description, like Packing line 2"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Where is it?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When did it fail?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What's happening?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Won't start or switch on"
+        },
+        {
+          "id": "b",
+          "label": "Stopped while running"
+        },
+        {
+          "id": "c",
+          "label": "Strange noise, smell or smoke"
+        },
+        {
+          "id": "d",
+          "label": "Leaking"
+        },
+        {
+          "id": "e",
+          "label": "Error code or warning light"
+        },
+        {
+          "id": "f",
+          "label": "Works, but not reliably"
+        },
+        {
+          "id": "g",
+          "label": "Visibly damaged"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What error code or message does it show?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How is work affected?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Work has stopped"
+        },
+        {
+          "id": "b",
+          "label": "Work is slowed down"
+        },
+        {
+          "id": "c",
+          "label": "We're using a backup"
+        },
+        {
+          "id": "d",
+          "label": "Little or no effect"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Is it unsafe to use?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Has it been switched off and tagged out of use?",
+      "required": true,
+      "description": "Only if you're trained to isolate it. If not, keep people away and tell your supervisor."
+    },
+    {
+      "id": "q10",
+      "type": "number",
+      "title": "How many people can't work because of it?",
+      "required": false,
+      "min": 0,
+      "max": 1000,
+      "unit": "people"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Add a photo or short video",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*"
+      ],
+      "max_files": 3,
+      "max_mb": 50
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What number can the engineer reach you on?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Maintenance has your report.",
+      "description": "If work has stopped, [Maintenance team] aims to respond within [Response time]. Don't use the equipment until it's been checked.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

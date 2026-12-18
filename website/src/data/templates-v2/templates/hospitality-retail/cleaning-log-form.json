@@ -1,0 +1,237 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cleaning-log-form",
+  "title": "Cleaning checklist and log",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Food safety",
+  "description": "Staff record each cleaning round: areas cleaned, equipment deep cleaned, supplies running low and any issues spotted, with photos.",
+  "tags": [
+    "cleaning log",
+    "cleaning checklist",
+    "cleaning schedule",
+    "hygiene",
+    "restaurant",
+    "shop",
+    "toilet log"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Cleaning checklist and log template | Haikuform",
+    "meta_description": "Keep a dated cleaning record for your restaurant, cafe or shop: areas cleaned, deep cleans, low supplies and issues like pests or leaks.",
+    "h1": "Cleaning checklist and log template",
+    "intro": "Use this template for opening, mid-shift, closing and deep cleans in restaurants, cafes, shops, gyms and offices. Staff tick the areas they cleaned, and follow-up questions only appear when they deep cleaned equipment, ran low on supplies or spotted a problem."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Cleaning log",
+    "description": "Fill this in when you finish each round. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Date and time",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which round is this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Opening"
+        },
+        {
+          "id": "b",
+          "label": "Mid-shift"
+        },
+        {
+          "id": "c",
+          "label": "Closing"
+        },
+        {
+          "id": "d",
+          "label": "Deep clean"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which areas did you clean?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Kitchen surfaces"
+        },
+        {
+          "id": "b",
+          "label": "Floors"
+        },
+        {
+          "id": "c",
+          "label": "Customer toilets"
+        },
+        {
+          "id": "d",
+          "label": "Staff toilets"
+        },
+        {
+          "id": "e",
+          "label": "Dining area or shop floor"
+        },
+        {
+          "id": "f",
+          "label": "Bins and waste area"
+        },
+        {
+          "id": "g",
+          "label": "Fridges and storage"
+        },
+        {
+          "id": "h",
+          "label": "Door handles and touch points"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Did you deep clean any equipment?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Which equipment?",
+      "required": true,
+      "placeholder": "For example, fryer, coffee machine, slicer"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Are any cleaning supplies running low?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which supplies are low?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sanitiser"
+        },
+        {
+          "id": "b",
+          "label": "Detergent"
+        },
+        {
+          "id": "c",
+          "label": "Gloves"
+        },
+        {
+          "id": "d",
+          "label": "Bin bags"
+        },
+        {
+          "id": "e",
+          "label": "Paper towels"
+        },
+        {
+          "id": "f",
+          "label": "Mop heads"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Did you spot any issues?",
+      "required": true,
+      "description": "Pests, leaks, broken fittings, blocked drains"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What did you find, and where?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Add a photo",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Who cleaned?",
+      "required": true,
+      "placeholder": "Your name"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Logged. Thanks, {{q11}}.",
+      "description": "Low supplies and issues go to [Supervisor] so they're sorted before the next round.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

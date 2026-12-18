@@ -1,0 +1,272 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "grant-writing-services-enquiry",
+  "title": "Grant writing services enquiry",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Quote requests",
+  "description": "Non-profits, schools and small businesses tell a grant writer which funders they're targeting, the deadline, the amount sought and their team size.",
+  "tags": [
+    "grant writing",
+    "funding application",
+    "non-profit",
+    "proposal writing",
+    "csr funding",
+    "consultant"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Grant writing services enquiry template | Haikuform",
+    "meta_description": "Take enquiries for grant writing with organisation type, funder types, help needed, amount band, deadline and team size, plus funder guidelines.",
+    "h1": "Grant writing services enquiry template",
+    "intro": "Grant writers need to know the funder and the deadline before anything else. This template asks what kind of organisation is applying, which funders they're targeting, what help they need, the amount in bands and, only if there is one, the deadline. They can attach the funder's guidelines or a draft."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get help with your grant application",
+    "description": "Tell us about your organisation and the funding you're after. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of organisation are you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Registered charity or trust"
+        },
+        {
+          "id": "b",
+          "label": "Non-profit company"
+        },
+        {
+          "id": "c",
+          "label": "Social enterprise"
+        },
+        {
+          "id": "d",
+          "label": "School or college"
+        },
+        {
+          "id": "e",
+          "label": "Research group"
+        },
+        {
+          "id": "f",
+          "label": "Small business"
+        },
+        {
+          "id": "g",
+          "label": "Community group"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which funders are you applying to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Government schemes"
+        },
+        {
+          "id": "b",
+          "label": "Private foundations"
+        },
+        {
+          "id": "c",
+          "label": "Company CSR programmes"
+        },
+        {
+          "id": "d",
+          "label": "International donors"
+        },
+        {
+          "id": "e",
+          "label": "Research councils"
+        },
+        {
+          "id": "f",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What do you need help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Writing a full application"
+        },
+        {
+          "id": "b",
+          "label": "Reviewing and editing my draft"
+        },
+        {
+          "id": "c",
+          "label": "Finding suitable funders"
+        },
+        {
+          "id": "d",
+          "label": "The budget section"
+        },
+        {
+          "id": "e",
+          "label": "Reporting to a funder"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What's the project you need funding for?",
+      "required": true,
+      "placeholder": "What you'll do, for whom, and the change you expect"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How much funding are you looking for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not decided yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Is there a fixed deadline?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "When is the deadline?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How big is your team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Volunteers only"
+        },
+        {
+          "id": "b",
+          "label": "1 to 5 staff"
+        },
+        {
+          "id": "c",
+          "label": "6 to 25 staff"
+        },
+        {
+          "id": "d",
+          "label": "More than 25 staff"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Have you applied for grants before?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Share the funder's guidelines or your draft",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "max_files": 4,
+      "max_mb": 20
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Organisation name",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We've got your enquiry.",
+      "description": "We'll reply within [Number] working days to talk through fit and fees. We can't promise any funding decision, but we'll help you put forward your strongest case.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

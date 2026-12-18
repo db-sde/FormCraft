@@ -1,0 +1,253 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "suspension-training-intake",
+  "title": "Suspension training intake",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Fitness classes",
+  "description": "Check a client's experience with suspension straps, their goals, format and weekly schedule before the first session.",
+  "tags": [
+    "suspension training",
+    "strap training",
+    "bodyweight training",
+    "personal training",
+    "small group training",
+    "fitness intake"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Suspension training intake form template | Haikuform",
+    "meta_description": "Ask new clients about suspension strap experience, goals, preferred format and how often they can train. Free intake form for trainers and studios.",
+    "h1": "Suspension training intake form template",
+    "intro": "Use this template before someone's first suspension training session. It checks whether they've used straps before and only asks how confident they are setting them up if they have, then covers goals, class or one-to-one format, where they'll train and how often."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get set for suspension training",
+    "description": "Five minutes now saves time at your first session. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Have you used suspension straps before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never"
+        },
+        {
+          "id": "b",
+          "label": "A few times, with a coach"
+        },
+        {
+          "id": "c",
+          "label": "Regularly on my own"
+        },
+        {
+          "id": "d",
+          "label": "I coach it myself"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How confident are you adjusting strap length and anchor point yourself?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not confident",
+        "max": "Fully confident"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What would you like to work on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Core strength"
+        },
+        {
+          "id": "b",
+          "label": "Upper-body strength"
+        },
+        {
+          "id": "c",
+          "label": "Leg strength"
+        },
+        {
+          "id": "d",
+          "label": "Balance and stability"
+        },
+        {
+          "id": "e",
+          "label": "Mobility"
+        },
+        {
+          "id": "f",
+          "label": "Performance for another sport"
+        },
+        {
+          "id": "g",
+          "label": "General fitness"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which format would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small group class"
+        },
+        {
+          "id": "b",
+          "label": "One-to-one session"
+        },
+        {
+          "id": "c",
+          "label": "Semi-private, two or three people"
+        },
+        {
+          "id": "d",
+          "label": "Home programme with check-ins"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Where will you usually train?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At [Studio name]"
+        },
+        {
+          "id": "b",
+          "label": "At home with my own straps"
+        },
+        {
+          "id": "c",
+          "label": "Outdoors or in a park"
+        },
+        {
+          "id": "d",
+          "label": "At my workplace"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many sessions a week can you commit to?",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "unit": "sessions"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which times suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday early morning"
+        },
+        {
+          "id": "b",
+          "label": "Weekday mid-morning"
+        },
+        {
+          "id": "c",
+          "label": "Weekday lunchtime"
+        },
+        {
+          "id": "d",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "e",
+          "label": "Weekend morning"
+        },
+        {
+          "id": "f",
+          "label": "Weekend afternoon"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe during suspension training?",
+      "required": false,
+      "placeholder": "In your own words. Share only what you're comfortable with."
+    },
+    {
+      "id": "q9",
+      "type": "statement",
+      "title": "If you're unsure, check first",
+      "description": "If you're not sure whether suspension training is right for you, please check with your doctor before your first session.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. We'll be in touch.",
+      "description": "Your trainer will send a first-session plan for {{q6}} sessions a week and confirm a time that suits you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

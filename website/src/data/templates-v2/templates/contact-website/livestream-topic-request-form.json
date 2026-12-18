@@ -1,0 +1,205 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "livestream-topic-request-form",
+  "title": "Live stream topic request",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Content requests",
+  "description": "Let your audience suggest topics for your next live stream: the format, the questions to answer, their level and when they can watch.",
+  "tags": [
+    "live stream",
+    "topic request",
+    "audience questions",
+    "creator",
+    "content ideas",
+    "webinar"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Live stream topic request form template | Haikuform",
+    "meta_description": "Collect live stream ideas from your community: format, topic, questions to answer, viewer level and best times to go live.",
+    "h1": "Live stream topic request form template",
+    "intro": "Use this template to plan streams your audience actually wants. Viewers choose a format, name a topic and the questions they'd like answered, say how familiar they are with it and when they watch, and can attach a screenshot. A shout-out name is only asked for if they'd like one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What should we cover on the next stream?",
+    "description": "Your idea could be the next show. Takes about 2 minutes.",
+    "button": "Suggest a topic"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of session would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Live Q&A"
+        },
+        {
+          "id": "b",
+          "label": "Tutorial or walkthrough"
+        },
+        {
+          "id": "c",
+          "label": "Behind the scenes"
+        },
+        {
+          "id": "d",
+          "label": "Interview with a guest"
+        },
+        {
+          "id": "e",
+          "label": "Review or reaction"
+        },
+        {
+          "id": "f",
+          "label": "Workshop with exercises"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What topic should we cover?",
+      "required": true,
+      "placeholder": "A few words is fine"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Which questions should we answer?",
+      "required": true,
+      "placeholder": "Add as many as you like, one per line"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How familiar are you with this topic?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New to it"
+        },
+        {
+          "id": "b",
+          "label": "I know the basics"
+        },
+        {
+          "id": "c",
+          "label": "Fairly experienced"
+        },
+        {
+          "id": "d",
+          "label": "I could teach it"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "When do you usually watch live?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday lunchtime"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekend daytime"
+        },
+        {
+          "id": "e",
+          "label": "Weekend evenings"
+        },
+        {
+          "id": "f",
+          "label": "I watch the replay"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Add a screenshot or file that explains your question",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like a shout-out on the stream if we pick your idea?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What name or handle should we say?",
+      "required": true,
+      "placeholder": "Name or handle"
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Where should we tell you if your topic is picked?",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Stream reminders",
+      "required": false,
+      "text": "Send me reminders before upcoming streams."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the idea.",
+      "description": "We pick topics every [How often]. Keep an eye on [Channel name] for the schedule.",
+      "button": {
+        "label": "See the schedule",
+        "url": null
+      }
+    }
+  ]
+}

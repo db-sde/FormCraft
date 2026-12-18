@@ -1,0 +1,175 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "material-requisition-form",
+  "title": "Material requisition form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Requests and approvals",
+  "description": "Request materials from stores for a job: what, how much, when and where, with priority and specs for anything non-standard.",
+  "tags": [
+    "material requisition",
+    "stores request",
+    "site materials",
+    "workshop",
+    "job materials",
+    "construction"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Material requisition form template | Haikuform",
+    "meta_description": "Request materials from stores for a job or site. List items, quantities, priority and delivery point, and attach specs for non-standard items.",
+    "h1": "Material requisition form template",
+    "intro": "Use this template so site teams, technicians and workshop staff can ask stores for materials without paper slips. It records the job reference, what's needed and by when, asks why only when the request is urgent, and asks for drawings or specs only for items stores don't normally hold."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request materials",
+    "description": "Takes about 3 minutes. Stores will confirm before issuing.",
+    "button": "Start request"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Job, work order or project reference",
+      "required": true,
+      "placeholder": "[Job number]"
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When do you need the materials?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Where should they go?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'll collect from stores"
+        },
+        {
+          "id": "b",
+          "label": "Deliver to the job site"
+        },
+        {
+          "id": "c",
+          "label": "Deliver to the workshop"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What materials do you need?",
+      "required": true,
+      "placeholder": "One per line: item, size or grade, quantity, unit"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How urgent is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Routine"
+        },
+        {
+          "id": "b",
+          "label": "Urgent, needed today"
+        },
+        {
+          "id": "c",
+          "label": "Emergency, work has stopped"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Why is it urgent?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Are any items non-standard or not usually kept in stores?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Attach a drawing, spec sheet or photo",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Cost centre or budget code",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which team or department are you in?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request sent for {{q1}}.",
+      "description": "Stores will confirm what's available. Anything not in stock goes to purchasing.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

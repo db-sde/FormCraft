@@ -1,0 +1,235 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "farm-to-table-dinner-reservation",
+  "title": "Farm dinner reservation form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Reservations",
+  "description": "Reservations for a seated farm or supper-club dinner: which date, seats, how to seat your group, food needs, drinks pairing and the farm walk before dinner.",
+  "tags": [
+    "farm dinner",
+    "supper club",
+    "farm to table",
+    "long table dinner",
+    "reservation",
+    "pop-up dinner"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Farm dinner reservation form template | Haikuform",
+    "meta_description": "Take seats for a farm or supper-club dinner: date, seats, shared or group seating, food needs, drinks pairing and a farm walk before dinner.",
+    "h1": "Farm dinner reservation form template",
+    "intro": "Farm dinners and supper clubs seat guests at shared tables on fixed dates, so this form asks how people want to be seated as well as how many seats they need. It collects food needs for a set menu, the drinks pairing and who's joining the farm walk before dinner."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Dinner at [Farm name]",
+    "description": "A seasonal menu at one long table. Choose your date and seats. Takes about 3 minutes.",
+    "button": "Reserve"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which dinner would you like to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Date 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Date 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Date 3]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "How many seats?",
+      "required": true,
+      "min": 1,
+      "max": 8,
+      "unit": "seats"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How would you like to be seated?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Happy to mix at the shared table"
+        },
+        {
+          "id": "b",
+          "label": "Seat our group together"
+        },
+        {
+          "id": "c",
+          "label": "Next to friends who are booking separately"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Whose booking should you sit with?",
+      "required": true,
+      "placeholder": "Their name or booking reference"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Any food needs for the set menu?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "No pork"
+        },
+        {
+          "id": "d",
+          "label": "No shellfish"
+        },
+        {
+          "id": "e",
+          "label": "Gluten-free"
+        },
+        {
+          "id": "f",
+          "label": "Dairy-free"
+        },
+        {
+          "id": "g",
+          "label": "Nut allergy"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Would you like a drinks pairing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wine pairing"
+        },
+        {
+          "id": "b",
+          "label": "Alcohol-free pairing"
+        },
+        {
+          "id": "c",
+          "label": "No pairing, thanks"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like to join the farm walk before dinner?",
+      "required": true,
+      "description": "Starts at [Time], about 45 minutes, outdoors on uneven ground."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Are you celebrating anything?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Birthday"
+        },
+        {
+          "id": "b",
+          "label": "Anniversary"
+        },
+        {
+          "id": "c",
+          "label": "Engagement"
+        },
+        {
+          "id": "d",
+          "label": "Just a good night out"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything we should know to keep you safe on the farm?",
+      "required": false,
+      "placeholder": "For example: an allergy to bee stings"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Name for the reservation",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is_not",
+        "value": "c"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q10}}. Your seats are requested.",
+      "description": "We'll confirm your reservation by email, with directions to the farm and what to wear for an evening outdoors.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,291 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "health-talk-content-submission",
+  "title": "Health talk proposal",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Speaker submissions",
+  "description": "Invite clinicians, charities and community groups to propose a talk or demo for a community health event: topic, summary, format, audience and interests.",
+  "tags": [
+    "health talk",
+    "call for speakers",
+    "community health event",
+    "talk proposal",
+    "health fair",
+    "public health"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "logic",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Health talk proposal form template | Haikuform",
+    "meta_description": "Collect talk proposals for a community health event: topic, plain-language summary, format, audience, languages, commercial interests and slides.",
+    "h1": "Health talk proposal form template",
+    "intro": "Use this form to fill the talks programme at a community health event. Clinicians, charities and community groups give a title, a short summary written for the public, the format and the audience they have in mind. Speakers declare any commercial interests, so the programme stays free of product promotion."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Propose a talk for [Event name]",
+    "description": "We're looking for practical, plain-language talks for the public. Takes about 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who would be giving the talk?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A doctor, nurse or other clinician"
+        },
+        {
+          "id": "b",
+          "label": "An allied health professional"
+        },
+        {
+          "id": "c",
+          "label": "A charity or patient group"
+        },
+        {
+          "id": "d",
+          "label": "A community group"
+        },
+        {
+          "id": "e",
+          "label": "A researcher"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's the title of your talk?",
+      "required": true,
+      "placeholder": "Clear and specific, for example: Five easy ways to move more at work"
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Which topic area fits best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Healthy eating"
+        },
+        {
+          "id": "b",
+          "label": "Moving more"
+        },
+        {
+          "id": "c",
+          "label": "Sleep"
+        },
+        {
+          "id": "d",
+          "label": "Health checks and screening"
+        },
+        {
+          "id": "e",
+          "label": "Caring for someone"
+        },
+        {
+          "id": "f",
+          "label": "Healthy ageing"
+        },
+        {
+          "id": "g",
+          "label": "First aid"
+        },
+        {
+          "id": "h",
+          "label": "Children's health"
+        },
+        {
+          "id": "i",
+          "label": "Staying well in hot or cold weather"
+        },
+        {
+          "id": "j",
+          "label": "Wellbeing"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Describe the talk in a few sentences for the public",
+      "required": true,
+      "placeholder": "What people will learn and take away"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What format would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Talk"
+        },
+        {
+          "id": "b",
+          "label": "Talk with questions"
+        },
+        {
+          "id": "c",
+          "label": "Hands-on demonstration"
+        },
+        {
+          "id": "d",
+          "label": "Panel discussion"
+        },
+        {
+          "id": "e",
+          "label": "Information stall"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How long would you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "15 minutes"
+        },
+        {
+          "id": "b",
+          "label": "30 minutes"
+        },
+        {
+          "id": "c",
+          "label": "45 minutes"
+        },
+        {
+          "id": "d",
+          "label": "An hour or more"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Who is it for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Everyone"
+        },
+        {
+          "id": "b",
+          "label": "Older adults"
+        },
+        {
+          "id": "c",
+          "label": "Parents and families"
+        },
+        {
+          "id": "d",
+          "label": "Young people"
+        },
+        {
+          "id": "e",
+          "label": "Carers"
+        },
+        {
+          "id": "f",
+          "label": "Workplaces"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Do you or your organisation have a commercial interest linked to the topic?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Please describe the interest",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload an outline or draft slides, if you have them",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/vnd.ms-powerpoint",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      ],
+      "max_files": 2,
+      "max_mb": 20
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your name and organisation",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "My talk will be based on good evidence, won't promote products or services, and can be shared on [Event name]'s channels."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your proposal.",
+      "description": "The [Programme team] reviews proposals after [Closing date] and will email you by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

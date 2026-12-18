@@ -1,0 +1,254 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "construction-variation-request",
+  "title": "Construction variation request",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Construction",
+  "description": "Record a requested change to agreed building works: what changes, why, drawings, and the likely effect on the finish date and cost, ready for approval.",
+  "tags": [
+    "variation request",
+    "change order",
+    "construction",
+    "site change",
+    "contractor",
+    "project management"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Construction variation request template | Haikuform",
+    "meta_description": "Log changes to agreed works with the reason, drawings or photos, and the expected effect on finish date and cost, so each change can be approved.",
+    "h1": "Construction variation request template",
+    "intro": "Changes on site are normal; unrecorded changes cause disputes. This template lets a client, contractor or designer describe a change to the agreed works, say why it's needed, attach drawings or photos and estimate the effect on time and cost. Days and cost questions only appear when they apply."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Raise a variation",
+    "description": "Describe the change and its likely effect. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is raising this request?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Client or owner"
+        },
+        {
+          "id": "b",
+          "label": "Main contractor"
+        },
+        {
+          "id": "c",
+          "label": "Subcontractor"
+        },
+        {
+          "id": "d",
+          "label": "Architect or designer"
+        },
+        {
+          "id": "e",
+          "label": "Site engineer"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which project is it for?",
+      "required": true,
+      "placeholder": "[Project] or site reference"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What change is being asked for?",
+      "required": true,
+      "placeholder": "What's different from the agreed works, and where"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Why is the change needed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The client wants something different"
+        },
+        {
+          "id": "b",
+          "label": "Design change"
+        },
+        {
+          "id": "c",
+          "label": "Unexpected site conditions"
+        },
+        {
+          "id": "d",
+          "label": "Material not available"
+        },
+        {
+          "id": "e",
+          "label": "A rule or approval needs it"
+        },
+        {
+          "id": "f",
+          "label": "An error or clash was found"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "file_upload",
+      "title": "Add drawings, sketches or photos",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 8,
+      "max_mb": 25
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Will this change the finish date?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "By roughly how many days?",
+      "required": true,
+      "min": 1,
+      "max": 365,
+      "unit": "days"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What will it do to the cost?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Add to the cost"
+        },
+        {
+          "id": "b",
+          "label": "Reduce the cost"
+        },
+        {
+          "id": "c",
+          "label": "No change in cost"
+        },
+        {
+          "id": "d",
+          "label": "Not known yet"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Estimated change in cost",
+      "required": false,
+      "placeholder": "[Amount], or to be confirmed"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How soon is a decision needed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Work has stopped until we decide"
+        },
+        {
+          "id": "b",
+          "label": "This week"
+        },
+        {
+          "id": "c",
+          "label": "This month"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "statement",
+      "title": "Before work starts",
+      "description": "Work on a variation starts only after [Approver] has approved it in writing. You'll get a copy of the decision.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name and company?",
+      "required": true,
+      "placeholder": "Name, company"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. Your variation request is logged.",
+      "description": "[Approver] will review the change for {{q2}} and reply within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

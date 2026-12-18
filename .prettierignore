@@ -15,3 +15,11 @@ content/template-library/
 
 # The WordPress plugin: WordPress's coding standards (tabs), checked by Plugin Check.
 wordpress/
+
+# The marketing website: its generator and hand-written assets, kept as the
+# handoff delivered them, and the pages `npm run site:build` writes.
+website/
+public/site/
+public/assets/
+public/llms.txt
+src/lib/site/pages.generated.ts

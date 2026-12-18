@@ -1,0 +1,318 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "pizza-order-form",
+  "title": "Pizza order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Food orders",
+  "description": "Take pizza orders with size, base, sauce, toppings and sides, then delivery or pickup and how the customer will pay.",
+  "tags": [
+    "pizza order",
+    "pizza delivery",
+    "food order",
+    "takeaway",
+    "pizzeria",
+    "restaurant order"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Pizza order form template | Haikuform",
+    "meta_description": "Take pizza orders online with size, base, sauce, toppings, sides and delivery or pickup. Free pizza order form for pizzerias and cloud kitchens.",
+    "h1": "Pizza order form template",
+    "intro": "Use this template to take pizza orders without phone calls. Customers build their pizza step by step, add sides and choose delivery or pickup; the address is only asked for deliveries. Payment is taken on delivery or at the counter."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Build your pizza",
+    "description": "Pick your size, base and toppings. Takes about 3 minutes.",
+    "button": "Start order"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "number",
+      "title": "How many pizzas are you ordering?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "unit": "pizzas"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Pick a size",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small (8 inch)"
+        },
+        {
+          "id": "b",
+          "label": "Medium (10 inch)"
+        },
+        {
+          "id": "c",
+          "label": "Large (12 inch)"
+        },
+        {
+          "id": "d",
+          "label": "Family (14 inch)"
+        }
+      ],
+      "description": "Ordering several sizes? Pick the main one and tell us the rest in the notes."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Choose your base",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Classic hand-tossed"
+        },
+        {
+          "id": "b",
+          "label": "Thin crust"
+        },
+        {
+          "id": "c",
+          "label": "Whole wheat"
+        },
+        {
+          "id": "d",
+          "label": "Cheese-stuffed crust"
+        },
+        {
+          "id": "e",
+          "label": "Gluten-free base (adds [Price])"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Pick a sauce",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tomato"
+        },
+        {
+          "id": "b",
+          "label": "Spicy tomato"
+        },
+        {
+          "id": "c",
+          "label": "Pesto"
+        },
+        {
+          "id": "d",
+          "label": "White garlic"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Choose your toppings",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Extra cheese"
+        },
+        {
+          "id": "b",
+          "label": "Mushroom"
+        },
+        {
+          "id": "c",
+          "label": "Onion"
+        },
+        {
+          "id": "d",
+          "label": "Capsicum"
+        },
+        {
+          "id": "e",
+          "label": "Sweet corn"
+        },
+        {
+          "id": "f",
+          "label": "Olives"
+        },
+        {
+          "id": "g",
+          "label": "Jalapeño"
+        },
+        {
+          "id": "h",
+          "label": "Paneer"
+        },
+        {
+          "id": "i",
+          "label": "Chicken"
+        }
+      ],
+      "max_selected": 6,
+      "allow_other": true,
+      "description": "Up to six. Extra toppings are [Price] each."
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Any notes for each pizza?",
+      "required": false,
+      "placeholder": "Half and half, no onion on the second one, cut into squares"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Add sides or drinks?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Garlic bread"
+        },
+        {
+          "id": "b",
+          "label": "Potato wedges"
+        },
+        {
+          "id": "c",
+          "label": "Extra dip"
+        },
+        {
+          "id": "d",
+          "label": "Soft drink"
+        },
+        {
+          "id": "e",
+          "label": "Brownie"
+        },
+        {
+          "id": "f",
+          "label": "No thanks"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Delivery or pickup?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Delivery"
+        },
+        {
+          "id": "b",
+          "label": "Pickup from [Store name]"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Where should we deliver?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "When do you want it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "At a set time (tell us in the notes)"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Name for the order"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "title": "How will you pay?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cash on delivery or pickup"
+        },
+        {
+          "id": "b",
+          "label": "UPI on delivery or pickup"
+        },
+        {
+          "id": "c",
+          "label": "Card on delivery or pickup"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your pizza order is in.",
+      "description": "We'll call {{q12}} if anything's unclear. Delivery usually takes [Minutes] minutes; pickup orders are ready in about [Minutes] minutes.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

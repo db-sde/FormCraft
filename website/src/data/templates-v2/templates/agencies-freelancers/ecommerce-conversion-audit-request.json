@@ -1,0 +1,302 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "ecommerce-conversion-audit-request",
+  "title": "E-commerce conversion audit request",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Audit requests",
+  "description": "Let online store owners request a conversion audit, sharing their platform, traffic band, conversion rate and where shoppers drop off.",
+  "tags": [
+    "conversion audit",
+    "ecommerce",
+    "online store",
+    "cro",
+    "checkout",
+    "agency"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "hidden_fields",
+    "recall"
+  ],
+  "seo": {
+    "title": "E-commerce conversion audit request template | Haikuform",
+    "meta_description": "Collect audit requests from store owners: platform, monthly visitors, conversion rate band, drop-off points and goals, with campaign tracking.",
+    "h1": "E-commerce conversion audit request template",
+    "intro": "Use this form on a conversion agency or freelancer's site to take audit requests. Store owners share what they sell, their traffic and conversion bands and where they think shoppers give up, and campaign source is captured quietly. You can size the audit before replying."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "Request a conversion audit",
+    "description": "Tell us about your store. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What does your store sell?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fashion and accessories"
+        },
+        {
+          "id": "b",
+          "label": "Beauty and personal care"
+        },
+        {
+          "id": "c",
+          "label": "Home and living"
+        },
+        {
+          "id": "d",
+          "label": "Food and drink"
+        },
+        {
+          "id": "e",
+          "label": "Electronics"
+        },
+        {
+          "id": "f",
+          "label": "Health and wellness"
+        },
+        {
+          "id": "g",
+          "label": "Digital products"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What is your store built on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A hosted store builder"
+        },
+        {
+          "id": "b",
+          "label": "A store plugin on our own website"
+        },
+        {
+          "id": "c",
+          "label": "A custom-built platform"
+        },
+        {
+          "id": "d",
+          "label": "Marketplace shops only"
+        },
+        {
+          "id": "e",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Roughly how many visitors does the store get a month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 5,000"
+        },
+        {
+          "id": "b",
+          "label": "5,000 to 25,000"
+        },
+        {
+          "id": "c",
+          "label": "25,000 to 100,000"
+        },
+        {
+          "id": "d",
+          "label": "100,000 to 500,000"
+        },
+        {
+          "id": "e",
+          "label": "More than 500,000"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's your conversion rate, if you know it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 1%"
+        },
+        {
+          "id": "b",
+          "label": "1% to 2%"
+        },
+        {
+          "id": "c",
+          "label": "2% to 3%"
+        },
+        {
+          "id": "d",
+          "label": "Above 3%"
+        },
+        {
+          "id": "e",
+          "label": "I don't know"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Where do you think shoppers drop off?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Home page"
+        },
+        {
+          "id": "b",
+          "label": "Category pages"
+        },
+        {
+          "id": "c",
+          "label": "Product pages"
+        },
+        {
+          "id": "d",
+          "label": "Cart"
+        },
+        {
+          "id": "e",
+          "label": "Checkout"
+        },
+        {
+          "id": "f",
+          "label": "On mobile in general"
+        },
+        {
+          "id": "g",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What should the audit help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More orders from the same traffic"
+        },
+        {
+          "id": "b",
+          "label": "Higher average order value"
+        },
+        {
+          "id": "c",
+          "label": "Fewer abandoned carts"
+        },
+        {
+          "id": "d",
+          "label": "A better mobile experience"
+        },
+        {
+          "id": "e",
+          "label": "More repeat purchases"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you have analytics set up that you could share read-only access to?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your store's web address?",
+      "required": true,
+      "placeholder": "yourstore.com"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "When would you like the audit done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "This month"
+        },
+        {
+          "id": "b",
+          "label": "Next month"
+        },
+        {
+          "id": "c",
+          "label": "In 2 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "Flexible"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. We'll take a look at {{q8}}.",
+      "description": "Expect a reply from [Your agency] within [Number] working days with the audit scope and a fee.",
+      "button": {
+        "label": "See sample audit",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hazard-report-form",
+  "title": "Hazard report form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace safety",
+  "description": "Let anyone flag a hazard before it hurts someone, with how urgent it is, who could be affected, any quick fix in place and a photo.",
+  "tags": [
+    "hazard report",
+    "unsafe condition",
+    "safety hazard",
+    "report a hazard",
+    "workplace safety",
+    "facilities"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Hazard report form template | Haikuform",
+    "meta_description": "Spot it, report it, fix it. Staff flag spills, broken stairs, blocked exits and faulty wiring with urgency, location and a photo in two minutes.",
+    "h1": "Hazard report form template",
+    "intro": "This template turns 'someone should do something about that' into a report your facilities team can act on. People say what the hazard is, where, how urgent it feels and who could get hurt. If they pick the most urgent option, the form reminds them to tell someone in person straight away."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report a hazard",
+    "description": "Seen something that could hurt someone? Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of hazard is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spill or slippery floor"
+        },
+        {
+          "id": "b",
+          "label": "Damaged floor, stairs or railing"
+        },
+        {
+          "id": "c",
+          "label": "Exposed wires or faulty electrics"
+        },
+        {
+          "id": "d",
+          "label": "Blocked exit or fire equipment"
+        },
+        {
+          "id": "e",
+          "label": "Unsafe stacking or storage"
+        },
+        {
+          "id": "f",
+          "label": "Chemical smell or fumes"
+        },
+        {
+          "id": "g",
+          "label": "Poor lighting"
+        },
+        {
+          "id": "h",
+          "label": "Too hot, cold or noisy"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Where is it?",
+      "required": true,
+      "placeholder": "Building, floor and exact spot"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Describe the hazard",
+      "required": true,
+      "placeholder": "What you can see and why it's a risk"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How urgent is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Danger now: someone could be hurt today"
+        },
+        {
+          "id": "b",
+          "label": "Needs fixing this week"
+        },
+        {
+          "id": "c",
+          "label": "Needs fixing this month"
+        },
+        {
+          "id": "d",
+          "label": "Worth keeping an eye on"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "statement",
+      "title": "Please tell someone now as well",
+      "description": "This form doesn't alert anyone instantly. Tell your supervisor or call [Site contact number] straight away, then finish this report.",
+      "button": "I've told someone",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Who could be affected?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Staff"
+        },
+        {
+          "id": "b",
+          "label": "Visitors or customers"
+        },
+        {
+          "id": "c",
+          "label": "Contractors"
+        },
+        {
+          "id": "d",
+          "label": "Cleaners or night staff"
+        },
+        {
+          "id": "e",
+          "label": "Delivery drivers"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Have you put up a sign, barrier or other quick fix?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Any ideas for a permanent fix?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add a photo of the hazard",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": false,
+      "description": "Leave this blank if you'd rather not say."
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which team are you in?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is_not",
+        "value": "a"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for spotting it.",
+      "description": "[Facilities team] will add it to the hazard log and fix it in order of urgency. Ask [Safety lead] if you'd like an update.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

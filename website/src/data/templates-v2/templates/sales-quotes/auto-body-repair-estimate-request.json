@@ -1,0 +1,247 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "auto-body-repair-estimate-request",
+  "title": "Car body repair estimate request",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Vehicle repair",
+  "description": "Get photos of dents, scratches and collision damage, plus whether the job goes through insurance or is paid privately, so you can send a first estimate.",
+  "tags": [
+    "body repair",
+    "car dent repair",
+    "collision repair",
+    "repair estimate",
+    "garage",
+    "insurance claim"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Car body repair estimate request template | Haikuform",
+    "meta_description": "Let drivers send photos of dents, scratches and collision damage and say whether it's an insurance claim, so your body shop can estimate quickly.",
+    "h1": "Car body repair estimate request template",
+    "intro": "Body shops lose hours on calls that start with 'how much to fix a dent?'. This template asks what's damaged and where, collects clear photos, checks whether the car can still be driven and only asks about the insurer when the repair is going through a claim."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get a repair estimate",
+    "description": "Send us a few photos and we'll come back with a first estimate. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What needs repairing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dents or scratches"
+        },
+        {
+          "id": "b",
+          "label": "Bumper damage"
+        },
+        {
+          "id": "c",
+          "label": "Cracked or broken glass"
+        },
+        {
+          "id": "d",
+          "label": "Paint scuffs or fading"
+        },
+        {
+          "id": "e",
+          "label": "Damage after a collision"
+        },
+        {
+          "id": "f",
+          "label": "Rust"
+        },
+        {
+          "id": "g",
+          "label": "Hail or flood damage"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which parts of the car are damaged?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Front"
+        },
+        {
+          "id": "b",
+          "label": "Rear"
+        },
+        {
+          "id": "c",
+          "label": "Driver's side"
+        },
+        {
+          "id": "d",
+          "label": "Passenger's side"
+        },
+        {
+          "id": "e",
+          "label": "Roof or bonnet"
+        },
+        {
+          "id": "f",
+          "label": "Underneath"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "file_upload",
+      "title": "Add clear photos of the damage",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 8,
+      "max_mb": 15,
+      "description": "For each area, one close-up and one from a few steps back works best."
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What's the make, model and year of the car?",
+      "required": true,
+      "placeholder": "For example: [Make] [Model], 2019"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Can the car be driven safely?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, it drives normally"
+        },
+        {
+          "id": "b",
+          "label": "It drives, but something feels wrong"
+        },
+        {
+          "id": "c",
+          "label": "No, it needs to be towed"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How will the repair be paid for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Through an insurance claim"
+        },
+        {
+          "id": "b",
+          "label": "I'm paying privately"
+        },
+        {
+          "id": "c",
+          "label": "Not sure yet, I'd like both options"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Which insurer is handling the claim?",
+      "required": true,
+      "placeholder": "[Insurer]"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Claim reference, if you have one",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Has the insurer asked for an assessor to inspect the car?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "When could you bring the car in for a look?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] can contact me about this request and keep these details for that purpose, as described in the privacy policy.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your photos are with our estimator.",
+      "description": "[Your workshop] will send a first estimate within [Number] working hours. The final price is confirmed once we've seen the car in person.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

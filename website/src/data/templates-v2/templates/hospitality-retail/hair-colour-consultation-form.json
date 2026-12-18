@@ -1,0 +1,314 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hair-colour-consultation-form",
+  "title": "Hair colour consultation form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Hair salons",
+  "description": "Plan a colour appointment with photos of the hair now and the goal, recent colour history, past product reactions and a patch test reminder.",
+  "tags": [
+    "hair colour",
+    "colour consultation",
+    "balayage",
+    "highlights",
+    "patch test",
+    "hair salon"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Hair colour consultation form template | Haikuform",
+    "meta_description": "Plan hair colour appointments with photos, colour history, henna and box dye use, past product reactions, upkeep and a patch test reminder.",
+    "h1": "Hair colour consultation form template",
+    "intro": "Send this template before a colour appointment so your colourist can plan the formula and the time needed. Clients share photos of their hair now and the colour they want, what has been used on it recently and any hair product that has caused a reaction. A short note explains the patch test, and anyone with a sore or irritated scalp is asked to see a doctor first."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your colour consultation",
+    "description": "Takes about 4 minutes. Photos help us most, so have a couple ready.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What are you hoping for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A fresh all-over colour"
+        },
+        {
+          "id": "b",
+          "label": "Highlights or balayage"
+        },
+        {
+          "id": "c",
+          "label": "Covering greys"
+        },
+        {
+          "id": "d",
+          "label": "Going lighter"
+        },
+        {
+          "id": "e",
+          "label": "Going darker"
+        },
+        {
+          "id": "f",
+          "label": "A bold or fashion shade"
+        },
+        {
+          "id": "g",
+          "label": "Fixing a colour that went wrong"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "file_upload",
+      "title": "Upload a photo of your hair now",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10,
+      "description": "In daylight if you can, front and back."
+    },
+    {
+      "id": "q3",
+      "type": "file_upload",
+      "title": "Upload photos of the colour you'd like",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's your hair like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fine and soft"
+        },
+        {
+          "id": "b",
+          "label": "Medium"
+        },
+        {
+          "id": "c",
+          "label": "Thick"
+        },
+        {
+          "id": "d",
+          "label": "Curly or coily"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "When did you last colour or chemically treat your hair?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never"
+        },
+        {
+          "id": "b",
+          "label": "In the last month"
+        },
+        {
+          "id": "c",
+          "label": "1 to 6 months ago"
+        },
+        {
+          "id": "d",
+          "label": "More than 6 months ago"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What's been used on your hair in the last two years?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Salon colour"
+        },
+        {
+          "id": "b",
+          "label": "Home or box dye"
+        },
+        {
+          "id": "c",
+          "label": "Bleach or lightener"
+        },
+        {
+          "id": "d",
+          "label": "Henna or another plant dye"
+        },
+        {
+          "id": "e",
+          "label": "Keratin or smoothing treatment"
+        },
+        {
+          "id": "f",
+          "label": "Perm or relaxer"
+        },
+        {
+          "id": "g",
+          "label": "Not sure"
+        }
+      ],
+      "description": "Henna and box dye can react with salon colour, so this helps us choose a safe formula."
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Have any hair products given you a reaction before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hair dye"
+        },
+        {
+          "id": "b",
+          "label": "Bleach or lightener"
+        },
+        {
+          "id": "c",
+          "label": "Fragranced products"
+        },
+        {
+          "id": "d",
+          "label": "Hair oils"
+        },
+        {
+          "id": "e",
+          "label": "None that I know of"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "About your patch test",
+      "description": "If you're new to us, or it's been a while since your last colour here, we'll do a small patch test at least 48 hours before your appointment. If your scalp is sore, irritated or broken, please see a doctor before booking colour.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How much upkeep are you happy with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Low: a visit every few months"
+        },
+        {
+          "id": "b",
+          "label": "Medium: every 6 to 8 weeks"
+        },
+        {
+          "id": "c",
+          "label": "High: every 4 weeks or so"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What budget do you have for this colour?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}.",
+      "description": "Your colourist will look at your photos and call to book your patch test and colour appointment.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

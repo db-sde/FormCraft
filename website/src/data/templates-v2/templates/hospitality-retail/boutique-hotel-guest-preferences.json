@@ -1,0 +1,283 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "boutique-hotel-guest-preferences",
+  "title": "Boutique hotel guest preferences",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Guest experience",
+  "description": "Ask booked guests what would make their stay special: the occasion, room touches, welcome drink, local interests and a dinner table, before they arrive.",
+  "tags": [
+    "boutique hotel",
+    "guest preferences",
+    "pre-arrival",
+    "hotel personalisation",
+    "special occasion",
+    "hospitality"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Boutique hotel guest preferences form template | Haikuform",
+    "meta_description": "Collect guest preferences before arrival: occasion, room touches, welcome drink, local experiences and dinner bookings, so the stay feels personal.",
+    "h1": "Boutique hotel guest preferences form template",
+    "intro": "Send this to guests a few days before they arrive. They tell you what brings them, whether they're celebrating, how they like their room, what they'd like to explore nearby and whether to hold a table. Only guests who are celebrating see the occasion question, and the booking name comes last."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's make your stay yours",
+    "description": "Tell us a little about your visit to [Hotel name]. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What brings you to [Hotel name]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A holiday"
+        },
+        {
+          "id": "b",
+          "label": "Celebrating something special"
+        },
+        {
+          "id": "c",
+          "label": "Work"
+        },
+        {
+          "id": "d",
+          "label": "A weekend break"
+        },
+        {
+          "id": "e",
+          "label": "Visiting family or friends"
+        },
+        {
+          "id": "f",
+          "label": "An event nearby"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What are you celebrating?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Birthday"
+        },
+        {
+          "id": "b",
+          "label": "Anniversary"
+        },
+        {
+          "id": "c",
+          "label": "Honeymoon"
+        },
+        {
+          "id": "d",
+          "label": "A proposal"
+        },
+        {
+          "id": "e",
+          "label": "A new job or graduation"
+        }
+      ],
+      "allow_other": true,
+      "description": "Tell us if it's a surprise, and we'll keep it quiet."
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When do you expect to arrive?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "How do you like your room?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Extra pillows"
+        },
+        {
+          "id": "b",
+          "label": "Firm pillows"
+        },
+        {
+          "id": "c",
+          "label": "Quiet room away from the lift"
+        },
+        {
+          "id": "d",
+          "label": "Higher floor"
+        },
+        {
+          "id": "e",
+          "label": "Room with a view"
+        },
+        {
+          "id": "f",
+          "label": "Twin beds"
+        },
+        {
+          "id": "g",
+          "label": "Cot for a baby"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What would you like as a welcome drink?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Coffee"
+        },
+        {
+          "id": "b",
+          "label": "Tea"
+        },
+        {
+          "id": "c",
+          "label": "Fresh juice"
+        },
+        {
+          "id": "d",
+          "label": "Sparkling water"
+        },
+        {
+          "id": "e",
+          "label": "Nothing, thanks"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What would you like to explore while you're here?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Local food and cafes"
+        },
+        {
+          "id": "b",
+          "label": "Art, craft and design"
+        },
+        {
+          "id": "c",
+          "label": "Nature walks"
+        },
+        {
+          "id": "d",
+          "label": "Heritage and history"
+        },
+        {
+          "id": "e",
+          "label": "Shopping"
+        },
+        {
+          "id": "f",
+          "label": "Spa and slow mornings"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like us to hold a table at our restaurant?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "Which evening, and what time?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Any allergies or food you don't eat?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else that would make your stay special?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What name is the booking under?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Booking reference, if you have it",
+      "required": false,
+      "placeholder": "[Booking reference]"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Which email did you book with?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q3"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We'll have things ready for you.",
+      "description": "The [Hotel name] team will be in touch if we have a question. See you soon.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "member-exit-survey",
+  "title": "Member exit survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Exit surveys",
+  "description": "Ask gym, studio or club members who are leaving why they're going, what they enjoyed and what would bring them back.",
+  "tags": [
+    "member exit survey",
+    "gym cancellation",
+    "membership cancellation",
+    "club members",
+    "win-back",
+    "churn"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Member exit survey template for gyms and clubs | Haikuform",
+    "meta_description": "Find out why gym, studio and club members cancel, what they enjoyed and what would bring them back, with an optional win-back contact.",
+    "h1": "Member exit survey template",
+    "intro": "Send this survey when someone cancels their gym, studio or club membership. It asks how long they were a member, why they're leaving, what they enjoyed and what would bring them back, such as a pause option or new class times. Members who are open to it can leave their details for a win-back offer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Sorry to see you go",
+    "description": "A few questions to help us do better. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of membership are you leaving?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gym"
+        },
+        {
+          "id": "b",
+          "label": "Fitness or yoga studio"
+        },
+        {
+          "id": "c",
+          "label": "Swimming or sports club"
+        },
+        {
+          "id": "d",
+          "label": "Social or community club"
+        },
+        {
+          "id": "e",
+          "label": "Hobby or makers' club"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long were you a member?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 3 months"
+        },
+        {
+          "id": "b",
+          "label": "3 to 12 months"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 3 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Why are you leaving?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cost"
+        },
+        {
+          "id": "b",
+          "label": "Moving away"
+        },
+        {
+          "id": "c",
+          "label": "Not enough time"
+        },
+        {
+          "id": "d",
+          "label": "Classes or facilities didn't suit me"
+        },
+        {
+          "id": "e",
+          "label": "Too crowded at my usual times"
+        },
+        {
+          "id": "f",
+          "label": "Staff or coaching"
+        },
+        {
+          "id": "g",
+          "label": "Cleanliness or upkeep"
+        },
+        {
+          "id": "h",
+          "label": "Joining somewhere else"
+        },
+        {
+          "id": "i",
+          "label": "Personal reasons"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Tell us more about the main reason",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate your time with us overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What did you enjoy most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Classes"
+        },
+        {
+          "id": "b",
+          "label": "Coaches or instructors"
+        },
+        {
+          "id": "c",
+          "label": "Equipment"
+        },
+        {
+          "id": "d",
+          "label": "The community"
+        },
+        {
+          "id": "e",
+          "label": "Location"
+        },
+        {
+          "id": "f",
+          "label": "Opening hours"
+        },
+        {
+          "id": "g",
+          "label": "Events"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What would bring you back?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A lower price or discount"
+        },
+        {
+          "id": "b",
+          "label": "Pausing instead of cancelling"
+        },
+        {
+          "id": "c",
+          "label": "New class times"
+        },
+        {
+          "id": "d",
+          "label": "New classes or activities"
+        },
+        {
+          "id": "e",
+          "label": "Better equipment"
+        },
+        {
+          "id": "f",
+          "label": "Fewer people at peak times"
+        },
+        {
+          "id": "g",
+          "label": "Nothing right now"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend us to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Can we contact you with an offer that might bring you back?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, and good luck.",
+      "description": "Your feedback goes straight to [Your club]'s team. You're always welcome back.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

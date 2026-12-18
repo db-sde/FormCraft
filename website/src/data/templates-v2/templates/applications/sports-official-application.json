@@ -1,0 +1,296 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sports-official-application",
+  "title": "Referee and umpire application",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Sports",
+  "description": "Recruit match officials for a league: sport, roles, qualification level, experience, availability, travel range and a copy of any certificate.",
+  "tags": [
+    "referee application",
+    "umpire application",
+    "match officials",
+    "sports league",
+    "officiating",
+    "volunteer referee"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Referee and umpire application form template | Haikuform",
+    "meta_description": "Recruit referees, umpires, assistants and scorers for your league with roles, qualification level, experience, availability and travel range.",
+    "h1": "Referee and umpire application form template",
+    "intro": "Leagues are only as good as their officials. This application asks which sport and roles someone wants, their qualification level and experience, which age groups and levels they're comfortable with, when they're free and how far they'll travel. New officials are pointed to your course, and anyone who'll officiate youth games agrees to your safeguarding checks."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Officiate with [League name]",
+    "description": "We're looking for referees, umpires and match officials for the [Season] season. Takes about 5 minutes.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which sport?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Football"
+        },
+        {
+          "id": "b",
+          "label": "Cricket"
+        },
+        {
+          "id": "c",
+          "label": "Basketball"
+        },
+        {
+          "id": "d",
+          "label": "Hockey"
+        },
+        {
+          "id": "e",
+          "label": "Volleyball"
+        },
+        {
+          "id": "f",
+          "label": "Rugby"
+        },
+        {
+          "id": "g",
+          "label": "Netball"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which roles would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Referee or umpire"
+        },
+        {
+          "id": "b",
+          "label": "Assistant referee or line judge"
+        },
+        {
+          "id": "c",
+          "label": "Scorer or table official"
+        },
+        {
+          "id": "d",
+          "label": "Third umpire or video official"
+        },
+        {
+          "id": "e",
+          "label": "Match commissioner or assessor"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What qualification do you hold?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None yet, I'd like to train"
+        },
+        {
+          "id": "b",
+          "label": "Entry or level 1"
+        },
+        {
+          "id": "c",
+          "label": "Intermediate or level 2"
+        },
+        {
+          "id": "d",
+          "label": "Advanced or level 3 and above"
+        },
+        {
+          "id": "e",
+          "label": "Qualified in another country"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "file_upload",
+      "title": "Upload your certificate, if you have one",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many seasons have you officiated?",
+      "required": true,
+      "min": 0,
+      "max": 50,
+      "unit": "seasons"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which games are you comfortable with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under-12s"
+        },
+        {
+          "id": "b",
+          "label": "Under-18s"
+        },
+        {
+          "id": "c",
+          "label": "Adult recreational"
+        },
+        {
+          "id": "d",
+          "label": "Adult competitive"
+        },
+        {
+          "id": "e",
+          "label": "Women's and girls' leagues"
+        },
+        {
+          "id": "f",
+          "label": "Veterans"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "When are you usually free?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "b",
+          "label": "Saturday mornings"
+        },
+        {
+          "id": "c",
+          "label": "Saturday afternoons"
+        },
+        {
+          "id": "d",
+          "label": "Sundays"
+        },
+        {
+          "id": "e",
+          "label": "Tournaments and weekends away"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How far will you travel to a game?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to 10 km"
+        },
+        {
+          "id": "b",
+          "label": "Up to 25 km"
+        },
+        {
+          "id": "c",
+          "label": "Up to 50 km"
+        },
+        {
+          "id": "d",
+          "label": "Further for the right games"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Tell us about a tough game you handled well",
+      "required": false,
+      "placeholder": "What happened and what you did"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "If I officiate under-18 games, I agree to complete the safeguarding check and training that [League name] asks for."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your application is in.",
+      "description": "[Referees' coordinator] will be in touch about an assessment game or our next officials' course on [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "clinic-patient-feedback-survey",
+  "title": "Clinic visit quick feedback",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Patient experience",
+  "description": "A one-screen check sent by text after a clinic visit: a star rating, what went well, and a call back from the practice manager if something wasn't right.",
+  "tags": [
+    "clinic feedback",
+    "after visit text",
+    "patient feedback",
+    "service recovery",
+    "practice manager",
+    "quick survey"
+  ],
+  "estimated_minutes": 1,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Clinic visit quick feedback template | Haikuform",
+    "meta_description": "A one-minute check to text patients after a visit. Collect a rating, what went well and any problem, and offer a call back from the practice manager.",
+    "h1": "Clinic visit quick feedback template",
+    "intro": "This is the short check you send by text or show on a tablet at the front desk, not a long survey. Patients give a star rating, tap what made the visit good and say whether anything wasn't right. If something went wrong, they can ask for a call back from the practice manager, so you can fix it the same day."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How was today's visit?",
+    "description": "Three quick taps. Takes under a minute.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "rating",
+      "title": "How was your visit to [Your clinic] today?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What helped most today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A short wait"
+        },
+        {
+          "id": "b",
+          "label": "A friendly welcome at the front desk"
+        },
+        {
+          "id": "c",
+          "label": "A clear explanation"
+        },
+        {
+          "id": "d",
+          "label": "Feeling listened to"
+        },
+        {
+          "id": "e",
+          "label": "Easy booking"
+        },
+        {
+          "id": "f",
+          "label": "Nothing in particular"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Was anything not right today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, everything was fine"
+        },
+        {
+          "id": "b",
+          "label": "The wait was too long"
+        },
+        {
+          "id": "c",
+          "label": "The front desk"
+        },
+        {
+          "id": "d",
+          "label": "I didn't understand what I was told"
+        },
+        {
+          "id": "e",
+          "label": "Billing or paperwork"
+        },
+        {
+          "id": "f",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What went wrong?",
+      "required": true,
+      "placeholder": "A sentence or two is enough"
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Would you like our practice manager to call you about it?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What name should we ask for when we call?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "phone",
+      "title": "What number should we call?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else you'd like to tell us?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "If you asked for a call, [Practice manager] will ring you within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

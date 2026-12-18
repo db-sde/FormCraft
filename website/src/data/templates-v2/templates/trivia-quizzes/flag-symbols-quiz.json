@@ -1,0 +1,347 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "flag-symbols-quiz",
+  "title": "Flag symbols quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Geography",
+  "description": "Ten questions on the animals, buildings and emblems found on flags around the world, described in words, so no images are needed.",
+  "tags": [
+    "flags",
+    "geography",
+    "world",
+    "trivia",
+    "quiz",
+    "symbols"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Flag symbols quiz template | Haikuform",
+    "meta_description": "Which animal is on Sri Lanka's flag? A ten-question quiz on the symbols, buildings and emblems of world flags, with an explanation for every answer.",
+    "h1": "Flag symbols quiz template",
+    "intro": "This quiz turns the question around: instead of guessing the country, players pick the symbol on a named country's flag, from lions and cranes to temples and stars. Everything is described in words, so it works without images, and each answer comes with a short explanation."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "welcome": {
+    "title": "Flag symbols quiz",
+    "description": "Ten questions about what appears on flags around the world. No images needed.",
+    "button": "Start the quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which animal is on the flag of Sri Lanka?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A lion",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "A tiger"
+        },
+        {
+          "id": "c",
+          "label": "An elephant"
+        },
+        {
+          "id": "d",
+          "label": "A peacock"
+        }
+      ],
+      "explanation": "A gold lion holding a sword stands on a dark red field, with green and saffron stripes beside it."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What is shown in the centre of Mexico's flag?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "An eagle on a cactus",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "A rising sun"
+        },
+        {
+          "id": "c",
+          "label": "A gold star"
+        },
+        {
+          "id": "d",
+          "label": "A green parrot"
+        }
+      ],
+      "explanation": "Mexico's coat of arms shows an eagle on a cactus eating a snake, between green and red stripes."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What sits in the middle of Argentina's flag?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A sun with a face",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "A condor"
+        },
+        {
+          "id": "c",
+          "label": "A white star"
+        },
+        {
+          "id": "d",
+          "label": "A snow-capped mountain"
+        }
+      ],
+      "explanation": "The Sun of May, a golden sun with a face, sits on the white band between two light blue bands."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What does the flag of Cyprus show above two olive branches?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "An outline map of the island",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "A dove"
+        },
+        {
+          "id": "c",
+          "label": "A sailing ship"
+        },
+        {
+          "id": "d",
+          "label": "A key"
+        }
+      ],
+      "explanation": "The flag shows a copper-coloured map of the island above two green olive branches on white."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which describes the flag of South Korea?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A red and blue circle with four black bar patterns on white",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "A white star on a blue square with red and white stripes"
+        },
+        {
+          "id": "c",
+          "label": "A red circle on a white field"
+        },
+        {
+          "id": "d",
+          "label": "Three vertical bands of green, white and red"
+        }
+      ],
+      "explanation": "The red and blue circle is the taegeuk, surrounded by four black trigrams."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What is in the centre of Kenya's flag?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A shield with two spears",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "A lion's head"
+        },
+        {
+          "id": "c",
+          "label": "A green tree"
+        },
+        {
+          "id": "d",
+          "label": "A crescent moon"
+        }
+      ],
+      "explanation": "A traditional Maasai shield and two crossed spears sit over black, red and green stripes."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which bird appears on the flag of Uganda?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A grey crowned crane",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "An eagle"
+        },
+        {
+          "id": "c",
+          "label": "A flamingo"
+        },
+        {
+          "id": "d",
+          "label": "A parrot"
+        }
+      ],
+      "explanation": "The grey crowned crane stands in a white circle over black, yellow and red stripes."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which building appears on the flag of Cambodia?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Angkor Wat",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "The Great Wall"
+        },
+        {
+          "id": "c",
+          "label": "A pyramid"
+        },
+        {
+          "id": "d",
+          "label": "The Taj Mahal"
+        }
+      ],
+      "explanation": "A white outline of the temple Angkor Wat sits on a red band between two blue bands."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How many white stars are on the flag of Australia?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Four"
+        },
+        {
+          "id": "b",
+          "label": "Five"
+        },
+        {
+          "id": "c",
+          "label": "Six",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Seven"
+        }
+      ],
+      "explanation": "There's one large seven-pointed star under the Union Jack and five stars of the Southern Cross."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What colour is the star in the middle of Ghana's flag?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Black",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "White"
+        },
+        {
+          "id": "c",
+          "label": "Gold"
+        },
+        {
+          "id": "d",
+          "label": "Red"
+        }
+      ],
+      "explanation": "A black star sits on the gold band, between red and green bands."
+    }
+  ],
+  "endings": [
+    {
+      "id": "low",
+      "title": "{{score}} out of 10. A good start.",
+      "description": "Flags are full of hidden details. Read the explanations and have another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "mid",
+      "title": "{{score}} out of 10. Well spotted.",
+      "description": "You know your symbols. Check the ones you missed, then challenge a friend.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "high",
+      "title": "{{score}} out of 10. Flag expert.",
+      "description": "You know your lions from your cranes. Share your score and see who can match it.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

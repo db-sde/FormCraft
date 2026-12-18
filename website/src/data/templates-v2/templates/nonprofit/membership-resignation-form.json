@@ -1,0 +1,193 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "membership-resignation-form",
+  "title": "Membership resignation form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Membership",
+  "description": "Let members leave a club or society tidily: the date it ends, what happens to dues paid ahead, returning club property and an optional reason.",
+  "tags": [
+    "resignation",
+    "cancel membership",
+    "leave club",
+    "society",
+    "dues refund",
+    "membership"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Membership resignation form template | Haikuform",
+    "meta_description": "Let members resign from a club or society with an end date, a choice about advance dues, property returns and an optional reason for leaving.",
+    "h1": "Membership resignation form template",
+    "intro": "Use this template so members can step down without an awkward conversation. It records when the membership ends, what to do with dues already paid, which mailing lists to keep and any keys or kit to return. Giving a reason is optional."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Leaving [Your group]",
+    "description": "We're sorry to see you go. This form lets us close your membership properly. Takes about 3 minutes.",
+    "button": "Continue"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "From what date should your membership end?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What should happen to any dues you've paid in advance?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Refund the unused part, as our rules allow"
+        },
+        {
+          "id": "b",
+          "label": "Keep it as a donation to [Your group]"
+        },
+        {
+          "id": "c",
+          "label": "I haven't paid anything in advance"
+        },
+        {
+          "id": "d",
+          "label": "I'm not sure, please let me know"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What would you like to keep receiving after you leave?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The newsletter by email"
+        },
+        {
+          "id": "b",
+          "label": "Invitations to open events"
+        },
+        {
+          "id": "c",
+          "label": "Nothing, please take me off every list"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Do you have any club property to return?",
+      "required": true,
+      "description": "Keys, kit, books, equipment or anything else that belongs to the group."
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What do you have, and how would you like to return it?",
+      "required": true,
+      "placeholder": "Item, and whether you'll drop it off or need it collected"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Would you like to tell us why you're leaving?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Moving away"
+        },
+        {
+          "id": "b",
+          "label": "Not enough time"
+        },
+        {
+          "id": "c",
+          "label": "Cost"
+        },
+        {
+          "id": "d",
+          "label": "The group isn't what I'm looking for now"
+        },
+        {
+          "id": "e",
+          "label": "Personal reasons"
+        },
+        {
+          "id": "f",
+          "label": "I'd rather not say"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Is there anything you'd like the committee to know?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your membership number?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'd like to end my membership of [Your group] from the date above."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. We've received your resignation.",
+      "description": "[Membership secretary] will confirm the end date and any refund by email. You're always welcome back.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

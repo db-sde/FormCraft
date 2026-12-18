@@ -8412,3 +8412,88 @@ nothing`): the server can't tell a good wrap from a bad one. A key
 - **Plans**: `encrypted_forms` is registered in catalog.ts,
   entitlements.ts and the admin list; `private.entitlement_kinds()` and
   the plan seed are regenerated once for the whole pack at merge.
+
+## 2026-12-18 — The marketing website, inside the app (migration 162)
+
+The owner's website pack (`~/Downloads/haikuform-website 2`, a static
+Python generator, 1,200 pages) now ships with the app. Owner's answers,
+18 Dec 2026:
+
+- **Hosting: inside the app.** The site's pages replace the app's own
+  home, pricing, security and developers pages and its per-template
+  pages. Login, the dashboard, `/f/` forms and the app's legal pages
+  stay. No app subdomain, so no OAuth, CNAME or webhook changes.
+- **Templates: all 939 of the v2 library** go into the app, replacing
+  the 420. The importer and its tests now read
+  `website/src/data/templates-v2`, the same files the site's pages are
+  built from, so the two can't drift; `content/template-library` keeps
+  only its README, schema notes and `categories.json`.
+- **Legal: the app's privacy, terms and subprocessors stay.** The site's
+  drafts of those three aren't published; its other 11 legal pages go
+  live with their "Draft for legal review" banner.
+- **Site forms are saved and emailed**: newsletter, contact, support,
+  abuse reports and suggestions go to `site_submissions`; all but the
+  newsletter are emailed to `SITE_FORMS_EMAIL` (else the legal contact
+  address) through Resend, with Reply-To the sender. Staff read and
+  mark them handled in the portal's Website inbox.
+
+Choices made while building:
+
+- **Where it lives.** `website/` holds the generator (`src/`) and its
+  hand-written CSS, scripts and brand files (`assets/`).
+  `npm run site:build` (needs python3) runs it into a scratch folder and
+  writes `public/site/<path>/index.html`, `public/assets/`,
+  `public/llms.txt`, the IndexNow key file and
+  `src/lib/site/pages.generated.ts` (the page list). The output is
+  committed, so Vercel's build never runs Python. After editing
+  anything in `website/`, run `npm run site:build` and commit both.
+- **Serving.** The proxy rewrites a site address to its file
+  (`src/lib/site/route.ts`) on Haikuform's own host only (never an
+  agency's sign-in host or a form domain). No session work and no
+  Supabase call for these pages. A trailing slash redirects to the clean
+  address; `/site/...` itself is a 404.
+- **`/templates`.** Signed out, it's the site's hub; with a session
+  cookie, the app's own gallery (one-click copies). Category and
+  template pages are the site's for everyone. The app's old
+  `/templates/<slug>` addresses redirect (308) to
+  `/templates/<category>/<slug>`.
+- **Security policy.** Site pages get their own CSP: scripts, styles,
+  fonts and images from this site only, `frame-ancestors 'none'`. The
+  build moves the 8 inline scripts (homepage, tools, cookie settings)
+  into files so `script-src 'self'` holds without a nonce, and swaps
+  Google Fonts for the same font served from here (@fontsource), so no
+  visitor's address goes to Google. Asset links carry a content hash.
+- **Not published:** `/home-options` (the owner's homepage design
+  choices) and the site's 404 page (the app's not-found page shows).
+- **"Use this template"** (`/templates/<slug>/use?src=`): without a
+  session cookie, to `/signup?next=/forms/from-template/<slug>`; with
+  one, straight there. `/forms/from-template/<slug>` is under `/forms`,
+  so the proxy has required a session and two-factor; it copies the
+  template (the gallery's own code, moved to `from-template.ts`) and
+  opens the builder. A request whose `Sec-Fetch-Site` says it came from
+  another site (a link elsewhere, or a sign-in that passed through
+  Google or a mail app) lands on the template's page instead, where one
+  more click makes the copy: a stranger's link can't add forms to
+  someone's workspace. `src` is kept in the `form_created` event.
+- **Site forms** are plain HTML posts; every answer is a 303 to a
+  `/sent/...` page the generator now builds (`pages_app.py`). A hidden
+  field (`company_website`) catches bots, which get the success page and
+  nothing saved. Five posts per address per hour per form (shared rate
+  limit). Posts with another site's Origin are refused. Fields are
+  checked, not trimmed: an over-long one is refused. Subscribing again
+  changes nothing (one newsletter row per address). The team email is a
+  side effect: if it fails the row stays, marked "Not emailed" in the
+  inbox.
+- **sitemap.xml / robots.txt** come from the app: the site's indexable
+  pages (with the generator's priorities) at `https://www.haikuform.com`,
+  the app's three legal pages and the indexed public forms; robots keeps
+  the app's private areas out and names the AI crawlers the site
+  welcomes.
+- **Data fixes in the v2 library:** two SEO descriptions were one
+  character over 155 (dental-practice-feedback,
+  lab-collection-service-survey); a payment whose description recalls
+  an answer ("Course materials for {{q1}}") is named by its question,
+  since product names don't recall answers.
+- **Wording:** the security FAQ's "Is Haikuform SOC 2 certified?" became
+  "Has Haikuform had its own SOC 2 audit?" (same "No" answer), so the
+  SOC 2 wording check passes.

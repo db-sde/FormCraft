@@ -1,0 +1,274 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "donor-preferences-survey",
+  "title": "Donor preferences survey",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Donor relations",
+  "description": "Ask existing donors how they like to give, which programmes they care about, and how often and where they want updates.",
+  "tags": [
+    "donor survey",
+    "donor preferences",
+    "fundraising",
+    "nonprofit",
+    "communications",
+    "stewardship"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Donor preferences survey template | Haikuform",
+    "meta_description": "Ask donors how they like to give, which programmes matter to them and how often and where they want updates. Free survey for nonprofits.",
+    "h1": "Donor preferences survey template",
+    "intro": "Use this survey to find out how your supporters want to give and hear from you. It covers giving methods, favourite programmes, update frequency and channels, and the kind of stories they want, plus whether they need tax receipts. Name and email are optional, so donors can answer anonymously."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help us thank you better",
+    "description": "Tell us how you'd like to give and hear from us. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How long have you supported [Organisation]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "More than 3 years"
+        },
+        {
+          "id": "d",
+          "label": "I'm thinking about giving"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "How do you like to give?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-off online gifts"
+        },
+        {
+          "id": "b",
+          "label": "Monthly giving"
+        },
+        {
+          "id": "c",
+          "label": "A yearly gift"
+        },
+        {
+          "id": "d",
+          "label": "At events and fundraisers"
+        },
+        {
+          "id": "e",
+          "label": "Gifts of goods"
+        },
+        {
+          "id": "f",
+          "label": "Giving my time"
+        },
+        {
+          "id": "g",
+          "label": "Through my workplace"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which of our programmes matter most to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Programme 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Programme 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Programme 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Programme 4]"
+        },
+        {
+          "id": "e",
+          "label": "Wherever it's needed most"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often would you like updates?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monthly"
+        },
+        {
+          "id": "b",
+          "label": "Every three months"
+        },
+        {
+          "id": "c",
+          "label": "Twice a year"
+        },
+        {
+          "id": "d",
+          "label": "Yearly report only"
+        },
+        {
+          "id": "e",
+          "label": "Only for big news"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Where would you like to hear from us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "WhatsApp"
+        },
+        {
+          "id": "c",
+          "label": "Post"
+        },
+        {
+          "id": "d",
+          "label": "Phone call"
+        },
+        {
+          "id": "e",
+          "label": "Social media"
+        },
+        {
+          "id": "f",
+          "label": "At events"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What would you like to see in updates?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Stories from people we help"
+        },
+        {
+          "id": "b",
+          "label": "Numbers and results"
+        },
+        {
+          "id": "c",
+          "label": "Photos and videos"
+        },
+        {
+          "id": "d",
+          "label": "How money is spent"
+        },
+        {
+          "id": "e",
+          "label": "What we need next"
+        },
+        {
+          "id": "f",
+          "label": "Volunteer news"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "I know how my gifts are used",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Do you need receipts for tax purposes?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you like an invite to visit a project?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else you'd like us to know?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your name",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your support.",
+      "description": "We'll use your answers to shape how we keep in touch. You can change your preferences at any time by contacting [Supporter care contact].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

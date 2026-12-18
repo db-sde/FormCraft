@@ -1,0 +1,268 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sanitation-issue-report",
+  "title": "Sanitation issue report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Food safety",
+  "description": "Food plant staff report hygiene problems on the line, from pests and spills to broken handwash stations, with the area, risk to product and photos.",
+  "tags": [
+    "sanitation",
+    "food safety",
+    "hygiene report",
+    "food plant",
+    "pest sighting",
+    "haccp",
+    "production line"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Sanitation issue report form template | Haikuform",
+    "meta_description": "Let food production staff report pests, spills, drain blockages, handwash faults and cleaning misses, with the line, product at risk and photos.",
+    "h1": "Sanitation issue report form template",
+    "intro": "Hygiene problems in a food plant need recording the moment someone spots them. This report captures the kind of problem, the exact area or line, whether any product could be affected and which batch, what was done straight away and a photo, so your quality team can act and keep a record for audits."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report a sanitation issue",
+    "description": "Spotted a hygiene problem? Report it now. Takes about 3 minutes.",
+    "button": "Report"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of issue is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pest or signs of pests"
+        },
+        {
+          "id": "b",
+          "label": "Spill, residue or build-up"
+        },
+        {
+          "id": "c",
+          "label": "Blocked or overflowing drain"
+        },
+        {
+          "id": "d",
+          "label": "Handwash or sanitiser station not working"
+        },
+        {
+          "id": "e",
+          "label": "Area or equipment not cleaned as scheduled"
+        },
+        {
+          "id": "f",
+          "label": "Waste bins overflowing"
+        },
+        {
+          "id": "g",
+          "label": "Damaged surface, seal or fitting"
+        },
+        {
+          "id": "h",
+          "label": "Risk of cross-contamination"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Where is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Raw material store"
+        },
+        {
+          "id": "b",
+          "label": "Preparation area"
+        },
+        {
+          "id": "c",
+          "label": "Line 1"
+        },
+        {
+          "id": "d",
+          "label": "Line 2"
+        },
+        {
+          "id": "e",
+          "label": "Line 3"
+        },
+        {
+          "id": "f",
+          "label": "Packing area"
+        },
+        {
+          "id": "g",
+          "label": "Chillers or freezers"
+        },
+        {
+          "id": "h",
+          "label": "Dispatch"
+        },
+        {
+          "id": "i",
+          "label": "Staff changing area or canteen"
+        },
+        {
+          "id": "j",
+          "label": "Outside the building"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When did you notice it?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Describe what you saw",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Could any product or packaging have been affected?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Which product, batch or lot?",
+      "required": true,
+      "placeholder": "Product name and batch or lot code"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What has been done so far?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Line or area stopped"
+        },
+        {
+          "id": "b",
+          "label": "Product held or isolated"
+        },
+        {
+          "id": "c",
+          "label": "Area cleaned"
+        },
+        {
+          "id": "d",
+          "label": "Area closed off"
+        },
+        {
+          "id": "e",
+          "label": "Supervisor told"
+        },
+        {
+          "id": "f",
+          "label": "Nothing yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How serious is it?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Minor, fix at next clean",
+        "max": "Stop production now"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add photos",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 4,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Which shift are you on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Night"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Your employee number or team",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your report has gone to quality.",
+      "description": "[Quality lead] will check the area. If you marked it as stop production, tell your supervisor in person as well.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

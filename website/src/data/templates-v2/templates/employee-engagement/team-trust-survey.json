@@ -1,0 +1,236 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "team-trust-survey",
+  "title": "Team trust survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Team health",
+  "description": "An anonymous check on trust and speaking up in office, hybrid or remote teams: asking for help, mistakes, inclusion and follow-through.",
+  "tags": [
+    "team trust",
+    "psychological safety",
+    "hybrid teams",
+    "speaking up",
+    "team health",
+    "anonymous survey"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Team trust survey template | Haikuform",
+    "meta_description": "Measure trust and speaking up in hybrid and remote teams: asking for help, mistakes, inclusion of remote staff, follow-through and what helps.",
+    "h1": "Team trust survey template",
+    "intro": "Use this anonymous survey to check how safe people feel to ask for help, admit mistakes and raise a different view in their team. For hybrid and remote teams it also asks whether remote colleagues are as included as those in the office. Run it twice a year and compare the scores team by team."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How's trust in your team?",
+    "description": "Anonymous. Answer about your own team. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How does your team mostly work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "All in the office"
+        },
+        {
+          "id": "b",
+          "label": "Hybrid"
+        },
+        {
+          "id": "c",
+          "label": "Mostly remote"
+        },
+        {
+          "id": "d",
+          "label": "Spread across locations or time zones"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "I can ask my team for help without feeling judged.",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "If I make a mistake, it isn't held against me.",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "I can raise a problem or a different view in team meetings.",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "People who work remotely are as included as those in the office.",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Teammates do what they say they'll do.",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "I know what my teammates are working on.",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "When you have a concern, where do you usually raise it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In a team meeting"
+        },
+        {
+          "id": "b",
+          "label": "One-to-one with my manager"
+        },
+        {
+          "id": "c",
+          "label": "With a teammate I trust"
+        },
+        {
+          "id": "d",
+          "label": "In writing or chat"
+        },
+        {
+          "id": "e",
+          "label": "I usually don't raise it"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What would build more trust in your team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More time together in person"
+        },
+        {
+          "id": "b",
+          "label": "Clearer ownership of work"
+        },
+        {
+          "id": "c",
+          "label": "Regular one-to-ones"
+        },
+        {
+          "id": "d",
+          "label": "Sharing the reasons behind decisions"
+        },
+        {
+          "id": "e",
+          "label": "Treating mistakes as learning"
+        },
+        {
+          "id": "f",
+          "label": "Fewer last-minute changes"
+        },
+        {
+          "id": "g",
+          "label": "Better written updates"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "One thing your team does well together",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which team are you in?",
+      "required": false,
+      "description": "Optional. We only report teams of [Number] or more people."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your honest answers.",
+      "description": "Your team lead will get a summary, never individual answers, and talk it through with the team.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-favourites-questionnaire",
+  "title": "Employee favourites questionnaire",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Celebrations",
+  "description": "Learn each person's favourite treats, colours, hobbies and how they like to be celebrated, for birthdays, anniversaries and thank-you gifts.",
+  "tags": [
+    "employee favourites",
+    "get to know you",
+    "gift ideas",
+    "birthday",
+    "team celebrations",
+    "recognition"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Employee favourites questionnaire template | Haikuform",
+    "meta_description": "Find out each employee's favourite snacks, colours, hobbies and gift ideas, and how they like to be celebrated, so thank-yous feel personal.",
+    "h1": "Employee favourites questionnaire template",
+    "intro": "Send this to new joiners or the whole team so birthdays, work anniversaries and thank-you gifts feel personal. It asks about treats, foods to avoid, favourite colours, hobbies and how people like to be celebrated, because some love a cake with the team and others prefer a quiet note. Every question is optional except the name."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "A few of your favourite things",
+    "description": "We'll use this only for birthdays, work anniversaries and thank-yous. Skip anything you'd rather not share.",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "When's your birthday?",
+      "required": false,
+      "placeholder": "Day and month only, for example 14 March"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which treats would make your day?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Chocolate"
+        },
+        {
+          "id": "b",
+          "label": "Savoury snacks"
+        },
+        {
+          "id": "c",
+          "label": "Fresh fruit"
+        },
+        {
+          "id": "d",
+          "label": "Cakes and pastries"
+        },
+        {
+          "id": "e",
+          "label": "Mithai"
+        },
+        {
+          "id": "f",
+          "label": "Good coffee"
+        },
+        {
+          "id": "g",
+          "label": "Tea"
+        },
+        {
+          "id": "h",
+          "label": "Something healthy"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Any foods you avoid or can't eat?",
+      "required": false,
+      "placeholder": "For example, vegetarian, no nuts, no gluten"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What's your favourite colour?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What do you enjoy outside work?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Reading"
+        },
+        {
+          "id": "b",
+          "label": "Cooking"
+        },
+        {
+          "id": "c",
+          "label": "Sport or fitness"
+        },
+        {
+          "id": "d",
+          "label": "Music"
+        },
+        {
+          "id": "e",
+          "label": "Gaming"
+        },
+        {
+          "id": "f",
+          "label": "Travel"
+        },
+        {
+          "id": "g",
+          "label": "Plants and gardening"
+        },
+        {
+          "id": "h",
+          "label": "Art and crafts"
+        },
+        {
+          "id": "i",
+          "label": "Films and series"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you like to be celebrated?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A shout-out to the team"
+        },
+        {
+          "id": "b",
+          "label": "A small quiet gift"
+        },
+        {
+          "id": "c",
+          "label": "Cake with the team"
+        },
+        {
+          "id": "d",
+          "label": "A note from my manager"
+        },
+        {
+          "id": "e",
+          "label": "I'd rather keep it low-key"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which gifts would you enjoy?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Book voucher"
+        },
+        {
+          "id": "b",
+          "label": "A plant"
+        },
+        {
+          "id": "c",
+          "label": "Something for my desk"
+        },
+        {
+          "id": "d",
+          "label": "Coffee or tea set"
+        },
+        {
+          "id": "e",
+          "label": "An experience voucher"
+        },
+        {
+          "id": "f",
+          "label": "A donation to a cause"
+        },
+        {
+          "id": "g",
+          "label": "Surprise me"
+        }
+      ],
+      "max_selected": 2
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "A favourite place to eat or order from nearby?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Which team are you in?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Noted.",
+      "description": "Your answers go to [People team] and your manager only, and you can update them any time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

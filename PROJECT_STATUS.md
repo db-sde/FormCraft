@@ -4,6 +4,30 @@ Last updated: 2026-12-18
 
 ## Current milestone
 
+**Marketing website inside the app** (owner's pack, 18 Dec 2026;
+DECISIONS.md "The marketing website, inside the app"). Built on
+`claude/hardening`, not deployed: migration 162 and the 939-template
+import aren't on production yet.
+
+- `website/` (the generator) → `npm run site:build` → `public/site`
+  (1,203 pages), `public/assets`, `src/lib/site/pages.generated.ts`.
+  The proxy serves them at clean addresses with their own CSP; the
+  app's home, pricing, security, developers and template pages are
+  gone. `/templates` is the site's hub signed out, the app's gallery
+  signed in.
+- "Use this template": `/templates/<slug>/use` → sign-up or
+  `/forms/from-template/<slug>` → a copy in the builder.
+- Site forms → `site_submissions` (migration 162) + email to
+  `SITE_FORMS_EMAIL`; portal → Website inbox.
+- Template library: the v2 library's 939 templates (importer reads
+  `website/src/data/templates-v2`); imported locally.
+- Next, with the owner's OK: apply migration 162 and the template
+  import (`npm run templates:import -- --out <dir>`, then each file
+  with `npx supabase db query --linked -f`) to production, set
+  `SITE_FORMS_EMAIL` on Vercel, deploy. Before launch the site still has
+  the handoff's `[...]` placeholders (customer quotes, rupee prices,
+  discounts, security address, legal facts) for the owner to fill.
+
 **P3 pack** (`haikuform-p3-features.zip`, 16 Dec 2026, 23 specs).
 Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and

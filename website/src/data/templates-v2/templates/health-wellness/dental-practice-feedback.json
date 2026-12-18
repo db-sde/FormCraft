@@ -1,0 +1,217 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "dental-practice-feedback",
+  "title": "Dental practice feedback",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Patient experience",
+  "description": "Ask dental patients about their visit: booking, running on time, comfort in the chair, costs explained up front, cleanliness and reminders.",
+  "tags": [
+    "dental feedback",
+    "dentist survey",
+    "dental practice",
+    "patient feedback",
+    "testimonial",
+    "check-up"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Dental practice feedback form template | Haikuform",
+    "meta_description": "Dental patient feedback: booking, waiting, comfort, costs explained before treatment, options, cleanliness and recall reminders and optional testimonials.",
+    "h1": "Dental practice feedback form template",
+    "intro": "Send this form after any dental visit, from a routine check-up to an emergency appointment. It asks what matters most to nervous and regular patients alike: comfort, clear costs and options, a clean surgery and being reminded about the next check-up. Patients can let you share their comments as a testimonial, and only then are asked for a name."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was your visit to [Practice name]?",
+    "description": "Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What was your visit for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Check-up"
+        },
+        {
+          "id": "b",
+          "label": "Hygiene appointment"
+        },
+        {
+          "id": "c",
+          "label": "Filling or other treatment"
+        },
+        {
+          "id": "d",
+          "label": "Emergency appointment"
+        },
+        {
+          "id": "e",
+          "label": "Cosmetic consultation"
+        },
+        {
+          "id": "f",
+          "label": "My child's appointment"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "How easy was it to book?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Were you seen on time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Within 10 minutes"
+        },
+        {
+          "id": "c",
+          "label": "More than 10 minutes late"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How comfortable did the team make you feel?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Were costs explained before any treatment?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, clearly"
+        },
+        {
+          "id": "b",
+          "label": "Partly"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        },
+        {
+          "id": "d",
+          "label": "There was no cost"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How well were your options explained?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not well",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How clean and tidy was the practice?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Did we book or remind you about your next check-up?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Practice name] to friends or family?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What did we do well, and what could we improve?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "May we share your comments as a testimonial?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What name should we show with your comment?",
+      "required": true,
+      "placeholder": "For example: first name and initial"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your feedback.",
+      "description": "It helps the whole team at [Practice name]. We'll only share your comments if you said yes.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

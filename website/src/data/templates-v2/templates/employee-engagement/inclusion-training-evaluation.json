@@ -1,0 +1,222 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "inclusion-training-evaluation",
+  "title": "Inclusion workshop evaluation",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Training evaluation",
+  "description": "Evaluate a diversity and inclusion workshop: the facilitator, relevance, confidence before and after, and what people will do differently.",
+  "tags": [
+    "inclusion training",
+    "diversity training",
+    "workshop evaluation",
+    "training feedback",
+    "inclusion",
+    "anonymous survey"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Inclusion workshop evaluation template | Haikuform",
+    "meta_description": "Evaluate diversity and inclusion training anonymously: facilitator, relevance, confidence before and after, and the actions people plan to take.",
+    "h1": "Inclusion workshop evaluation template",
+    "intro": "Send this anonymous evaluation after an inclusion or diversity workshop. As well as overall ratings, it compares how confident people felt before and after, and asks which actions they plan to take, so you can see whether the session changed behaviour and not just whether people enjoyed it."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was the workshop?",
+    "description": "Anonymous. We don't ask about you, only about the session. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which session did you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Inclusive leadership"
+        },
+        {
+          "id": "b",
+          "label": "Inclusive hiring"
+        },
+        {
+          "id": "c",
+          "label": "Understanding unconscious bias"
+        },
+        {
+          "id": "d",
+          "label": "Respectful communication"
+        },
+        {
+          "id": "e",
+          "label": "Accessible meetings and documents"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How did you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Live online"
+        },
+        {
+          "id": "c",
+          "label": "Recorded or self-paced"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "Overall, how would you rate the workshop?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "The facilitator made it easy for people to speak openly.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "The examples felt relevant to our workplace.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Before the workshop, how confident were you at noticing when someone is left out at work?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not confident",
+        "max": "Very confident"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "And how confident are you now?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not confident",
+        "max": "Very confident"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What will you do differently after this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Invite quieter voices in meetings"
+        },
+        {
+          "id": "b",
+          "label": "Think more about the words I use"
+        },
+        {
+          "id": "c",
+          "label": "Rethink how I share opportunities"
+        },
+        {
+          "id": "d",
+          "label": "Make documents and meetings more accessible"
+        },
+        {
+          "id": "e",
+          "label": "Speak up when I see someone left out"
+        },
+        {
+          "id": "f",
+          "label": "Keep learning on my own"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What was the most useful part?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What was missing, or could be better?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Would you recommend this workshop to a colleague?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Maybe"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback.",
+      "description": "[L&D team] will use it to improve future sessions. Resources from the workshop are at [Resource location].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

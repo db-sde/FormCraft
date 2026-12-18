@@ -1,0 +1,205 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "software-vendor-evaluation-form",
+  "title": "Software vendor evaluation form",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Buying and procurement",
+  "description": "Give everyone on a buying team the same scorecard for a software vendor: features, ease of use, connections, security, support and value.",
+  "tags": [
+    "vendor evaluation",
+    "software selection",
+    "scorecard",
+    "procurement",
+    "rfp",
+    "buying committee"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Software vendor evaluation form template | Haikuform",
+    "meta_description": "Score software vendors the same way across your team: features, usability, connections, security, support and value, plus strengths and gaps.",
+    "h1": "Software vendor evaluation form template",
+    "intro": "Use this scorecard after each vendor demo or trial. Every reviewer rates the vendor on the same six criteria, notes strengths and gaps and gives a recommendation, and the vendor's name carries through each question. Comparing vendors becomes a matter of reading scores side by side."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Score a software vendor",
+    "description": "Fill one in for each vendor you review. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which vendor are you evaluating?",
+      "required": true,
+      "placeholder": "[Vendor]"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which product or plan did you look at?",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's your part in the evaluation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Day-to-day user"
+        },
+        {
+          "id": "b",
+          "label": "Team lead"
+        },
+        {
+          "id": "c",
+          "label": "Technical reviewer"
+        },
+        {
+          "id": "d",
+          "label": "Finance or procurement"
+        },
+        {
+          "id": "e",
+          "label": "Final decision-maker"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How well does {{q1}} cover our must-have features?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How easy was it to use in the demo or trial?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How well would it connect with the tools we already use?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How confident are you in its security and data handling?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "rating",
+      "title": "How helpful and responsive was the vendor's team?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How does the price compare with the value?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor value",
+        "max": "Great value"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What are the biggest strengths?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "What are the gaps or risks?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Would you recommend choosing {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Yes, with conditions"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q13",
+      "type": "long_text",
+      "title": "What would need to change for you to say yes?",
+      "required": false
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q12",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q14"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your scorecard for {{q1}} is saved.",
+      "description": "Scores from the whole team will be compared at [Review meeting]. Fill in a new form for each vendor you review.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

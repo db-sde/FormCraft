@@ -1,0 +1,244 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-complaint-form",
+  "title": "Employee complaint form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Employee relations",
+  "description": "Raise a work complaint or grievance in writing: what happened, who it involves, what's been tried and what you'd like now, named or anonymous.",
+  "tags": [
+    "employee complaint",
+    "grievance form",
+    "workplace complaint",
+    "hr complaint",
+    "employee relations",
+    "anonymous complaint"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Employee complaint form template | Haikuform",
+    "meta_description": "Let staff raise a workplace complaint or grievance with the facts, people involved, steps tried and outcome wanted, with an option to stay anonymous.",
+    "h1": "Employee complaint form template",
+    "intro": "Give employees a clear, private way to raise a complaint about how they've been treated, a decision, their workload or conditions at work. The form asks for facts, who it involves and what they'd like to happen, and lets them stay anonymous, explaining that HR can still look into it but can't send updates."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Raise a complaint",
+    "description": "Everything you share goes to [HR team] and is seen only by people who need it to look into this. Takes about 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is your complaint about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "How I've been treated by someone at work"
+        },
+        {
+          "id": "b",
+          "label": "Workload or working hours"
+        },
+        {
+          "id": "c",
+          "label": "Leave, pay or benefits handled wrongly"
+        },
+        {
+          "id": "d",
+          "label": "Health and safety at work"
+        },
+        {
+          "id": "e",
+          "label": "A decision that affected me"
+        },
+        {
+          "id": "f",
+          "label": "Working conditions or equipment"
+        },
+        {
+          "id": "g",
+          "label": "A policy or process"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Who does it involve?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A colleague"
+        },
+        {
+          "id": "b",
+          "label": "My manager"
+        },
+        {
+          "id": "c",
+          "label": "Another manager"
+        },
+        {
+          "id": "d",
+          "label": "A customer or visitor"
+        },
+        {
+          "id": "e",
+          "label": "A team or department"
+        },
+        {
+          "id": "f",
+          "label": "No one in particular"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When did it happen, or when did it start?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Is it still happening?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, it's ongoing"
+        },
+        {
+          "id": "b",
+          "label": "It happened once"
+        },
+        {
+          "id": "c",
+          "label": "It happened several times but has stopped"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What happened?",
+      "required": true,
+      "placeholder": "The facts: what was said or done, where, and who saw it"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Have you raised this with anyone already?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Who did you raise it with, and what happened?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would you like to happen now?",
+      "required": true,
+      "placeholder": "For example, a conversation, a change to a process or a formal investigation"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Attach anything that supports your complaint",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10,
+      "description": "Emails, messages or photos. Optional."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Would you like to stay anonymous?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm happy to give my name"
+        },
+        {
+          "id": "b",
+          "label": "Keep me anonymous"
+        }
+      ],
+      "description": "If you stay anonymous we can still look into it, but we can't update you or ask follow-up questions."
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand [Your company] will handle this under its grievance policy and share details only with the people who need them to look into it.",
+      "link_label": "Grievance policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q13"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your complaint has been received.",
+      "description": "[HR team] will review it within [Number] working days. If you feel unsafe at work right now, contact [HR contact] straight away.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

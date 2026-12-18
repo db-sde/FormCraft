@@ -1,0 +1,173 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "beta-access-extension-request",
+  "title": "Beta access extension request",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Beta programmes",
+  "description": "Let beta testers ask for more time before their access ends, with the reason, how long they need and what they still plan to test.",
+  "tags": [
+    "beta extension",
+    "beta access",
+    "trial extension",
+    "early access",
+    "beta programme",
+    "tester request"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Beta access extension request form template | Haikuform",
+    "meta_description": "Let beta testers request more time with a reason, the length needed, their usage so far and what they'll test next. Free beta extension form.",
+    "h1": "Beta access extension request form template",
+    "intro": "Use this template when beta access ends on a set date and some testers need longer. It asks why, how much time, how much they've used it and what they'll test, so you can extend the testers who are actively helping. Their beta account email comes at the end."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Need more time with the beta?",
+    "description": "Tell us why and we'll review it within [Number] working days.",
+    "button": "Request more time"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Why do you need more time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I haven't finished testing yet"
+        },
+        {
+          "id": "b",
+          "label": "My team is still being set up"
+        },
+        {
+          "id": "c",
+          "label": "I'm waiting for a fix"
+        },
+        {
+          "id": "d",
+          "label": "I'm evaluating it for a purchase"
+        },
+        {
+          "id": "e",
+          "label": "I was away"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How much longer do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 week"
+        },
+        {
+          "id": "b",
+          "label": "2 weeks"
+        },
+        {
+          "id": "c",
+          "label": "1 month"
+        },
+        {
+          "id": "d",
+          "label": "Until general release"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much have you used the beta so far?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hardly at all"
+        },
+        {
+          "id": "b",
+          "label": "A few sessions"
+        },
+        {
+          "id": "c",
+          "label": "Most days"
+        },
+        {
+          "id": "d",
+          "label": "Every day"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What will you test in the extra time?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Would you join a short feedback call before your extension ends?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How likely are you to keep using [Product] after the beta?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Unlikely",
+        "max": "Very likely"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "email",
+      "title": "Which email is your beta account under?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Your name",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Workspace or team",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. Your request is in.",
+      "description": "We'll email {{q7}} within [Number] working days. Your current access stays on until then.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

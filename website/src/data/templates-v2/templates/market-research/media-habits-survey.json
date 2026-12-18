@@ -1,0 +1,385 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "media-habits-survey",
+  "title": "Media habits survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Audience research",
+  "description": "Map what your audience watches, reads and listens to, on which devices, at what times of day, and how they feel about ads.",
+  "tags": [
+    "media habits",
+    "media consumption",
+    "audience research",
+    "streaming",
+    "news habits",
+    "advertising"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Media habits survey template | Haikuform",
+    "meta_description": "Find out what your audience watches, reads and listens to, when and on which devices, plus where they get news and how they feel about ads.",
+    "h1": "Media habits survey template",
+    "intro": "Use this survey to plan where to advertise or publish. It asks which media people use each week, at what times of day, on which devices and in which language, how many paid subscriptions they keep and how they react to ads. No personal details are asked."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your media week",
+    "description": "Tell us what you watch, read and listen to. Takes about 4 minutes and is anonymous.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which of these do you use in a typical week?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "TV channels"
+        },
+        {
+          "id": "b",
+          "label": "Streaming films and series"
+        },
+        {
+          "id": "c",
+          "label": "Online video platforms"
+        },
+        {
+          "id": "d",
+          "label": "Short-video apps"
+        },
+        {
+          "id": "e",
+          "label": "Music streaming"
+        },
+        {
+          "id": "f",
+          "label": "Podcasts"
+        },
+        {
+          "id": "g",
+          "label": "Radio"
+        },
+        {
+          "id": "h",
+          "label": "Printed newspapers"
+        },
+        {
+          "id": "i",
+          "label": "News websites or apps"
+        },
+        {
+          "id": "j",
+          "label": "Magazines"
+        },
+        {
+          "id": "k",
+          "label": "Social media feeds"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Roughly how many hours a day do you spend on media for fun, not work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 1 hour"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 hours"
+        },
+        {
+          "id": "c",
+          "label": "2 to 4 hours"
+        },
+        {
+          "id": "d",
+          "label": "4 to 6 hours"
+        },
+        {
+          "id": "e",
+          "label": "More than 6 hours"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "When do you mostly watch, read or listen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early morning"
+        },
+        {
+          "id": "b",
+          "label": "While commuting"
+        },
+        {
+          "id": "c",
+          "label": "During breaks"
+        },
+        {
+          "id": "d",
+          "label": "Evenings"
+        },
+        {
+          "id": "e",
+          "label": "Late at night"
+        },
+        {
+          "id": "f",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which device do you use most for media?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone"
+        },
+        {
+          "id": "b",
+          "label": "TV"
+        },
+        {
+          "id": "c",
+          "label": "Laptop or computer"
+        },
+        {
+          "id": "d",
+          "label": "Tablet"
+        },
+        {
+          "id": "e",
+          "label": "Smart speaker"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What kinds of content do you enjoy most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "News and current affairs"
+        },
+        {
+          "id": "b",
+          "label": "Films and series"
+        },
+        {
+          "id": "c",
+          "label": "Sport"
+        },
+        {
+          "id": "d",
+          "label": "Comedy"
+        },
+        {
+          "id": "e",
+          "label": "Learning and how-to"
+        },
+        {
+          "id": "f",
+          "label": "Music"
+        },
+        {
+          "id": "g",
+          "label": "Food and travel"
+        },
+        {
+          "id": "h",
+          "label": "Technology"
+        },
+        {
+          "id": "i",
+          "label": "Money and business"
+        }
+      ],
+      "max_selected": 4
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Where do you get most of your news?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "TV news"
+        },
+        {
+          "id": "b",
+          "label": "News websites or apps"
+        },
+        {
+          "id": "c",
+          "label": "Social media"
+        },
+        {
+          "id": "d",
+          "label": "Messaging groups"
+        },
+        {
+          "id": "e",
+          "label": "Newspapers"
+        },
+        {
+          "id": "f",
+          "label": "Radio or podcasts"
+        },
+        {
+          "id": "g",
+          "label": "I don't follow the news much"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How much do you trust news you see on social media?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Completely"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How many paid media subscriptions do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None"
+        },
+        {
+          "id": "b",
+          "label": "1"
+        },
+        {
+          "id": "c",
+          "label": "2 or 3"
+        },
+        {
+          "id": "d",
+          "label": "4 or more"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which best describes how you feel about ads during content?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fine if they're relevant"
+        },
+        {
+          "id": "b",
+          "label": "I put up with them"
+        },
+        {
+          "id": "c",
+          "label": "I skip them whenever I can"
+        },
+        {
+          "id": "d",
+          "label": "I'd pay to avoid them"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "dropdown",
+      "title": "Which language do you watch, read or listen in most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "English"
+        },
+        {
+          "id": "b",
+          "label": "Hindi"
+        },
+        {
+          "id": "c",
+          "label": "Marathi"
+        },
+        {
+          "id": "d",
+          "label": "Tamil"
+        },
+        {
+          "id": "e",
+          "label": "Telugu"
+        },
+        {
+          "id": "f",
+          "label": "Bengali"
+        },
+        {
+          "id": "g",
+          "label": "Kannada"
+        },
+        {
+          "id": "h",
+          "label": "Malayalam"
+        },
+        {
+          "id": "i",
+          "label": "Gujarati"
+        },
+        {
+          "id": "j",
+          "label": "Another language"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Is there anything you've started or stopped using recently? Why?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, that's your media week mapped.",
+      "description": "Your answers help [Your company] show up in the places you actually spend time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

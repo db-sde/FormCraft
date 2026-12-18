@@ -1,0 +1,207 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "accountability-coaching-intake",
+  "title": "Accountability coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Set up accountability coaching around one goal: the deadline, how often to check in and how, the nudge that works and how progress will be measured.",
+  "tags": [
+    "accountability coaching",
+    "goal tracking",
+    "check-ins",
+    "coaching intake",
+    "habits",
+    "motivation"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Accountability coaching intake template | Haikuform",
+    "meta_description": "Set up accountability coaching: one goal, a deadline, check-in rhythm and channel, preferred nudges, common derailers and how progress is measured.",
+    "h1": "Accountability coaching intake template",
+    "intro": "This short intake sets up an accountability arrangement around a single goal. Clients choose how often to check in and how, the kind of nudge that works when they fall behind and what usually knocks them off track. A question on how progress will be measured keeps check-ins concrete."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's keep you on track",
+    "description": "One goal, a few choices. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "long_text",
+      "title": "What's the one goal you'd like to be held accountable for?",
+      "required": true,
+      "placeholder": "Make it as specific as you can"
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "By when would you like to reach it?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often would you like a check-in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Daily"
+        },
+        {
+          "id": "b",
+          "label": "A few times a week"
+        },
+        {
+          "id": "c",
+          "label": "Weekly"
+        },
+        {
+          "id": "d",
+          "label": "Every two weeks"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How should check-ins happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A short message"
+        },
+        {
+          "id": "b",
+          "label": "A quick call"
+        },
+        {
+          "id": "c",
+          "label": "A check-in form"
+        },
+        {
+          "id": "d",
+          "label": "A video call"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "When you fall behind, which nudge works best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A kind reminder"
+        },
+        {
+          "id": "b",
+          "label": "A straight question about what got in the way"
+        },
+        {
+          "id": "c",
+          "label": "A firm push"
+        },
+        {
+          "id": "d",
+          "label": "A day's space, then a nudge"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What usually knocks you off track?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Busy weeks"
+        },
+        {
+          "id": "b",
+          "label": "Losing interest"
+        },
+        {
+          "id": "c",
+          "label": "Unexpected events"
+        },
+        {
+          "id": "d",
+          "label": "Doing too much at once"
+        },
+        {
+          "id": "e",
+          "label": "Not seeing progress"
+        },
+        {
+          "id": "f",
+          "label": "Other people's plans"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "How will we know you're making progress?",
+      "required": true,
+      "placeholder": "For example: pages written, sessions done, calls made"
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "A quick note about coaching",
+      "description": "Coaching helps you set goals and take steps towards them. It isn't medical or mental health care and doesn't replace a doctor, counsellor or therapist. If you ever need urgent help, contact [Support contact].",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What number should we use for message or call check-ins?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're on, {{q9}}.",
+      "description": "Your first check-in is on its way. Goal: {{q1}}. Target date: {{q2}}.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

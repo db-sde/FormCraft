@@ -1,0 +1,205 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "delivery-confirmation-form",
+  "title": "Delivery confirmation form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Deliveries",
+  "description": "Drivers or customers confirm a delivery: reference, time, condition, anything missing or damaged, who received it and a photo as proof.",
+  "tags": [
+    "delivery confirmation",
+    "proof of delivery",
+    "goods received",
+    "delivery note",
+    "pod",
+    "courier"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Delivery confirmation form template | Haikuform",
+    "meta_description": "Confirm deliveries with a photo: order reference, time, condition, missing or damaged items and who received it. For drivers or customers.",
+    "h1": "Delivery confirmation form template",
+    "intro": "Use this template as proof of delivery for your own drivers, or send it to customers to confirm what arrived. It records the order reference and time, asks about problems only when something wasn't right, and takes a photo of the goods. When a parcel is left at the door, it skips the receiver's name."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Confirm a delivery",
+    "description": "Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who's confirming?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The delivery driver"
+        },
+        {
+          "id": "b",
+          "label": "The customer receiving the goods"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Order or delivery reference",
+      "required": true,
+      "placeholder": "[Reference]"
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When was it delivered?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Did everything arrive in good condition?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What was wrong?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Items missing"
+        },
+        {
+          "id": "b",
+          "label": "Outer packaging damaged"
+        },
+        {
+          "id": "c",
+          "label": "Goods damaged"
+        },
+        {
+          "id": "d",
+          "label": "Wrong items"
+        },
+        {
+          "id": "e",
+          "label": "Arrived late"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Tell us more",
+      "required": true,
+      "placeholder": "Which items, how many, and what the damage looks like"
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add a photo of the delivered goods",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 4,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Who received the delivery?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The customer"
+        },
+        {
+          "id": "b",
+          "label": "A family member or colleague"
+        },
+        {
+          "id": "c",
+          "label": "Reception or security"
+        },
+        {
+          "id": "d",
+          "label": "Left at the door as asked"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Receiver's name",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "The delivery details above are correct to the best of my knowledge."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Delivery {{q2}} confirmed.",
+      "description": "Thanks, {{q10}}. If you reported a problem, [Your company] will be in touch within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

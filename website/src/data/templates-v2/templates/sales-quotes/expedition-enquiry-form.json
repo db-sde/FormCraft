@@ -1,0 +1,289 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "expedition-enquiry-form",
+  "title": "Polar and remote expedition enquiry",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Travel and adventure",
+  "description": "For expedition operators: someone planning a polar, high-mountain or remote trip shares goals, style, experience, skills, dates, team size and budget band.",
+  "tags": [
+    "expedition",
+    "polar travel",
+    "adventure travel",
+    "remote expedition",
+    "enquiry",
+    "tour operator"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Polar and remote expedition enquiry form | Haikuform",
+    "meta_description": "Take enquiries for polar, mountain and remote expeditions: goals, style, experience, skills, dates, team size and budget, before planning.",
+    "h1": "Polar and remote expedition enquiry form",
+    "intro": "Use this template before anyone books a place: it helps your team judge fit and plan a custom or private expedition. It asks where and how people want to travel, what they hope to achieve, their cold-weather and backcountry experience, dates, team size and budget band, with one optional safety question in their own words."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan an expedition with us",
+    "description": "Tell us what you have in mind. About 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Where would you like to go?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Arctic"
+        },
+        {
+          "id": "b",
+          "label": "Antarctic"
+        },
+        {
+          "id": "c",
+          "label": "High mountains"
+        },
+        {
+          "id": "d",
+          "label": "Deserts"
+        },
+        {
+          "id": "e",
+          "label": "Remote jungle and rivers"
+        },
+        {
+          "id": "f",
+          "label": "Remote islands"
+        },
+        {
+          "id": "g",
+          "label": "Open to ideas"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What style of expedition?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ship-based with landings"
+        },
+        {
+          "id": "b",
+          "label": "Ski or sledge crossing"
+        },
+        {
+          "id": "c",
+          "label": "Mountaineering"
+        },
+        {
+          "id": "d",
+          "label": "Overland by vehicle"
+        },
+        {
+          "id": "e",
+          "label": "Small-group trekking"
+        },
+        {
+          "id": "f",
+          "label": "Custom private expedition"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What would make this expedition a success for you?",
+      "required": true,
+      "placeholder": "A crossing, a summit, wildlife, filming, a personal challenge"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's your outdoor experience so far?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None yet"
+        },
+        {
+          "id": "b",
+          "label": "Multi-day treks"
+        },
+        {
+          "id": "c",
+          "label": "Camping in freezing conditions"
+        },
+        {
+          "id": "d",
+          "label": "A previous expedition"
+        },
+        {
+          "id": "e",
+          "label": "I've guided trips myself"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which of these have you done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Skiing with a heavy pack"
+        },
+        {
+          "id": "b",
+          "label": "Using crampons and an ice axe"
+        },
+        {
+          "id": "c",
+          "label": "Map and compass navigation"
+        },
+        {
+          "id": "d",
+          "label": "A wilderness first aid course"
+        },
+        {
+          "id": "e",
+          "label": "None of these yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "date_range",
+      "title": "When could you travel?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "How many people in your team?",
+      "required": true,
+      "min": 1,
+      "max": 40,
+      "unit": "people"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What's the purpose of the trip?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Personal adventure"
+        },
+        {
+          "id": "b",
+          "label": "Charity challenge"
+        },
+        {
+          "id": "c",
+          "label": "Filming or photography"
+        },
+        {
+          "id": "d",
+          "label": "Research or science"
+        },
+        {
+          "id": "e",
+          "label": "Corporate team"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What budget per person are you planning?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "statement",
+      "title": "A note on safety",
+      "description": "Remote trips are physically demanding and far from help. If you're unsure whether one is right for you, check with your doctor before you book.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe on an expedition?",
+      "required": false,
+      "placeholder": "In your own words, only what you'd like us to know"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. Your enquiry is with our expedition team.",
+      "description": "[Your company] will reply within [Number] working days with ideas, dates and next steps.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

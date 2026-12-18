@@ -1,0 +1,375 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "technology-adoption-survey",
+  "title": "Technology adoption survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Technology research",
+  "description": "See which devices and tools a team or community uses today, how quickly they take up new tech, what they plan to adopt and what holds them back.",
+  "tags": [
+    "technology adoption",
+    "digital tools",
+    "tech survey",
+    "digital transformation",
+    "software adoption",
+    "IT planning"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Technology adoption survey template | Haikuform",
+    "meta_description": "Find out which devices and software a group uses, how early they adopt new tools, what they plan to try in the next year and the barriers in the way.",
+    "h1": "Technology adoption survey template",
+    "intro": "Use this survey with customers, members or your own organisation before you launch or roll out new technology. It maps today's devices and tools, where people sit on the early-to-late adopter curve, what they plan to try next and what stops them. People with no plans skip the reasons question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "The tech you use, and what's next",
+    "description": "Takes about 4 minutes. There are no right answers.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who are you answering for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just myself"
+        },
+        {
+          "id": "b",
+          "label": "My team"
+        },
+        {
+          "id": "c",
+          "label": "My whole organisation"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which devices are part of your working day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Laptop"
+        },
+        {
+          "id": "b",
+          "label": "Desktop computer"
+        },
+        {
+          "id": "c",
+          "label": "Smartphone"
+        },
+        {
+          "id": "d",
+          "label": "Tablet"
+        },
+        {
+          "id": "e",
+          "label": "Smartwatch"
+        },
+        {
+          "id": "f",
+          "label": "Shared or kiosk computer"
+        },
+        {
+          "id": "g",
+          "label": "Card or barcode scanner"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which tools do you use most days?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "Team chat"
+        },
+        {
+          "id": "c",
+          "label": "Video calls"
+        },
+        {
+          "id": "d",
+          "label": "Cloud documents"
+        },
+        {
+          "id": "e",
+          "label": "Project or task management"
+        },
+        {
+          "id": "f",
+          "label": "Customer database (CRM)"
+        },
+        {
+          "id": "g",
+          "label": "Accounting software"
+        },
+        {
+          "id": "h",
+          "label": "AI assistants"
+        },
+        {
+          "id": "i",
+          "label": "Automation tools"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "When a useful new tool appears, when do you usually start using it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Straight away, I like trying new things"
+        },
+        {
+          "id": "b",
+          "label": "Once a few people I trust recommend it"
+        },
+        {
+          "id": "c",
+          "label": "Once most people around me use it"
+        },
+        {
+          "id": "d",
+          "label": "Only when I have to"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How comfortable are you learning new technology?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very comfortable"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which do you plan to start using or try in the next 12 months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "AI assistants"
+        },
+        {
+          "id": "b",
+          "label": "Workflow automation"
+        },
+        {
+          "id": "c",
+          "label": "Cloud storage and backup"
+        },
+        {
+          "id": "d",
+          "label": "E-signatures"
+        },
+        {
+          "id": "e",
+          "label": "Online payments"
+        },
+        {
+          "id": "f",
+          "label": "Self-service booking or ordering"
+        },
+        {
+          "id": "g",
+          "label": "Smart devices or sensors"
+        },
+        {
+          "id": "h",
+          "label": "Nothing planned"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's the main reason for trying them?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Save time"
+        },
+        {
+          "id": "b",
+          "label": "Cut costs"
+        },
+        {
+          "id": "c",
+          "label": "Customers expect it"
+        },
+        {
+          "id": "d",
+          "label": "Better security"
+        },
+        {
+          "id": "e",
+          "label": "Keep up with competitors"
+        },
+        {
+          "id": "f",
+          "label": "Fewer mistakes"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What holds you back from adopting new technology?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cost"
+        },
+        {
+          "id": "b",
+          "label": "Time to learn it"
+        },
+        {
+          "id": "c",
+          "label": "Security or privacy worries"
+        },
+        {
+          "id": "d",
+          "label": "Unclear benefit"
+        },
+        {
+          "id": "e",
+          "label": "Unreliable internet"
+        },
+        {
+          "id": "f",
+          "label": "Nobody to set it up"
+        },
+        {
+          "id": "g",
+          "label": "Too many tools already"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Where do you usually hear about new tools?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Colleagues or friends"
+        },
+        {
+          "id": "b",
+          "label": "Online reviews and videos"
+        },
+        {
+          "id": "c",
+          "label": "Social media"
+        },
+        {
+          "id": "d",
+          "label": "Industry events"
+        },
+        {
+          "id": "e",
+          "label": "Suppliers or vendors"
+        },
+        {
+          "id": "f",
+          "label": "News and newsletters"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Who decides which new technology gets used?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I do"
+        },
+        {
+          "id": "b",
+          "label": "My manager"
+        },
+        {
+          "id": "c",
+          "label": "An IT team"
+        },
+        {
+          "id": "d",
+          "label": "Owners or senior leaders"
+        },
+        {
+          "id": "e",
+          "label": "We decide together"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Is there a task you'd love technology to take off your hands?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "contains",
+        "value": "h"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your answers.",
+      "description": "They'll help [Your company] plan which tools to offer, and how to help people get started with them.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

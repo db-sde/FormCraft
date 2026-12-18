@@ -1,0 +1,304 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "custom-furniture-enquiry-form",
+  "title": "Custom furniture enquiry form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Made to order",
+  "description": "Take made-to-order furniture enquiries: the piece, room, width, depth and height, wood and upholstery, quantity, photos and timing.",
+  "tags": [
+    "custom furniture",
+    "made to order",
+    "furniture maker",
+    "bespoke furniture",
+    "woodwork",
+    "furniture enquiry"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Custom furniture enquiry form template | Haikuform",
+    "meta_description": "Take bespoke furniture enquiries with the piece, room, exact dimensions, wood, upholstery, quantity, reference photos, timing and a budget band.",
+    "h1": "Custom furniture enquiry form template",
+    "intro": "Use this template if you make furniture to order. Customers choose the piece and the room, enter width, depth and height in centimetres and pick the wood and any upholstery. Photos of the space or a sketch help your workshop come back with a drawing, samples and a price."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Tell us what to make",
+    "description": "Takes about 4 minutes. A tape measure helps.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "What would you like made?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dining table"
+        },
+        {
+          "id": "b",
+          "label": "Bed"
+        },
+        {
+          "id": "c",
+          "label": "Sofa or seating"
+        },
+        {
+          "id": "d",
+          "label": "Wardrobe"
+        },
+        {
+          "id": "e",
+          "label": "TV or media unit"
+        },
+        {
+          "id": "f",
+          "label": "Desk or study table"
+        },
+        {
+          "id": "g",
+          "label": "Bookshelf"
+        },
+        {
+          "id": "h",
+          "label": "Outdoor furniture"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which room is it for?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Living room"
+        },
+        {
+          "id": "b",
+          "label": "Bedroom"
+        },
+        {
+          "id": "c",
+          "label": "Dining area"
+        },
+        {
+          "id": "d",
+          "label": "Study"
+        },
+        {
+          "id": "e",
+          "label": "Children's room"
+        },
+        {
+          "id": "f",
+          "label": "Outdoors"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How wide should it be?",
+      "required": true,
+      "min": 10,
+      "max": 1000,
+      "unit": "cm"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How deep?",
+      "required": true,
+      "min": 10,
+      "max": 500,
+      "unit": "cm"
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How tall?",
+      "required": false,
+      "min": 10,
+      "max": 400,
+      "unit": "cm",
+      "description": "Leave blank if you'd like our advice."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which wood or base material?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Solid teak"
+        },
+        {
+          "id": "b",
+          "label": "Sheesham"
+        },
+        {
+          "id": "c",
+          "label": "Oak or ash"
+        },
+        {
+          "id": "d",
+          "label": "Engineered wood with veneer"
+        },
+        {
+          "id": "e",
+          "label": "Metal frame"
+        },
+        {
+          "id": "f",
+          "label": "Recommend something"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Will it need upholstery?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No upholstery"
+        },
+        {
+          "id": "b",
+          "label": "Fabric"
+        },
+        {
+          "id": "c",
+          "label": "Leather or faux leather"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "How many pieces?",
+      "required": true,
+      "min": 1,
+      "max": 100,
+      "unit": "pieces"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload photos of the space or pieces you like",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 8,
+      "max_mb": 10,
+      "description": "A floor plan or a rough sketch helps too."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "When do you need it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 2 months"
+        },
+        {
+          "id": "c",
+          "label": "In 2 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "No rush"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What's your budget band?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}.",
+      "description": "Our workshop will send a drawing, material options and a quote within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

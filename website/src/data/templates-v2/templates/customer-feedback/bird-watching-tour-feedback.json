@@ -1,0 +1,296 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "bird-watching-tour-feedback",
+  "title": "Bird watching tour feedback",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Tour feedback",
+  "description": "Ask birding tour guests how the guide, sightings, pace, group size and equipment worked for them, and whether they'd come on another trip.",
+  "tags": [
+    "bird watching",
+    "birding tour",
+    "nature tour",
+    "tour feedback",
+    "guide feedback",
+    "wildlife tour"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Bird watching tour feedback form template | Haikuform",
+    "meta_description": "Collect feedback on birding tours: the guide, species seen, pace, group size, binoculars and scopes, and interest in future trips.",
+    "h1": "Bird watching tour feedback form template",
+    "intro": "Built for birding guides, nature reserves and wildlife tour operators. Guests rate the guide's spotting and explanations, say how many species they saw against what they hoped, tell you whether the pace and group size felt right, and pick the trips they'd join next. Contact details are only asked from people who want to hear about future tours."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was your birding trip?",
+    "description": "Your feedback helps us plan better walks. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which tour did you join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Tour 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Tour 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Tour 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Tour 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Tour 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Tour 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Tour 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Tour 8]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "How would you rate your guide?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What did the guide do well?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spotted birds quickly"
+        },
+        {
+          "id": "b",
+          "label": "Helped me see them through binoculars or the scope"
+        },
+        {
+          "id": "c",
+          "label": "Explained calls and behaviour"
+        },
+        {
+          "id": "d",
+          "label": "Knew the habitat and history"
+        },
+        {
+          "id": "e",
+          "label": "Kept the group quiet and together"
+        },
+        {
+          "id": "f",
+          "label": "Made beginners feel welcome"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How did the sightings compare with what you hoped for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Better than I hoped"
+        },
+        {
+          "id": "b",
+          "label": "About what I hoped"
+        },
+        {
+          "id": "c",
+          "label": "Fewer than I hoped"
+        },
+        {
+          "id": "d",
+          "label": "I didn't know what to expect"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "What was the highlight of the day?",
+      "required": false,
+      "placeholder": "A species, a moment, a view"
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How was the pace?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Too slow",
+        "max": "Too fast"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How did the group size feel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just right"
+        },
+        {
+          "id": "b",
+          "label": "A bit big to see everything"
+        },
+        {
+          "id": "c",
+          "label": "Small and personal"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How was the equipment?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "I brought my own"
+        },
+        {
+          "id": "b",
+          "label": "The loan binoculars or scope worked well"
+        },
+        {
+          "id": "c",
+          "label": "The loan equipment could be better"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend us to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What could we do better?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Would you like to hear about future tours?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "checkboxes",
+      "title": "Which would interest you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dawn chorus walks"
+        },
+        {
+          "id": "b",
+          "label": "Wetlands and waterbirds"
+        },
+        {
+          "id": "c",
+          "label": "Migration season trips"
+        },
+        {
+          "id": "d",
+          "label": "Photography-focused tours"
+        },
+        {
+          "id": "e",
+          "label": "Beginner sessions"
+        },
+        {
+          "id": "f",
+          "label": "Multi-day trips"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for birding with us.",
+      "description": "We read every response and share them with our guides. Hope to see you on the trail again soon.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

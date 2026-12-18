@@ -1,0 +1,237 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "airport-pickup-booking-form",
+  "title": "Airport pickup booking",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Transport",
+  "description": "Book airport pickups and drops with flight details, passengers, luggage, vehicle and extras like a child seat or a name board.",
+  "tags": [
+    "airport pickup",
+    "airport transfer",
+    "airport drop",
+    "cab booking",
+    "chauffeur",
+    "transfer"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Airport pickup booking form template | Haikuform",
+    "meta_description": "Take airport pickup and drop bookings with flight number, time, passengers, luggage, vehicle and extras. Free airport transfer booking form.",
+    "h1": "Airport pickup booking form template",
+    "intro": "Use this template for cab operators, hotels and travel desks that run airport transfers. It asks for the direction, flight details, passengers and luggage so you can send the right vehicle, and only asks for a return flight on round trips. The driver's contact number comes last."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book an airport transfer",
+    "description": "We track your flight and wait if it's late. Takes about 3 minutes.",
+    "button": "Book"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pickup from the airport"
+        },
+        {
+          "id": "b",
+          "label": "Drop to the airport"
+        },
+        {
+          "id": "c",
+          "label": "Both ways"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which airport and terminal?",
+      "required": true,
+      "placeholder": "[Airport], Terminal [Number]"
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "Flight date and time",
+      "required": true,
+      "include_time": true,
+      "description": "Arrival time for a pickup, departure time for a drop."
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "Return flight date and time",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Flight number",
+      "required": true,
+      "placeholder": "For example: [AB 123]"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many passengers?",
+      "required": true,
+      "min": 1,
+      "max": 15,
+      "unit": "passengers"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How much luggage?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cabin bags only"
+        },
+        {
+          "id": "b",
+          "label": "1 or 2 large suitcases"
+        },
+        {
+          "id": "c",
+          "label": "3 or 4 large suitcases"
+        },
+        {
+          "id": "d",
+          "label": "More, or oversized items like sports gear"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which vehicle?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sedan, up to 3 guests"
+        },
+        {
+          "id": "b",
+          "label": "SUV, up to 6 guests"
+        },
+        {
+          "id": "c",
+          "label": "Van, up to 10 guests"
+        },
+        {
+          "id": "d",
+          "label": "Suggest one for me"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Any extras?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Child seat"
+        },
+        {
+          "id": "b",
+          "label": "Meet and greet with a name board"
+        },
+        {
+          "id": "c",
+          "label": "An extra stop on the way"
+        },
+        {
+          "id": "d",
+          "label": "Wheelchair-accessible vehicle"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "address",
+      "title": "Where should we take you, or pick you up from?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Lead passenger's name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "Phone number the driver can reach on arrival",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Email for your booking confirmation",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your transfer is requested.",
+      "description": "We'll confirm the fare of [Price] and send the driver's details [Number] hours before your flight.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

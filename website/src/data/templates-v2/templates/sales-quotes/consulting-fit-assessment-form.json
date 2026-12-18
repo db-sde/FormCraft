@@ -1,0 +1,273 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "consulting-fit-assessment-form",
+  "title": "Consulting services fit assessment",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Lead qualifying",
+  "description": "Qualify B2B consulting leads on the problem, company size, decision-maker, budget band and timing, and send early researchers to free resources.",
+  "tags": [
+    "consulting",
+    "lead qualification",
+    "b2b",
+    "fit assessment",
+    "consultant",
+    "sales"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Consulting services fit assessment template | Haikuform",
+    "meta_description": "Qualify consulting enquiries before a call. Learn the challenge, company size, who decides, budget band and start date, and route early researchers.",
+    "h1": "Consulting services fit assessment template",
+    "intro": "Put this form behind your \"Work with us\" button to see which enquiries fit your consultancy. It asks about the challenge, what has been tried, who makes the decision and the budget band. People who are only exploring are thanked and pointed to your free resources without being asked for details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's see if we're a good fit",
+    "description": "Takes about 4 minutes. We'll reply with honest next steps.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Where do you need help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Strategy and growth"
+        },
+        {
+          "id": "b",
+          "label": "Operations and processes"
+        },
+        {
+          "id": "c",
+          "label": "Sales and marketing"
+        },
+        {
+          "id": "d",
+          "label": "Finance and pricing"
+        },
+        {
+          "id": "e",
+          "label": "People and organisation design"
+        },
+        {
+          "id": "f",
+          "label": "Technology and digital"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Describe the challenge in a few sentences",
+      "required": true,
+      "placeholder": "What's happening, and what is it costing you?"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many people work in your company?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 to 10"
+        },
+        {
+          "id": "b",
+          "label": "11 to 50"
+        },
+        {
+          "id": "c",
+          "label": "51 to 250"
+        },
+        {
+          "id": "d",
+          "label": "251 to 1,000"
+        },
+        {
+          "id": "e",
+          "label": "More than 1,000"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What have you tried so far?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nothing yet"
+        },
+        {
+          "id": "b",
+          "label": "Worked on it internally"
+        },
+        {
+          "id": "c",
+          "label": "Hired another consultant"
+        },
+        {
+          "id": "d",
+          "label": "Bought software to fix it"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What would success look like six months from now?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Who will make the final decision?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Me"
+        },
+        {
+          "id": "b",
+          "label": "Me with a co-founder or partner"
+        },
+        {
+          "id": "c",
+          "label": "A leadership team"
+        },
+        {
+          "id": "d",
+          "label": "A board"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which budget band have you set aside?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not set yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "When do you want to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Just exploring for now"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "end_explore"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. We'll be in touch.",
+      "description": "[Your consultancy] reviews every enquiry personally. If we're a good fit, you'll get a call invitation within [Number] working days. If not, we'll suggest someone who is.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_explore",
+      "title": "Thanks for looking around",
+      "description": "It sounds like you're early in your thinking, which is a good time to read up. Our free guides cover the most common challenges, and you're welcome to come back when you're ready.",
+      "button": {
+        "label": "Browse free guides",
+        "url": null
+      }
+    }
+  ]
+}

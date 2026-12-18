@@ -1,0 +1,230 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "referral-partner-application",
+  "title": "Referral partner application",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Partner programmes",
+  "description": "Let accountants, consultants and local businesses apply to introduce clients to you, with their client fit, referral volume and how they'd like to be thanked.",
+  "tags": [
+    "referral partner",
+    "introducer",
+    "referral programme",
+    "partner application",
+    "referral fee",
+    "b2b referrals"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Referral partner application form template | Haikuform",
+    "meta_description": "Screen accountants, consultants and local businesses who want to refer clients to you, with client fit, volume and reward choice. Free template.",
+    "h1": "Referral partner application form template",
+    "intro": "Use this template when other professionals want to send clients your way without reselling your product. It asks who their clients are, how many introductions they could make, how they'd introduce you and how they'd like to be thanked, and checks for any conflict of interest. Use it alongside a reseller or agency partner form, not instead of one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Become a referral partner",
+    "description": "Introduce clients who need [Your company] and be thanked for it. Takes about 4 minutes.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of business are you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Accountant or tax adviser"
+        },
+        {
+          "id": "b",
+          "label": "Consultant or coach"
+        },
+        {
+          "id": "c",
+          "label": "Agency or freelancer"
+        },
+        {
+          "id": "d",
+          "label": "Local service business"
+        },
+        {
+          "id": "e",
+          "label": "Community group or association"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "Which of your clients would benefit from [Your company], and why?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many clients could you introduce in a typical quarter?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 or 2"
+        },
+        {
+          "id": "b",
+          "label": "3 to 5"
+        },
+        {
+          "id": "c",
+          "label": "6 to 10"
+        },
+        {
+          "id": "d",
+          "label": "More than 10"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "How would you make introductions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Personal email introduction"
+        },
+        {
+          "id": "b",
+          "label": "A referral link or code"
+        },
+        {
+          "id": "c",
+          "label": "A joint meeting with the client"
+        },
+        {
+          "id": "d",
+          "label": "A mention in your newsletter or events"
+        },
+        {
+          "id": "e",
+          "label": "A listing on your website"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you like to be thanked?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A referral fee for each client who signs up"
+        },
+        {
+          "id": "b",
+          "label": "Credit on our services"
+        },
+        {
+          "id": "c",
+          "label": "Referrals sent back your way"
+        },
+        {
+          "id": "d",
+          "label": "A donation to a cause you choose"
+        },
+        {
+          "id": "e",
+          "label": "No reward needed"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Do you already refer clients to a business that competes with us?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "If yes, tell us a little about that arrangement",
+      "required": false,
+      "placeholder": "We'll talk it through; it doesn't rule you out"
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How well do you know our service today?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Business name",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your name and role",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "Work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Partner terms",
+      "required": true,
+      "text": "I understand rewards are given as set out in the [Referral partner terms], and only for clients who sign up.",
+      "link_label": "Referral partner terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your application is in.",
+      "description": "Our partnerships team reviews applications within [Number] working days and will send your referral details if it's a fit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

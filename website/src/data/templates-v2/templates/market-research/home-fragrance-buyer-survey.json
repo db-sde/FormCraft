@@ -1,0 +1,398 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-fragrance-buyer-survey",
+  "title": "Candle and home fragrance survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Product research",
+  "description": "Learn which scents, products and occasions your buyers love, what they spend, and what would win over people who don't use home fragrance yet.",
+  "tags": [
+    "candles",
+    "home fragrance",
+    "scented candles",
+    "diffusers",
+    "product research",
+    "gifting"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Candle and home fragrance survey template | Haikuform",
+    "meta_description": "Ask buyers about favourite scent families, candles and diffusers, when they use them, price bands and where they shop. Non-users get their own path.",
+    "h1": "Candle and home fragrance survey template",
+    "intro": "Candle makers and home fragrance shops can use this survey to plan new scents and gift sets. It covers products, scent families, occasions, spend and what matters in a candle, and asks how interested people would be in a seasonal subscription. People who don't use home fragrance answer a short separate set instead."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's talk scent",
+    "description": "Help us choose our next scents. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Do you use candles, diffusers or other home fragrance?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, regularly"
+        },
+        {
+          "id": "b",
+          "label": "Now and then"
+        },
+        {
+          "id": "c",
+          "label": "Not at all"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which do you use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Scented candles"
+        },
+        {
+          "id": "b",
+          "label": "Reed diffusers"
+        },
+        {
+          "id": "c",
+          "label": "Incense sticks or cones"
+        },
+        {
+          "id": "d",
+          "label": "Room sprays"
+        },
+        {
+          "id": "e",
+          "label": "Electric or oil diffusers"
+        },
+        {
+          "id": "f",
+          "label": "Wax melts"
+        },
+        {
+          "id": "g",
+          "label": "Essential oils"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which scent families do you love?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Floral"
+        },
+        {
+          "id": "b",
+          "label": "Fresh and clean"
+        },
+        {
+          "id": "c",
+          "label": "Citrus"
+        },
+        {
+          "id": "d",
+          "label": "Woody"
+        },
+        {
+          "id": "e",
+          "label": "Warm and spicy"
+        },
+        {
+          "id": "f",
+          "label": "Sweet, like vanilla or caramel"
+        },
+        {
+          "id": "g",
+          "label": "Herbal"
+        },
+        {
+          "id": "h",
+          "label": "Earthy"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "When do you reach for them?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Winding down in the evening"
+        },
+        {
+          "id": "b",
+          "label": "When guests come over"
+        },
+        {
+          "id": "c",
+          "label": "Festivals and celebrations"
+        },
+        {
+          "id": "d",
+          "label": "To clear cooking smells"
+        },
+        {
+          "id": "e",
+          "label": "While working from home"
+        },
+        {
+          "id": "f",
+          "label": "At bedtime"
+        },
+        {
+          "id": "g",
+          "label": "As gifts"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How often do you buy home fragrance?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every month"
+        },
+        {
+          "id": "b",
+          "label": "Every few months"
+        },
+        {
+          "id": "c",
+          "label": "A couple of times a year"
+        },
+        {
+          "id": "d",
+          "label": "Mostly at festival or gifting time"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What do you usually spend on a single candle?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What matters most to you in a candle?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Long burn time"
+        },
+        {
+          "id": "b",
+          "label": "Natural wax"
+        },
+        {
+          "id": "c",
+          "label": "Strong scent throw"
+        },
+        {
+          "id": "d",
+          "label": "Clean-burning, little smoke"
+        },
+        {
+          "id": "e",
+          "label": "Beautiful jar or packaging"
+        },
+        {
+          "id": "f",
+          "label": "Refillable or reusable jar"
+        },
+        {
+          "id": "g",
+          "label": "Made by a local maker"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where do you usually buy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online marketplaces"
+        },
+        {
+          "id": "b",
+          "label": "A brand's own website"
+        },
+        {
+          "id": "c",
+          "label": "Gift and home shops"
+        },
+        {
+          "id": "d",
+          "label": "Department stores"
+        },
+        {
+          "id": "e",
+          "label": "Markets and pop-ups"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there a scent you wish someone would make?",
+      "required": false,
+      "placeholder": "For example: monsoon rain on dry earth"
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "How interested would you be in a seasonal scent box from [Your brand]?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not interested",
+        "max": "Sign me up"
+      }
+    },
+    {
+      "id": "q11",
+      "type": "checkboxes",
+      "title": "What's kept you from using home fragrance?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never really thought about it"
+        },
+        {
+          "id": "b",
+          "label": "Scents feel too strong"
+        },
+        {
+          "id": "c",
+          "label": "Worried about smoke or open flames"
+        },
+        {
+          "id": "d",
+          "label": "Price"
+        },
+        {
+          "id": "e",
+          "label": "Children or pets at home"
+        },
+        {
+          "id": "f",
+          "label": "Sensitive to strong smells"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Would any of these tempt you to try?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A very light, natural scent"
+        },
+        {
+          "id": "b",
+          "label": "A flame-free option"
+        },
+        {
+          "id": "c",
+          "label": "A small, low-cost trial size"
+        },
+        {
+          "id": "d",
+          "label": "Something received as a gift"
+        },
+        {
+          "id": "e",
+          "label": "Probably nothing"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q11"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, your nose has been heard.",
+      "description": "Your answers help [Your brand] decide which scents and products to make next.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

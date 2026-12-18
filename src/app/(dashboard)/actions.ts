@@ -30,7 +30,6 @@ import {
 import {
   deleteWorkspaceTemplate,
   duplicateWorkspaceTemplate,
-  getTemplateById,
   saveFormAsTemplate,
   schemaFromAgencyTemplate,
   schemaFromWorkspaceTemplate,
@@ -39,6 +38,7 @@ import {
   updateWorkspaceTemplate,
 } from "@/domains/templates";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
+import { createFromTemplate } from "./from-template";
 import { workspaceManager } from "@/domains/agencies";
 import { trackEvent } from "@/lib/analytics/track";
 import Anthropic from "@anthropic-ai/sdk";
@@ -131,43 +131,6 @@ export async function createSampleFormAction(): Promise<void> {
 
 export async function createFormFromTemplateAction(templateId: string): Promise<void> {
   return createFromTemplate(templateId, null);
-}
-
-async function createFromTemplate(
-  templateId: string,
-  name: string | null,
-): Promise<void> {
-  const { supabase, user, workspace } = await getCurrentWorkspace();
-  if (!canEdit(workspace.role)) redirect("/dashboard");
-  // Said, not silent (QA AR1-30): the dashboard explains why.
-  if (cannotCreate(workspace)) redirect("/dashboard?blocked=create");
-  const template = await getTemplateById(supabase, templateId);
-  if (!template) redirect("/templates");
-
-  const title = name ?? template.schema.meta.title;
-  const { id } = await createFormWithDraft(supabase, workspace.id, user.id, title, {
-    ...template.schema,
-    meta: { ...template.schema.meta, title },
-  });
-  // Its kind, for the "Make one like this" card on Free (growth flywheel
-  // v1). Older templates name their category instead of an id: none.
-  await supabase
-    .from("forms")
-    .update({
-      category: /^[a-z0-9]+(-[a-z0-9]+)*$/.test(template.category)
-        ? template.category
-        : null,
-      source_template_slug: template.slug,
-    })
-    .eq("id", id)
-    .eq("workspace_id", workspace.id);
-  trackEvent({
-    formId: id,
-    eventType: "form_created",
-    actorId: user.id,
-    metadata: { source: "template", templateId },
-  });
-  redirect(`/forms/${id}`);
 }
 
 export type GenerateFormState = { message: string } | null;

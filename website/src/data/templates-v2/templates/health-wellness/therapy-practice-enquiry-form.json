@@ -1,0 +1,282 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "therapy-practice-enquiry-form",
+  "title": "Therapy services and fees enquiry",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Therapy practices",
+  "description": "Let people ask the practical questions before starting therapy: which service, in person or online, fee bands, reduced-fee places, languages and availability.",
+  "tags": [
+    "therapy enquiry",
+    "counselling fees",
+    "therapy practice",
+    "sliding scale",
+    "online therapy",
+    "availability",
+    "waitlist"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Therapy services and fees enquiry form template | Haikuform",
+    "meta_description": "Let people ask about therapy services, format, fee bands, reduced-fee places, languages and availability, without sharing any reasons or personal history.",
+    "h1": "Therapy services and fees enquiry form template",
+    "intro": "Many people want the practical answers before they're ready to talk about why they're looking for support. This form asks only about the service, format, fees, language and times that would work, and never about reasons. It opens with where to get urgent help, because an enquiry form isn't watched around the clock."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Ask about our services and fees",
+    "description": "You don't need to tell us why you're getting in touch. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Before you start",
+      "description": "This form is for questions about services, fees and availability. We reply within [Number] working days. If you need urgent help, contact [Support contact] now.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Who would the sessions be for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Me"
+        },
+        {
+          "id": "b",
+          "label": "Me and my partner"
+        },
+        {
+          "id": "c",
+          "label": "My family"
+        },
+        {
+          "id": "d",
+          "label": "My child, and I'm their parent or guardian"
+        },
+        {
+          "id": "e",
+          "label": "Someone else, who will contact you themselves"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which services would you like to know about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-to-one sessions"
+        },
+        {
+          "id": "b",
+          "label": "Couples sessions"
+        },
+        {
+          "id": "c",
+          "label": "Family sessions"
+        },
+        {
+          "id": "d",
+          "label": "Group sessions"
+        },
+        {
+          "id": "e",
+          "label": "Workshops or courses"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person at [Practice location]"
+        },
+        {
+          "id": "b",
+          "label": "Video"
+        },
+        {
+          "id": "c",
+          "label": "Phone"
+        },
+        {
+          "id": "d",
+          "label": "No preference"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which fee band per session could you manage?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "I'd like to know the options first"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Would you like to hear about reduced-fee places?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "When could you usually attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Saturdays"
+        },
+        {
+          "id": "e",
+          "label": "Flexible"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "dropdown",
+      "title": "Which language would you prefer for sessions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Language 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Language 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Language 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Language 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Language 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Language 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Language 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Language 8]"
+        },
+        {
+          "id": "i",
+          "label": "No preference"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there anything you'd like to ask us?",
+      "required": false,
+      "placeholder": "Questions about fees, cancellations, waiting times or how sessions work"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What name would you like us to use?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "Phone number (optional)",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Practice name] can use these details to reply to my enquiry. They won't be shared or used for marketing.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. We've got your enquiry.",
+      "description": "We'll reply by email within [Number] working days with fees, availability and next steps. If you need urgent help before then, contact [Support contact].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "user-testing-session-sign-up",
+  "title": "User testing session sign-up",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Research",
+  "description": "Let people book a user testing session, choose remote or in person, list their devices and agree to the session being recorded.",
+  "tags": [
+    "user testing",
+    "usability testing",
+    "research session",
+    "ux research",
+    "session sign-up",
+    "recording consent"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "bookings",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "User testing session sign-up form template | Haikuform",
+    "meta_description": "Let participants book a usability session, pick remote or in person, list devices and agree to screen and voice recording. Free sign-up form.",
+    "h1": "User testing session sign-up form template",
+    "intro": "Use this template to fill usability and research sessions. Participants choose a format and a slot from your calendar, tell you which devices they'll use and how often they use the product, and read how the session works. Recording consent comes last, after their details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help shape [Product]",
+    "description": "Book a [Number]-minute session and get [Thank-you gift]. Takes about 3 minutes.",
+    "button": "Book a session"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which format suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Remote, on a video call"
+        },
+        {
+          "id": "b",
+          "label": "In person at [Office location]"
+        },
+        {
+          "id": "c",
+          "label": "Either is fine"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "booking",
+      "title": "Pick a session slot",
+      "required": true,
+      "duration_minutes": 45,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which devices could you use in the session?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Laptop or desktop with a webcam"
+        },
+        {
+          "id": "b",
+          "label": "Phone"
+        },
+        {
+          "id": "c",
+          "label": "Tablet"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often do you use [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "Every week"
+        },
+        {
+          "id": "c",
+          "label": "Now and then"
+        },
+        {
+          "id": "d",
+          "label": "I've never used it"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Will you have a quiet place and a steady internet connection?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "statement",
+      "title": "How the session works",
+      "description": "A researcher will ask you to try a few tasks and think aloud. We're testing the product, not you, and there are no wrong answers. You can stop at any time.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Are you happy to have your camera on?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Recording consent",
+      "required": true,
+      "text": "I agree to the session being recorded (screen and voice, and camera if I turn it on). Recordings are kept for [Retention period] and only shared inside [Your company]."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. You're booked in.",
+      "description": "You'll get a calendar invite with the joining details or directions. Your [Thank-you gift] is sent within [Number] days of the session.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

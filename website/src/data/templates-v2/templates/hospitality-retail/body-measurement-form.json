@@ -1,0 +1,218 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "body-measurement-form",
+  "title": "Body measurement form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Tailoring",
+  "description": "Take a customer's measurements for made-to-measure clothes, in centimetres or inches, with fit preference and a style photo.",
+  "tags": [
+    "body measurements",
+    "tailoring",
+    "custom clothing",
+    "made to measure",
+    "boutique",
+    "stitching"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Body measurement form template for tailors | Haikuform",
+    "meta_description": "Collect chest, waist, hip, shoulder, sleeve and inseam measurements for custom stitching, with fit preference and reference photos. Free template.",
+    "h1": "Body measurement form template",
+    "intro": "Use this template so tailors, boutiques and custom clothing brands get measurements before cutting fabric. Customers choose the garment, fit and unit first, then enter each measurement, and can upload a photo of the style they want."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your measurements",
+    "description": "Use a soft measuring tape and measure over light clothing. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "What are we making for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Shirt"
+        },
+        {
+          "id": "b",
+          "label": "Kurta"
+        },
+        {
+          "id": "c",
+          "label": "Trousers"
+        },
+        {
+          "id": "d",
+          "label": "Blazer or suit"
+        },
+        {
+          "id": "e",
+          "label": "Dress"
+        },
+        {
+          "id": "f",
+          "label": "Blouse"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you like the fit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Slim"
+        },
+        {
+          "id": "b",
+          "label": "Regular"
+        },
+        {
+          "id": "c",
+          "label": "Relaxed"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which unit will you use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Centimetres"
+        },
+        {
+          "id": "b",
+          "label": "Inches"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "Height",
+      "required": true,
+      "description": "In {{q3}}",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "Chest or bust",
+      "required": true,
+      "description": "Around the fullest part, in {{q3}}",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Waist",
+      "required": true,
+      "description": "Around your natural waist, in {{q3}}",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "Hips",
+      "required": true,
+      "description": "Around the widest part, in {{q3}}",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "Shoulder width",
+      "required": true,
+      "description": "From one shoulder point to the other, in {{q3}}",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "q9",
+      "type": "number",
+      "title": "Sleeve length",
+      "required": false,
+      "description": "From shoulder point to wrist, in {{q3}}",
+      "min": 0,
+      "max": 150
+    },
+    {
+      "id": "q10",
+      "type": "number",
+      "title": "Inseam",
+      "required": false,
+      "description": "For trousers only: crotch to ankle, in {{q3}}",
+      "min": 0,
+      "max": 150
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload a photo of the style you'd like",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. We have your measurements.",
+      "description": "[Your boutique] will call you to confirm fabric, price and a fitting date.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

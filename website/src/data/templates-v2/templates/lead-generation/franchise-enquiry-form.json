@@ -1,0 +1,258 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "franchise-enquiry-form",
+  "title": "Franchise enquiry form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Enquiries",
+  "description": "Capture prospective franchisees with their preferred area, premises, investment band, funding, involvement and opening timeline.",
+  "tags": [
+    "franchise",
+    "franchisee",
+    "franchise enquiry",
+    "business opportunity",
+    "expansion",
+    "lead capture"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Franchise enquiry form template | Haikuform",
+    "meta_description": "Qualify franchise enquiries with preferred area, premises, investment band, funding source, day-to-day involvement and opening timeline.",
+    "h1": "Franchise enquiry form template",
+    "intro": "Use this form on your franchise opportunities page. Prospective franchisees tell you where they'd like to open, how much they plan to invest and how involved they'd be, so your development team can call the strongest fits first. People below the minimum investment get a polite message instead of a long form."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Own a [Your brand] franchise",
+    "description": "Tell us about your plans. Takes about 4 minutes and commits you to nothing.",
+    "button": "Start my enquiry"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Where would you like to open your franchise?",
+      "required": true,
+      "placeholder": "City and neighbourhood"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Do you have premises in mind?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I own a suitable space"
+        },
+        {
+          "id": "b",
+          "label": "I'm leasing or about to lease one"
+        },
+        {
+          "id": "c",
+          "label": "I'm still looking"
+        },
+        {
+          "id": "d",
+          "label": "I'd like help finding one"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much are you looking to invest in total?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [Minimum investment]"
+        },
+        {
+          "id": "b",
+          "label": "[Minimum investment] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "How would you fund it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Personal savings"
+        },
+        {
+          "id": "b",
+          "label": "A business loan"
+        },
+        {
+          "id": "c",
+          "label": "Family or partners"
+        },
+        {
+          "id": "d",
+          "label": "Not decided yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How involved would you be day to day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'd run it full time"
+        },
+        {
+          "id": "b",
+          "label": "I'd hire a manager and stay involved"
+        },
+        {
+          "id": "c",
+          "label": "As an investor only"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When would you like to open?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "c",
+          "label": "More than a year from now"
+        },
+        {
+          "id": "d",
+          "label": "Just exploring"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What experience would you bring?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Retail or food service"
+        },
+        {
+          "id": "b",
+          "label": "Managing a team"
+        },
+        {
+          "id": "c",
+          "label": "Running my own business"
+        },
+        {
+          "id": "d",
+          "label": "Sales"
+        },
+        {
+          "id": "e",
+          "label": "None yet, but keen to learn"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Why does this franchise appeal to you?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your brand] can contact me about franchise opportunities. I understand this enquiry doesn't commit me or [Your brand] to anything."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "end_below"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. Your enquiry is in.",
+      "description": "Our franchise team will call you within [Number] working days to talk about {{q1}} and send the information pack.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_below",
+      "title": "Thanks for your interest",
+      "description": "Our franchises currently need an investment of at least [Minimum investment]. If your plans change, we'd love to hear from you again.",
+      "button": {
+        "label": "Learn more",
+        "url": null
+      }
+    }
+  ]
+}

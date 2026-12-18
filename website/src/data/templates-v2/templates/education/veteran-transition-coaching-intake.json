@@ -1,0 +1,297 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "veteran-transition-coaching-intake",
+  "title": "Military to civilian career coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Help service leavers and veterans plan a civilian career: transition stage, service background in general terms, fields of interest and support needed.",
+  "tags": [
+    "veterans",
+    "military transition",
+    "service leavers",
+    "career coaching",
+    "coaching intake",
+    "resettlement"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Military to civilian career coaching intake | Haikuform",
+    "meta_description": "Prepare career coaching for service leavers and veterans: transition stage, general service background, civilian fields and support needed.",
+    "h1": "Military to civilian career coaching intake template",
+    "intro": "This intake helps coaches support people moving from military service into civilian work. It asks about service in general terms only, such as the branch, years served and the kinds of work done, then turns to the civilian fields that interest them. No service numbers or records are collected, and a CV upload is optional."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your next mission: civilian work",
+    "description": "About 5 minutes. General answers are all we need.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where are you in your transition?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Still serving, leaving within a year"
+        },
+        {
+          "id": "b",
+          "label": "Left within the last year"
+        },
+        {
+          "id": "c",
+          "label": "Left 1 to 5 years ago"
+        },
+        {
+          "id": "d",
+          "label": "Left more than 5 years ago"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which service were you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Army"
+        },
+        {
+          "id": "b",
+          "label": "Navy"
+        },
+        {
+          "id": "c",
+          "label": "Air force"
+        },
+        {
+          "id": "d",
+          "label": "Coast guard"
+        },
+        {
+          "id": "e",
+          "label": "Reserve or territorial force"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many years did you serve?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 5"
+        },
+        {
+          "id": "b",
+          "label": "5 to 10"
+        },
+        {
+          "id": "c",
+          "label": "10 to 20"
+        },
+        {
+          "id": "d",
+          "label": "More than 20"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What kinds of work did you do in service?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leading teams"
+        },
+        {
+          "id": "b",
+          "label": "Logistics and supply"
+        },
+        {
+          "id": "c",
+          "label": "Engineering and maintenance"
+        },
+        {
+          "id": "d",
+          "label": "Communications and IT"
+        },
+        {
+          "id": "e",
+          "label": "Training and instruction"
+        },
+        {
+          "id": "f",
+          "label": "Security and operations"
+        },
+        {
+          "id": "g",
+          "label": "Medical support"
+        },
+        {
+          "id": "h",
+          "label": "Administration"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which civilian fields interest you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Project and operations management"
+        },
+        {
+          "id": "b",
+          "label": "Security and facilities"
+        },
+        {
+          "id": "c",
+          "label": "Logistics"
+        },
+        {
+          "id": "d",
+          "label": "Technology"
+        },
+        {
+          "id": "e",
+          "label": "Training and education"
+        },
+        {
+          "id": "f",
+          "label": "Starting my own business"
+        },
+        {
+          "id": "g",
+          "label": "Public service"
+        },
+        {
+          "id": "h",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How easy is it to describe your service experience in civilian terms?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What support would help most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Translating my experience for a CV"
+        },
+        {
+          "id": "b",
+          "label": "Interview practice"
+        },
+        {
+          "id": "c",
+          "label": "Building a network"
+        },
+        {
+          "id": "d",
+          "label": "Choosing a direction"
+        },
+        {
+          "id": "e",
+          "label": "Qualifications to add"
+        },
+        {
+          "id": "f",
+          "label": "Adjusting to civilian work culture"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload your CV if you have one",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "max_files": 1,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}.",
+      "description": "Your coach will look at your answers and come to the first session ready to help you put your experience into civilian language.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

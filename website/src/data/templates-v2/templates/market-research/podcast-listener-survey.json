@@ -1,0 +1,310 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "podcast-listener-survey",
+  "title": "Podcast listener survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Audience research",
+  "description": "Let listeners tell your show how they found it, when they listen, what they love, which topics they want next and how they feel about sponsors.",
+  "tags": [
+    "podcast",
+    "listener survey",
+    "audience feedback",
+    "podcast growth",
+    "episode ideas",
+    "creators"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Podcast listener survey template | Haikuform",
+    "meta_description": "Ask your podcast listeners how they found you, what they enjoy, ideal episode length, topics and guests they want, and how likely they are to recommend.",
+    "h1": "Podcast listener survey template",
+    "intro": "Share this survey in your show notes or newsletter to hear from the people who press play. It covers discovery, listening habits, what keeps them coming back, episode length, sponsor reads and ideas for future topics. Listeners can also sign up for a listener Q&A episode."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help shape [Podcast name]",
+    "description": "You listen, we'd love to listen back. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How did you first find [Podcast name]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A friend recommended it"
+        },
+        {
+          "id": "b",
+          "label": "Browsing a podcast app"
+        },
+        {
+          "id": "c",
+          "label": "Social media"
+        },
+        {
+          "id": "d",
+          "label": "A guest shared it"
+        },
+        {
+          "id": "e",
+          "label": "Another podcast mentioned it"
+        },
+        {
+          "id": "f",
+          "label": "Search"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you been listening?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "This is my first episode"
+        },
+        {
+          "id": "b",
+          "label": "A few weeks"
+        },
+        {
+          "id": "c",
+          "label": "A few months"
+        },
+        {
+          "id": "d",
+          "label": "Over a year"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many episodes do you hear in a typical month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1"
+        },
+        {
+          "id": "b",
+          "label": "2 or 3"
+        },
+        {
+          "id": "c",
+          "label": "Every episode"
+        },
+        {
+          "id": "d",
+          "label": "I binge older ones"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "When do you usually listen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Commuting"
+        },
+        {
+          "id": "b",
+          "label": "Exercising"
+        },
+        {
+          "id": "c",
+          "label": "Doing chores"
+        },
+        {
+          "id": "d",
+          "label": "Working"
+        },
+        {
+          "id": "e",
+          "label": "Before sleep"
+        },
+        {
+          "id": "f",
+          "label": "Travelling"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate the show overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What do you enjoy most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The hosts"
+        },
+        {
+          "id": "b",
+          "label": "The guests"
+        },
+        {
+          "id": "c",
+          "label": "Well-researched topics"
+        },
+        {
+          "id": "d",
+          "label": "Practical tips"
+        },
+        {
+          "id": "e",
+          "label": "Humour"
+        },
+        {
+          "id": "f",
+          "label": "Episode length"
+        },
+        {
+          "id": "g",
+          "label": "Sound quality"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How do you feel about episode length?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'd like shorter episodes"
+        },
+        {
+          "id": "b",
+          "label": "It's about right"
+        },
+        {
+          "id": "c",
+          "label": "I'd happily listen longer"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Which episode has stayed with you, and why?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Which topics or guests would you like to hear next?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How do you feel about sponsor messages on the show?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "They're fine"
+        },
+        {
+          "id": "b",
+          "label": "Fine if they suit the show"
+        },
+        {
+          "id": "c",
+          "label": "I skip them"
+        },
+        {
+          "id": "d",
+          "label": "They put me off"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Podcast name] to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q12",
+      "type": "yes_no",
+      "title": "Would you like to send in a question for our listener Q&A episode?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your question, and what should we call you on air?",
+      "required": true,
+      "placeholder": "First name or a nickname is fine"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "Where can we let you know if we use it?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q12",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for listening, and for telling us.",
+      "description": "We read every answer. See you in the next episode of [Podcast name].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

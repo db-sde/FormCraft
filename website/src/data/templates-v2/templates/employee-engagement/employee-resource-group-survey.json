@@ -1,0 +1,267 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-resource-group-survey",
+  "title": "Employee resource group survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Engagement surveys",
+  "description": "Find out how aware people are of your employee resource groups, what they've joined, what holds them back and which themes they'd like.",
+  "tags": [
+    "employee resource groups",
+    "erg survey",
+    "inclusion",
+    "employee networks",
+    "engagement survey",
+    "communities"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Employee resource group survey template | Haikuform",
+    "meta_description": "Measure awareness of and interest in employee resource groups, what stops people joining and which themes to add, without asking about identity.",
+    "h1": "Employee resource group survey template",
+    "intro": "Use this survey to plan your employee resource groups and networks for the year. It asks how familiar people are with the groups, which activities they've joined, what gets in the way and which themes they'd like next. It never asks which groups someone belongs to or about their identity, and contact details are optional."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Our employee resource groups",
+    "description": "We won't ask which groups you belong to or about your identity. You can answer without giving your name.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How familiar are you with our employee resource groups?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm an active member of one or more"
+        },
+        {
+          "id": "b",
+          "label": "I've joined but don't take part much"
+        },
+        {
+          "id": "c",
+          "label": "I know about them but haven't joined"
+        },
+        {
+          "id": "d",
+          "label": "I didn't know we had them"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which group activities have you taken part in this year?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Talks or panels"
+        },
+        {
+          "id": "b",
+          "label": "Social meetups"
+        },
+        {
+          "id": "c",
+          "label": "Mentoring circles"
+        },
+        {
+          "id": "d",
+          "label": "Volunteering"
+        },
+        {
+          "id": "e",
+          "label": "Awareness events"
+        },
+        {
+          "id": "f",
+          "label": "Online channels or chats"
+        },
+        {
+          "id": "g",
+          "label": "None yet"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How would you rate the group events you've been to?",
+      "required": false,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What stops you from taking part more?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not enough time"
+        },
+        {
+          "id": "b",
+          "label": "Events clash with my work"
+        },
+        {
+          "id": "c",
+          "label": "I'm not sure I'd be welcome"
+        },
+        {
+          "id": "d",
+          "label": "I don't hear about what's on"
+        },
+        {
+          "id": "e",
+          "label": "Nothing feels relevant to me"
+        },
+        {
+          "id": "f",
+          "label": "Nothing, I take part as much as I'd like"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which themes would you like groups or events on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Working parents and carers"
+        },
+        {
+          "id": "b",
+          "label": "Early-career staff"
+        },
+        {
+          "id": "c",
+          "label": "Wellbeing"
+        },
+        {
+          "id": "d",
+          "label": "Allyship and inclusion"
+        },
+        {
+          "id": "e",
+          "label": "Cultural celebrations"
+        },
+        {
+          "id": "f",
+          "label": "Hobbies and sports"
+        },
+        {
+          "id": "g",
+          "label": "Remote and hybrid workers"
+        },
+        {
+          "id": "h",
+          "label": "Volunteering in the community"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "My manager supports me spending work time on group activities.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Would you like to help run a group?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, as a lead"
+        },
+        {
+          "id": "b",
+          "label": "Yes, helping with events"
+        },
+        {
+          "id": "c",
+          "label": "Maybe later"
+        },
+        {
+          "id": "d",
+          "label": "No, thanks"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Any ideas or comments for the groups?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you like a group lead to contact you?",
+      "required": true,
+      "description": "Only if you want to join or help. Adding your email links it to this response, so skip it if you'd rather stay anonymous."
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for helping shape our groups.",
+      "description": "[ERG council] will use these answers to plan next year's events and share a summary with everyone.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

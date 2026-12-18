@@ -1,0 +1,247 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "software-implementation-review",
+  "title": "Software implementation review",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Customer success",
+  "description": "Ask new customers how onboarding and setup went: timeline, data migration, training, adoption and how likely they are to recommend your team.",
+  "tags": [
+    "implementation review",
+    "onboarding feedback",
+    "customer success",
+    "setup feedback",
+    "saas onboarding",
+    "nps"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Software implementation review form template | Haikuform",
+    "meta_description": "Ask customers to rate implementation and onboarding: timeline, data migration, training, adoption and NPS for your team. Free review form template.",
+    "h1": "Software implementation review form template",
+    "intro": "Send this template when a customer goes live, or a few weeks after. It covers the parts of setup your team helped with, rates timeline, communication, data migration and training, and checks how many people actually use the product now. Contact details are only asked if they're happy to talk about their answers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How did your setup go?",
+    "description": "Help us improve onboarding for [Your company] customers. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "When did you go live with [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "We're still setting up"
+        },
+        {
+          "id": "b",
+          "label": "Less than a month ago"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 months ago"
+        },
+        {
+          "id": "d",
+          "label": "More than 3 months ago"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which parts of setup did our team help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Kick-off and planning"
+        },
+        {
+          "id": "b",
+          "label": "Data migration"
+        },
+        {
+          "id": "c",
+          "label": "Integrations"
+        },
+        {
+          "id": "d",
+          "label": "User training"
+        },
+        {
+          "id": "e",
+          "label": "Admin configuration"
+        },
+        {
+          "id": "f",
+          "label": "Custom reports"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "Overall, how did the implementation go?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "The project kept to the timeline we agreed",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "We always knew what was happening next",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Our data came across complete and correct",
+      "required": false,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      },
+      "description": "Skip this if we didn't move data for you."
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "Training prepared our team to use it",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How many of your intended users are using it now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Almost none"
+        },
+        {
+          "id": "b",
+          "label": "About a quarter"
+        },
+        {
+          "id": "c",
+          "label": "About half"
+        },
+        {
+          "id": "d",
+          "label": "Most"
+        },
+        {
+          "id": "e",
+          "label": "Everyone"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What went well?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What should we do differently for the next customer?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend our implementation team to a peer?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q12",
+      "type": "yes_no",
+      "title": "Can we contact you about your answers?",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "Your name and company",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q12",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your review.",
+      "description": "Your customer success manager will read it and follow up on anything that needs fixing.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

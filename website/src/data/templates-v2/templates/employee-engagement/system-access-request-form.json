@@ -1,0 +1,227 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "system-access-request-form",
+  "title": "System access request",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "IT requests",
+  "description": "Let staff request access to email, VPN, shared folders and business tools for themselves or a team member, with the level, reason and approving manager.",
+  "tags": [
+    "access request",
+    "it request",
+    "vpn access",
+    "folder access",
+    "permissions",
+    "new starter"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "System access request form template | Haikuform",
+    "meta_description": "Let staff request access to VPN, shared folders and business tools with access level, reason, dates and the approving manager. No passwords asked.",
+    "h1": "System access request form template",
+    "intro": "Use this template so IT gets every access request in the same shape. Staff say who needs access, to which systems and folders, at what level, why and for how long, and name the manager who approves it. It never asks for passwords; IT sends sign-in steps directly to the person."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request system access",
+    "description": "For [Your company] staff. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is the access for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Me"
+        },
+        {
+          "id": "b",
+          "label": "A new starter in my team"
+        },
+        {
+          "id": "c",
+          "label": "Someone moving into my team"
+        },
+        {
+          "id": "d",
+          "label": "A contractor or temporary worker"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Full name of the person who needs access",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What do they need access to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email and calendar"
+        },
+        {
+          "id": "b",
+          "label": "VPN for remote work"
+        },
+        {
+          "id": "c",
+          "label": "Shared drive or folders"
+        },
+        {
+          "id": "d",
+          "label": "[Sales tool]"
+        },
+        {
+          "id": "e",
+          "label": "[Finance system]"
+        },
+        {
+          "id": "f",
+          "label": "[Project tool]"
+        },
+        {
+          "id": "g",
+          "label": "Admin rights on a laptop"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Which folders, projects or records exactly?",
+      "required": false,
+      "placeholder": "Folder paths, project names or record types"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What level of access?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "View only"
+        },
+        {
+          "id": "b",
+          "label": "Edit"
+        },
+        {
+          "id": "c",
+          "label": "Admin"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Why is it needed?",
+      "required": true,
+      "placeholder": "The task or role this access is for"
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "From when?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "For how long?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As long as they're in this role"
+        },
+        {
+          "id": "b",
+          "label": "Until a set date (add it in the reason)"
+        },
+        {
+          "id": "c",
+          "label": "For a project of up to [Number] months"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Approving manager's email",
+      "required": true,
+      "placeholder": "manager@[yourcompany]"
+    },
+    {
+      "id": "q10",
+      "type": "statement",
+      "title": "We'll never ask for a password",
+      "description": "IT sets up access and sends sign-in steps straight to the person. Nobody from IT will ask you or them for a password.",
+      "button": "Understood",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "This access is needed for work, and I'll ask IT to remove it when it's no longer needed."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your request is with IT.",
+      "description": "We'll ask the approving manager to confirm, then set up access within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "end-of-shift-report-form",
+  "title": "End of shift handover report",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Daily operations",
+  "description": "Hand a shift over cleanly: what happened, open issues and how urgent they are, things to flag and notes for the person taking over.",
+  "tags": [
+    "shift handover",
+    "end of shift report",
+    "handover notes",
+    "shift log",
+    "operations",
+    "front desk"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "End of shift handover report template | Haikuform",
+    "meta_description": "Hand over every shift without loose ends. Record what happened, open issues and their urgency, flags and notes for the next person on duty.",
+    "h1": "End of shift handover report template",
+    "intro": "Use this template whenever one person or team hands over to the next: front desks, warehouses, security, support and service counters. It records the shift, the open issues and how urgent the top one is, so the incoming person knows what to do first. If nothing is open, it skips straight to the flags."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Shift handover",
+    "description": "Fill this in before you leave so the next shift can start straight away. Takes about 3 minutes.",
+    "button": "Start handover"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "Shift date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which shift are you finishing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Evening"
+        },
+        {
+          "id": "d",
+          "label": "Night"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which area, counter or desk did you cover?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How was the shift overall?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Calm"
+        },
+        {
+          "id": "b",
+          "label": "Normal"
+        },
+        {
+          "id": "c",
+          "label": "Busy"
+        },
+        {
+          "id": "d",
+          "label": "Very busy"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What were the main things that happened?",
+      "required": true,
+      "placeholder": "Short points are fine"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Is there anything the next shift has to pick up?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "List each open item and what's needed",
+      "required": true,
+      "placeholder": "One per line: what it is, where it's at, who's waiting"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How urgent is the most pressing one?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Needs action at the start of the shift"
+        },
+        {
+          "id": "b",
+          "label": "Needs action during the shift"
+        },
+        {
+          "id": "c",
+          "label": "Can wait a day"
+        },
+        {
+          "id": "d",
+          "label": "Just for information"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Anything to flag?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Equipment fault"
+        },
+        {
+          "id": "b",
+          "label": "Low stock or supplies"
+        },
+        {
+          "id": "c",
+          "label": "Customer complaint"
+        },
+        {
+          "id": "d",
+          "label": "Staff absence"
+        },
+        {
+          "id": "e",
+          "label": "Safety concern"
+        },
+        {
+          "id": "f",
+          "label": "Nothing to flag"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any other notes for the person taking over?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Who are you handing over to?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Handover saved, {{q12}}.",
+      "description": "The next shift can see your notes now. Have a good rest.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

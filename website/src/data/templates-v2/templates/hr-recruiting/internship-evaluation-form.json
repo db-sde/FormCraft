@@ -1,0 +1,216 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "internship-evaluation-form",
+  "title": "Internship evaluation",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Internships",
+  "description": "Let supervisors rate an intern at the end of their placement: quality of work, learning, reliability and teamwork, with strengths and a return offer view.",
+  "tags": [
+    "internship evaluation",
+    "intern review",
+    "supervisor feedback",
+    "internship",
+    "end of placement",
+    "early careers"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Internship evaluation form template | Haikuform",
+    "meta_description": "Supervisors rate an intern's work, learning, reliability and teamwork, note strengths and growth areas and say whether they'd offer a return.",
+    "h1": "Internship evaluation form template",
+    "intro": "Use this template in the last week of an internship. The supervisor rates the intern on five areas, describes the projects they worked on and gives specific strengths and areas to grow. It ends with whether you'd offer a return or full-time role, and whether the feedback can be shared with the intern."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "End of internship evaluation",
+    "description": "Please be specific. Good feedback helps the intern as much as it helps us. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which team was the intern in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Team 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Team 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Team 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Team 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Team 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Team 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Team 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Team 8]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long was the internship?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to 4 weeks"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 months"
+        },
+        {
+          "id": "c",
+          "label": "3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Longer than 6 months"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which intern are you evaluating?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "Quality of work",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "Speed of learning",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "Reliability and time-keeping",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Teamwork",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "rating",
+      "title": "Communication",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What did they work on, and what difference did it make?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What are their main strengths?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "What should they work on next?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Would you offer them a return or full-time role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Yes, once they've built more experience"
+        },
+        {
+          "id": "c",
+          "label": "Not at this time"
+        },
+        {
+          "id": "d",
+          "label": "We don't have openings, but I'd recommend them"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "yes_no",
+      "title": "Can we share this feedback with the intern?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for mentoring {{q3}}.",
+      "description": "[HR team] will add this to their record and, if you said yes, share the feedback in their exit conversation.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

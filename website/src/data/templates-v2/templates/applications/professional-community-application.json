@@ -1,0 +1,229 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "professional-community-application",
+  "title": "Professional community application",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Community applications",
+  "description": "Screen applicants for a peer community of leaders in one field: their role, experience, what they want from peers and what they'll give back.",
+  "tags": [
+    "peer community",
+    "leaders network",
+    "professional community",
+    "application",
+    "membership",
+    "roundtable"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Professional community application template | Haikuform",
+    "meta_description": "Take applications for a peer group of founders, heads of function or senior specialists, with role, experience and what each person will bring.",
+    "h1": "Professional community application template",
+    "intro": "Use this template for an invite-only community or roundtable for leaders in a field. Applicants describe their role and team, a real challenge they're working on and what they could offer others, so you can keep the group balanced and useful. Their details and the community guidelines come last."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Apply to join [Community name]",
+    "description": "A peer community for people leading in [Field]. Takes about 5 minutes.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which best describes your current role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Founder or owner"
+        },
+        {
+          "id": "b",
+          "label": "Senior leader or head of a function"
+        },
+        {
+          "id": "c",
+          "label": "Manager of a team"
+        },
+        {
+          "id": "d",
+          "label": "Independent consultant or specialist"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many years have you worked in [Field]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 5"
+        },
+        {
+          "id": "b",
+          "label": "5 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 20"
+        },
+        {
+          "id": "d",
+          "label": "More than 20"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many people are in the team or organisation you lead?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 50"
+        },
+        {
+          "id": "d",
+          "label": "51 to 250"
+        },
+        {
+          "id": "e",
+          "label": "More than 250"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What would you like from the community?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Peer advice on real problems"
+        },
+        {
+          "id": "b",
+          "label": "Small-group roundtables"
+        },
+        {
+          "id": "c",
+          "label": "Introductions to others in my field"
+        },
+        {
+          "id": "d",
+          "label": "Learning sessions"
+        },
+        {
+          "id": "e",
+          "label": "A place to share what I know"
+        },
+        {
+          "id": "f",
+          "label": "Hiring and partnership leads"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What's one challenge you're working on that peers could help with?",
+      "required": true,
+      "placeholder": "A few sentences is plenty"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What could you offer other members?",
+      "required": true,
+      "placeholder": "Experience, introductions, a talk you could give"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How often could you take part?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekly"
+        },
+        {
+          "id": "b",
+          "label": "A couple of times a month"
+        },
+        {
+          "id": "c",
+          "label": "Monthly"
+        },
+        {
+          "id": "d",
+          "label": "A few times a year"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your current role and organisation?",
+      "required": true,
+      "placeholder": "Role, organisation"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Community guidelines",
+      "required": true,
+      "text": "What's shared in [Community name] stays in the group, and I won't use it to sell to other members."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. Your application is in.",
+      "description": "Our membership panel reviews applications every [How often]. We'll email you either way, usually within [Number] weeks.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

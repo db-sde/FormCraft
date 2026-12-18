@@ -1,0 +1,275 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cosmetic-dentistry-enquiry",
+  "title": "Cosmetic dentistry enquiry",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Dental enquiries",
+  "description": "Let people ask about whitening, veneers, aligners or a smile makeover, share optional smile photos and pick a consultation type and time.",
+  "tags": [
+    "cosmetic dentistry",
+    "teeth whitening",
+    "veneers",
+    "smile makeover",
+    "dental enquiry",
+    "consultation"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Cosmetic dentistry enquiry form template | Haikuform",
+    "meta_description": "Capture cosmetic dental enquiries: treatments of interest, smile goals, timing, budget band, optional photos and consultation preferences.",
+    "h1": "Cosmetic dentistry enquiry form template",
+    "intro": "Use this template on your practice website for whitening, veneers, bonding and aligner enquiries. People say what they'd like to change, when and roughly what budget, and can add smile photos. The event date question only shows if they have one. Dental history is left for the consultation."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Ask about your new smile",
+    "description": "No dental history needed here; we'll go through that at your consultation. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which treatments are you interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Teeth whitening"
+        },
+        {
+          "id": "b",
+          "label": "Veneers"
+        },
+        {
+          "id": "c",
+          "label": "Composite bonding"
+        },
+        {
+          "id": "d",
+          "label": "Clear aligners"
+        },
+        {
+          "id": "e",
+          "label": "Smile makeover"
+        },
+        {
+          "id": "f",
+          "label": "Gum contouring"
+        },
+        {
+          "id": "g",
+          "label": "Not sure, I'd like advice"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What would you like to change about your smile?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Colour"
+        },
+        {
+          "id": "b",
+          "label": "Shape"
+        },
+        {
+          "id": "c",
+          "label": "Gaps"
+        },
+        {
+          "id": "d",
+          "label": "Straightness"
+        },
+        {
+          "id": "e",
+          "label": "Chips or worn edges"
+        },
+        {
+          "id": "f",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "When would you like to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "Within 3 months"
+        },
+        {
+          "id": "c",
+          "label": "Before a special event"
+        },
+        {
+          "id": "d",
+          "label": "Just researching for now"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When is the event?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What budget do you have in mind?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "I'd like to hear the options first"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Add smile photos",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10,
+      "description": "Optional. One from the front and one from each side, smiling."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How would you like your consultation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person at [Clinic name]"
+        },
+        {
+          "id": "b",
+          "label": "Video call"
+        },
+        {
+          "id": "c",
+          "label": "A phone call first"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which times suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday morning"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "d",
+          "label": "Saturday"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Clinic name] can contact me about this enquiry."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is_not",
+        "value": "c"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}.",
+      "description": "Our treatment coordinator will call or email within [Number] working days to arrange your consultation.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

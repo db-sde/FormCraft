@@ -1,0 +1,191 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "flexible-working-request-form",
+  "title": "Flexible working request",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Working patterns",
+  "description": "Employees ask for a different working pattern, from compressed hours to term-time working, with a start date, the likely impact and an optional trial.",
+  "tags": [
+    "flexible working",
+    "work pattern",
+    "part time request",
+    "compressed hours",
+    "hybrid working",
+    "hr request"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Flexible working request form template | Haikuform",
+    "meta_description": "Let employees request part-time, compressed, staggered, hybrid or term-time working, with impact on the team and a trial period. Reasons stay optional.",
+    "h1": "Flexible working request form template",
+    "intro": "A fair, structured way to ask for a new working pattern. Employees describe what they work now and what they'd like, when it should start, how work could be covered and whether a trial would help. Giving a reason is optional, so the request is judged on how the work gets done."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a flexible working pattern",
+    "description": "Tell us the pattern you'd like and how it could work. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of change would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fewer hours (part-time)"
+        },
+        {
+          "id": "b",
+          "label": "Same hours over fewer days"
+        },
+        {
+          "id": "c",
+          "label": "Different start and finish times"
+        },
+        {
+          "id": "d",
+          "label": "Working from home some or all days"
+        },
+        {
+          "id": "e",
+          "label": "Term-time only"
+        },
+        {
+          "id": "f",
+          "label": "Job share"
+        },
+        {
+          "id": "g",
+          "label": "Annualised hours"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What's your working pattern now?",
+      "required": true,
+      "placeholder": "Days, hours and where you work"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What pattern would you like?",
+      "required": true,
+      "placeholder": "e.g. Monday to Thursday, 8:30 to 6:00, office on Tuesday and Wednesday"
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When would you like it to start?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Is this a permanent change or for a set time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Permanent"
+        },
+        {
+          "id": "b",
+          "label": "For a set time"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "Until when?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "How might this affect your work and your team?",
+      "required": true,
+      "placeholder": "Meetings, cover, customers, deadlines"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "How could those effects be handled?",
+      "required": true,
+      "placeholder": "Handover times, shared calendar, cover from a colleague..."
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you be happy to try it for a trial period first?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Would you like to tell us why you're asking?",
+      "required": false,
+      "description": "Optional. You don't need to give a reason for the request to be considered."
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Your role, team and manager",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. Your request has been sent.",
+      "description": "[HR team] will arrange a meeting with you and your manager within [Number] days and reply in writing with a decision.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

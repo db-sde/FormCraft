@@ -1,0 +1,234 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "photography-session-intake-form",
+  "title": "Photography session intake form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Pre-shoot questionnaires",
+  "description": "Send after a shoot is booked to plan the day: who's in the photos, pets, style, location, must-have shots and what helps everyone relax.",
+  "tags": [
+    "photography questionnaire",
+    "pre-shoot",
+    "photo session",
+    "client intake",
+    "portrait session",
+    "photographer"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Photography session intake form template | Haikuform",
+    "meta_description": "A pre-shoot questionnaire for photographers: who's in the photos, pets, style, location, must-have shots and comfort notes, sent after booking.",
+    "h1": "Photography session intake form template",
+    "intro": "Send this to clients once their shoot is booked. It tells you who will be in front of the camera, whether a pet is coming, the style and location they have in mind and the shots they'd be upset to miss. A last question asks what would help everyone feel at ease, which matters most with children and camera-shy adults."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's plan your shoot",
+    "description": "A few questions so the day runs smoothly. Takes about 4 minutes.",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of shoot have you booked?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Family"
+        },
+        {
+          "id": "b",
+          "label": "Couple or pre-wedding"
+        },
+        {
+          "id": "c",
+          "label": "Maternity"
+        },
+        {
+          "id": "d",
+          "label": "Newborn or baby"
+        },
+        {
+          "id": "e",
+          "label": "Individual portraits"
+        },
+        {
+          "id": "f",
+          "label": "Personal brand"
+        },
+        {
+          "id": "g",
+          "label": "Pets"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "What's your shoot date?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many people will be in the photos?",
+      "required": true,
+      "min": 1,
+      "max": 30,
+      "unit": "people"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Who's coming along?",
+      "required": false,
+      "placeholder": "First names and how everyone is related, so we can plan the group shots"
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Is a pet joining the shoot?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Tell us about the pet",
+      "required": true,
+      "placeholder": "Kind of animal and how they are with strangers"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which style feels most like you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Light and airy"
+        },
+        {
+          "id": "b",
+          "label": "Warm and natural"
+        },
+        {
+          "id": "c",
+          "label": "Moody and dramatic"
+        },
+        {
+          "id": "d",
+          "label": "Classic and timeless"
+        },
+        {
+          "id": "e",
+          "label": "Candid and documentary"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where are we shooting?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Our studio"
+        },
+        {
+          "id": "b",
+          "label": "A park or garden"
+        },
+        {
+          "id": "c",
+          "label": "Your home"
+        },
+        {
+          "id": "d",
+          "label": "A place you choose"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Any location details we should know?",
+      "required": false,
+      "placeholder": "Area, parking, entry or timing notes"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Which shots are must-haves?",
+      "required": false,
+      "placeholder": "For example, one with all the grandparents"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Share outfit ideas or photos you love",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 6,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "What would help everyone feel comfortable?",
+      "required": false,
+      "placeholder": "Shy children, angles you prefer, anything you'd rather we avoid"
+    },
+    {
+      "id": "q13",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's the best number to reach you on the day?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q13}}. Your shoot plan is ready.",
+      "description": "We'll send a short prep guide [Number] days before your shoot. Message us if anything changes.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "managed-it-services-discovery-form",
+  "title": "Managed IT services discovery form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Discovery questionnaires",
+  "description": "For managed IT providers: learn a prospect's users, devices, sites, key systems, current support, backups and response needs before quoting.",
+  "tags": [
+    "managed it",
+    "it support",
+    "msp",
+    "it services",
+    "discovery",
+    "quote"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Managed IT services discovery form template | Haikuform",
+    "meta_description": "Quote managed IT support accurately: users, devices, locations, key systems, who supports IT today, backups, response times and budget band.",
+    "h1": "Managed IT services discovery form template",
+    "intro": "Use this form if you provide managed IT support. Prospects share how many people and devices need cover, the systems they rely on, who looks after IT today and how quickly they need help. Only those moving from another provider are asked why, so your quote and first call are well prepared."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your IT",
+    "description": "Takes about 5 minutes. Rough numbers are fine.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "number",
+      "title": "How many people need IT support?",
+      "required": true,
+      "min": 1,
+      "max": 100000,
+      "unit": "people"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which devices need to be covered?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Windows laptops and desktops"
+        },
+        {
+          "id": "b",
+          "label": "Apple laptops and desktops"
+        },
+        {
+          "id": "c",
+          "label": "Phones and tablets"
+        },
+        {
+          "id": "d",
+          "label": "Printers and scanners"
+        },
+        {
+          "id": "e",
+          "label": "Servers"
+        },
+        {
+          "id": "f",
+          "label": "Network equipment"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many office locations do you have?",
+      "required": true,
+      "min": 0,
+      "max": 1000,
+      "unit": "locations",
+      "description": "Enter 0 if everyone works remotely."
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which systems do you rely on most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cloud email and calendars"
+        },
+        {
+          "id": "b",
+          "label": "Shared file storage"
+        },
+        {
+          "id": "c",
+          "label": "Accounting software"
+        },
+        {
+          "id": "d",
+          "label": "A CRM"
+        },
+        {
+          "id": "e",
+          "label": "Industry-specific software"
+        },
+        {
+          "id": "f",
+          "label": "Video calls and phones"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Who looks after IT today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nobody in particular"
+        },
+        {
+          "id": "b",
+          "label": "Someone in-house, alongside their job"
+        },
+        {
+          "id": "c",
+          "label": "An in-house IT person or team"
+        },
+        {
+          "id": "d",
+          "label": "A freelancer we call when needed"
+        },
+        {
+          "id": "e",
+          "label": "Another IT provider"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What's prompting you to look for a new provider?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Are your files and systems backed up?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, and we test restoring them"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but we've never tested it"
+        },
+        {
+          "id": "c",
+          "label": "Some of them"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        },
+        {
+          "id": "e",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How quickly do you need help when something breaks?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within an hour"
+        },
+        {
+          "id": "b",
+          "label": "The same day"
+        },
+        {
+          "id": "c",
+          "label": "The next working day"
+        },
+        {
+          "id": "d",
+          "label": "It depends on the problem"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What else would you like covered?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Security monitoring"
+        },
+        {
+          "id": "b",
+          "label": "Setting up new starters and leavers"
+        },
+        {
+          "id": "c",
+          "label": "Buying hardware"
+        },
+        {
+          "id": "d",
+          "label": "Staff training"
+        },
+        {
+          "id": "e",
+          "label": "Out-of-hours support"
+        },
+        {
+          "id": "f",
+          "label": "IT planning and budgets"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What monthly budget band do you have in mind?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not set yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is_not",
+        "value": "e"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q11}}. We'll prepare your quote.",
+      "description": "[Your company] will send a proposal for {{q1}} users within [Number] working days, or call if we need a few more details.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

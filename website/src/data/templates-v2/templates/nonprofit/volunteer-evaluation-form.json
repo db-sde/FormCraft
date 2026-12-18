@@ -1,0 +1,167 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "volunteer-evaluation-form",
+  "title": "Volunteer evaluation form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Volunteer management",
+  "description": "For coordinators reviewing a volunteer's term: reliability, teamwork, quality and initiative, what went well and what support would help next.",
+  "tags": [
+    "volunteer evaluation",
+    "volunteer review",
+    "coordinator",
+    "volunteer management",
+    "feedback",
+    "appraisal"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Volunteer evaluation form template | Haikuform",
+    "meta_description": "Help coordinators review a volunteer's term with simple scales, strengths, support needs and a recommendation for their next role.",
+    "h1": "Volunteer evaluation form template",
+    "intro": "Use this template at the end of a volunteer's term or project. The coordinator rates four everyday qualities on a simple scale, notes what went well and what would help, and recommends a next step. It keeps reviews fair and consistent across your team."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Volunteer review",
+    "description": "For coordinators. Fill this in after talking with the volunteer if you can. Takes about 5 minutes.",
+    "button": "Start review"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which volunteer is this review for?",
+      "required": true,
+      "placeholder": "Volunteer's full name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which role or project did they volunteer in?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "date_range",
+      "title": "What period does this review cover?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How reliable were they at turning up and doing what they'd agreed?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs support",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How well did they work with others?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs support",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How was the quality of their work?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs support",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How much initiative did they show?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Needs support",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What went especially well?",
+      "required": true,
+      "placeholder": "Moments, results or feedback worth recognising"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What support or training would help them next?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What do you recommend for their next term?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Continue in the same role"
+        },
+        {
+          "id": "b",
+          "label": "Move to a different or bigger role"
+        },
+        {
+          "id": "c",
+          "label": "Continue with extra support"
+        },
+        {
+          "id": "d",
+          "label": "Take a break for now"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Have you talked this review through with them?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name, as the reviewing coordinator?",
+      "required": true,
+      "placeholder": "Your full name"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. The review is saved.",
+      "description": "[Volunteer manager] will add it to the volunteer's record. Remember to thank them for their time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

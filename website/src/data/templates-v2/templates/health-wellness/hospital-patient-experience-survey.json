@@ -1,0 +1,296 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hospital-patient-experience-survey",
+  "title": "Hospital stay experience survey",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Patient experience",
+  "description": "Ask patients and families about a hospital stay: the ward, how staff kept them informed, cleanliness, food, rest and going home. Names are optional.",
+  "tags": [
+    "hospital survey",
+    "inpatient experience",
+    "patient experience",
+    "ward feedback",
+    "discharge",
+    "hospital food",
+    "anonymous"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Hospital stay experience survey template | Haikuform",
+    "meta_description": "Hear how a hospital stay felt: communication, cleanliness, food, sleep and discharge, from patients or family. Anonymous unless they ask for a reply.",
+    "h1": "Hospital stay experience survey template",
+    "intro": "Send this survey after a patient goes home, or leave it on the ward for family members. It covers the moments that shape a stay, from how staff explained what was happening to the food, the noise at night and how ready people felt to leave. It skips the meal questions for people who didn't eat hospital food, and only asks for contact details from people who want a reply."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was your stay with us?",
+    "description": "Your answers help [Hospital name] improve care on every ward. You don't need to give your name. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is filling in this survey?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I was the patient"
+        },
+        {
+          "id": "b",
+          "label": "A family member or friend of the patient"
+        },
+        {
+          "id": "c",
+          "label": "A carer who visited the patient"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which ward or unit was the stay on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Ward 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Ward 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Ward 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Ward 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Ward 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Ward 6]"
+        },
+        {
+          "id": "g",
+          "label": "[Ward 7]"
+        },
+        {
+          "id": "h",
+          "label": "[Ward 8]"
+        },
+        {
+          "id": "i",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long was the stay?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One night"
+        },
+        {
+          "id": "b",
+          "label": "2 to 3 nights"
+        },
+        {
+          "id": "c",
+          "label": "4 to 7 nights"
+        },
+        {
+          "id": "d",
+          "label": "More than a week"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How well did staff explain what was happening and what would happen next?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not well at all",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How involved did you feel in decisions about care?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not involved",
+        "max": "Fully involved"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When you asked for help, how quickly did someone come?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Straight away"
+        },
+        {
+          "id": "b",
+          "label": "Within a few minutes"
+        },
+        {
+          "id": "c",
+          "label": "It often took a long time"
+        },
+        {
+          "id": "d",
+          "label": "I didn't need to ask"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How clean were the ward, bathrooms and bed area?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Were hospital meals part of the stay?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "rating",
+      "title": "How would you rate the food and drinks?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How was the noise at night?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quiet enough to rest"
+        },
+        {
+          "id": "b",
+          "label": "Sometimes noisy"
+        },
+        {
+          "id": "c",
+          "label": "Often too noisy to sleep"
+        },
+        {
+          "id": "d",
+          "label": "Not applicable"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "opinion_scale",
+      "title": "Before leaving, how clear were you about what to do at home and who to contact?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not clear",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "What was the best part of the stay, and what should we change?",
+      "required": false,
+      "placeholder": "Name a person or moment if you'd like to"
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "title": "Would you like someone to contact you about your comments?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, please contact me"
+        },
+        {
+          "id": "b",
+          "label": "No, keep my answers anonymous"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q14",
+      "type": "email",
+      "title": "What email should we use to reply?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q13",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for telling us about your stay.",
+      "description": "Every answer is read by the [Patient experience team]. If you have a concern that needs a quick reply, you can also reach them at [Contact details].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

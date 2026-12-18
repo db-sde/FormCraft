@@ -1,0 +1,269 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cafe-drink-order-form",
+  "title": "Café drink order form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Orders",
+  "description": "Let guests order coffee, chai or chocolate from their phone with size, milk, shots and extras, plus the name to write on the cup.",
+  "tags": [
+    "cafe order",
+    "coffee order",
+    "drink order",
+    "qr menu",
+    "order ahead",
+    "coffee shop"
+  ],
+  "estimated_minutes": 1,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Café drink order form template | Haikuform",
+    "meta_description": "Let café guests order drinks by phone or QR code with size, milk, shots, syrups and a name for the cup. Free café drink order form template.",
+    "h1": "Café drink order form template",
+    "intro": "Put this form behind a QR code on the counter or tables so guests can order without queuing. It asks for the drink, shots, hot or iced, size, milk and extras, and skips the coffee questions for chai and hot chocolate. It ends with the name you'll call out at the counter."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Order your drink",
+    "description": "A few taps and we'll start making it.",
+    "button": "Order"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "What would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Espresso"
+        },
+        {
+          "id": "b",
+          "label": "Americano"
+        },
+        {
+          "id": "c",
+          "label": "Cappuccino"
+        },
+        {
+          "id": "d",
+          "label": "Latte"
+        },
+        {
+          "id": "e",
+          "label": "Flat white"
+        },
+        {
+          "id": "f",
+          "label": "Mocha"
+        },
+        {
+          "id": "g",
+          "label": "Cold brew"
+        },
+        {
+          "id": "h",
+          "label": "Iced latte"
+        },
+        {
+          "id": "i",
+          "label": "Masala chai"
+        },
+        {
+          "id": "j",
+          "label": "Hot chocolate"
+        }
+      ],
+      "allow_other": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many shots?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Single"
+        },
+        {
+          "id": "b",
+          "label": "Double"
+        },
+        {
+          "id": "c",
+          "label": "Decaf"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Hot or iced?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hot"
+        },
+        {
+          "id": "b",
+          "label": "Iced"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which size?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small"
+        },
+        {
+          "id": "b",
+          "label": "Regular"
+        },
+        {
+          "id": "c",
+          "label": "Large"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which milk?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dairy"
+        },
+        {
+          "id": "b",
+          "label": "Oat"
+        },
+        {
+          "id": "c",
+          "label": "Almond"
+        },
+        {
+          "id": "d",
+          "label": "Soy"
+        },
+        {
+          "id": "e",
+          "label": "No milk"
+        }
+      ],
+      "description": "Plant milks are [Price] extra."
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Any extras?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vanilla syrup"
+        },
+        {
+          "id": "b",
+          "label": "Caramel syrup"
+        },
+        {
+          "id": "c",
+          "label": "Hazelnut syrup"
+        },
+        {
+          "id": "d",
+          "label": "Extra foam"
+        },
+        {
+          "id": "e",
+          "label": "Whipped cream"
+        },
+        {
+          "id": "f",
+          "label": "Less sugar"
+        },
+        {
+          "id": "g",
+          "label": "No sugar"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Having it here or taking it away?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Here"
+        },
+        {
+          "id": "b",
+          "label": "Take away"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What name should we write on your cup?",
+      "required": true,
+      "placeholder": "First name or nickname",
+      "max_length": 20
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "i"
+      },
+      "go_to": "q3"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "j"
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q8}}. We're on it.",
+      "description": "We'll call {{q8}} at the counter when your drink is ready. Pay at the counter or with [Payment option].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "elder-care-services-enquiry",
+  "title": "Care at home enquiry",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Home care",
+  "description": "Let families ask about help at home for an older relative: the daily tasks they need help with, how often, when to start, the area and how it will be funded.",
+  "tags": [
+    "home care",
+    "elder care",
+    "care at home",
+    "domiciliary care",
+    "family enquiry",
+    "older people",
+    "home help"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Care at home enquiry form template | Haikuform",
+    "meta_description": "Home care enquiry form for families: daily tasks, visit frequency, start date, area, funding and current support, so you can call back with a plan.",
+    "h1": "Care at home enquiry form template",
+    "intro": "Families often contact a home care service without knowing what to ask for. This form works from everyday tasks, like washing and dressing, meals, shopping or company, rather than conditions. It asks how often help is needed, when to start, what's in place now and who pays, so your care coordinator can call back ready to talk about a plan."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Ask about care at home",
+    "description": "Tell us what help is needed and we'll call you to talk it through. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who are you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I need the care myself"
+        },
+        {
+          "id": "b",
+          "label": "A family member"
+        },
+        {
+          "id": "c",
+          "label": "A friend or neighbour"
+        },
+        {
+          "id": "d",
+          "label": "A professional referring someone"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which everyday tasks would help be needed with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Washing, dressing and personal care"
+        },
+        {
+          "id": "b",
+          "label": "Preparing meals"
+        },
+        {
+          "id": "c",
+          "label": "Reminders to take medicines"
+        },
+        {
+          "id": "d",
+          "label": "Housework and laundry"
+        },
+        {
+          "id": "e",
+          "label": "Shopping and errands"
+        },
+        {
+          "id": "f",
+          "label": "Company and conversation"
+        },
+        {
+          "id": "g",
+          "label": "Getting to appointments"
+        },
+        {
+          "id": "h",
+          "label": "Help during the night"
+        },
+        {
+          "id": "i",
+          "label": "A break for the family carer"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often would help be needed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A few hours a week"
+        },
+        {
+          "id": "b",
+          "label": "Once a day"
+        },
+        {
+          "id": "c",
+          "label": "Several visits a day"
+        },
+        {
+          "id": "d",
+          "label": "Live-in care"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "When would you like care to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "Within a month"
+        },
+        {
+          "id": "c",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "Just planning ahead"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Is any care or support in place now?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What support is in place now?",
+      "required": true,
+      "placeholder": "For example: family visits daily, a cleaner once a week"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How do you expect the care to be paid for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Paying privately"
+        },
+        {
+          "id": "b",
+          "label": "Funded by [Local authority or scheme]"
+        },
+        {
+          "id": "c",
+          "label": "Insurance"
+        },
+        {
+          "id": "d",
+          "label": "A mix"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Which area or postcode would the care be in?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there anything we should know about routines, getting into the home or pets?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "title": "When is the best time to call you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Evening"
+        },
+        {
+          "id": "d",
+          "label": "Any time"
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "[Your company] can contact me about this enquiry.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. We'll be in touch.",
+      "description": "A care coordinator from [Your company] will call you within [Number] working days to talk about the help needed and arrange a free home visit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "bike-finder-quiz",
+  "title": "Bike finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Outdoors and sport",
+  "description": "Recommend a road, hybrid, mountain, electric or folding bike from where and how someone rides, then collect details to book a test ride.",
+  "tags": [
+    "bike",
+    "bicycle",
+    "bike shop",
+    "cycling",
+    "test ride",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Bike finder quiz template | Haikuform",
+    "meta_description": "Help riders choose a road, hybrid, mountain, e-bike or folding bike, then book a test ride. A product-finder quiz for bicycle shops.",
+    "h1": "Bike finder quiz template",
+    "intro": "This quiz helps bike shop visitors decide which type of bike fits their riding: fast road rides, relaxed commutes, trails, hilly trips with a motor or a bike that folds onto a train. After the riding questions it asks for an optional name and phone number, so your team can set up a test ride for anyone who wants one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "road",
+        "name": "Road bike"
+      },
+      {
+        "id": "hybrid",
+        "name": "Hybrid bike"
+      },
+      {
+        "id": "mountain",
+        "name": "Mountain bike"
+      },
+      {
+        "id": "ebike",
+        "name": "E-bike"
+      },
+      {
+        "id": "folding",
+        "name": "Folding bike"
+      }
+    ]
+  },
+  "welcome": {
+    "title": "Which bike is right for you?",
+    "description": "Six questions about how you ride, then leave your number for a test ride if you like. About 3 minutes.",
+    "button": "Find my bike"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where will you ride most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Smooth roads, for speed and distance",
+          "outcome": "road"
+        },
+        {
+          "id": "b",
+          "label": "Town streets and cycle paths",
+          "outcome": "hybrid"
+        },
+        {
+          "id": "c",
+          "label": "Forest trails and rough tracks",
+          "outcome": "mountain"
+        },
+        {
+          "id": "d",
+          "label": "Hilly commutes",
+          "outcome": "ebike"
+        },
+        {
+          "id": "e",
+          "label": "Part of the way, then on a train or bus",
+          "outcome": "folding"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Why are you getting a bike?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fitness and long weekend rides",
+          "outcome": "road"
+        },
+        {
+          "id": "b",
+          "label": "Getting around and running errands",
+          "outcome": "hybrid"
+        },
+        {
+          "id": "c",
+          "label": "Adventure and getting muddy",
+          "outcome": "mountain"
+        },
+        {
+          "id": "d",
+          "label": "Arriving without being out of breath",
+          "outcome": "ebike"
+        },
+        {
+          "id": "e",
+          "label": "A car-free commute in a small flat",
+          "outcome": "folding"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How far is a typical ride?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Long, [Distance 2] or more",
+          "outcome": "road"
+        },
+        {
+          "id": "b",
+          "label": "Short trips around town",
+          "outcome": "hybrid"
+        },
+        {
+          "id": "c",
+          "label": "Depends on the trail",
+          "outcome": "mountain"
+        },
+        {
+          "id": "d",
+          "label": "Medium, with hills",
+          "outcome": "ebike"
+        },
+        {
+          "id": "e",
+          "label": "A short hop at each end",
+          "outcome": "folding"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where will you store it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A garage or shed",
+          "outcome": "mountain"
+        },
+        {
+          "id": "b",
+          "label": "A hallway",
+          "outcome": "hybrid"
+        },
+        {
+          "id": "c",
+          "label": "Under a desk or in a cupboard",
+          "outcome": "folding"
+        },
+        {
+          "id": "d",
+          "label": "Somewhere with a socket for charging",
+          "outcome": "ebike"
+        },
+        {
+          "id": "e",
+          "label": "Hung on a wall",
+          "outcome": "road"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What riding position feels right?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Low and stretched out",
+          "outcome": "road"
+        },
+        {
+          "id": "b",
+          "label": "Upright and relaxed",
+          "outcome": "hybrid"
+        },
+        {
+          "id": "c",
+          "label": "Wide bars and lots of control",
+          "outcome": "mountain"
+        },
+        {
+          "id": "d",
+          "label": "Comfortable, with help from a motor",
+          "outcome": "ebike"
+        },
+        {
+          "id": "e",
+          "label": "Compact and nimble",
+          "outcome": "folding"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]",
+          "outcome": "hybrid"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]",
+          "outcome": "folding"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]",
+          "outcome": "mountain"
+        },
+        {
+          "id": "d",
+          "label": "[Band 3] to [Band 4]",
+          "outcome": "road"
+        },
+        {
+          "id": "e",
+          "label": "Above [Band 4]",
+          "outcome": "ebike"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": false,
+      "placeholder": "Your first name",
+      "description": "Leave your name and number if you'd like us to set up a free test ride."
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "What's the best number to arrange a test ride?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_road",
+      "title": "A road bike suits you",
+      "description": "A light frame, narrow tyres and drop bars make long rides and faster pace feel easier. We'll check frame size at your fitting. See our [Road bike range].",
+      "button": {
+        "label": "See road bikes",
+        "url": null
+      },
+      "outcome": "road"
+    },
+    {
+      "id": "end_hybrid",
+      "title": "A hybrid bike suits you",
+      "description": "An upright position, flat bars and versatile tyres handle commutes, errands and weekend paths. Add a rack and lights from our [Hybrid range].",
+      "button": {
+        "label": "See hybrid bikes",
+        "url": null
+      },
+      "outcome": "hybrid"
+    },
+    {
+      "id": "end_mountain",
+      "title": "A mountain bike suits you",
+      "description": "Suspension, wide grippy tyres and strong brakes are made for trails. Ask us about the right amount of suspension for where you ride. See our [Mountain bike range].",
+      "button": {
+        "label": "See mountain bikes",
+        "url": null
+      },
+      "outcome": "mountain"
+    },
+    {
+      "id": "end_ebike",
+      "title": "An e-bike suits you",
+      "description": "A motor that assists as you pedal flattens hills and stretches your range. Check local rules on e-bikes, and plan where you'll charge. Explore our [E-bike range].",
+      "button": {
+        "label": "See e-bikes",
+        "url": null
+      },
+      "outcome": "ebike"
+    },
+    {
+      "id": "end_folding",
+      "title": "A folding bike suits you",
+      "description": "A folding bike packs down for trains, buses and small flats. Try the fold in store to see how quick it is. Browse our [Folding bike range].",
+      "button": {
+        "label": "See folding bikes",
+        "url": null
+      },
+      "outcome": "folding"
+    }
+  ]
+}

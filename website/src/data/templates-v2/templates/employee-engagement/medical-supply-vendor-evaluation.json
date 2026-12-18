@@ -1,0 +1,289 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "medical-supply-vendor-evaluation",
+  "title": "Medical supply vendor evaluation",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Procurement",
+  "description": "Evaluate a prospective medical supplies vendor during a tender or trial: product samples, documents, lead times, storage, training support and price.",
+  "tags": [
+    "medical supplies",
+    "vendor evaluation",
+    "procurement",
+    "tender",
+    "product trial",
+    "hospital purchasing",
+    "supplier"
+  ],
+  "estimated_minutes": 5,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Medical supply vendor evaluation template | Haikuform",
+    "meta_description": "Evaluate a new medical supplies vendor in a tender or product trial: samples, documents, lead times, storage handling, training support and price.",
+    "h1": "Medical supply vendor evaluation template",
+    "intro": "Procurement teams in clinics and hospitals use this form when a new supplier is bidding or trialling products, before any contract is signed. Ward and department staff rate the samples, procurement logs the documents received, and everyone sees delivery, storage, support and price in one place. Evaluators who didn't trial samples skip straight to the paperwork."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "New supplier evaluation",
+    "description": "Use one response per supplier and evaluator. Takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which supplier are you evaluating?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which product groups are they bidding for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Single-use consumables"
+        },
+        {
+          "id": "b",
+          "label": "Protective equipment"
+        },
+        {
+          "id": "c",
+          "label": "Wound care"
+        },
+        {
+          "id": "d",
+          "label": "Surgical instruments"
+        },
+        {
+          "id": "e",
+          "label": "Test kits and lab consumables"
+        },
+        {
+          "id": "f",
+          "label": "Medical equipment"
+        },
+        {
+          "id": "g",
+          "label": "Cleaning and sterilisation products"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What stage is this evaluation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tender response"
+        },
+        {
+          "id": "b",
+          "label": "Product trial"
+        },
+        {
+          "id": "c",
+          "label": "Pre-contract review"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Did your team trial product samples?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many staff tried the samples?",
+      "required": true,
+      "min": 1,
+      "max": 200,
+      "unit": "staff"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How did the samples perform for quality and ease of use?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which documents has the supplier provided?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Product registrations or certificates"
+        },
+        {
+          "id": "b",
+          "label": "Instructions for use"
+        },
+        {
+          "id": "c",
+          "label": "Safety data sheets"
+        },
+        {
+          "id": "d",
+          "label": "Quality management certificate"
+        },
+        {
+          "id": "e",
+          "label": "Recall and complaints procedure"
+        },
+        {
+          "id": "f",
+          "label": "Product liability insurance"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How well do their lead times and minimum orders fit our needs?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor fit",
+        "max": "Good fit"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How do they handle storage and temperature control in transit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Meets our requirements"
+        },
+        {
+          "id": "b",
+          "label": "Some concerns"
+        },
+        {
+          "id": "c",
+          "label": "Doesn't meet our requirements"
+        },
+        {
+          "id": "d",
+          "label": "Not needed for these products"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "How good is the training and product support they offer?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "How does their pricing compare with what we pay now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lower"
+        },
+        {
+          "id": "b",
+          "label": "About the same"
+        },
+        {
+          "id": "c",
+          "label": "Higher"
+        },
+        {
+          "id": "d",
+          "label": "Not compared yet"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "What's your recommendation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Shortlist"
+        },
+        {
+          "id": "b",
+          "label": "Shortlist with conditions"
+        },
+        {
+          "id": "c",
+          "label": "Ask for more information"
+        },
+        {
+          "id": "d",
+          "label": "Don't shortlist"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "long_text",
+      "title": "Notes for the procurement panel",
+      "required": false
+    },
+    {
+      "id": "q14",
+      "type": "short_text",
+      "title": "Evaluator name and department",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Evaluation submitted.",
+      "description": "[Procurement lead] will combine all evaluations before the panel meets on [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

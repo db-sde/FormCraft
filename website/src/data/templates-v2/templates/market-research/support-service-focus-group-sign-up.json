@@ -1,0 +1,256 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "support-service-focus-group-sign-up",
+  "title": "Family focus group sign-up",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Service research",
+  "description": "Invite families of people who use a support service to a focus group: their link to the service, which parts they know, format, dates and help to attend.",
+  "tags": [
+    "focus group",
+    "family research",
+    "service improvement",
+    "co-design",
+    "support service",
+    "carers"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Family focus group sign-up form template | Haikuform",
+    "meta_description": "Recruit family members of service users for a focus group: which parts of the service they know, format, dates, help to attend and topics to raise.",
+    "h1": "Family focus group sign-up form template",
+    "intro": "Families see a support service from a different side than the people who use it. This sign-up form recruits them for a focus group: their relationship to the person, how long they've known the service, which parts they've seen and how they'd like to join. People who need help to attend, like cover, travel costs or an interpreter, can say so."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help us improve [Service name]",
+    "description": "We're inviting families to a [Length] focus group. Everyone who takes part gets [Thank-you gift]. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How are you connected to someone who uses [Service name]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm their parent"
+        },
+        {
+          "id": "b",
+          "label": "I'm their partner"
+        },
+        {
+          "id": "c",
+          "label": "I'm their son or daughter"
+        },
+        {
+          "id": "d",
+          "label": "I'm their brother or sister"
+        },
+        {
+          "id": "e",
+          "label": "Another family member"
+        },
+        {
+          "id": "f",
+          "label": "A friend who helps them"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long has your family used the service?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 months to 2 years"
+        },
+        {
+          "id": "c",
+          "label": "More than 2 years"
+        },
+        {
+          "id": "d",
+          "label": "We used it in the past"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which parts of the service do you know about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Day activities"
+        },
+        {
+          "id": "b",
+          "label": "Support at home"
+        },
+        {
+          "id": "c",
+          "label": "Short breaks"
+        },
+        {
+          "id": "d",
+          "label": "The phone line"
+        },
+        {
+          "id": "e",
+          "label": "Online information"
+        },
+        {
+          "id": "f",
+          "label": "Family events"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "How would you like to take part?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person at [Venue]"
+        },
+        {
+          "id": "b",
+          "label": "Online video call"
+        },
+        {
+          "id": "c",
+          "label": "Phone"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which sessions could you make?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Session 1 date and time]"
+        },
+        {
+          "id": "b",
+          "label": "[Session 2 date and time]"
+        },
+        {
+          "id": "c",
+          "label": "[Session 3 date and time]"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Would you need any help to take part?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What help would you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Someone to cover caring while I attend"
+        },
+        {
+          "id": "b",
+          "label": "Help with travel costs"
+        },
+        {
+          "id": "c",
+          "label": "An interpreter"
+        },
+        {
+          "id": "d",
+          "label": "A quiet space or breaks"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would you most like to talk about?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand the session will be noted, and any quotes used in reports won't include my name."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. You're on the list.",
+      "description": "We'll confirm your session and send directions or a joining link by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

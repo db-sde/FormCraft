@@ -1,0 +1,244 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "workplace-respect-survey",
+  "title": "Workplace respect survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Wellbeing",
+  "description": "An anonymous survey on respect at work: whether people have experienced or seen bullying or harassment, in general terms, and trust in reporting.",
+  "tags": [
+    "respect at work",
+    "bullying survey",
+    "harassment survey",
+    "anonymous survey",
+    "workplace culture",
+    "speak up"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Workplace respect survey template | Haikuform",
+    "meta_description": "Anonymously measure respect at work, how common bullying or harassment is, whether people know how to report it and if they trust the process.",
+    "h1": "Workplace respect survey template",
+    "intro": "Run this anonymous survey to understand respect at work. It asks in general terms whether people have experienced or seen bullying or harassment, whether it was reported, what got in the way and how much they trust the process. It never asks for details or names, and the last screen explains how to report something and where to find support."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Respect at work",
+    "description": "Anonymous. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "This survey is anonymous",
+      "description": "We won't ask what happened or who was involved. If you want to report something, the last screen tells you how. You can skip any question.",
+      "button": "Continue",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "People here treat each other with respect.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "I feel safe to disagree with colleagues and managers.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "In the last 12 months, have you experienced behaviour at work that felt like bullying or harassment?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No"
+        },
+        {
+          "id": "b",
+          "label": "Yes"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        },
+        {
+          "id": "d",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "In the last 12 months, have you seen behaviour like that directed at someone else?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No"
+        },
+        {
+          "id": "b",
+          "label": "Yes"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        },
+        {
+          "id": "d",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "If you experienced or saw it, was it reported?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No"
+        },
+        {
+          "id": "c",
+          "label": "I don't know"
+        },
+        {
+          "id": "d",
+          "label": "Doesn't apply to me"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "If it wasn't reported, what got in the way?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "I didn't know how"
+        },
+        {
+          "id": "b",
+          "label": "Worry about what would happen next"
+        },
+        {
+          "id": "c",
+          "label": "I didn't think anything would change"
+        },
+        {
+          "id": "d",
+          "label": "I didn't want to get someone in trouble"
+        },
+        {
+          "id": "e",
+          "label": "I didn't think it was serious enough"
+        },
+        {
+          "id": "f",
+          "label": "Doesn't apply to me"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Do you know how to report bullying or harassment here?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "I trust that a report would be handled fairly and confidentially.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "What would make this a more respectful place to work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clearer standards of behaviour"
+        },
+        {
+          "id": "b",
+          "label": "Training for managers"
+        },
+        {
+          "id": "c",
+          "label": "More ways to report, including anonymously"
+        },
+        {
+          "id": "d",
+          "label": "Faster follow-up on reports"
+        },
+        {
+          "id": "e",
+          "label": "Leaders setting the example"
+        },
+        {
+          "id": "f",
+          "label": "Nothing, it's already good"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Anything else you'd like to share?",
+      "required": false,
+      "description": "Please leave out names or details that could identify anyone. To report something, use [Reporting channel]."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for taking part.",
+      "description": "To report something, use [Reporting channel] or contact [HR contact]. For confidential support, contact [Support contact].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

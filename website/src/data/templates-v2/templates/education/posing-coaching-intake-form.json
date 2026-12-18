@@ -1,0 +1,280 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "posing-coaching-intake-form",
+  "title": "Modelling and posing coaching intake form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching and lessons",
+  "description": "Plan posing or modelling coaching: goals, experience, shoots being prepared for, camera confidence and recent photos, with a guardian note for under-18s.",
+  "tags": [
+    "posing coaching",
+    "modelling classes",
+    "model training",
+    "portfolio",
+    "camera confidence",
+    "runway walk"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Modelling and posing coaching intake form | Haikuform",
+    "meta_description": "Plan posing and modelling coaching with goals, experience, shoot types, camera confidence and recent photos. Includes a guardian step for under-18s.",
+    "h1": "Modelling and posing coaching intake form template",
+    "intro": "Use this template for new posing, modelling or camera-confidence clients. It asks what the coaching is for, the kinds of shoots they're preparing for and how relaxed they feel in front of a camera, with a few recent photos as a starting point. When a parent signs up a child, the form explains that a guardian stays for every session."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Posing and modelling coaching",
+    "description": "Takes about 4 minutes. Phone photos are fine.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who is the coaching for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Myself"
+        },
+        {
+          "id": "b",
+          "label": "My child, under 18"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "statement",
+      "title": "A parent or guardian stays for every session",
+      "description": "For anyone under 18, a parent or guardian stays for the whole session. Please answer the next questions about your child.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's your child's first name?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What are the sessions for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Building a modelling portfolio"
+        },
+        {
+          "id": "b",
+          "label": "Feeling relaxed in front of a camera"
+        },
+        {
+          "id": "c",
+          "label": "Runway walk"
+        },
+        {
+          "id": "d",
+          "label": "Social content and personal brand"
+        },
+        {
+          "id": "e",
+          "label": "Pageants or competitions"
+        },
+        {
+          "id": "f",
+          "label": "Acting and casting photos"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How much modelling or posing have you done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None yet"
+        },
+        {
+          "id": "b",
+          "label": "A few shoots"
+        },
+        {
+          "id": "c",
+          "label": "Regular paid work"
+        },
+        {
+          "id": "d",
+          "label": "Signed with an agency"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which kinds of shoots are you preparing for?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fashion and editorial"
+        },
+        {
+          "id": "b",
+          "label": "Commercial and catalogue"
+        },
+        {
+          "id": "c",
+          "label": "Fitness or activewear"
+        },
+        {
+          "id": "d",
+          "label": "Beauty close-ups"
+        },
+        {
+          "id": "e",
+          "label": "Traditional wear"
+        },
+        {
+          "id": "f",
+          "label": "Runway shows"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How comfortable do you feel in front of a camera right now?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very nervous",
+        "max": "Completely at ease"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload a few recent photos",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 6,
+      "max_mb": 10,
+      "description": "Phone photos are fine. They show your coach where to start."
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything you'd like your coach to know?",
+      "required": false,
+      "placeholder": "Poses you find hard, angles you prefer, castings coming up"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How would you like to train?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-to-one in the studio"
+        },
+        {
+          "id": "b",
+          "label": "One-to-one online"
+        },
+        {
+          "id": "c",
+          "label": "Small group workshop"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "checkboxes",
+      "title": "Which times suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "description": "If you're signing up a child, your own name as parent or guardian."
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}.",
+      "description": "Your coach will look at the photos and suggest a first session within [Number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

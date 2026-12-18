@@ -1,0 +1,267 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "gifted-programme-parent-feedback",
+  "title": "Gifted programme parent feedback",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Parent feedback",
+  "description": "Ask parents how an advanced learning programme is working for their child: challenge, enjoyment, workload, communication and what to add.",
+  "tags": [
+    "gifted programme",
+    "advanced learners",
+    "parent feedback",
+    "enrichment",
+    "school survey",
+    "talented students"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Gifted programme parent feedback form template | Haikuform",
+    "meta_description": "Ask parents whether an advanced learning programme challenges their child at the right level, how workload feels and what to add next.",
+    "h1": "Gifted programme parent feedback form template",
+    "intro": "Use this template at the end of a term to hear how your gifted or advanced learning programme looks from home. Parents rate the level of challenge, their child's enjoyment and your communication, say what changes they've noticed and suggest what to add. If they've noticed their child seems tired or under pressure, a follow-up question asks what they've seen."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How is [Programme name] going for your child?",
+    "description": "Your view from home helps us plan next term. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which year group is your child in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Year group 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Year group 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Year group 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Year group 4]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long has your child been in the programme?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "This is the first term"
+        },
+        {
+          "id": "b",
+          "label": "About a year"
+        },
+        {
+          "id": "c",
+          "label": "Two years or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "Overall, how happy are you with the programme?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "The programme challenges my child at the right level.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "My child looks forward to the programme sessions.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "I hear enough from teachers about my child's progress.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What have you noticed at home since your child joined?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More curious and asking questions"
+        },
+        {
+          "id": "b",
+          "label": "More confident"
+        },
+        {
+          "id": "c",
+          "label": "Better study habits"
+        },
+        {
+          "id": "d",
+          "label": "Enjoys school more"
+        },
+        {
+          "id": "e",
+          "label": "Seems more tired or under pressure"
+        },
+        {
+          "id": "f",
+          "label": "No real change"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What have you noticed, and when does it seem to happen?",
+      "required": true,
+      "description": "For example, after certain sessions or around deadlines."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How does the extra work fit alongside regular schoolwork?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It fits in well"
+        },
+        {
+          "id": "b",
+          "label": "It's a stretch but manageable"
+        },
+        {
+          "id": "c",
+          "label": "It's too much on top of everything else"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "What would you like the programme to add?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Competitions and challenges"
+        },
+        {
+          "id": "b",
+          "label": "Trips and visits"
+        },
+        {
+          "id": "c",
+          "label": "Mentoring from older students or experts"
+        },
+        {
+          "id": "d",
+          "label": "Longer independent projects"
+        },
+        {
+          "id": "e",
+          "label": "More written feedback on progress"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Any other suggestions?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": false,
+      "description": "Optional, if you'd like a teacher to follow up."
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "Where can we reach you?",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "contains",
+        "value": "e"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your feedback.",
+      "description": "The programme team will review every response and share any changes before next term starts.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

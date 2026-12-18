@@ -1,0 +1,283 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "pet-training-class-sign-up",
+  "title": "Dog training class sign-up",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Class registration",
+  "description": "Owners book a place in a dog training class: level, the dog's age band and size, goals, the preferred batch and vaccination confirmation.",
+  "tags": [
+    "dog training",
+    "puppy class",
+    "obedience class",
+    "class sign-up",
+    "dog school",
+    "pet training"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Dog training class sign-up form template | Haikuform",
+    "meta_description": "Sign owners up for puppy, beginner, intermediate or recall classes with the dog's age band, goals and preferred batch. A dog training registration form.",
+    "h1": "Dog training class sign-up form template",
+    "intro": "For dog trainers and training schools. Owners pick a level, tell you the dog's age band and size, what they want to work on and when they can come, and confirm the dog meets your class rules. Dogs that aren't old enough for a group class are guided to puppy sessions before they give any details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join a dog training class",
+    "description": "Tell us about your dog and what you'd like to work on. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which class are you interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Puppy foundations"
+        },
+        {
+          "id": "b",
+          "label": "Beginner manners"
+        },
+        {
+          "id": "c",
+          "label": "Intermediate obedience"
+        },
+        {
+          "id": "d",
+          "label": "Recall and loose-lead walking"
+        },
+        {
+          "id": "e",
+          "label": "Confidence class for nervous dogs"
+        },
+        {
+          "id": "f",
+          "label": "Not sure, please advise"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How old is your dog?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [Minimum age]"
+        },
+        {
+          "id": "b",
+          "label": "[Minimum age] to 6 months"
+        },
+        {
+          "id": "c",
+          "label": "6 to 18 months"
+        },
+        {
+          "id": "d",
+          "label": "18 months to 7 years"
+        },
+        {
+          "id": "e",
+          "label": "Over 7 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How big is your dog?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small"
+        },
+        {
+          "id": "b",
+          "label": "Medium"
+        },
+        {
+          "id": "c",
+          "label": "Large"
+        },
+        {
+          "id": "d",
+          "label": "Giant"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What breed or mix?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What would you like to work on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Coming when called"
+        },
+        {
+          "id": "b",
+          "label": "Walking nicely on a lead"
+        },
+        {
+          "id": "c",
+          "label": "Not jumping up"
+        },
+        {
+          "id": "d",
+          "label": "Settling and calm"
+        },
+        {
+          "id": "e",
+          "label": "Sit, down and stay"
+        },
+        {
+          "id": "f",
+          "label": "Being around other dogs"
+        },
+        {
+          "id": "g",
+          "label": "Being handled"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Has your dog done any training before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None yet"
+        },
+        {
+          "id": "b",
+          "label": "Some at home"
+        },
+        {
+          "id": "c",
+          "label": "A previous class"
+        },
+        {
+          "id": "d",
+          "label": "A lot, we want to go further"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which batches could you make?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Weekday evening batch]"
+        },
+        {
+          "id": "b",
+          "label": "[Saturday morning batch]"
+        },
+        {
+          "id": "c",
+          "label": "[Sunday morning batch]"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Is your dog up to date with the vaccinations [Your school] asks for?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your dog's name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I'm responsible for my dog during classes and will keep them on a lead unless the trainer says otherwise."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "too_young"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. We've saved {{q9}} a spot request.",
+      "description": "[Your school] will email to confirm the batch and what to bring. Places are held for [Number] days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "too_young",
+      "title": "Your puppy is a little young for group classes",
+      "description": "Dogs join group classes from [Minimum age]. Have a look at our [Puppy home visits] in the meantime, and come back when your puppy is old enough.",
+      "button": {
+        "label": "See puppy options",
+        "url": null
+      }
+    }
+  ]
+}

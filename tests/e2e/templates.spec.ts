@@ -46,7 +46,7 @@ test.describe("templates", () => {
     await expect(page.getByText("A question only this form has")).toHaveCount(0);
   });
 
-  test("the gallery filters, a template's page, and what it asks to set up (library stage 2)", async ({
+  test("the gallery filters, a template's page on the website, and what it asks to set up", async ({
     page,
   }) => {
     await page.goto("/templates");
@@ -74,24 +74,17 @@ test.describe("templates", () => {
       page.getByRole("heading", { name: /^\d+ templates? for/ }),
     ).toBeVisible();
 
-    // Its own page: SEO heading, the questions, and the setup it needs.
+    // Its own page is on the website (18 Dec 2026): the preview and its
+    // questions, and "Use this template" makes the copy.
     await page
       .getByRole("link", { name: "Preview Paid consultation booking form" })
       .click();
-    await expect(page).toHaveURL(/\/templates\/paid-consultation-booking-form$/);
+    await expect(page).toHaveURL(/\/templates\/[a-z-]+\/paid-consultation-booking-form$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(
-      page.getByRole("region", { name: "What's in this template" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("note").filter({ hasText: "takes payments" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("note").filter({ hasText: "books appointments" }),
-    ).toBeVisible();
 
-    // Used anyway: the form is made, and the builder asks to connect.
-    await page.getByRole("button", { name: "Use this template" }).click();
+    // Used: the form is made, and the builder asks to connect payments
+    // and bookings.
+    await page.getByRole("link", { name: "Use this template" }).first().click();
     await page.waitForURL(/\/forms\/[0-9a-f-]{36}$/);
     const banner = page
       .getByRole("status")

@@ -19,6 +19,7 @@
     "db:types": "supabase gen types typescript --local | sed 's/NonNullable<Json>/Json/g' > src/lib/supabase/database.types.ts",
     "db:seed-templates": "tsx scripts/import-template-library.ts",
     "places:load": "tsx scripts/load-places.ts",
+    "site:build": "tsx scripts/build-website.ts",
     "templates:import": "tsx scripts/import-template-library.ts",
     "secrets:reencrypt": "tsx scripts/reencrypt-secrets.ts",
     "plan:set": "tsx scripts/set-plan.ts",
@@ -97,6 +98,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
+    "@fontsource/zen-kaku-gothic-new": "^5.3.2",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^7.0.1",

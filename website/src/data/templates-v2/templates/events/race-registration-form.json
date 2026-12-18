@@ -1,0 +1,254 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "race-registration-form",
+  "title": "Running and cycling race registration",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Races",
+  "description": "Register entrants for a timed running or cycling race: distance, start wave by expected pace, bike and helmet check, bib name, T-shirt and emergency contact.",
+  "tags": [
+    "race registration",
+    "running race",
+    "cycling race",
+    "marathon",
+    "start wave",
+    "race entry",
+    "timed race"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "payments",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Running and cycling race registration template | Haikuform",
+    "meta_description": "Take entries for timed runs and rides: distance, start wave by pace, bike and helmet check, bib name, T-shirt size, emergency contact and entry fee.",
+    "h1": "Running and cycling race registration template",
+    "intro": "Built for timed races rather than fun runs, this template puts each entrant in the right start wave by their expected pace and asks cyclists to confirm a road-worthy bike and helmet. It collects the bib name, T-shirt size and an emergency contact, then takes the entry fee after the entrant's details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Enter [Race name]",
+    "description": "Race day is [Date]. Takes about 4 minutes.",
+    "button": "Enter now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which race are you entering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "5 km run"
+        },
+        {
+          "id": "b",
+          "label": "10 km run"
+        },
+        {
+          "id": "c",
+          "label": "Half marathon (21.1 km)"
+        },
+        {
+          "id": "d",
+          "label": "25 km ride"
+        },
+        {
+          "id": "e",
+          "label": "50 km ride"
+        },
+        {
+          "id": "f",
+          "label": "100 km ride"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which start wave fits your expected pace?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wave A: racing for a time near the front"
+        },
+        {
+          "id": "b",
+          "label": "Wave B: steady and quicker than most"
+        },
+        {
+          "id": "c",
+          "label": "Wave C: comfortable, middle of the field"
+        },
+        {
+          "id": "d",
+          "label": "Wave D: first race or walk-run"
+        }
+      ],
+      "description": "Waves start [Number] minutes apart so everyone has room on the course."
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's your best time at this distance?",
+      "required": false,
+      "placeholder": "For example 52:30, or leave blank"
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Will you ride a road-worthy bike and wear a helmet that fits?",
+      "required": true,
+      "description": "Riders without a helmet can't start. Bikes are checked at the start pen."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What T-shirt size would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What should we print on your bib?",
+      "required": false,
+      "placeholder": "Up to 12 letters",
+      "max_length": 12
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Emergency contact's name and phone number",
+      "required": true,
+      "placeholder": "Someone who isn't racing"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything the medical team should know to keep you safe on the course?",
+      "required": false,
+      "placeholder": "In your own words, only if you'd like them to know"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "What's your date of birth?",
+      "required": true,
+      "include_time": false,
+      "description": "Used only to place you in the right age category for results."
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "payment",
+      "title": "Pay your entry fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Entry for [Race name], [Date]",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Race rules",
+      "required": true,
+      "text": "I'll follow the race rules and the marshals' instructions, and I'm entering at my own fitness level.",
+      "link_label": "Race rules"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're in, {{q9}}.",
+      "description": "Your bib number and start wave time arrive by email in the week before the race. Collect your race pack at [Place] on [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

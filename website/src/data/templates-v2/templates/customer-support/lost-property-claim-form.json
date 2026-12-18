@@ -1,0 +1,261 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lost-property-claim-form",
+  "title": "Lost property claim form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Lost and found",
+  "description": "Let owners claim an item you're holding: where and when they lost it, a description only the owner would know, and how they'd like it back.",
+  "tags": [
+    "lost property",
+    "lost and found",
+    "claim item",
+    "venue",
+    "transport",
+    "returns"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Lost property claim form template | Haikuform",
+    "meta_description": "Return lost items to the right people. Owners describe marks only they'd know, give any reference number and choose collection or courier.",
+    "h1": "Lost property claim form template",
+    "intro": "Use this template when people come looking for something you may already have, at a venue, office, school or on transport. It asks for any reference you gave them and a description detailed enough to prove the item is theirs, then how they'd like it back. It never asks for card or ID numbers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Claim lost property",
+    "description": "Tell us about your item and we'll check what we're holding. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where did you lose it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Venue or location 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Venue or location 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Venue or location 3]"
+        },
+        {
+          "id": "d",
+          "label": "On one of our vehicles"
+        },
+        {
+          "id": "e",
+          "label": "Not sure"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When did you lose it?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Have we already told you we're holding it?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What reference did we give you?",
+      "required": false,
+      "placeholder": "[Reference]"
+    },
+    {
+      "id": "q5",
+      "type": "dropdown",
+      "title": "What's the item?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone"
+        },
+        {
+          "id": "b",
+          "label": "Keys"
+        },
+        {
+          "id": "c",
+          "label": "Wallet or purse"
+        },
+        {
+          "id": "d",
+          "label": "Bag or backpack"
+        },
+        {
+          "id": "e",
+          "label": "Coat or jacket"
+        },
+        {
+          "id": "f",
+          "label": "Glasses or sunglasses"
+        },
+        {
+          "id": "g",
+          "label": "Jewellery or watch"
+        },
+        {
+          "id": "h",
+          "label": "Headphones"
+        },
+        {
+          "id": "i",
+          "label": "Umbrella"
+        },
+        {
+          "id": "j",
+          "label": "Child's toy"
+        },
+        {
+          "id": "k",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Describe it so we know it's yours",
+      "required": true,
+      "description": "Something only the owner would know: a scratch, a sticker, what's inside, the lock screen picture. Don't send card or ID numbers."
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add a photo of the item or a receipt, if you have one",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you like to get it back?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'll collect it"
+        },
+        {
+          "id": "b",
+          "label": "Someone will collect it for me"
+        },
+        {
+          "id": "c",
+          "label": "Send it by courier at my cost"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Who will collect it for you?",
+      "required": true,
+      "placeholder": "Their full name"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q13",
+      "type": "address",
+      "title": "If you chose courier, where should we send it?",
+      "required": false,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "This item is mine, or I'm claiming it for its owner. I understand staff may ask a question or two before handing it over."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. Your claim is in.",
+      "description": "We'll check it against what we're holding and reply within [Number] working days. Unclaimed items are kept for [Number] days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

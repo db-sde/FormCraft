@@ -1,0 +1,310 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "business-insurance-quote-request",
+  "title": "Business insurance quote request",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Insurance",
+  "description": "Collect the basics a broker needs to quote business cover: what the business does, which cover it wants, team and turnover bands, premises and past claims.",
+  "tags": [
+    "business insurance",
+    "insurance quote",
+    "liability cover",
+    "broker",
+    "small business",
+    "commercial insurance"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Business insurance quote request template | Haikuform",
+    "meta_description": "Gather business type, cover needed, staff and turnover bands, premises and claims history so your brokers can prepare a business insurance quote.",
+    "h1": "Business insurance quote request template",
+    "intro": "Brokers need a handful of facts before they can quote. This template asks what the business does, which covers it is interested in, how many people work there and its turnover band, where it works from and whether it has claimed before. It never asks for ID, bank or card numbers; those come later, only if the business goes ahead."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get a business insurance quote",
+    "description": "A few questions about your business, in bands where we can. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "What does your business do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Shop or retail"
+        },
+        {
+          "id": "b",
+          "label": "Restaurant, café or food business"
+        },
+        {
+          "id": "c",
+          "label": "Office or professional services"
+        },
+        {
+          "id": "d",
+          "label": "Manufacturing or workshop"
+        },
+        {
+          "id": "e",
+          "label": "Construction or trades"
+        },
+        {
+          "id": "f",
+          "label": "IT or software"
+        },
+        {
+          "id": "g",
+          "label": "Clinic or care services"
+        },
+        {
+          "id": "h",
+          "label": "Education or training"
+        },
+        {
+          "id": "i",
+          "label": "Transport or logistics"
+        },
+        {
+          "id": "j",
+          "label": "Hotel, events or hospitality"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which cover are you interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Property and contents"
+        },
+        {
+          "id": "b",
+          "label": "Public liability"
+        },
+        {
+          "id": "c",
+          "label": "Professional indemnity"
+        },
+        {
+          "id": "d",
+          "label": "Employer's liability or staff cover"
+        },
+        {
+          "id": "e",
+          "label": "Business interruption"
+        },
+        {
+          "id": "f",
+          "label": "Cyber cover"
+        },
+        {
+          "id": "g",
+          "label": "Goods in transit"
+        },
+        {
+          "id": "h",
+          "label": "Vehicle or fleet cover"
+        },
+        {
+          "id": "i",
+          "label": "Not sure, please advise"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many people work in the business?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 50"
+        },
+        {
+          "id": "d",
+          "label": "51 to 250"
+        },
+        {
+          "id": "e",
+          "label": "More than 250"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's your yearly turnover?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "I'd rather discuss it"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Where do you work from?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Premises we own"
+        },
+        {
+          "id": "b",
+          "label": "Premises we rent"
+        },
+        {
+          "id": "c",
+          "label": "Home"
+        },
+        {
+          "id": "d",
+          "label": "Customers' sites"
+        },
+        {
+          "id": "e",
+          "label": "Several locations"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many locations need cover?",
+      "required": false,
+      "min": 1,
+      "max": 500,
+      "unit": "locations"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you have business insurance at the moment?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "When does your current policy renew?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Have you made a business insurance claim in the last 5 years?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Briefly, what was it for?",
+      "required": false
+    },
+    {
+      "id": "q11",
+      "type": "date",
+      "title": "When would you like cover to start?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "What's your name and business name?",
+      "required": true,
+      "placeholder": "Name, business"
+    },
+    {
+      "id": "q13",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q14",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q12}}. An adviser will be in touch.",
+      "description": "[Your brokerage] will call within [Number] working days to go through your options. We'll only ask for documents if you decide to go ahead.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "life-purpose-coaching-intake",
+  "title": "Life purpose coaching intake",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Coaching intakes",
+  "description": "Help purpose coaching clients reflect on their values, what gives and drains their energy, and the direction they're hoping to find.",
+  "tags": [
+    "life purpose",
+    "purpose coaching",
+    "values",
+    "meaning",
+    "coaching intake",
+    "direction"
+  ],
+  "estimated_minutes": 6,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Life purpose coaching intake template | Haikuform",
+    "meta_description": "Start purpose coaching with clients' values, what gives them energy, what drains it and a picture of a good day five years from now.",
+    "h1": "Life purpose coaching intake template",
+    "intro": "Purpose work goes further when clients have done some thinking before the first session. This intake asks what has brought them to it now, which values matter most, when they lose track of time and what wears them down. It ends with a picture of a good day five years from now, which makes a useful starting point for the first conversation."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "What matters to you?",
+    "description": "Take your time with these. Short answers are fine. About 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What brings you to purpose coaching now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A milestone birthday or new life stage"
+        },
+        {
+          "id": "b",
+          "label": "Work no longer feels meaningful"
+        },
+        {
+          "id": "c",
+          "label": "A big change has freed up time"
+        },
+        {
+          "id": "d",
+          "label": "I'm busy but not fulfilled"
+        },
+        {
+          "id": "e",
+          "label": "I want to give back more"
+        },
+        {
+          "id": "f",
+          "label": "I'm simply curious"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which values matter most to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Family"
+        },
+        {
+          "id": "b",
+          "label": "Freedom"
+        },
+        {
+          "id": "c",
+          "label": "Learning"
+        },
+        {
+          "id": "d",
+          "label": "Creativity"
+        },
+        {
+          "id": "e",
+          "label": "Helping others"
+        },
+        {
+          "id": "f",
+          "label": "Security"
+        },
+        {
+          "id": "g",
+          "label": "Adventure"
+        },
+        {
+          "id": "h",
+          "label": "Achievement"
+        },
+        {
+          "id": "i",
+          "label": "Connection"
+        },
+        {
+          "id": "j",
+          "label": "Integrity"
+        }
+      ],
+      "max_selected": 3,
+      "description": "Choose up to three."
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "When do you lose track of time in a good way?",
+      "required": true,
+      "placeholder": "Activities, places or people"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What drains your energy, even when it goes well?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How clear is your sense of direction right now?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "labels": {
+        "min": "Very foggy",
+        "max": "Crystal clear"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What would help most at this stage?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Finding one clear direction"
+        },
+        {
+          "id": "b",
+          "label": "Exploring several possibilities"
+        },
+        {
+          "id": "c",
+          "label": "Making room for what I already love"
+        },
+        {
+          "id": "d",
+          "label": "I'm not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Picture an ordinary good day five years from now. What are you doing?",
+      "required": true,
+      "placeholder": "Where you are, who's around, how you spend the hours"
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "A quick note about coaching",
+      "description": "Coaching helps you set goals and take steps towards them. It isn't medical or mental health care and doesn't replace a doctor, counsellor or therapist. If you ever need urgent help, contact [Support contact].",
+      "button": "I understand",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that coaching isn't medical or mental health care. [Your practice] can keep my answers private and use them only to prepare for our sessions.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q9}}.",
+      "description": "These answers will shape our first conversation. Keep noticing what gives you energy this week; it will be useful when we talk.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

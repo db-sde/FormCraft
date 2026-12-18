@@ -1,0 +1,241 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "student-stress-survey",
+  "title": "Student wellbeing survey",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Student wellbeing",
+  "description": "An anonymous check on students' workload, deadlines and pressure, and what would help, ending with where to find support. Not a diagnosis.",
+  "tags": [
+    "student wellbeing",
+    "workload survey",
+    "exam pressure",
+    "anonymous survey",
+    "school survey",
+    "student voice"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [],
+  "seo": {
+    "title": "Student wellbeing survey template (anonymous) | Haikuform",
+    "meta_description": "Ask students anonymously about workload, deadlines and pressure, and what would help. Ends with where to find support. Free school survey.",
+    "h1": "Student wellbeing survey template",
+    "intro": "Use this anonymous survey to see how workload and pressure feel across a year group, so staff can spread deadlines and add support where it's needed. It asks in general terms, never asks for names and never tries to diagnose anyone. Every student sees where to get help at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How's school feeling at the moment?",
+    "description": "This survey is anonymous. Nobody can see who gave which answer, and there are no right or wrong answers. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which year or level are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Year or level 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Year or level 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Year or level 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Year or level 4]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "My workload feels manageable at the moment.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Roughly how many hours a week do you study outside class?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 5"
+        },
+        {
+          "id": "b",
+          "label": "5 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 15"
+        },
+        {
+          "id": "d",
+          "label": "16 to 20"
+        },
+        {
+          "id": "e",
+          "label": "More than 20"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "I have enough time for rest and things I enjoy outside school.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What adds the most pressure right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Exams and tests"
+        },
+        {
+          "id": "b",
+          "label": "Lots of deadlines at the same time"
+        },
+        {
+          "id": "c",
+          "label": "The amount of homework"
+        },
+        {
+          "id": "d",
+          "label": "Expectations about my results"
+        },
+        {
+          "id": "e",
+          "label": "Deciding what to do next"
+        },
+        {
+          "id": "f",
+          "label": "Travel time to and from school"
+        },
+        {
+          "id": "g",
+          "label": "Part-time work or jobs at home"
+        }
+      ],
+      "max_selected": 3,
+      "allow_other": true,
+      "description": "Pick up to three."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How often do you feel rested at the start of the school day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Most days"
+        },
+        {
+          "id": "b",
+          "label": "Some days"
+        },
+        {
+          "id": "c",
+          "label": "Rarely"
+        },
+        {
+          "id": "d",
+          "label": "Hardly ever"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "I know who I could talk to if school started to feel like too much.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What would help most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spreading deadlines out"
+        },
+        {
+          "id": "b",
+          "label": "Study skills or revision sessions"
+        },
+        {
+          "id": "c",
+          "label": "A quiet place to study at school"
+        },
+        {
+          "id": "d",
+          "label": "Clearer marking criteria"
+        },
+        {
+          "id": "e",
+          "label": "Drop-in time with teachers"
+        },
+        {
+          "id": "f",
+          "label": "Talking to an older student mentor"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there anything else you'd like staff to know?",
+      "required": false,
+      "description": "Please don't include names, yours or anyone else's."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for being honest.",
+      "description": "Staff will look at the answers together and share what's changing. If you'd like to talk to someone now, you can reach [Support contact]. If you're worried about your safety or someone else's, tell a trusted adult straight away.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fan-club-sign-up-form",
+  "title": "Fan club sign-up",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Fan clubs",
+  "description": "Grow a fan club for a band, team, creator or show with favourites, the updates fans want, how often and where, plus interest in meetups.",
+  "tags": [
+    "fan club",
+    "fans",
+    "sign-up",
+    "mailing list",
+    "community",
+    "updates"
+  ],
+  "estimated_minutes": 2,
+  "featured": false,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Fan club sign-up form template | Haikuform",
+    "meta_description": "Grow your fan club list. Fans share favourites, choose the news they want and how often, and say whether they'd help run local meetups.",
+    "h1": "Fan club sign-up form template",
+    "intro": "Use this template for a band, sports team, author, show or creator building an official fan club. Fans tell you what they love and which updates they want, and choose email, WhatsApp or text. Knowing their city helps you plan meetups and local news."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "ref"
+  ],
+  "welcome": {
+    "title": "Join the [Fan club name]",
+    "description": "News, early access and fan meetups. Takes about 2 minutes.",
+    "button": "Join"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How long have you been a fan?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm new here"
+        },
+        {
+          "id": "b",
+          "label": "A year or two"
+        },
+        {
+          "id": "c",
+          "label": "For years"
+        },
+        {
+          "id": "d",
+          "label": "Since the very start"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your favourite [song, episode, game or moment]?",
+      "required": true,
+      "placeholder": "Tell us your pick"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What would you like to hear about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New releases"
+        },
+        {
+          "id": "b",
+          "label": "Tour or event dates"
+        },
+        {
+          "id": "c",
+          "label": "Behind-the-scenes updates"
+        },
+        {
+          "id": "d",
+          "label": "Merch drops"
+        },
+        {
+          "id": "e",
+          "label": "Fan meetups"
+        },
+        {
+          "id": "f",
+          "label": "Contests and giveaways"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often would you like updates?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As things happen"
+        },
+        {
+          "id": "b",
+          "label": "A weekly round-up"
+        },
+        {
+          "id": "c",
+          "label": "A monthly round-up"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "How should we send them?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "WhatsApp"
+        },
+        {
+          "id": "c",
+          "label": "Text message"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Which city are you in?",
+      "required": true,
+      "placeholder": "City"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like to help organise fan meetups near you?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "First name"
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Updates",
+      "required": true,
+      "text": "Send me fan club updates the way I chose above. I can unsubscribe at any time."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Welcome to the club, {{q8}}!",
+      "description": "Your welcome message is on its way with [Fan club perk].",
+      "button": {
+        "label": "Explore fan perks",
+        "url": null
+      }
+    }
+  ]
+}

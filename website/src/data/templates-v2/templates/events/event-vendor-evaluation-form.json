@@ -1,0 +1,206 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "event-vendor-evaluation-form",
+  "title": "Event vendor evaluation form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "After the event",
+  "description": "Organisers rate each supplier after an event: caterers, AV, decor and more, on timing, quality, communication and the final bill, and whether to book them again.",
+  "tags": [
+    "vendor evaluation",
+    "supplier review",
+    "event suppliers",
+    "caterer review",
+    "av vendor",
+    "post-event",
+    "vendor scorecard"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Event vendor evaluation form template | Haikuform",
+    "meta_description": "Rate caterers, AV, decor and other event suppliers after each event on timing, quality, communication and billing, and decide whether to rebook.",
+    "h1": "Event vendor evaluation form template",
+    "intro": "Fill this in for each supplier while the event is fresh. Over time your team builds a record of which caterers, AV crews, decorators and photographers turn up on time, deliver what was agreed and bill as quoted. Photos of their work or of problems sit with the scores."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Rate an event supplier",
+    "description": "One form per supplier. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which event was this?",
+      "required": true,
+      "placeholder": "[Event name] and date"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What did the supplier provide?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Catering"
+        },
+        {
+          "id": "b",
+          "label": "Sound, light and AV"
+        },
+        {
+          "id": "c",
+          "label": "Decor and flowers"
+        },
+        {
+          "id": "d",
+          "label": "Photography and video"
+        },
+        {
+          "id": "e",
+          "label": "Venue"
+        },
+        {
+          "id": "f",
+          "label": "Entertainment"
+        },
+        {
+          "id": "g",
+          "label": "Transport"
+        },
+        {
+          "id": "h",
+          "label": "Staffing and security"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Supplier's business name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "Overall, how did they do?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "Arriving and setting up on time",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "Quality compared with what was agreed",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Communication before and on the day",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Did the final bill match the quote?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Close, with small agreed changes"
+        },
+        {
+          "id": "c",
+          "label": "No, there were unexpected extras"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What went well, and what didn't?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Would you book them again?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, first choice"
+        },
+        {
+          "id": "b",
+          "label": "Yes, with changes"
+        },
+        {
+          "id": "c",
+          "label": "Only if no one else is free"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Add photos of their work or of any problems",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Your name",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks. The evaluation is saved.",
+      "description": "It's now on the supplier's record for [Your company], so the next planner can see how they did.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

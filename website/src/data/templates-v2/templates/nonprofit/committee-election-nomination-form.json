@@ -1,0 +1,206 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "committee-election-nomination-form",
+  "title": "Committee nomination form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Elections",
+  "description": "Collect nominations for committee roles, for yourself or another member, with the role, the case for the nominee and an optional statement.",
+  "tags": [
+    "committee nomination",
+    "election",
+    "nominate",
+    "office bearers",
+    "society",
+    "agm"
+  ],
+  "estimated_minutes": 4,
+  "featured": false,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Committee nomination form template | Haikuform",
+    "meta_description": "Take nominations for chair, secretary, treasurer and other committee roles, for yourself or another member, with a short case and statement.",
+    "h1": "Committee nomination form template",
+    "intro": "Use this template before a committee election at a club, society or association. Members nominate themselves or someone else for a role, say why the nominee is a good fit and can attach a candidate statement. Nominating someone else adds a check that they've agreed to stand."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Nominations for the [Year] committee",
+    "description": "Nominations close on [Date]. Takes about 4 minutes.",
+    "button": "Make a nomination"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who are you nominating?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Myself"
+        },
+        {
+          "id": "b",
+          "label": "Another member"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which role is the nomination for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Chair"
+        },
+        {
+          "id": "b",
+          "label": "Vice chair"
+        },
+        {
+          "id": "c",
+          "label": "Secretary"
+        },
+        {
+          "id": "d",
+          "label": "Treasurer"
+        },
+        {
+          "id": "e",
+          "label": "General committee member"
+        },
+        {
+          "id": "f",
+          "label": "[Other role]"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What is the nominee's full name?",
+      "required": true,
+      "placeholder": "Nominee's full name"
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Has the nominee agreed to stand?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "email",
+      "title": "What's the nominee's email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What makes the nominee right for this role?",
+      "required": true,
+      "description": "If you're nominating yourself, tell us about you."
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What relevant experience does the nominee have?",
+      "required": false,
+      "placeholder": "In the group, at work or elsewhere"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How long has the nominee been a member?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "More than 3 years"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Attach a candidate statement",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "What's your membership number?",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q13",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "The nominee is a current member and, as far as I know, is willing to stand."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q10}}. The nomination is in.",
+      "description": "[Returning officer] will confirm valid nominations by [Date] and share candidate statements with members before the vote.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

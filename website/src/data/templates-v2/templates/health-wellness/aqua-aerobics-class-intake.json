@@ -1,0 +1,239 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "aqua-aerobics-class-intake",
+  "title": "Aqua aerobics class intake",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Fitness classes",
+  "description": "Find out how confident a new member feels in water, what they want from aqua aerobics and which class times work, before their first session.",
+  "tags": [
+    "aqua aerobics",
+    "water fitness",
+    "pool class",
+    "swim confidence",
+    "class intake",
+    "leisure centre"
+  ],
+  "estimated_minutes": 3,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Aqua aerobics class intake form template | Haikuform",
+    "meta_description": "Ask new aqua aerobics members about water confidence, goals and class times, with a safety note, so instructors can place them in the right pool class.",
+    "h1": "Aqua aerobics class intake form template",
+    "intro": "Use this template when someone joins your water fitness classes. It asks how comfortable they are in the pool, skips the depth question for confident swimmers, and collects goals and class times so your instructor can suggest shallow, moderate or deep-water sessions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Welcome to aqua aerobics",
+    "description": "A few questions so we can put you in the right class. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which class are you interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gentle aqua in shallow water"
+        },
+        {
+          "id": "b",
+          "label": "Aqua fit at a moderate pace"
+        },
+        {
+          "id": "c",
+          "label": "Deep-water aqua with a float belt"
+        },
+        {
+          "id": "d",
+          "label": "Aqua for beginners"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet, help me choose"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How comfortable are you in the water?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I can't swim, but I'm happy in shallow water"
+        },
+        {
+          "id": "b",
+          "label": "I can swim a little"
+        },
+        {
+          "id": "c",
+          "label": "I'm a confident swimmer"
+        },
+        {
+          "id": "d",
+          "label": "I feel nervous around water"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Are you comfortable standing in water up to your chest?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What would you like to get from the classes?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Get fitter without much strain on my joints"
+        },
+        {
+          "id": "b",
+          "label": "Build strength"
+        },
+        {
+          "id": "c",
+          "label": "Feel more at ease in water"
+        },
+        {
+          "id": "d",
+          "label": "Meet new people"
+        },
+        {
+          "id": "e",
+          "label": "A fun way to stay active"
+        },
+        {
+          "id": "f",
+          "label": "Ease back into exercise after a break"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which class times could you make?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday early morning"
+        },
+        {
+          "id": "b",
+          "label": "Weekday mid-morning"
+        },
+        {
+          "id": "c",
+          "label": "Weekday lunchtime"
+        },
+        {
+          "id": "d",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "e",
+          "label": "Weekend morning"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Shall we keep a float belt or noodle ready for you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, please"
+        },
+        {
+          "id": "b",
+          "label": "No, thanks"
+        },
+        {
+          "id": "c",
+          "label": "I'll decide on the day"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Is there anything we should know to keep you safe during aqua aerobics?",
+      "required": false,
+      "placeholder": "In your own words. Share only what you're comfortable with."
+    },
+    {
+      "id": "q8",
+      "type": "statement",
+      "title": "If you're unsure, check first",
+      "description": "If you're not sure whether aqua aerobics is right for you, please check with your doctor before your first session. Our instructors can adapt any move for you.",
+      "button": "Got it",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q9}}. You're on our list.",
+      "description": "[Instructor name] will email you a suggested class and what to bring: swimwear, a towel and a water bottle.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

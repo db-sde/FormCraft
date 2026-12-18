@@ -1,0 +1,200 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "evacuation-check-in-form",
+  "title": "Evacuation check-in form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Workplace safety",
+  "description": "A fast check-in people open from a QR code at the assembly point, so fire wardens know who is safe, who needs help and who may still be inside.",
+  "tags": [
+    "evacuation",
+    "fire drill",
+    "headcount",
+    "assembly point",
+    "emergency check in",
+    "workplace safety"
+  ],
+  "estimated_minutes": 1,
+  "featured": false,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Evacuation check-in form template | Haikuform",
+    "meta_description": "Count people at the assembly point during fire drills and real evacuations. Staff and visitors check in by QR code and flag anyone still inside.",
+    "h1": "Evacuation check-in form template",
+    "intro": "Put this form's QR code at every assembly point. During a drill or real evacuation, staff and visitors confirm they're safe in under a minute, flag anyone they know is still inside, and ask for help if they need it. Wardens see the live list of responses."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Evacuation check-in",
+    "description": "Under a minute. Stay at the assembly point.",
+    "button": "Check in"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Are you safe?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'm at the assembly point"
+        },
+        {
+          "id": "b",
+          "label": "Yes, but somewhere else"
+        },
+        {
+          "id": "c",
+          "label": "I need help"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What help do you need, and where are you?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which assembly point are you at?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Assembly point A]"
+        },
+        {
+          "id": "b",
+          "label": "[Assembly point B]"
+        },
+        {
+          "id": "c",
+          "label": "[Assembly point C]"
+        },
+        {
+          "id": "d",
+          "label": "Somewhere else"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where were you when the alarm went off?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Floor or area 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Floor or area 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Floor or area 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Floor or area 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Do you know of anyone still inside?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Who, and where were they last seen?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Are you staff or a visitor?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Staff"
+        },
+        {
+          "id": "b",
+          "label": "Visitor"
+        },
+        {
+          "id": "c",
+          "label": "Contractor"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "What's your phone number?",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is_not",
+        "value": "c"
+      },
+      "go_to": "q3"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q7}}. You're checked in.",
+      "description": "Stay at the assembly point until a fire warden says it's safe to go back.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}
