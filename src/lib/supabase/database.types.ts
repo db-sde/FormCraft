@@ -1506,6 +1506,7 @@ export type Database = {
           status: string;
           switched_to_classic: boolean;
           token_hash: string;
+          turn_id: string | null;
           updated_at: string;
           workspace_id: string;
         };
@@ -1526,6 +1527,7 @@ export type Database = {
           status?: string;
           switched_to_classic?: boolean;
           token_hash: string;
+          turn_id?: string | null;
           updated_at?: string;
           workspace_id: string;
         };
@@ -1545,6 +1547,7 @@ export type Database = {
           status?: string;
           switched_to_classic?: boolean;
           token_hash?: string;
+          turn_id?: string | null;
           updated_at?: string;
           workspace_id?: string;
         };
@@ -10928,6 +10931,7 @@ export type Database = {
         Args: { p_session_id: string; p_token_hash: string };
         Returns: Json;
       };
+      chat_forget_idle: { Args: { p_idle?: string }; Returns: number };
       chat_form_credits_this_month: { Args: { p_form_id: string }; Returns: number };
       chat_form_encrypted: { Args: { p_form_id: string }; Returns: boolean };
       chat_save_turn: {
@@ -10939,6 +10943,7 @@ export type Database = {
           p_session_id: string;
           p_state: Json;
           p_status: string;
+          p_turn_id?: string;
         };
         Returns: number;
       };

@@ -97,7 +97,6 @@ import { encryptionMembers, plainResponseCount } from "@/domains/encryption/serv
 import { encryptionContext, formEncryption } from "@/domains/encryption/state";
 import { encryptionOn, latestSchema } from "@/domains/encryption/manage";
 import { ENCRYPTED_EDITS_REASON, encryptableQuestions } from "@/domains/encryption/rules";
-import { canAdmin } from "@/domains/workspaces/team";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 
 export async function generateMetadata({
