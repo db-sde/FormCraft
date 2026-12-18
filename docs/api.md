@@ -1419,3 +1419,34 @@ badges}` when the response has them.
   `{steps, synced, wiped}`.
 - `GET /api/imports/{id}/review.csv`: the review list as CSV (members
   of the import's workspace).
+
+## AI chat-agent forms (P3 spec 51)
+
+- `POST /api/responses/{id}/chat`, with the response's write-secret
+  cookie. Body by `action`:
+  - `start`: makes the chat for this response (answers it already has
+    are kept). `{ sessionId, token, view }`; `409 unavailable` when the
+    form, plan or credits don't allow a chat (the page then shows the
+    classic form), `409 exists` when it already has one. 20 an hour per
+    address per form.
+  - `message` `{ sessionId, token, text }` (1 to 1,000 characters): one
+    agent reply, 1 credit. `409 busy` while a turn runs (one a second
+    per chat), `409 classic` once it moved to the classic form.
+  - `answer` `{ sessionId, token, questionId, value }`: a tapped chip, a
+    card's answer or an Edit from the review card. No credit.
+  - `classic`, `resume` `{ answers }`, `read`.
+    Every success returns `{ view }`: messages, phase, the current
+    question with its chips, the review summary, progress, answers, path
+    and the response's revision after the chat saved its answers.
+- Submitting uses `POST /api/responses/{id}/complete` as before.
+- Exports add `form_style`, `chat_credits` and
+  `chat_switched_to_classic`; `response.completed` webhooks add the
+  same keys on responses that began as a chat.
+- Review fixes: `start` also answers `409 unavailable` for a preview,
+  test-link, email-tap, personal survey link or timed-quiz response
+  (decided on the server, whatever the page did). A `message` whose
+  chat was switched to the classic form while the agent replied answers
+  `409 classic` and saves nothing. On a form set to chat style (or with
+  any chat), exports always have the three columns and every webhook
+  carries `form_style` (`chat` or `classic`), `chat_credits` (0 for
+  classic) and `chat_switched_to_classic`.

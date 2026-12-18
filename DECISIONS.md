@@ -8188,3 +8188,119 @@ definer` function (service role only) that locks the attempt row
   (the builder found none in the `/forms` list, and one call per form
   would spend the account's 2-a-second limit on up to 200 forms; not
   checked against the live API).
+
+## 2026-12-18 — P3 pack, spec 51: AI chat-agent forms (migration 160)
+
+- **Plan gate as written: Pro and up** (`ai_chat_forms`), and each chat
+  spends the workspace's monthly AI credits through the same gateway
+  (`ai_begin`, AI feature `form_chat`) as P2 spec 10. **1 credit per
+  agent reply**, taken before the call and given back with `ai_refund`
+  when the model fails or times out, so a failed call charges nothing.
+  Chips, cards, Edit and Submit never call the model.
+- **No separate credit ledger table.** The codebase has none (the pack
+  README asked to agree one). Each model call's row in
+  `private.ai_usage` (feature `form_chat`) is the "source = chat"
+  record and `chat_sessions.credits_used` is the per-chat total; the
+  form's monthly cap sums `credits_used` of this month's live chats.
+- **Structured output instead of a forced tool call.** The existing
+  `askStructured` helper (JSON schema output, enums enforced) gives the
+  same guarantee as a forced tool and is the one way the app calls the
+  model. The reply is `{ack, question, asks, values[], status}`: the
+  spec's `reply` is split into an acknowledgement and the next question
+  so the server, not the model, decides which question comes next. The
+  model's wording is used only when `asks` names the question the server
+  chose and Rephrase is on; otherwise the question's own title. Status
+  gains `abusive` (ends the chat politely, classic form offered).
+- **"One transaction" per turn**: a model call can't sit inside a
+  database transaction, so a turn takes the session with
+  `chat_claim_turn` (a 30-second lease, 409 `busy` to a second message),
+  and `chat_save_turn` saves both messages, the state and the cost in
+  one statement and releases it. Answers the chat accepts are saved to
+  the response with the classic `saveResponseAnswers`, so an abandoned
+  chat is a partial response and switching keeps everything.
+- **Evidence check** covers short and long text, email, phone, URL,
+  number, contact details and "Other" choices: the evidence must appear
+  in the respondent's own messages and the value must be in the
+  evidence (every word; the address itself; the digits). Choices are
+  matched to an option by label or id; anything else is dropped and the
+  turn becomes a follow-up.
+- **Follow-ups**: "Up to N" means N follow-ups, then the question's
+  normal input shows as a card in the chat (0 shows it straight away
+  after an unclear answer).
+- **A new visitor gets the chat only with at least the form's estimate
+  in workspace credits (never below 5)**, so "3 credits left" means the
+  classic form with no message. The form's monthly cap is "reached"
+  once this month's chats have used that many credits. Test chats don't
+  count towards it.
+- **Where the chat isn't offered**: kiosks, test links, personal survey
+  links, email taps, timed quizzes and the look-only embed preview keep
+  the classic form. A form whose answers are prefilled from a sheet can
+  still chat; the chat takes in only values already saved on the
+  response.
+- **The chat starts on the first answer**, like the classic form: the
+  greeting is drawn in the browser until then, so a visitor who only
+  looks makes no response and no chat.
+- **Submit** goes through the normal `/complete` route (validation,
+  idempotency key, payments, integrations); the chat shows the ending's
+  title and description. Endings' extras (poll results, quiz review,
+  documents) show only in the classic form for now.
+- **Transcripts**: deleting a response deletes its chat (cascade), so
+  transcripts follow the response retention and deletion rules. "Keep
+  chat transcripts" off deletes the messages when the response is
+  submitted (a trigger) and keeps the values and the chat's columns.
+- **Exports and webhooks**: `form_style`, `chat_credits` and
+  `chat_switched_to_classic` columns appear once any exported response
+  began as a chat; webhooks carry the three keys only on chat responses
+  (absent on classic ones, like `quiz`).
+- **Encrypted forms** (spec 38) are detected with
+  `chat_form_encrypted`, which reads spec 38's `form_keys` if it
+  exists; the option is greyed with the reason and the save refuses.
+- **Rate limits**: 20 new chats per address per form an hour, 1
+  message a second per chat, 80 respondent messages a chat (and the
+  owner's "Most replies per chat").
+
+## 2026-12-18 — P3 pack, spec 51: review fixes
+
+- **One turn holds the chat, and only it saves.** `chat_claim_turn`
+  gives the turn an id; `chat_save_turn` refuses a turn that no longer
+  holds the chat. "Switch to the classic form" takes the chat from a
+  turn still running, so a reply that lands afterwards saves no
+  message, state, status or answers (the classic form owns the
+  response), and the chat can still be resumed. The credit that reply
+  already cost is still added to the chat's `credits_used`, since the
+  model was paid for.
+- **Evidence is matched as whole words.** The evidence must be whole
+  words of what the respondent typed; a number or phone value must
+  equal one number or phone number in it (no country code is added); an
+  email or web address must not be part of a longer address; each word
+  of a text value must be a word of the evidence. A contact detail is
+  checked as an email, a phone number or words by its shape.
+- **Forms that keep nothing unfinished.** A chat must hold its messages
+  and answers while it runs, so they can't wait for the submit like the
+  classic form's. Instead the daily retention cron runs
+  `chat_forget_idle`: a live chat idle for 24 hours and not submitted,
+  on a form with "Save partial responses" off, loses its messages and
+  answers; on a form with "Keep chat transcripts" off, its messages.
+  Either way the chat ends (the respondent can still finish in the
+  classic form). The partial-retention purge already deletes chats with
+  their responses (cascade).
+- **Classic-only visits are decided by the server too.** `start`
+  refuses responses that are previews, test-link or email-tap
+  responses, linked to a personal survey link, or on a timed quiz the
+  plan times. Kiosk visits aren't marked on the response, so for them
+  the page's own check stays the only one.
+- **Chat columns don't come and go.** On a form set to chat style, or
+  with any chat, exports always have `form_style`,
+  `chat_credits` and `chat_switched_to_classic`, and webhooks always
+  carry them (`classic`, 0, false for a classic response). Forms that
+  never used the chat are unchanged.
+- **No per-chat reference on the AI usage rows.** Tying each
+  `private.ai_usage` row (and refund) to a chat would change
+  `ai_begin`/`ai_record_usage`, which other features own; the pack's
+  rules keep each spec to its own objects. The per-chat record is the
+  session's `credits_used` (and one agent message per charged reply);
+  the spec's "session id on the ledger" is dropped for now.
+- **Plan SQL at merge.** `ai_chat_forms` (true on Pro, Business,
+  Enterprise, Agency) and its place in `private.entitlement_kinds()` are
+  written by the merge's one plan update, as the pack's rules say, so
+  `entitlement-kinds-sync` passes only after it.

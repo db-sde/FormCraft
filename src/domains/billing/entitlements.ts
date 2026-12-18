@@ -133,6 +133,8 @@ export const ENTITLEMENT_DEFAULTS = {
   co_editing: false,
   /** Lead enrichment from a work email (P3 spec 59). */
   lead_enrichment: false,
+  /** AI chat-agent forms (P3 spec 51). */
+  ai_chat_forms: false,
   automation_waits: false,
   custom_smtp: false,
   respondent_portal: false,
@@ -300,6 +302,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   recovery_emails: "Recovery emails",
   co_editing: "Co-editing in the builder",
   lead_enrichment: "Lead enrichment",
+  ai_chat_forms: "AI chat-agent forms",
   automation_waits: "Scheduled automations and Wait steps",
   custom_smtp: "Your own SMTP server",
   respondent_portal: "Respondent portal",
@@ -428,6 +431,7 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   recovery_emails: "Available on Pro and up.",
   co_editing: "Available on Pro and up.",
   lead_enrichment: "Available on Pro and up.",
+  ai_chat_forms: "Available on Pro and up.",
   automation_waits: "Available on Pro and up.",
   custom_smtp: "Available on Pro and up.",
   respondent_portal: "Available on Business and up.",

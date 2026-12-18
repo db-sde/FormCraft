@@ -139,6 +139,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   lead_enrichment: { kind: "feature", label: "Lead enrichment" },
   import_responses: { kind: "feature", label: "Import past responses" },
   import_sync: { kind: "feature", label: "Keep bringing in new responses" },
+  ai_chat_forms: { kind: "feature", label: "AI chat-agent forms" },
   consent_certificates: { kind: "feature", label: "Consent certificates" },
   custom_code: { kind: "feature", label: "Custom code and HTML blocks" },
   multiple_workspaces: { kind: "feature", label: "Multiple workspaces" },

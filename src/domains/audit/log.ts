@@ -220,6 +220,8 @@ export type AuditAction =
   | "import.resumed"
   | "import.undone"
   | "import.sync_stopped"
+  // P3 spec 51: a form's chat agent.
+  | "form.chat_style_changed"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

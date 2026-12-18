@@ -84,6 +84,13 @@ export type WebhookPayload = {
   reward?: RewardPayload;
   /** Points and badges (P3 spec 58); absent when the form has none. */
   game?: { points: number | null; badges: string[] };
+  /** AI chat-agent forms (P3 spec 51): on every response of a form set
+   * to chat style (or with any chat): `chat` or `classic`, the chat's AI
+   * credits (0 for classic) and whether it finished in the classic form.
+   * Absent on forms that never used the chat. */
+  form_style?: "chat" | "classic";
+  chat_credits?: number;
+  chat_switched_to_classic?: boolean;
 };
 
 export type SignaturePayload = {
@@ -151,6 +158,11 @@ export function buildWebhookPayload(input: {
   outcome?: OutcomePayload | null;
   reward?: RewardPayload | null;
   game?: { points: number | null; badges: string[] } | null;
+  chat?: {
+    form_style: "chat" | "classic";
+    chat_credits: number;
+    chat_switched_to_classic: boolean;
+  } | null;
 }): WebhookPayload {
   return {
     eventId: input.eventId,
@@ -176,6 +188,13 @@ export function buildWebhookPayload(input: {
     ...(input.outcome ? { outcome: input.outcome } : {}),
     ...(input.reward ? { reward: input.reward } : {}),
     ...(input.game ? { game: input.game } : {}),
+    ...(input.chat
+      ? {
+          form_style: input.chat.form_style,
+          chat_credits: input.chat.chat_credits,
+          chat_switched_to_classic: input.chat.chat_switched_to_classic,
+        }
+      : {}),
   };
 }
 

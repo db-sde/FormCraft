@@ -4,6 +4,7 @@ import {
   readCompany,
   type CompanyData,
 } from "@/domains/enrichment/settings";
+import { chatColumnsFor, formUsesChat } from "@/domains/chat-forms/records";
 import { localParts } from "@/domains/surveys/model";
 import {
   APPROVAL_STATUSES,
@@ -346,6 +347,8 @@ export type ResponseListItem = {
   answeredInEmail: boolean;
   /** Brought back by a recovery email (P3 spec 62). */
   recovered: boolean;
+  /** Began as a chat with the AI agent (P3 spec 51). */
+  chat?: boolean;
   /** Has a consent certificate (P2 spec 5). */
   consentCertificate: boolean;
   /** Who answered (a name or an email), if they said. */
@@ -603,6 +606,10 @@ export async function listResponses(
         data: readCompany(e.data),
       });
   }
+  // Which began as a chat (P3 spec 51): the "Chat" tag.
+  const chats = responseIds.length
+    ? await chatColumnsFor(supabase, responseIds).catch(() => new Map())
+    : new Map();
   // Which have a consent certificate (P2 spec 5): the shield in the row.
   const certified = new Set<string>();
   if (responseIds.length > 0) {
@@ -740,6 +747,7 @@ export async function listResponses(
       edited: (row.edit_count ?? 0) > 0,
       answeredInEmail: row.started_in_email && row.status !== "completed",
       recovered: row.recovered_by_email === true,
+      chat: chats.has(row.id),
       consentCertificate: certified.has(row.id),
       respondent: respondent
         ? { name: respondent.name, initials: respondent.initials }
@@ -1393,6 +1401,14 @@ export async function buildResponsesTable(
     if (error) throw error;
     for (const c of data) certificateIds.set(c.response_id, c.id);
   }
+  // AI chat-agent forms (P3 spec 51): form_style, chat_credits and
+  // chat_switched_to_classic on a form that uses the chat, whatever the
+  // filter picked.
+  const chatColumns = await chatColumnsFor(
+    supabase,
+    responses.map((r) => r.id),
+  );
+  const withChat = chatColumns.size > 0 || (await formUsesChat(supabase, formId));
   // Recurring surveys (P3 spec 42): each response's wave, once the form
   // has any.
   const waves = new Map<string, { no: number; date: string }>();
@@ -1646,6 +1662,12 @@ export async function buildResponsesTable(
     }
     const outcome = view === "completed" ? outcomeOutput(response, latestSchema) : null;
     if (outcome) outcomeRows.push([row, outcome]);
+    if (withChat) {
+      const chat = chatColumns.get(response.id);
+      row.form_style = chat ? "chat" : "classic";
+      row.chat_credits = chat?.chat_credits ?? 0;
+      row.chat_switched_to_classic = chat?.chat_switched_to_classic ? "yes" : "no";
+    }
     // "Include test responses" (P3 spec 55): which ones are tests.
     if (filters.kind === "all" || filters.kind === "test")
       row["Is test"] = response.is_test ? "yes" : "no";
@@ -1718,6 +1740,7 @@ export async function buildResponsesTable(
       : []),
     ...(filters.kind === "all" || filters.kind === "test" ? ["Is test"] : []),
     ...(enrichments.size > 0 ? ENRICHMENT_CSV_COLUMNS : []),
+    ...(withChat ? ["form_style", "chat_credits", "chat_switched_to_classic"] : []),
     ...ATTRIBUTION_COLUMNS,
   ];
   if (rows.length > MAX_SYNCHRONOUS_EXPORT_ROWS) {

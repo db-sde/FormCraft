@@ -1448,3 +1448,35 @@ email_hash, browser_hash)` draws and records a play, `reward_add_codes
 - The archived snapshot version an import makes has `published_at`
   null; the publish state, Version history and the closed-form page
   ignore archived versions that were never published.
+
+## AI chat-agent forms (migration 160, P3 spec 51)
+
+- `forms.chat_agent` (jsonb, null = classic): the agent's settings
+  (`src/domains/chat-forms/settings.ts`), read with defaults filled.
+- `chat_sessions`: one chat per response (`response_id` unique, cascade
+  delete), or a settings test chat (`is_test`, no response). The
+  browser's token is kept as `token_hash` (sha256). `state` holds the
+  path, current question, answers, where each value came from
+  (`sources`: question id → message number), follow-ups used, off-topic
+  and failure counts. `replies`, `credits_used`, `status` (open,
+  classic, submitted, ended), `switched_to_classic` (kept once true),
+  `classic_reason`, `busy_until` (the one-turn lease).
+- `chat_messages` (`session_id`, `seq`): agent and respondent messages,
+  with `extracted` values accepted from a respondent message.
+- RLS: members with `view_responses` read sessions whose response they
+  can see, and their messages; the restrictive mfa policy; only the
+  server writes.
+- Functions (service role only): `chat_claim_turn`, `chat_save_turn`,
+  `chat_form_credits_this_month`, `chat_form_encrypted`. Trigger
+  `responses_chat_on_complete` marks the chat submitted and, with "Keep
+  chat transcripts" off, deletes its messages.
+- `private.ai_settings` gains the `form_chat` feature.
+- `chat_sessions.turn_id`: the turn holding the lease (set by
+  `chat_claim_turn`). `chat_save_turn(..., p_turn_id)` saves only while
+  that turn still holds it; switching to the classic form clears it, so
+  a reply that lands afterwards records only its credit.
+- `chat_forget_idle(p_idle default 24 hours)` (service role, the daily
+  retention cron): unsubmitted live chats idle that long on forms with
+  "Save partial responses" off lose their messages and answers, and on
+  forms with "Keep chat transcripts" off their messages; either way the
+  chat ends.

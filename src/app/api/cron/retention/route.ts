@@ -73,6 +73,12 @@ async function run(request: NextRequest) {
     test_responses: await job(admin, "test_responses", () =>
       purgeExpiredTestResponses(admin),
     ),
+    // Unfinished chats (P3 spec 51) idle for a day on forms that keep
+    // nothing unfinished, or no transcripts: their messages go.
+    chat_transcripts: await job(admin, "chat_transcripts", async () => {
+      const { forgetIdleChats } = await import("@/domains/chat-forms/service");
+      return forgetIdleChats(admin);
+    }),
     // Trash (P1 spec 11): what has waited 30 days, with its files.
     trash: await job(admin, "trash", () => purgeExpiredTrash(admin)),
     deleted_forms: await job(admin, "deleted_forms", () => purgeDeletedForms(admin)),

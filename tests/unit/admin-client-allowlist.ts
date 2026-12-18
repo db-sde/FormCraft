@@ -392,4 +392,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/api/cron/imports/route.ts": "scheduled worker: no user, CRON_SECRET",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
+  "src/app/api/responses/[id]/chat/route.ts":
+    "AI chat-agent forms (P3 spec 51): a respondent's chat on their own response (write secret checked); sessions and messages are server-written, found by the hash of the chat's token, rate limited per address and chat.",
+  "src/app/(form)/forms/[id]/(sections)/settings/chat-actions.ts":
+    "AI chat-agent forms (P3 spec 51): after the publisher check, reads whether the form is encrypted and runs the settings' test chat (server-written sessions, the member's own on this form only).",
 };

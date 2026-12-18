@@ -44,6 +44,14 @@ import {
   type StepEventType,
 } from "@/components/runtime/form-runtime";
 import { StepTracker } from "@/components/runtime/step-tracker";
+import {
+  ChatRuntime,
+  type ChatAction,
+  type ChatReply,
+  type ChatSession,
+  type ChatTransport,
+} from "@/components/runtime/chat-runtime";
+import type { ChatView } from "@/domains/chat-forms/service";
 import { useQuizTimer } from "@/components/runtime/quiz-timer";
 import type { QuizTimer } from "@/domains/quiz/timer";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
@@ -137,6 +145,54 @@ function readStored(formId: string): StoredResponse | null {
   } catch {
     return null;
   }
+}
+
+/** The chat this browser has open for a response (P3 spec 51). */
+type StoredChat = ChatSession & { responseId: string };
+
+function chatKey(formId: string) {
+  return `haikuform:chat:${formId}`;
+}
+
+function readStoredChat(formId: string): StoredChat | null {
+  try {
+    const raw = localStorage.getItem(chatKey(formId));
+    return raw ? (JSON.parse(raw) as StoredChat) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredChat(formId: string, value: StoredChat) {
+  try {
+    localStorage.setItem(chatKey(formId), JSON.stringify(value));
+  } catch {
+    // Storage off: the chat still works until the page is closed.
+  }
+}
+
+async function chatCall(
+  responseId: string,
+  body: Record<string, unknown>,
+): Promise<ChatReply & { sessionId?: string; token?: string }> {
+  const res = await fetch(`/api/responses/${responseId}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = (await res.json().catch(() => null)) as {
+    view?: ChatView;
+    sessionId?: string;
+    token?: string;
+    error?: { code?: string; message?: string };
+  } | null;
+  if (res.ok && data?.view)
+    return { ok: true, view: data.view, sessionId: data.sessionId, token: data.token };
+  return {
+    ok: false,
+    code: data?.error?.code ?? "unknown",
+    message: data?.error?.message ?? "Something went wrong. Please try again.",
+  };
 }
 
 function writeStored(formId: string, value: StoredResponse) {
@@ -369,12 +425,17 @@ export function PublicFormRuntime({
   sheetPrefill = null,
   quizTimer = null,
   rewards = null,
+  chat = null,
 }: {
   /** Points, badges and a reward game at the end (P3 spec 58). */
   rewards?: {
     points: PointsConfig | null;
     game: { kind: GameKind; ageCheck: boolean } | null;
   } | null;
+  /** AI chat-agent forms (P3 spec 51): the form opens as a chat with
+   * this agent; null for the classic form. Decided on the server (plan,
+   * credits, the form's settings) for this visit. */
+  chat?: { agentName: string; initials: string } | null;
   /** A timed quiz (P3 spec 49), when the plan includes the timer. The
    * schema the browser gets has no right answers, so the server says. */
   quizTimer?: QuizTimer | null;
@@ -692,6 +753,14 @@ export function PublicFormRuntime({
 
   // A new respondent's seed; a resumed session keeps the one it had.
   const [freshSeed] = useState(newSeed);
+  // Chat or classic (P3 spec 51). The classic form is always one tap
+  // away, and back to the chat from it while answers remain.
+  const [style, setStyle] = useState<"chat" | "classic">(chat ? "chat" : "classic");
+  const [classicKey, setClassicKey] = useState(0);
+  const [chatStored, setChatStored] = useState<StoredChat | null | undefined>(undefined);
+  const [chatResume, setChatResume] = useState<AnswerMap | undefined>(undefined);
+  // The server said no chat for this visit (credits, plan): classic only.
+  const [chatGone, setChatGone] = useState(false);
   // The respondent's language: the form's text is translated here, by
   // stable ids, so switching never touches answers or the path.
   const [language, setLanguage] = useState(initialLanguage);
@@ -1090,6 +1159,13 @@ export function PublicFormRuntime({
         };
       }
       setResumed(existing);
+      // A chat this browser had open on this same response (P3 spec 51).
+      const storedChat = chat ? readStoredChat(formId) : null;
+      setChatStored(
+        storedChat && existing && storedChat.responseId === existing.responseId
+          ? storedChat
+          : null,
+      );
       const tapped = tapRef.current;
       setArrived(tapped.arrived);
       if (!existing) setOpening(tapped.opening);
@@ -1834,6 +1910,71 @@ export function PublicFormRuntime({
     );
   }
 
+  // AI chat-agent forms (P3 spec 51): the chat makes the response on its
+  // first answer, like the classic form, and keeps it in step.
+  const chatTransport: ChatTransport = {
+    async start() {
+      const session = await ensureSession({ force: true });
+      const started = await chatCall(session.responseId, { action: "start" });
+      if (started.ok && started.sessionId && started.token) {
+        const stored = {
+          responseId: session.responseId,
+          sessionId: started.sessionId,
+          token: started.token,
+        };
+        if (!kiosk) writeStoredChat(formId, stored);
+        setChatStored(stored);
+        return {
+          ok: true,
+          sessionId: started.sessionId,
+          token: started.token,
+          view: started.view,
+        };
+      }
+      return started;
+    },
+    async act(chatSession, action: ChatAction) {
+      const responseId = sessionRef.current?.responseId;
+      if (!responseId)
+        return { ok: false, code: "not_found", message: "Please reload the page." };
+      return chatCall(responseId, { ...action, ...chatSession });
+    },
+  };
+
+  /** Where the classic form picks up from the chat: the current
+   * question, every answer, and the questions before it as history. */
+  function keepChatProgress(view: ChatView) {
+    const lastQuestionId =
+      view.current ?? view.path.at(-1) ?? progressRef.current.lastQuestionId;
+    const history = view.path.filter((id) => id !== lastQuestionId);
+    progressRef.current = { answers: view.answers, lastQuestionId, history };
+    updateSession({
+      ...progressRef.current,
+      ...(view.revision !== null
+        ? { revision: Math.max(view.revision, sessionRef.current?.revision ?? 0) }
+        : {}),
+    });
+  }
+
+  function openClassic(view: ChatView | null) {
+    if (view) keepChatProgress(view);
+    else if (!chatStored) setChatGone(true);
+    if (sessionRef.current) setResumed(sessionRef.current);
+    setClassicKey((k) => k + 1);
+    setStyle("classic");
+  }
+
+  function backToChat() {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = null;
+    dirtyRef.current = true;
+    void flushSaves();
+    setChatResume(progressRef.current.answers);
+    setStyle("chat");
+  }
+
+  const chatOn = !!chat && style === "chat" && chatStored !== undefined;
+
   // A timed quiz open in another window, or already submitted at zero.
   if (quiz.blocked) {
     return (
@@ -1907,105 +2048,133 @@ export function PublicFormRuntime({
                 )}
                 <LeadChecksContext.Provider value={leadChecker}>
                   <AddressLookupContext.Provider value={{ formId, language }}>
-                    <FormRenderer
-                      compiled={shown}
-                      choices={{ formId, version: formVersionId }}
-                      language={language}
-                      // A value from the link wins over a saved partial answer, which
-                      // wins over a default (P1 spec 15).
-                      initialAnswers={
-                        sheet
-                          ? {
-                              // From the sheet (P2 spec 11): editable ones
-                              // give way to what they already changed;
-                              // locked ones never do.
-                              ...sheet.answers,
-                              ...resumed?.answers,
-                              ...prefilled,
-                              ...lockedValues(sheet),
-                            }
-                          : resumed
-                            ? { ...resumed.answers, ...prefilled }
-                            : opening
-                              ? { ...prefilled, ...opening.answers }
-                              : Object.keys(prefilled).length
-                                ? prefilled
-                                : undefined
-                      }
-                      locked={sheetLocked.size ? sheetLocked : undefined}
-                      lockedNote="From your records"
-                      answerNotes={sheetNotes}
-                      answerAddons={recoveryAddons}
-                      initialQuestionId={
-                        resumed?.lastQuestionId ?? opening?.lastQuestionId
-                      }
-                      initialHistory={resumed?.history ?? opening?.history}
-                      welcomeBack={!arrived && !!resumed && !!resumed.lastQuestionId}
-                      // Not for a resume link: that reopens the same answers anyway.
-                      onStartOver={
-                        resume
-                          ? undefined
-                          : () => {
-                              store.clear(formId);
-                              window.location.reload();
-                            }
-                      }
-                      hidden={shownHidden}
-                      seed={resumed?.seed ?? freshSeed}
-                      madeWith={lookOnly ? null : madeWith}
-                      schedulingAllowed={schedulingAllowed}
-                      redirectOnEnding
-                      onAnswerChange={handleAnswerChange}
-                      onComplete={completeAndRunCode}
-                      getResponseId={() => ensureSession().then((s) => s.responseId)}
-                      savesProgress={savesProgress}
-                      timer={quiz.runtime}
-                      onStepEvent={sendStepEvent}
-                      followUps={followUps}
-                      known={resumed ? known : knownForRuntime}
-                      lookups={lookups}
-                      scores={scores}
-                      onFinishLater={
-                        resumeLinks && savesProgress && !kiosk ? finishLater : undefined
-                      }
-                      notice={
-                        resume && !resume.ok
-                          ? RESUME_NOTICE[resume.reason]
-                          : inmail && (arrived || "invalid" in inmail.arrival)
-                            ? inmail.notice
-                            : pdfNote
-                      }
-                      noticeOnArrival={arrived}
-                      submitNote={
-                        meta?.askConsent || privacyLine || rewards?.game?.ageCheck ? (
-                          <>
-                            {meta?.askConsent && (
-                              <MetaConsentLine
-                                text={meta.consentText}
-                                privacyUrl={meta.privacyUrl}
-                                checked={metaConsent}
-                                onChange={setMetaConsent}
-                              />
-                            )}
-                            {privacyLine && (
-                              <p
-                                className="fc-enrichment-note max-w-[560px] text-[13px] leading-[1.45] text-(--st-muted)"
-                                data-testid="enrichment-privacy-line"
-                              >
-                                {privacyLine}
-                              </p>
-                            )}
-                            {rewards?.game?.ageCheck && (
-                              <RewardAgeLine checked={ageOk} onChange={setAgeOk} />
-                            )}
-                          </>
-                        ) : undefined
-                      }
-                      // Embedded: natural height, reported to the host page so its
-                      // iframe grows/shrinks to fit (full-viewport height would pin the
-                      // iframe at whatever size it started with).
-                      className={embedded ? "min-h-[480px]" : "min-h-dvh"}
-                    />
+                    {chat && !chatOn && !chatGone && (
+                      <button
+                        type="button"
+                        data-testid="back-to-chat"
+                        onClick={backToChat}
+                        className="fc-focus absolute top-3 right-4 z-[2] rounded-full border border-neutral-300 bg-white/90 px-3 py-1.5 text-[13px] font-semibold text-neutral-900 shadow-sm"
+                      >
+                        Switch back to the chat
+                      </button>
+                    )}
+                    {chatOn ? (
+                      <ChatRuntime
+                        key={`chat-${classicKey}`}
+                        compiled={shown}
+                        agentName={chat.agentName}
+                        initials={chat.initials}
+                        transport={chatTransport}
+                        session={chatStored}
+                        resumeAnswers={chatResume}
+                        onView={keepChatProgress}
+                        onSwitchToClassic={openClassic}
+                        onSubmit={completeAndRunCode}
+                        getResponseId={() => ensureSession().then((s) => s.responseId)}
+                        className={embedded ? "h-[620px]" : "h-dvh"}
+                      />
+                    ) : (
+                      <FormRenderer
+                        key={`classic-${classicKey}`}
+                        compiled={shown}
+                        choices={{ formId, version: formVersionId }}
+                        language={language}
+                        // A value from the link wins over a saved partial answer, which
+                        // wins over a default (P1 spec 15).
+                        initialAnswers={
+                          sheet
+                            ? {
+                                // From the sheet (P2 spec 11): editable ones
+                                // give way to what they already changed;
+                                // locked ones never do.
+                                ...sheet.answers,
+                                ...resumed?.answers,
+                                ...prefilled,
+                                ...lockedValues(sheet),
+                              }
+                            : resumed
+                              ? { ...resumed.answers, ...prefilled }
+                              : opening
+                                ? { ...prefilled, ...opening.answers }
+                                : Object.keys(prefilled).length
+                                  ? prefilled
+                                  : undefined
+                        }
+                        locked={sheetLocked.size ? sheetLocked : undefined}
+                        lockedNote="From your records"
+                        answerNotes={sheetNotes}
+                        answerAddons={recoveryAddons}
+                        initialQuestionId={
+                          resumed?.lastQuestionId ?? opening?.lastQuestionId
+                        }
+                        initialHistory={resumed?.history ?? opening?.history}
+                        welcomeBack={!arrived && !!resumed && !!resumed.lastQuestionId}
+                        // Not for a resume link: that reopens the same answers anyway.
+                        onStartOver={
+                          resume
+                            ? undefined
+                            : () => {
+                                store.clear(formId);
+                                window.location.reload();
+                              }
+                        }
+                        hidden={shownHidden}
+                        seed={resumed?.seed ?? freshSeed}
+                        madeWith={lookOnly ? null : madeWith}
+                        schedulingAllowed={schedulingAllowed}
+                        redirectOnEnding
+                        onAnswerChange={handleAnswerChange}
+                        onComplete={completeAndRunCode}
+                        getResponseId={() => ensureSession().then((s) => s.responseId)}
+                        savesProgress={savesProgress}
+                        timer={quiz.runtime}
+                        onStepEvent={sendStepEvent}
+                        followUps={followUps}
+                        known={resumed ? known : knownForRuntime}
+                        lookups={lookups}
+                        scores={scores}
+                        onFinishLater={
+                          resumeLinks && savesProgress && !kiosk ? finishLater : undefined
+                        }
+                        notice={
+                          resume && !resume.ok
+                            ? RESUME_NOTICE[resume.reason]
+                            : inmail && (arrived || "invalid" in inmail.arrival)
+                              ? inmail.notice
+                              : pdfNote
+                        }
+                        noticeOnArrival={arrived}
+                        submitNote={
+                          meta?.askConsent || privacyLine || rewards?.game?.ageCheck ? (
+                            <>
+                              {meta?.askConsent && (
+                                <MetaConsentLine
+                                  text={meta.consentText}
+                                  privacyUrl={meta.privacyUrl}
+                                  checked={metaConsent}
+                                  onChange={setMetaConsent}
+                                />
+                              )}
+                              {privacyLine && (
+                                <p
+                                  className="fc-enrichment-note max-w-[560px] text-[13px] leading-[1.45] text-(--st-muted)"
+                                  data-testid="enrichment-privacy-line"
+                                >
+                                  {privacyLine}
+                                </p>
+                              )}
+                              {rewards?.game?.ageCheck && (
+                                <RewardAgeLine checked={ageOk} onChange={setAgeOk} />
+                              )}
+                            </>
+                          ) : undefined
+                        }
+                        // Embedded: natural height, reported to the host page so its
+                        // iframe grows/shrinks to fit (full-viewport height would pin the
+                        // iframe at whatever size it started with).
+                        className={embedded ? "min-h-[480px]" : "min-h-dvh"}
+                      />
+                    )}
                   </AddressLookupContext.Provider>
                 </LeadChecksContext.Provider>
               </div>

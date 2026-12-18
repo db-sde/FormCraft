@@ -192,6 +192,7 @@ const LABEL: Record<string, string> = {
   "import.resumed": "Continued an import with a new token",
   "import.undone": "Undid an import",
   "import.sync_stopped": "Stopped bringing in new responses",
+  "form.chat_style_changed": "Changed a form's style or chat agent",
   "form.test_responses_cleared": "Cleared test responses",
   "auth.signed_in": "Signed in",
   "auth.sign_in_failed": "Failed to sign in",

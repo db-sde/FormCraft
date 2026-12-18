@@ -1,4 +1,9 @@
 import {
+  CLASSIC_COLUMNS,
+  chatColumnsFor,
+  formUsesChat,
+} from "@/domains/chat-forms/records";
+import {
   computeResponseResults,
   labelsForResponse,
   shownSchema,
@@ -278,6 +283,11 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
     .eq("response_id", responseId)
     .neq("status", "pending")
     .maybeSingle();
+  // AI chat-agent forms (P3 spec 51): on every response of a form that
+  // uses the chat, "classic" ones included.
+  const chat =
+    (await chatColumnsFor(admin, [responseId])).get(responseId) ??
+    ((await formUsesChat(admin, response.form_id)) ? CLASSIC_COLUMNS : null);
 
   const answers = Object.fromEntries(
     (answerRows ?? []).map((a) => [a.question_id, a.value]),
@@ -296,6 +306,7 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
     consentCertificateId: certificate?.id ?? null,
     // Brought back by a recovery email (P3 spec 62).
     recovered: response.recovered_by_email === true,
+    chat,
     // A timed quiz (P3 spec 49).
     quiz: (() => {
       const quiz = quizOutput(response as QuizResponseRow);
@@ -433,6 +444,7 @@ export async function enqueueWebhookDeliveries(
       outcome: response.outcome,
       reward: response.reward,
       game: response.game,
+      chat: response.chat,
     });
     if (response.enrichment) payload.enrichment = response.enrichment;
     const timing = chatTiming.get(endpoint.id);

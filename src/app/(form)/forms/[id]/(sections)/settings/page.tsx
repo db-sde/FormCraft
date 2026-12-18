@@ -90,6 +90,8 @@ import {
 import { termsHref } from "@/domains/gamification/play";
 import { pointsActive } from "@/domains/gamification/points";
 import type { Entitlements } from "@/domains/billing/entitlements";
+import { ChatAgentPanel } from "@/components/forms/chat-agent-panel";
+import { chatSettingsData } from "@/domains/chat-forms/page-data";
 
 export async function generateMetadata({
   params,
@@ -284,6 +286,18 @@ export default async function FormSettingsPage({
         })()
       : null;
 
+  // Form style (P3 spec 51): the chat agent, its estimate and the draft
+  // for the live preview.
+  const chatSection =
+    section === "style"
+      ? await chatSettingsData(admin, {
+          formId,
+          workspaceId: workspace.id,
+          entitlements: plan.entitlements,
+          draft: draftForm,
+        })
+      : null;
+
   // Restrict by country (P3 spec 54): the log beside the settings.
   const countryLog =
     section === "country"
@@ -346,6 +360,7 @@ export default async function FormSettingsPage({
     password: passwordHash !== null ? "On" : undefined,
     spam: access?.captcha_required ? "On" : undefined,
     country: countryRule ? "On" : undefined,
+    style: chatSection?.initial ? "Chat" : undefined,
     unfinished: settings.savePartialResponses ? "On" : "Off",
     duplicates: access?.duplicate_blocking ? "On" : undefined,
     edits: readEditSettings(access?.response_edits) ? "On" : undefined,
@@ -694,6 +709,20 @@ export default async function FormSettingsPage({
               problems={rewards.problems}
               primary={(liveForm ?? draftForm)?.theme.primaryColor ?? "#C93A23"}
               termsHref={rewards.termsHref}
+            />
+          )}
+          {section === "style" && chatSection && (
+            <ChatAgentPanel
+              formId={formId}
+              initial={chatSection.initial}
+              unavailable={chatSection.unavailable}
+              upgrade={
+                plan.entitlements.ai_chat_forms ? null : notOnPlanMessage("ai_chat_forms")
+              }
+              canManage={canPublish}
+              questions={chatSection.questions}
+              creditsLeft={chatSection.creditsLeft}
+              compiled={chatSection.compiled}
             />
           )}
           {section === "versions" && (
