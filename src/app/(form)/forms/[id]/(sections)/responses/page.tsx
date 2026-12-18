@@ -1,3 +1,4 @@
+import { ChatTag } from "@/components/responses/chat-transcript";
 import { shortDate } from "@/domains/surveys/schedule-rules";
 import {
   APPROVAL_STATUSES,
@@ -1766,6 +1767,8 @@ function buildTable(
             Edited
           </span>
         )}
+        {/* Began as a chat with the AI agent (P3 spec 51). */}
+        {item.chat && <ChatTag />}
         {/* Unfinished after a tap in a survey email (P3 spec 41). */}
         {item.answeredInEmail && (
           <span

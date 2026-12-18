@@ -1254,3 +1254,26 @@ scored_with}`) and saves it in the submit transaction.
   `survey_start_wave(...)` makes one wave in one transaction.
   `survey_invite` now also returns `links_close_at`.
 - RLS: members read schedules and wave stats; the server writes.
+
+## AI chat-agent forms (migration 160, P3 spec 51)
+
+- `forms.chat_agent` (jsonb, null = classic): the agent's settings
+  (`src/domains/chat-forms/settings.ts`), read with defaults filled.
+- `chat_sessions`: one chat per response (`response_id` unique, cascade
+  delete), or a settings test chat (`is_test`, no response). The
+  browser's token is kept as `token_hash` (sha256). `state` holds the
+  path, current question, answers, where each value came from
+  (`sources`: question id → message number), follow-ups used, off-topic
+  and failure counts. `replies`, `credits_used`, `status` (open,
+  classic, submitted, ended), `switched_to_classic` (kept once true),
+  `classic_reason`, `busy_until` (the one-turn lease).
+- `chat_messages` (`session_id`, `seq`): agent and respondent messages,
+  with `extracted` values accepted from a respondent message.
+- RLS: members with `view_responses` read sessions whose response they
+  can see, and their messages; the restrictive mfa policy; only the
+  server writes.
+- Functions (service role only): `chat_claim_turn`, `chat_save_turn`,
+  `chat_form_credits_this_month`, `chat_form_encrypted`. Trigger
+  `responses_chat_on_complete` marks the chat submitted and, with "Keep
+  chat transcripts" off, deletes its messages.
+- `private.ai_settings` gains the `form_chat` feature.

@@ -18,6 +18,7 @@ export const SETTINGS_SECTIONS = [
   { key: "kiosk", label: "Kiosk mode", group: "Sharing" },
   { key: "code", label: "Custom code", group: "Sharing" },
   { key: "ab", label: "A/B testing", group: "Experiments" },
+  { key: "style", label: "Form style", group: "Form" },
   { key: "versions", label: "Version history", group: "Form" },
   { key: "archive", label: "Archive form", group: "Form" },
 ] as const;

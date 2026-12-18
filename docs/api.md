@@ -1301,3 +1301,26 @@ already_complete` once they've submitted, `410 form_closed` (closed,
   per address. Allowed on custom domains.
 - A copied-HTML tap (no token) starts a normal response through
   `POST /api/responses/start` and saves the answer like any other.
+
+## AI chat-agent forms (P3 spec 51)
+
+- `POST /api/responses/{id}/chat`, with the response's write-secret
+  cookie. Body by `action`:
+  - `start`: makes the chat for this response (answers it already has
+    are kept). `{ sessionId, token, view }`; `409 unavailable` when the
+    form, plan or credits don't allow a chat (the page then shows the
+    classic form), `409 exists` when it already has one. 20 an hour per
+    address per form.
+  - `message` `{ sessionId, token, text }` (1 to 1,000 characters): one
+    agent reply, 1 credit. `409 busy` while a turn runs (one a second
+    per chat), `409 classic` once it moved to the classic form.
+  - `answer` `{ sessionId, token, questionId, value }`: a tapped chip, a
+    card's answer or an Edit from the review card. No credit.
+  - `classic`, `resume` `{ answers }`, `read`.
+    Every success returns `{ view }`: messages, phase, the current
+    question with its chips, the review summary, progress, answers, path
+    and the response's revision after the chat saved its answers.
+- Submitting uses `POST /api/responses/{id}/complete` as before.
+- Exports add `form_style`, `chat_credits` and
+  `chat_switched_to_classic`; `response.completed` webhooks add the
+  same keys on responses that began as a chat.

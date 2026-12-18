@@ -37,6 +37,7 @@ export const AI_FEATURES = [
   "response_summary",
   "follow_up",
   "form_translate",
+  "form_chat",
 ] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 
@@ -67,6 +68,8 @@ export const AI_PLAN_FEATURE: Record<AiFeature, Feature | null> = {
   follow_up: null,
   // Translation (P2 spec 10): every plan with form languages.
   form_translate: "multilingual",
+  // AI chat-agent forms (P3 spec 51): Pro and up.
+  form_chat: "ai_chat_forms",
 };
 
 export const AI_PAUSED: AiFailure = {

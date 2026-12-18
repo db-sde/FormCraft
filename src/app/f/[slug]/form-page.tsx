@@ -57,6 +57,7 @@ import { FormNotOpenScreen } from "@/components/runtime/form-not-open";
 import { serverClock } from "@/domains/forms/schedule";
 import { PasswordGate } from "./password-gate";
 import { KioskShell } from "./kiosk-shell";
+import { chatForVisit } from "@/domains/chat-forms/service";
 import { getKioskPinHash } from "@/domains/forms/kiosk";
 import { chargesOrders } from "@/domains/payments/config";
 import { needsServerScores, respondentSchema } from "@/domains/forms/respondent-schema";
@@ -515,6 +516,20 @@ export async function renderPublicForm(
   // no right answers), on plans that include it. A timed quiz shows one
   // question at a time.
   const quizTimer = entitlements.quiz_timer ? timerOf(publicForm.compiled.schema) : null;
+  // AI chat-agent forms (P3 spec 51): a plain visit to a chat-style form
+  // opens the chat when the plan, AI credits and the form's own monthly
+  // credits allow; anyone else gets the classic form, with no message.
+  // Kiosks, test and personal links, timed quizzes, email taps and sheet
+  // prefills keep the classic form.
+  const chat =
+    !kiosk && !test && !invite && !quizTimer && !lookOnly && !query.a
+      ? await chatForVisit(createAdminClient(), {
+          formId: publicForm.formId,
+          workspaceId: publicForm.workspaceId,
+          schema: publicForm.compiled.schema,
+          entitlements,
+        }).catch(() => null)
+      : null;
   const runtimeProps = {
     formId: publicForm.formId,
     pdfNote: pdfNote ?? undefined,
@@ -544,6 +559,7 @@ export async function renderPublicForm(
     // the server's clock counts what it has.
     savesProgress: publicForm.savePartialResponses || !!quizTimer,
     quizTimer,
+    chat,
     // "Same answer" (P1 spec 8): checked once they move past the
     // question too, so they learn early. The submit's check counts.
     repeatQuestionId: matchQuestion(

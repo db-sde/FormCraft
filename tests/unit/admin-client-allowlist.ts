@@ -361,4 +361,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Shared results reports (P2 spec 9): writes reports (no write policies) after checking the member may see the form's responses and the plan includes reports.",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
+  "src/app/api/responses/[id]/chat/route.ts":
+    "AI chat-agent forms (P3 spec 51): a respondent's chat on their own response (write secret checked); sessions and messages are server-written, found by the hash of the chat's token, rate limited per address and chat.",
+  "src/app/(form)/forms/[id]/(sections)/settings/chat-actions.ts":
+    "AI chat-agent forms (P3 spec 51): after the publisher check, reads whether the form is encrypted and runs the settings' test chat (server-written sessions, the member's own on this form only).",
 };

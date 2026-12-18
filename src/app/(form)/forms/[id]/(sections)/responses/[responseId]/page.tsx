@@ -79,6 +79,12 @@ import {
 } from "@/components/responses/record-panel";
 import { loadFormForPage } from "../../../load-form";
 import { TapWord } from "@/components/shared/tap-word";
+import {
+  ChatTabs,
+  ChatTag,
+  ChatTranscript,
+} from "@/components/responses/chat-transcript";
+import { loadTranscript } from "@/domains/chat-forms/records";
 
 export async function generateMetadata({
   params,
@@ -155,10 +161,13 @@ function editLinkState(
 
 export default async function ResponseDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; responseId: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
   const { id: formId, responseId } = await params;
+  const { tab } = await searchParams;
   const { supabase, form, viewOnly, workspace } = await loadFormForPage(formId);
   const { data: payment } = await supabase
     .from("payments")
@@ -173,6 +182,9 @@ export default async function ResponseDetailPage({
 
   const completed = detail.status === "completed";
   const activity = responseActivity(detail);
+  // AI chat-agent forms (P3 spec 51): the chat it began as.
+  const transcript = await loadTranscript(supabase, responseId);
+  const showTranscript = !!transcript && tab === "transcript";
   const [insights, { data: followUpRows }] = await Promise.all([
     insightsFor(supabase, [responseId]),
     supabase
@@ -626,6 +638,7 @@ export default async function ResponseDetailPage({
               )}
             </span>
           )}
+          {transcript && <ChatTag />}
           {detail.test ? (
             <TestChip revision={detail.test.revision} linkName={detail.test.linkName} />
           ) : (
@@ -833,7 +846,30 @@ export default async function ResponseDetailPage({
         </section>
       )}
 
-      <div className="grid gap-3.5 max-md:-order-1 md:grid-cols-2">
+      {transcript && (
+        <div className="flex flex-col gap-4 max-md:-order-1">
+          <ChatTabs
+            base={`/forms/${formId}/responses/${responseId}`}
+            active={showTranscript ? "transcript" : "answers"}
+          />
+          {showTranscript && (
+            <ChatTranscript
+              transcript={transcript}
+              values={detail.answers.map((a) => ({
+                questionId: a.questionId,
+                label: a.label,
+                formatted: a.formatted,
+              }))}
+            />
+          )}
+        </div>
+      )}
+      <div
+        className={cn(
+          "grid gap-3.5 max-md:-order-1 md:grid-cols-2",
+          showTranscript && "hidden",
+        )}
+      >
         {detail.answers.map((answer, index) => {
           const upload = uploads.get(answer.questionId);
           const signature = signatures.get(answer.questionId);

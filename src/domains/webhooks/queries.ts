@@ -1,3 +1,4 @@
+import { chatColumnsFor } from "@/domains/chat-forms/records";
 import {
   computeResponseResults,
   labelsForResponse,
@@ -269,6 +270,8 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
     .select("id")
     .eq("response_id", responseId)
     .maybeSingle();
+  // AI chat-agent forms (P3 spec 51).
+  const chat = (await chatColumnsFor(admin, [responseId])).get(responseId) ?? null;
 
   const answers = Object.fromEntries(
     (answerRows ?? []).map((a) => [a.question_id, a.value]),
@@ -285,6 +288,7 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
         }
       : null,
     consentCertificateId: certificate?.id ?? null,
+    chat,
     // A timed quiz (P3 spec 49).
     quiz: (() => {
       const quiz = quizOutput(response as QuizResponseRow);
@@ -404,6 +408,7 @@ export async function enqueueWebhookDeliveries(
       test: !!response.test,
       quiz: response.quiz,
       outcome: response.outcome,
+      chat: response.chat,
     });
     const timing = chatTiming.get(endpoint.id);
     const testSkip = response.test ? testSkipReason(endpoint.kind, response.test) : null;

@@ -1,3 +1,4 @@
+import { chatColumnsFor } from "@/domains/chat-forms/records";
 import { localParts } from "@/domains/surveys/model";
 import {
   APPROVAL_STATUSES,
@@ -314,6 +315,8 @@ export type ResponseListItem = {
   /** Unfinished, started from an answer tapped in a survey email (P3
    * spec 41). */
   answeredInEmail: boolean;
+  /** Began as a chat with the AI agent (P3 spec 51). */
+  chat?: boolean;
   /** Has a consent certificate (P2 spec 5). */
   consentCertificate: boolean;
   /** Who answered (a name or an email), if they said. */
@@ -542,6 +545,10 @@ export async function listResponses(
     }
     if ((answerRows?.length ?? 0) < FETCH_PAGE) break;
   }
+  // Which began as a chat (P3 spec 51): the "Chat" tag.
+  const chats = responseIds.length
+    ? await chatColumnsFor(supabase, responseIds).catch(() => new Map())
+    : new Map();
   // Which have a consent certificate (P2 spec 5): the shield in the row.
   const certified = new Set<string>();
   if (responseIds.length > 0) {
@@ -678,6 +685,7 @@ export async function listResponses(
       starred: row.starred_at !== null,
       edited: (row.edit_count ?? 0) > 0,
       answeredInEmail: row.started_in_email && row.status !== "completed",
+      chat: chats.has(row.id),
       consentCertificate: certified.has(row.id),
       respondent: respondent
         ? { name: respondent.name, initials: respondent.initials }
@@ -1329,6 +1337,12 @@ export async function buildResponsesTable(
     if (error) throw error;
     for (const c of data) certificateIds.set(c.response_id, c.id);
   }
+  // AI chat-agent forms (P3 spec 51): form_style, chat_credits and
+  // chat_switched_to_classic, once any exported response began as a chat.
+  const chatColumns = await chatColumnsFor(
+    supabase,
+    responses.map((r) => r.id),
+  );
   // Recurring surveys (P3 spec 42): each response's wave, once the form
   // has any.
   const waves = new Map<string, { no: number; date: string }>();
@@ -1559,6 +1573,16 @@ export async function buildResponsesTable(
     }
     const outcome = view === "completed" ? outcomeOutput(response, latestSchema) : null;
     if (outcome) outcomeRows.push([row, outcome]);
+    if (chatColumns.size > 0) {
+      const chat = chatColumns.get(response.id);
+      row.form_style = chat ? "chat" : "classic";
+      row.chat_credits = chat?.chat_credits ?? 0;
+      row.chat_switched_to_classic = chat
+        ? chat.chat_switched_to_classic
+          ? "yes"
+          : "no"
+        : "";
+    }
     // "Include test responses" (P3 spec 55): which ones are tests.
     if (filters.kind === "all" || filters.kind === "test")
       row["Is test"] = response.is_test ? "yes" : "no";
@@ -1612,6 +1636,9 @@ export async function buildResponsesTable(
       ? ["time_taken_seconds", "timed_out", "timed_out_questions", "extra_time"]
       : []),
     ...(filters.kind === "all" || filters.kind === "test" ? ["Is test"] : []),
+    ...(chatColumns.size > 0
+      ? ["form_style", "chat_credits", "chat_switched_to_classic"]
+      : []),
     ...ATTRIBUTION_COLUMNS,
   ];
   if (rows.length > MAX_SYNCHRONOUS_EXPORT_ROWS) {
