@@ -9,6 +9,34 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Tracks C and D (specs 58, 50, 59, 60, 51, 38): built, on
+  `claude/hardening`, not deployed** (migrations 156 to 161 not applied
+  to production yet). Built two at a time on their own branches, each
+  reviewed independently and fixed, then merged here. Every migration
+  from 1 to 161 applies cleanly to an empty database. Next: browser
+  tests for the whole pack, then all P3 migrations (147 to 161) go to
+  production together, with the owner's OK.
+  - **58, points, badges and reward games** (migration 156): points
+    while answering and badges; a wheel or scratch card at the end,
+    drawn on the server at submit (stock, coupon pools, one play per
+    person, 18+ tick, terms page). Settings → Rewards.
+  - **50, co-editing in the builder** (migration 157): faces, live
+    cursors, part locks, merged edits, version history with restore,
+    comments with mentions and a bell. Needs `SUPABASE_JWT_SECRET` on
+    the host for the live channel.
+  - **59, lead enrichment** (migration 158): the company from a work
+    email's domain (Apollo, People Data Labs, Hunter with the owner's
+    key, or a website reader), in the responses table, exports, Sheets,
+    webhooks (`response.enriched`) and app mappings.
+  - **60, importers** (migration 159): forms and past responses from
+    more tools, resumable, with undo for 7 days and sync on Pro.
+  - **51, AI chat-agent forms** (migration 160): a form can open as a
+    chat that fills its questions, with a switch to the classic form,
+    transcripts in Responses and AI credits per chat. Not on encrypted
+    forms, and encryption can't be turned on for a chat-style form.
+  - **38, encrypted forms** (migration 161): chosen answers encrypted
+    in the browser; each reader's own key with a passphrase and a
+    separate recovery code; unlock to read; the server never decrypts.
 - **Spec 62, abandoned-form recovery emails: built, on
   `claude/hardening`, not deployed** (migration 155 not applied to
   production yet). Next: tracks C and D (58, 50, 59, 60, 51, 38, built

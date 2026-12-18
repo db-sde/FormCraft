@@ -391,11 +391,22 @@ describe("Typeform import", () => {
       "responses_missing_connector_sync",
       { p_limit: 5000 },
     );
-    const { data: ours } = await admin
-      .from("responses")
-      .select("id")
-      .eq("form_id", formId);
-    const ids = new Set((ours ?? []).map((r) => r.id));
+    // This form holds over 1,000 responses (more than one API read
+    // returns), so look up only the ones that matter.
+    const candidates = [
+      late![0].response_id,
+      ...(missing ?? []).map((m) => m.response_id),
+      ...(missingConnector ?? []).map((m) => m.response_id),
+    ];
+    const ids = new Set<string>();
+    for (let i = 0; i < candidates.length; i += 200) {
+      const { data: ours } = await admin
+        .from("responses")
+        .select("id")
+        .eq("form_id", formId)
+        .in("id", candidates.slice(i, i + 200));
+      for (const r of ours ?? []) ids.add(r.id);
+    }
     expect(ids.has(late![0].response_id)).toBe(true);
     expect((missing ?? []).filter((m) => ids.has(m.response_id))).toEqual([]);
     expect((missingConnector ?? []).filter((m) => ids.has(m.response_id))).toEqual([]);
