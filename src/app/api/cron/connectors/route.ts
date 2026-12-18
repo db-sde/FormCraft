@@ -9,6 +9,7 @@ import { sendBookingEmails, sendDueReminders } from "@/domains/bookings/emails";
 import { refreshDueChoiceSources } from "@/domains/sources/refresh";
 import { refreshDueSheetLists } from "@/domains/choice-lists/sheet";
 import { runDocumentsNow } from "@/domains/doc-templates/jobs";
+import { processEnrichments, remindAttention } from "@/domains/enrichment/engine";
 import {
   emailBrokenConnections,
   purgeOldDeliveries,
@@ -46,6 +47,12 @@ async function run(request: NextRequest) {
   // Documents from templates (P3 spec 29) still due: retries and ones
   // waiting for the month's limit, made by the printer's own route.
   await runDocumentsNow(admin, {}, 15_000).catch(() => undefined);
+  // Lead enrichment (P3 spec 59): lookups a request didn't finish,
+  // network retries, and the daily "needs attention" email.
+  const enrichment = await processEnrichments(admin, { limit: 25 }).catch(() => ({
+    processed: 0,
+  }));
+  const enrichmentAlerts = await remindAttention(admin).catch(() => 0);
   const reminders = await sendDueReminders(admin);
   const calendar = await syncCalendarBookings(admin, {
     onCancelled: async (id) => {
@@ -60,6 +67,8 @@ async function run(request: NextRequest) {
     purged,
     choices,
     lists,
+    enrichment: enrichment.processed,
+    enrichmentAlerts,
     reminders,
     calendar,
   });

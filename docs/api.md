@@ -1301,3 +1301,41 @@ already_complete` once they've submitted, `410 form_closed` (closed,
   per address. Allowed on custom domains.
 - A copied-HTML tap (no token) starts a normal response through
   `POST /api/responses/start` and saves the answer like any other.
+
+## Lead enrichment (P3 spec 59)
+
+- Server actions:
+  - `saveEnrichmentSettingsAction(formId, settings)`: editor plus
+    publish. Turning it on needs the `lead_enrichment` plan feature, an
+    email question, and a connected key when a provider is chosen.
+    Audited as `enrichment.settings_changed`.
+  - `connectEnrichmentKeyAction(formId, provider, key)`: editor plus
+    publish, and admin or `manage_integrations`. Tries one lookup of
+    haikuform.com and stores the key encrypted; only the last four
+    characters come back. 10 tries per 10 minutes. Audited as
+    `enrichment.key_connected`.
+  - `removeEnrichmentKeyAction(formId, provider)`: audited as
+    `enrichment.key_removed`.
+  - `lookUpAgainAction(formId, responseId)`: editor plus
+    `view_responses`, 10 an hour per member. Skips the cache and counts
+    as a lookup. Audited as `enrichment.looked_up_again`.
+- Webhooks:
+  - `response.completed` payloads carry
+    `enrichment: { status, domain, source, company: { name, size,
+industry, location, linkedin, website } | null }` once enrichment
+    has finished.
+  - New event `response.enriched` ("Company details"): sent when the
+    company arrives after the response was already delivered. It goes
+    to endpoints that receive `response.completed` or chose it, with the
+    same payload plus `enrichment`.
+- Mappings: integrations and HubSpot accept the sources `company:name`,
+  `company:size`, `company:industry`, `company:location`,
+  `company:linkedin` and `company:website`.
+- `GET /api/forms/{id}/export.csv`:
+  - adds `company_name`, `company_size`, `company_industry`,
+    `company_location`, `company_linkedin`, `company_website` and
+    `enrichment_source` once any response has been enriched
+  - `?size=` and `?industry=` filter by the company
+- `POST /api/cron/connectors` also runs enrichment jobs left pending
+  (25 at a time) and the daily "needs attention" email for refused
+  keys. The response adds `enrichment` and `enrichmentAlerts`.

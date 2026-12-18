@@ -56,6 +56,11 @@ const EVENTS: { event: WebhookEvent; label: string; hint: string }[] = [
     hint: "When an approver approves, rejects or asks for changes: the answers, the step and where the approval stands.",
   },
   {
+    event: "response.enriched",
+    label: "Company details",
+    hint: "With lead enrichment on: the company found from the work email, when it arrives after the completed response was sent.",
+  },
+  {
     event: "option.full",
     label: "Option full",
     hint: "When an option with a limit has no places left (its name and limit, no answers).",

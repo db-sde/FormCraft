@@ -11,6 +11,8 @@ import { formatAmount, PROVIDER_LABEL } from "@/domains/payments/config";
 import { takenText } from "@/domains/quiz/outputs";
 import { NO_ANSWER_TIMED_OUT } from "@/domains/quiz/timer";
 import { ConsentCertificateCard } from "@/components/responses/consent-certificate-card";
+import { CompanyCard } from "@/components/enrichment/company-card";
+import { responseEnrichment } from "@/domains/enrichment/manage";
 import { certificateRows, type CertificateBody } from "@/domains/leads/certificates";
 import { appBaseUrlFor } from "@/domains/white-label/app-host";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -181,6 +183,16 @@ export default async function ResponseDetailPage({
       .eq("response_id", responseId),
   ]);
   const insight = insights.get(responseId) ?? null;
+  // Lead enrichment (P3 spec 59): the Company card, with the logo from
+  // our own storage (members read their workspace's logos).
+  const enrichment = await responseEnrichment(supabase, responseId);
+  const companyLogo = enrichment?.data?.logo_path
+    ? ((
+        await supabase.storage
+          .from("enrichment-logos")
+          .createSignedUrl(enrichment.data.logo_path, 3600)
+      ).data?.signedUrl ?? null)
+    : null;
   const followUps = new Map((followUpRows ?? []).map((f) => [f.question_id, f]));
   const adjacent = await getAdjacentResponseIds(supabase, formId, detail);
   const [
@@ -787,6 +799,16 @@ export default async function ResponseDetailPage({
             </tfoot>
           </table>
         </section>
+      )}
+
+      {enrichment && (
+        <CompanyCard
+          formId={formId}
+          responseId={responseId}
+          enrichment={enrichment}
+          logoUrl={companyLogo}
+          canLookUp={!viewOnly}
+        />
       )}
 
       {completed && (

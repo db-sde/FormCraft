@@ -93,6 +93,9 @@ export type OwnerResponseEmailInput = {
   /** The first answers; null for a confidential form (none in email). */
   answers: OwnerEmailAnswer[] | null;
   brand?: EmailBrand;
+  /** Lead enrichment (P3 spec 59): "Brightloom Analytics · 51 to 200
+   * people · Bengaluru", under the received line. */
+  company?: string | null;
 };
 
 /**
@@ -129,6 +132,7 @@ export function buildOwnerResponseEmail(input: OwnerResponseEmailInput): EmailCo
     body,
     meta: [
       { label: "Received", value: received },
+      ...(input.company ? [{ label: "Company", value: input.company }] : []),
       ...answers.map((a) => ({ label: a.label, value: a.value, href: a.href })),
     ],
     button: { label: "View full response", href: input.responseUrl },
@@ -140,6 +144,7 @@ export function buildOwnerResponseEmail(input: OwnerResponseEmailInput): EmailCo
   const text = [
     `New response to ${formTitle}`,
     `Received ${received}`,
+    ...(input.company ? [`Company: ${input.company}`] : []),
     "",
     body,
     ...answers.flatMap((a) => ["", a.label, a.href ? `${a.value} (${a.href})` : a.value]),

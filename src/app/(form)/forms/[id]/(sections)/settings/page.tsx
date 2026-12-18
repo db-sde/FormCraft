@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { PrefillPanel } from "@/components/forms/prefill-panel";
+import { EnrichmentPanel } from "@/components/enrichment/enrichment-panel";
+import { emailQuestions, readSettings } from "@/domains/enrichment/settings";
+import { keyStates, usageOverview } from "@/domains/enrichment/manage";
+import { canAdmin } from "@/domains/workspaces/team";
 import { supportsPrefill } from "@/domains/forms/prefill";
 import { isPersonalQuestion } from "@/domains/sources/prefill";
 import { cn } from "cn";
@@ -81,6 +85,9 @@ export async function generateMetadata({
   return { title: `${form.title} · Settings` };
 }
 
+// Server render: the month for "Credits this month" (P3 spec 59).
+const clock = () => Date.now();
+
 function hasPassed(iso: string | null): boolean {
   return iso !== null && Date.parse(iso) <= Date.now();
 }
@@ -130,7 +137,7 @@ export default async function FormSettingsPage({
     supabase
       .from("forms")
       .select(
-        "duplicate_blocking, opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at, response_edits, payment_config, keep_consent_certificates, geo_rule",
+        "duplicate_blocking, opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at, response_edits, payment_config, keep_consent_certificates, geo_rule, enrichment",
       )
       .eq("id", formId)
       .single(),
@@ -235,6 +242,19 @@ export default async function FormSettingsPage({
         }))
       : null;
   const countryRule = readGeoRule(access?.geo_rule);
+  // Lead enrichment (P3 spec 59): its section reads keys and this
+  // month's usage only when open.
+  const enrichment = readSettings(access?.enrichment);
+  const enrichmentData =
+    section === "enrichment"
+      ? await Promise.all([
+          keyStates(supabase, workspace.id),
+          usageOverview(supabase, workspace.id, clock()),
+          canAdmin(workspace.role)
+            ? Promise.resolve(true)
+            : hasPermission(supabase, workspace.id, "manage_integrations"),
+        ])
+      : null;
 
   const meta: Partial<Record<SettingsSectionKey, string>> = {
     open: access?.archived_at
@@ -251,6 +271,7 @@ export default async function FormSettingsPage({
     duplicates: access?.duplicate_blocking ? "On" : undefined,
     edits: readEditSettings(access?.response_edits) ? "On" : undefined,
     consent: access?.keep_consent_certificates ? "On" : undefined,
+    enrichment: enrichment.on ? "On" : undefined,
     code: codeSection && hasCode(codeSection.code) ? "On" : undefined,
     ab: tests.some((t) => t.status === "running") || openTest ? "Running" : undefined,
   };
@@ -477,6 +498,24 @@ export default async function FormSettingsPage({
                   personal: isPersonalQuestion(q),
                 }))}
               hiddenFields={(draftForm.hiddenFields ?? []).map((h) => h.name)}
+            />
+          )}
+          {section === "enrichment" && enrichmentData && (
+            <EnrichmentPanel
+              formId={formId}
+              initial={enrichment}
+              questions={
+                (draftForm ?? liveForm) ? emailQuestions((draftForm ?? liveForm)!) : []
+              }
+              keys={enrichmentData[0]}
+              usage={enrichmentData[1]}
+              upgrade={
+                plan.entitlements.lead_enrichment
+                  ? null
+                  : notOnPlanMessage("lead_enrichment")
+              }
+              canManage={canPublish}
+              canManageKeys={enrichmentData[2]}
             />
           )}
           {section === "seo" && access && (

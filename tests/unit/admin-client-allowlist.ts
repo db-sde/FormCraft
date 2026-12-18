@@ -6,6 +6,10 @@
  * (recordAudit, rateLimit) or a security-definer function.
  */
 export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
+  "src/app/(form)/forms/[id]/(sections)/settings/enrichment-actions.ts":
+    "Lead enrichment (P3 spec 59): connecting or removing an Apollo, People Data Labs or Hunter key after editor, publish and admin-or-manage_integrations checks and the plan; keys are encrypted in connector_connections (server-written) and never come back",
+  "src/app/(form)/forms/[id]/(sections)/responses/enrichment-actions.ts":
+    'Lead enrichment (P3 spec 59): "Look up again" after the response is found with the member\'s own client, rate limited 10 an hour per member; enrichment rows, usage and the cache are server-written',
   "src/app/api/documents/run/route.ts":
     "makes documents from the owner's templates (P3 spec 29): claims due rows, takes the month's quota, prints with Chromium and stores files in the private documents bucket (CRON_SECRET)",
   "src/app/api/documents/[id]/route.ts":

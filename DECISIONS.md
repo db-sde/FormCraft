@@ -7701,3 +7701,71 @@ definer` function (service role only) that locks the attempt row
 - **Downgrade, closed or trashed form, or a stopped workspace** pause
   the schedule when its next wave is due, with the reason on the page
   and an email to the workspace's admins.
+
+## 2026-12-18 — P3 pack, spec 59: lead enrichment (migration 158)
+
+- **Plan gate:** `lead_enrichment`, Pro and up, as the spec writes it.
+  Responses already enriched stay visible after a downgrade; new ones
+  aren't looked up.
+- **A lease row, not an advisory lock.** The spec asks for an advisory
+  lock on (workspace, domain) so two responses from a new domain spend
+  one lookup. PostgREST pools connections, so a session lock can't be
+  held across the lookup. `enrichment_take_domain` takes a 30-second
+  lease row instead (insert, or take it over once expired). The second
+  job waits a second without spending an attempt, then finds the cache.
+- **The job queue is `response_enrichments` itself** (status pending,
+  `next_attempt_at`, claimed with skip locked by `enrichment_claim`),
+  not `connector_jobs`. It runs inline right after submit and from the
+  connectors cron as the fallback. That keeps one row per response, the
+  statuses the page shows, and retries at 1 and 5 minutes on network
+  errors only.
+- **"Wait for enrichment"** is done in the submit's own background
+  work: it waits up to the chosen seconds (default 20) before emails,
+  webhooks, Sheets and connectors are queued. When it finishes later:
+  - pending `response.completed` webhook deliveries get `enrichment`
+    added to their payload
+  - if a delivery already went, endpoints receiving `response.completed`
+    (or that chose the new "Company details" event) get a
+    `response.enriched` event
+  - connector syncs that already succeeded are queued again so mapped
+    company fields reach the CRM
+
+  Google Sheets rows aren't updated when enrichment arrives late (the
+  row is appended once).
+
+- **The free reader** uses the existing `safeFetch` and
+  `classifyAddress`, with DNS checked before every hop. Redirects are
+  followed by hand (at most 3) on ports 80 and 443 only. A domain that
+  resolves to a private address ends as failed with reason
+  `private_address`.
+- **Logos** are always stored as 128px PNGs (sharp). SVGs are sanitised
+  first. ICO files aren't supported, so the reader prefers the JSON-LD
+  logo, then apple-touch-icon, then og:image.
+- **Logo access:** logos sit in the private `enrichment-logos` bucket.
+  Members read their own workspace's folder; the page signs a URL for an
+  hour.
+- **At the monthly limit** a provider lookup is skipped with
+  `limit_reached`, and the free reader doesn't stand in for it. The
+  pause should be visible, not silently replaced. The reader's own
+  monthly cap is 2,000 a workspace.
+- **A refused key (401/403)** marks the connection invalid ("Needs
+  attention"), emails admins at most once a day, and is not counted
+  against the month. The free reader still fills in when "Fill gaps"
+  is on.
+- **People Data Labs' balance** is read from the `x-totallimit-remaining`
+  header (falling back to `x-ratelimit-remaining-total`). This needs
+  checking against their current docs. Apollo shows "Apollo doesn't
+  report a balance here." Hunter's balance comes from its account
+  endpoint when the key is connected.
+- **Test responses are never enriched** (no row, no lookup), so preview
+  traffic never spends credits.
+- **Removing a key deletes the connection row** (and the encrypted key
+  with it); forms using that provider then end as failed `disconnected`
+  until another source is chosen.
+- **Who manages keys:** connecting or removing a key needs editor and
+  publish rights plus admin or `manage_integrations`. Changing the
+  form's settings needs editor and publish rights.
+- **"Look up again"** needs editor and `view_responses`. It is limited
+  to 10 an hour per member (`rateLimit`), skips the cache, and counts
+  as a lookup.
+- **Left out, per "Later":** person-level details and lead scoring.

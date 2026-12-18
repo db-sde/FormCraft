@@ -1254,3 +1254,47 @@ scored_with}`) and saves it in the submit transaction.
   `survey_start_wave(...)` makes one wave in one transaction.
   `survey_invite` now also returns `links_close_at`.
 - RLS: members read schedules and wave stats; the server writes.
+
+## Lead enrichment (migration 158, P3 spec 59)
+
+- `forms.enrichment` (jsonb object): the form's settings.
+  - `on`, `questionId`
+  - `source`: `website`, `apollo`, `peopledatalabs` or `hunter`
+  - `details[]`, `skipFree`, `fillGaps`
+  - `monthlyLimit`: 0 to 100,000, default 500
+  - `wait`, `waitSeconds`: 5 to 60
+- `enrichment_cache` (workspace_id, domain): `source`, `found`, `data`
+  (company details only, never people), `fetched_at`. A found company is
+  kept 30 days, not found 7.
+- `response_enrichments` (one per response, deleted with it):
+  - `status`: pending, enriched, not_found, skipped or failed
+  - `reason`, e.g. free_domain, disposable_domain, no_email,
+    limit_reached, website_limit, provider_401, out_of_credits,
+    disconnected, network, private_address
+  - `domain`, `source`, `data`, `refresh`, `attempts`,
+    `next_attempt_at`, `finished_at`
+  - generated `company_size` and `company_industry` (indexed per form)
+    for the responses filter
+  - it is also the job queue: `enrichment_claim(response, limit, lease)`
+    takes due rows with skip locked
+- `enrichment_usage` (workspace_id, month):
+  - counters: `provider_lookups`, `cache_hits`, `website_lookups`
+  - balance: `provider_balance`, `balance_provider`,
+    `balance_checked_at`
+  - status: `out_of_credits_provider` / `_at`, `warned_at` (the 80%
+    email) and `paused_at`
+  - `enrichment_reserve(workspace, kind, limit)` adds one, or returns
+    null at the limit; `enrichment_unreserve` and `enrichment_cache_hit`
+    adjust it
+- `enrichment_domain_leases` (workspace_id, domain, until):
+  `enrichment_take_domain(workspace, domain, seconds)`, so two responses
+  from a new domain spend one lookup.
+- Keys: `connector_connections` rows with provider `apollo`,
+  `peopledatalabs` or `hunter` (no user). The key is encrypted in
+  `encrypted`, and `settings.keyEnding` holds its last four characters.
+- Storage: the private bucket `enrichment-logos`,
+  `{workspace_id}/{domain}.png` (128px PNG, 512 KB cap). Members read
+  their workspace's folder; only the server writes.
+- RLS: members read the cache, enrichments and usage; the restrictive
+  MFA policy applies; only the server writes. The functions are
+  service-role only.

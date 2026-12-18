@@ -507,7 +507,12 @@ async function hubspot(step: Step, s: StepContext): Promise<StepOutcome> {
     .maybeSingle();
   const mapping = ((endpoint?.config as { mapping?: HubspotMapping } | null)?.mapping ??
     {}) as HubspotMapping;
-  const properties = contactProperties(s.ctx.schema, s.ctx.answers, mapping);
+  const properties = contactProperties(
+    s.ctx.schema,
+    s.ctx.answers,
+    mapping,
+    s.ctx.enrichment?.status === "enriched" ? s.ctx.enrichment.company : null,
+  );
   const input = Object.keys(properties).length
     ? `Sent: ${sizes(properties)}`
     : "Sent: nothing mapped";

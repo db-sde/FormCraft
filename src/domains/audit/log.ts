@@ -196,6 +196,11 @@ export type AuditAction =
   | "survey_schedule.paused"
   | "survey_schedule.resumed"
   | "survey_schedule.ended"
+  // P3 spec 59: lead enrichment.
+  | "enrichment.settings_changed"
+  | "enrichment.key_connected"
+  | "enrichment.key_removed"
+  | "enrichment.looked_up_again"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

@@ -1443,6 +1443,139 @@ export type Database = {
           },
         ];
       };
+      chat_messages: {
+        Row: {
+          body: string;
+          created_at: string;
+          extracted: Json | null;
+          role: string;
+          seq: number;
+          session_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          extracted?: Json | null;
+          role: string;
+          seq: number;
+          session_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          extracted?: Json | null;
+          role?: string;
+          seq?: number;
+          session_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "chat_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_messages_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      chat_sessions: {
+        Row: {
+          busy_until: string | null;
+          created_at: string;
+          created_by: string | null;
+          credits_used: number;
+          form_id: string;
+          form_version_id: string | null;
+          id: string;
+          is_test: boolean;
+          replies: number;
+          response_id: string | null;
+          state: Json;
+          status: string;
+          switched_to_classic: boolean;
+          token_hash: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          busy_until?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          credits_used?: number;
+          form_id: string;
+          form_version_id?: string | null;
+          id?: string;
+          is_test?: boolean;
+          replies?: number;
+          response_id?: string | null;
+          state?: Json;
+          status?: string;
+          switched_to_classic?: boolean;
+          token_hash: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          busy_until?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          credits_used?: number;
+          form_id?: string;
+          form_version_id?: string | null;
+          id?: string;
+          is_test?: boolean;
+          replies?: number;
+          response_id?: string | null;
+          state?: Json;
+          status?: string;
+          switched_to_classic?: boolean;
+          token_hash?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_sessions_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_sessions_form_version_id_fkey";
+            columns: ["form_version_id"];
+            isOneToOne: false;
+            referencedRelation: "form_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_sessions_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_sessions_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       choice_list_items: {
         Row: {
           id: number;
@@ -2836,6 +2969,123 @@ export type Database = {
         };
         Relationships: [];
       };
+      enrichment_cache: {
+        Row: {
+          data: Json | null;
+          domain: string;
+          fetched_at: string;
+          found: boolean;
+          source: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          data?: Json | null;
+          domain: string;
+          fetched_at?: string;
+          found: boolean;
+          source: string;
+          workspace_id: string;
+        };
+        Update: {
+          data?: Json | null;
+          domain?: string;
+          fetched_at?: string;
+          found?: boolean;
+          source?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "enrichment_cache_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      enrichment_domain_leases: {
+        Row: {
+          domain: string;
+          until: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          domain: string;
+          until: string;
+          workspace_id: string;
+        };
+        Update: {
+          domain?: string;
+          until?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "enrichment_domain_leases_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      enrichment_usage: {
+        Row: {
+          balance_checked_at: string | null;
+          balance_provider: string | null;
+          cache_hits: number;
+          month: string;
+          out_of_credits_at: string | null;
+          out_of_credits_provider: string | null;
+          paused_at: string | null;
+          provider_balance: number | null;
+          provider_lookups: number;
+          warned_at: string | null;
+          website_lookups: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          balance_checked_at?: string | null;
+          balance_provider?: string | null;
+          cache_hits?: number;
+          month: string;
+          out_of_credits_at?: string | null;
+          out_of_credits_provider?: string | null;
+          paused_at?: string | null;
+          provider_balance?: number | null;
+          provider_lookups?: number;
+          warned_at?: string | null;
+          website_lookups?: number;
+          workspace_id: string;
+        };
+        Update: {
+          balance_checked_at?: string | null;
+          balance_provider?: string | null;
+          cache_hits?: number;
+          month?: string;
+          out_of_credits_at?: string | null;
+          out_of_credits_provider?: string | null;
+          paused_at?: string | null;
+          provider_balance?: number | null;
+          provider_lookups?: number;
+          warned_at?: string | null;
+          website_lookups?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "enrichment_usage_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       experiments: {
         Row: {
           created_by: string | null;
@@ -3107,6 +3357,136 @@ export type Database = {
           },
         ];
       };
+      form_comment_mentions: {
+        Row: {
+          comment_id: string;
+          created_at: string;
+          emailed_at: string | null;
+          form_id: string;
+          id: string;
+          read_at: string | null;
+          user_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          comment_id: string;
+          created_at?: string;
+          emailed_at?: string | null;
+          form_id: string;
+          id?: string;
+          read_at?: string | null;
+          user_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          comment_id?: string;
+          created_at?: string;
+          emailed_at?: string | null;
+          form_id?: string;
+          id?: string;
+          read_at?: string | null;
+          user_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_comment_mentions_comment_id_fkey";
+            columns: ["comment_id"];
+            isOneToOne: false;
+            referencedRelation: "form_comments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_comment_mentions_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_comment_mentions_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      form_comments: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          created_at: string;
+          edited_at: string | null;
+          form_id: string;
+          id: string;
+          mentions: string[];
+          parent_id: string | null;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          target: string;
+          target_gone_at: string | null;
+          target_label: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          created_at?: string;
+          edited_at?: string | null;
+          form_id: string;
+          id?: string;
+          mentions?: string[];
+          parent_id?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          target: string;
+          target_gone_at?: string | null;
+          target_label?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          created_at?: string;
+          edited_at?: string | null;
+          form_id?: string;
+          id?: string;
+          mentions?: string[];
+          parent_id?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          target?: string;
+          target_gone_at?: string | null;
+          target_label?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_comments_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_comments_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "form_comments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_comments_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       form_daily_stats: {
         Row: {
           completions: number;
@@ -3193,6 +3573,107 @@ export type Database = {
             columns: ["form_id"];
             isOneToOne: false;
             referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      form_draft_ops: {
+        Row: {
+          created_at: string;
+          form_id: string;
+          ops: Json;
+          rev: number;
+          session_id: string;
+          targets: string[];
+          user_id: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          form_id: string;
+          ops: Json;
+          rev: number;
+          session_id: string;
+          targets?: string[];
+          user_id?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          form_id?: string;
+          ops?: Json;
+          rev?: number;
+          session_id?: string;
+          targets?: string[];
+          user_id?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_draft_ops_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_draft_ops_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      form_edit_locks: {
+        Row: {
+          asked_at: string | null;
+          asked_by: string | null;
+          asked_session: string | null;
+          expires_at: string;
+          form_id: string;
+          session_id: string;
+          target: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asked_at?: string | null;
+          asked_by?: string | null;
+          asked_session?: string | null;
+          expires_at: string;
+          form_id: string;
+          session_id: string;
+          target: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          asked_at?: string | null;
+          asked_by?: string | null;
+          asked_session?: string | null;
+          expires_at?: string;
+          form_id?: string;
+          session_id?: string;
+          target?: string;
+          user_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_edit_locks_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_edit_locks_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
         ];
@@ -3360,6 +3841,64 @@ export type Database = {
             columns: ["form_id"];
             isOneToOne: false;
             referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      form_snapshots: {
+        Row: {
+          created_at: string;
+          draft: Json;
+          draft_rev: number;
+          editors: string[];
+          form_id: string;
+          id: string;
+          kind: string;
+          name: string | null;
+          named_by: string | null;
+          published_version: number | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          draft: Json;
+          draft_rev: number;
+          editors?: string[];
+          form_id: string;
+          id?: string;
+          kind: string;
+          name?: string | null;
+          named_by?: string | null;
+          published_version?: number | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          draft?: Json;
+          draft_rev?: number;
+          editors?: string[];
+          form_id?: string;
+          id?: string;
+          kind?: string;
+          name?: string | null;
+          named_by?: string | null;
+          published_version?: number | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_snapshots_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_snapshots_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
         ];
@@ -3532,6 +4071,7 @@ export type Database = {
           archived_by: string | null;
           captcha_required: boolean;
           category: string | null;
+          chat_agent: Json | null;
           closed_button_label: string | null;
           closed_button_url: string | null;
           closed_message: string | null;
@@ -3551,6 +4091,7 @@ export type Database = {
           duplicate_blocking: Json | null;
           embed_config: Json;
           embed_origins: string[] | null;
+          enrichment: Json | null;
           folder_id: string | null;
           full_message: string | null;
           ga_measurement_id: string | null;
@@ -3603,6 +4144,7 @@ export type Database = {
           archived_by?: string | null;
           captcha_required?: boolean;
           category?: string | null;
+          chat_agent?: Json | null;
           closed_button_label?: string | null;
           closed_button_url?: string | null;
           closed_message?: string | null;
@@ -3622,6 +4164,7 @@ export type Database = {
           duplicate_blocking?: Json | null;
           embed_config?: Json;
           embed_origins?: string[] | null;
+          enrichment?: Json | null;
           folder_id?: string | null;
           full_message?: string | null;
           ga_measurement_id?: string | null;
@@ -3673,6 +4216,7 @@ export type Database = {
           archived_by?: string | null;
           captcha_required?: boolean;
           category?: string | null;
+          chat_agent?: Json | null;
           closed_button_label?: string | null;
           closed_button_url?: string | null;
           closed_message?: string | null;
@@ -3692,6 +4236,7 @@ export type Database = {
           duplicate_blocking?: Json | null;
           embed_config?: Json;
           embed_origins?: string[] | null;
+          enrichment?: Json | null;
           folder_id?: string | null;
           full_message?: string | null;
           ga_measurement_id?: string | null;
@@ -5693,6 +6238,280 @@ export type Database = {
         };
         Relationships: [];
       };
+      recovery_contacts: {
+        Row: {
+          consent_mode: string;
+          consent_text: string;
+          country: string | null;
+          created_at: string;
+          email: string;
+          email_hash: string;
+          form_id: string;
+          id: string;
+          is_test: boolean;
+          last_active_at: string;
+          recovered_at: string | null;
+          recovered_response_id: string | null;
+          response_id: string;
+          status: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          consent_mode: string;
+          consent_text: string;
+          country?: string | null;
+          created_at?: string;
+          email: string;
+          email_hash: string;
+          form_id: string;
+          id?: string;
+          is_test?: boolean;
+          last_active_at?: string;
+          recovered_at?: string | null;
+          recovered_response_id?: string | null;
+          response_id: string;
+          status?: string;
+          workspace_id: string;
+        };
+        Update: {
+          consent_mode?: string;
+          consent_text?: string;
+          country?: string | null;
+          created_at?: string;
+          email?: string;
+          email_hash?: string;
+          form_id?: string;
+          id?: string;
+          is_test?: boolean;
+          last_active_at?: string;
+          recovered_at?: string | null;
+          recovered_response_id?: string | null;
+          response_id?: string;
+          status?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recovery_contacts_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_contacts_recovered_response_id_fkey";
+            columns: ["recovered_response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_contacts_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: true;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_contacts_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recovery_emails: {
+        Row: {
+          attempts: number;
+          clicked_at: string | null;
+          contact_id: string;
+          created_at: string;
+          form_id: string;
+          id: string;
+          link_expires_at: string | null;
+          locked_until: string | null;
+          next_attempt_at: string;
+          provider_message_id: string | null;
+          scheduled_for: string;
+          sent_at: string | null;
+          seq: number;
+          skip_reason: string | null;
+          status: string;
+          via: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          clicked_at?: string | null;
+          contact_id: string;
+          created_at?: string;
+          form_id: string;
+          id?: string;
+          link_expires_at?: string | null;
+          locked_until?: string | null;
+          next_attempt_at?: string;
+          provider_message_id?: string | null;
+          scheduled_for: string;
+          sent_at?: string | null;
+          seq: number;
+          skip_reason?: string | null;
+          status?: string;
+          via?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          attempts?: number;
+          clicked_at?: string | null;
+          contact_id?: string;
+          created_at?: string;
+          form_id?: string;
+          id?: string;
+          link_expires_at?: string | null;
+          locked_until?: string | null;
+          next_attempt_at?: string;
+          provider_message_id?: string | null;
+          scheduled_for?: string;
+          sent_at?: string | null;
+          seq?: number;
+          skip_reason?: string | null;
+          status?: string;
+          via?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recovery_emails_contact_id_fkey";
+            columns: ["contact_id"];
+            isOneToOne: false;
+            referencedRelation: "recovery_contacts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_emails_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_emails_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recovery_optouts: {
+        Row: {
+          created_at: string;
+          email_hash: string;
+          form_id: string | null;
+          id: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email_hash: string;
+          form_id?: string | null;
+          id?: number;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          email_hash?: string;
+          form_id?: string | null;
+          id?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recovery_optouts_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_optouts_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recovery_settings: {
+        Row: {
+          consent_mode: string;
+          delay_minutes: number;
+          email_question_id: string | null;
+          enabled: boolean;
+          excluded_question_ids: string[];
+          form_id: string;
+          link_days: number;
+          message: string | null;
+          notice_text: string | null;
+          second_after_hours: number | null;
+          subject: string | null;
+          tickbox_text: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          consent_mode?: string;
+          delay_minutes?: number;
+          email_question_id?: string | null;
+          enabled?: boolean;
+          excluded_question_ids?: string[];
+          form_id: string;
+          link_days?: number;
+          message?: string | null;
+          notice_text?: string | null;
+          second_after_hours?: number | null;
+          subject?: string | null;
+          tickbox_text?: string | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          consent_mode?: string;
+          delay_minutes?: number;
+          email_question_id?: string | null;
+          enabled?: boolean;
+          excluded_question_ids?: string[];
+          form_id?: string;
+          link_days?: number;
+          message?: string | null;
+          notice_text?: string | null;
+          second_after_hours?: number | null;
+          subject?: string | null;
+          tickbox_text?: string | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recovery_settings_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: true;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_settings_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       report_cache: {
         Row: {
           cache_key: string;
@@ -5945,6 +6764,83 @@ export type Database = {
             columns: ["response_id"];
             isOneToOne: false;
             referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      response_enrichments: {
+        Row: {
+          attempts: number;
+          company_industry: string | null;
+          company_size: string | null;
+          created_at: string;
+          data: Json | null;
+          domain: string | null;
+          finished_at: string | null;
+          form_id: string;
+          next_attempt_at: string;
+          reason: string | null;
+          refresh: boolean;
+          response_id: string;
+          source: string | null;
+          status: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          company_industry?: never;
+          company_size?: never;
+          created_at?: string;
+          data?: Json | null;
+          domain?: string | null;
+          finished_at?: string | null;
+          form_id: string;
+          next_attempt_at?: string;
+          reason?: string | null;
+          refresh?: boolean;
+          response_id: string;
+          source?: string | null;
+          status: string;
+          workspace_id: string;
+        };
+        Update: {
+          attempts?: number;
+          company_industry?: never;
+          company_size?: never;
+          created_at?: string;
+          data?: Json | null;
+          domain?: string | null;
+          finished_at?: string | null;
+          form_id?: string;
+          next_attempt_at?: string;
+          reason?: string | null;
+          refresh?: boolean;
+          response_id?: string;
+          source?: string | null;
+          status?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "response_enrichments_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "response_enrichments_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: true;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "response_enrichments_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
         ];
@@ -6242,6 +7138,7 @@ export type Database = {
           approval_status_token_hash: string | null;
           approval_step: number | null;
           assignee_id: string | null;
+          badges: string[] | null;
           calculations: Json;
           captcha_verified_at: string | null;
           client_revision: number;
@@ -6257,6 +7154,7 @@ export type Database = {
           form_id: string;
           form_revision: string | null;
           form_version_id: string;
+          game_points: number | null;
           hidden_fields: Json;
           id: string;
           idempotency_key: string | null;
@@ -6278,6 +7176,7 @@ export type Database = {
           portal_edit_expires_at: string | null;
           portal_edit_token_hash: string | null;
           random_seed: string | null;
+          recovered_by_email: boolean;
           referrer: string | null;
           review_status: string;
           seen_at: string | null;
@@ -6309,6 +7208,7 @@ export type Database = {
           approval_status_token_hash?: string | null;
           approval_step?: number | null;
           assignee_id?: string | null;
+          badges?: string[] | null;
           calculations?: Json;
           captcha_verified_at?: string | null;
           client_revision?: number;
@@ -6324,6 +7224,7 @@ export type Database = {
           form_id: string;
           form_revision?: string | null;
           form_version_id: string;
+          game_points?: number | null;
           hidden_fields?: Json;
           id?: string;
           idempotency_key?: string | null;
@@ -6345,6 +7246,7 @@ export type Database = {
           portal_edit_expires_at?: string | null;
           portal_edit_token_hash?: string | null;
           random_seed?: string | null;
+          recovered_by_email?: boolean;
           referrer?: string | null;
           review_status?: string;
           seen_at?: string | null;
@@ -6375,6 +7277,7 @@ export type Database = {
           approval_status_token_hash?: string | null;
           approval_step?: number | null;
           assignee_id?: string | null;
+          badges?: string[] | null;
           calculations?: Json;
           captcha_verified_at?: string | null;
           client_revision?: number;
@@ -6390,6 +7293,7 @@ export type Database = {
           form_id?: string;
           form_revision?: string | null;
           form_version_id?: string;
+          game_points?: number | null;
           hidden_fields?: Json;
           id?: string;
           idempotency_key?: string | null;
@@ -6411,6 +7315,7 @@ export type Database = {
           portal_edit_expires_at?: string | null;
           portal_edit_token_hash?: string | null;
           random_seed?: string | null;
+          recovered_by_email?: boolean;
           referrer?: string | null;
           review_status?: string;
           seen_at?: string | null;
@@ -6482,6 +7387,7 @@ export type Database = {
         Row: {
           created_at: string;
           expires_at: string;
+          recovery_email_id: string | null;
           response_id: string;
           revoked_at: string | null;
           token_hash: string;
@@ -6490,6 +7396,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           expires_at?: string;
+          recovery_email_id?: string | null;
           response_id: string;
           revoked_at?: string | null;
           token_hash: string;
@@ -6497,16 +7404,307 @@ export type Database = {
         Update: {
           created_at?: string;
           expires_at?: string;
+          recovery_email_id?: string | null;
           response_id?: string;
           revoked_at?: string | null;
           token_hash?: string;
         };
         Relationships: [
           {
+            foreignKeyName: "resume_tokens_recovery_email_id_fkey";
+            columns: ["recovery_email_id"];
+            isOneToOne: false;
+            referencedRelation: "recovery_emails";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "resume_tokens_response_id_fkey";
             columns: ["response_id"];
             isOneToOne: false;
             referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reward_codes: {
+        Row: {
+          code: string;
+          id: number;
+          play_id: string | null;
+          prize_id: string;
+          used_at: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          id?: never;
+          play_id?: string | null;
+          prize_id: string;
+          used_at?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          code?: string;
+          id?: never;
+          play_id?: string | null;
+          prize_id?: string;
+          used_at?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reward_codes_prize_id_fkey";
+            columns: ["prize_id"];
+            isOneToOne: false;
+            referencedRelation: "reward_prizes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_codes_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reward_games: {
+        Row: {
+          age_check: boolean;
+          created_at: string;
+          ends_at: string | null;
+          form_id: string;
+          id: string;
+          kind: string | null;
+          legal_ack_at: string | null;
+          legal_ack_by: string | null;
+          legal_ack_name: string | null;
+          limit_by: string;
+          live_at: string | null;
+          points: Json;
+          promoter_address: string | null;
+          promoter_name: string | null;
+          salt: string;
+          terms_url: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          age_check?: boolean;
+          created_at?: string;
+          ends_at?: string | null;
+          form_id: string;
+          id?: string;
+          kind?: string | null;
+          legal_ack_at?: string | null;
+          legal_ack_by?: string | null;
+          legal_ack_name?: string | null;
+          limit_by?: string;
+          live_at?: string | null;
+          points?: Json;
+          promoter_address?: string | null;
+          promoter_name?: string | null;
+          salt?: string;
+          terms_url?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          age_check?: boolean;
+          created_at?: string;
+          ends_at?: string | null;
+          form_id?: string;
+          id?: string;
+          kind?: string | null;
+          legal_ack_at?: string | null;
+          legal_ack_by?: string | null;
+          legal_ack_name?: string | null;
+          limit_by?: string;
+          live_at?: string | null;
+          points?: Json;
+          promoter_address?: string | null;
+          promoter_name?: string | null;
+          salt?: string;
+          terms_url?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reward_games_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: true;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_games_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reward_plays: {
+        Row: {
+          browser_hash: string | null;
+          code: string | null;
+          created_at: string;
+          drawn: number;
+          email_hash: string | null;
+          form_id: string;
+          game_id: string;
+          id: string;
+          is_no_prize: boolean;
+          is_test: boolean;
+          kind: string;
+          odds: Json;
+          prize_id: string | null;
+          prize_label: string;
+          response_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          browser_hash?: string | null;
+          code?: string | null;
+          created_at?: string;
+          drawn: number;
+          email_hash?: string | null;
+          form_id: string;
+          game_id: string;
+          id?: string;
+          is_no_prize?: boolean;
+          is_test?: boolean;
+          kind: string;
+          odds: Json;
+          prize_id?: string | null;
+          prize_label: string;
+          response_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          browser_hash?: string | null;
+          code?: string | null;
+          created_at?: string;
+          drawn?: number;
+          email_hash?: string | null;
+          form_id?: string;
+          game_id?: string;
+          id?: string;
+          is_no_prize?: boolean;
+          is_test?: boolean;
+          kind?: string;
+          odds?: Json;
+          prize_id?: string | null;
+          prize_label?: string;
+          response_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reward_plays_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_plays_game_id_fkey";
+            columns: ["game_id"];
+            isOneToOne: false;
+            referencedRelation: "reward_games";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_plays_prize_id_fkey";
+            columns: ["prize_id"];
+            isOneToOne: false;
+            referencedRelation: "reward_prizes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_plays_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: true;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_plays_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reward_prizes: {
+        Row: {
+          chance_bp: number;
+          code_mode: string;
+          fixed_code: string | null;
+          game_id: string;
+          given: number;
+          id: string;
+          is_no_prize: boolean;
+          label: string;
+          out_at: string | null;
+          out_notified_at: string | null;
+          position: number;
+          stock: number | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chance_bp: number;
+          code_mode?: string;
+          fixed_code?: string | null;
+          game_id: string;
+          given?: number;
+          id?: string;
+          is_no_prize?: boolean;
+          label: string;
+          out_at?: string | null;
+          out_notified_at?: string | null;
+          position: number;
+          stock?: number | null;
+          workspace_id: string;
+        };
+        Update: {
+          chance_bp?: number;
+          code_mode?: string;
+          fixed_code?: string | null;
+          game_id?: string;
+          given?: number;
+          id?: string;
+          is_no_prize?: boolean;
+          label?: string;
+          out_at?: string | null;
+          out_notified_at?: string | null;
+          position?: number;
+          stock?: number | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reward_prizes_game_id_fkey";
+            columns: ["game_id"];
+            isOneToOne: false;
+            referencedRelation: "reward_games";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_prizes_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
         ];
@@ -9376,6 +10574,19 @@ export type Database = {
       can_admin_workspace: { Args: { target_workspace_id: string }; Returns: boolean };
       can_edit_workspace: { Args: { target_workspace_id: string }; Returns: boolean };
       can_see_brand_item: { Args: { p_item: string }; Returns: boolean };
+      chat_form_credits_this_month: { Args: { p_form_id: string }; Returns: number };
+      chat_prune_sessions: { Args: Record<PropertyKey, never>; Returns: number };
+      chat_save_turn: {
+        Args: {
+          p_credits: number;
+          p_messages: Json;
+          p_replies: number;
+          p_session_id: string;
+          p_state: Json;
+          p_status: string;
+        };
+        Returns: number;
+      };
       choice_list_usage: {
         Args: { p_workspace_id: string };
         Returns: {
@@ -9618,6 +10829,53 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      coedit_channel_ok: { Args: { p_topic: string }; Returns: boolean };
+      coedit_commit: {
+        Args: {
+          p_base: number;
+          p_deleted: string[];
+          p_draft: string;
+          p_expected_rev: number;
+          p_form: string;
+          p_ops: Json;
+          p_schema: Json;
+          p_session: string;
+          p_targets: string[];
+          p_user: string;
+        };
+        Returns: Json;
+      };
+      coedit_lock: {
+        Args: {
+          p_action: string;
+          p_form: string;
+          p_session: string;
+          p_target: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
+      coedit_prune: { Args: Record<PropertyKey, never>; Returns: Json };
+      coedit_restore: {
+        Args: {
+          p_draft: string;
+          p_form: string;
+          p_session: string;
+          p_snapshot: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
+      coedit_seat: {
+        Args: {
+          p_form: string;
+          p_limit: number;
+          p_release?: boolean;
+          p_session: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
       complete_response_atomic: {
         Args: {
           p_answers: Json;
@@ -9763,6 +11021,43 @@ export type Database = {
         }[];
       };
       end_workspace_sessions: { Args: { p_workspace_id: string }; Returns: number };
+      enrichment_cache_hit: { Args: { p_workspace_id: string }; Returns: undefined };
+      enrichment_claim: {
+        Args: { p_lease_seconds: number; p_limit: number; p_response_id: string };
+        Returns: {
+          attempts: number;
+          company_industry: string | null;
+          company_size: string | null;
+          created_at: string;
+          data: Json | null;
+          domain: string | null;
+          finished_at: string | null;
+          form_id: string;
+          next_attempt_at: string;
+          reason: string | null;
+          refresh: boolean;
+          response_id: string;
+          source: string | null;
+          status: string;
+          workspace_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "response_enrichments";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      enrichment_month: { Args: Record<PropertyKey, never>; Returns: string };
+      enrichment_reserve: {
+        Args: { p_kind: string; p_limit: number; p_workspace_id: string };
+        Returns: number;
+      };
+      enrichment_take_domain: {
+        Args: { p_domain: string; p_seconds: number; p_workspace_id: string };
+        Returns: boolean;
+      };
+      enrichment_unreserve: { Args: { p_workspace_id: string }; Returns: undefined };
       experiment_stats: {
         Args: { target_experiment_id: string };
         Returns: {
@@ -10177,6 +11472,36 @@ export type Database = {
         Args: { p_endpoint_id: string; p_ok: boolean };
         Returns: boolean;
       };
+      recovery_claim: {
+        Args: { p_limit: number };
+        Returns: {
+          attempts: number;
+          clicked_at: string | null;
+          contact_id: string;
+          created_at: string;
+          form_id: string;
+          id: string;
+          link_expires_at: string | null;
+          locked_until: string | null;
+          next_attempt_at: string;
+          provider_message_id: string | null;
+          scheduled_for: string;
+          sent_at: string | null;
+          seq: number;
+          skip_reason: string | null;
+          status: string;
+          via: string | null;
+          workspace_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "recovery_emails";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      recovery_schedule: { Args: { p_now?: string }; Returns: number };
+      recovery_stop_reason: { Args: { p_email_id: string }; Returns: string };
       release_option_places: {
         Args: { p_forget: boolean; p_response: string };
         Returns: number;
@@ -10296,6 +11621,31 @@ export type Database = {
       };
       restore_form: { Args: { p_form_id: string }; Returns: Json };
       restore_trashed_responses: { Args: { p_item: string }; Returns: number };
+      reward_add_codes: {
+        Args: { p_codes: string[]; p_prize_id: string };
+        Returns: Json;
+      };
+      reward_play: {
+        Args: {
+          p_browser_hash: string;
+          p_drawn: number;
+          p_email_hash: string;
+          p_response_id: string;
+        };
+        Returns: Json;
+      };
+      reward_prize_stats: {
+        Args: { p_game_id: string };
+        Returns: {
+          codes_left: number;
+          codes_total: number;
+          prize_id: string;
+        }[];
+      };
+      reward_save_prizes: {
+        Args: { p_game_id: string; p_prizes: Json };
+        Returns: string[];
+      };
       roll_up_step_stats: {
         Args: { p_form_id?: string; p_from?: string };
         Returns: number;

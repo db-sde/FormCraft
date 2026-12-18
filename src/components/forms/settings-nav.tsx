@@ -14,6 +14,7 @@ export const SETTINGS_SECTIONS = [
   { key: "consent", label: "Consent certificates", group: "Responses" },
   { key: "confidential", label: "Confidential feedback", group: "Responses" },
   { key: "prefill", label: "Prefill from a sheet", group: "Responses" },
+  { key: "enrichment", label: "Lead enrichment", group: "Responses" },
   { key: "seo", label: "Sharing & SEO", group: "Sharing" },
   { key: "kiosk", label: "Kiosk mode", group: "Sharing" },
   { key: "code", label: "Custom code", group: "Sharing" },

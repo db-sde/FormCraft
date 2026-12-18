@@ -18,6 +18,7 @@ import { enqueueConnectorSyncs } from "@/domains/connectors/links";
 import { dispatchDueMetaEvents, recordMetaSubmit } from "@/domains/meta/capi";
 import { queueDocuments, runDocumentsNow } from "@/domains/doc-templates/jobs";
 import "@/domains/connectors/registry";
+import { runEnrichmentNow, startEnrichment } from "@/domains/enrichment/engine";
 
 type Client = SupabaseClient<Database>;
 
@@ -104,6 +105,27 @@ export async function runSubmitEffects(
       detail: event.reason ? { reason: event.reason } : {},
     });
   };
+  // Lead enrichment (P3 spec 59): looked up now, while the rest waits
+  // up to the form's limit (20 seconds by default) so emails and
+  // integrations carry the company. Never part of the submit itself; a
+  // lookup that takes longer finishes below, and what already left gets
+  // a response.enriched event.
+  let enrichment: Promise<unknown> | null = null;
+  await step("enrichment", async () => {
+    const started = await startEnrichment(admin, id);
+    if (started?.status !== "pending") return;
+    enrichment = runEnrichmentNow(admin, id, 30_000).catch((error) =>
+      reportError(error, { operation: "submit.enrichment", responseId: id }),
+    );
+    if (started.waitMs > 0)
+      await Promise.race([
+        enrichment,
+        new Promise((resolve) => setTimeout(resolve, started.waitMs)),
+      ]);
+  });
+  const enrichmentDone = async () => {
+    if (enrichment) await enrichment;
+  };
   // Documents from the owner's templates (P3 spec 29), queued by the
   // submit: made first (up to 30 seconds) so the emails can carry them.
   // Anything not ready by then is made by the next run, and the emails
@@ -152,7 +174,10 @@ export async function runSubmitEffects(
     .select("confidential")
     .eq("id", result.formId)
     .maybeSingle();
-  if (formRow?.confidential) return;
+  if (formRow?.confidential) {
+    await enrichmentDone();
+    return;
+  }
   // Meta Conversions API (stage 3): the consent, then the Lead,
   // queued and sent now; the once-a-minute job retries.
   // Webhooks, Sheets and apps log a test as skipped themselves; Meta
@@ -182,4 +207,5 @@ export async function runSubmitEffects(
   // Business apps (Phase 6): one job per linked app, run now; the
   // connectors cron retries and recovers.
   await step("connectors", () => enqueueConnectorSyncs(admin, id));
+  await enrichmentDone();
 }

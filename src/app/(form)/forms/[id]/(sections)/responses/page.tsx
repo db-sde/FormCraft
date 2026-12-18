@@ -1,4 +1,6 @@
 import { shortDate } from "@/domains/surveys/schedule-rules";
+import { companyFilterChoices } from "@/domains/enrichment/list";
+import { CompanyCell } from "@/components/enrichment/company-cell";
 import {
   APPROVAL_STATUSES,
   STATUS_LABEL as APPROVAL_LABEL,
@@ -30,6 +32,8 @@ import {
   ShieldCheck,
   Share2,
   Sparkles,
+  Building2,
+  Factory,
 } from "lucide-react";
 import {
   getConversionInsights,
@@ -131,6 +135,9 @@ type Params = {
   source?: string;
   /** A recurring survey's wave (P3 spec 42). */
   wave?: string;
+  /** Lead enrichment (P3 spec 59): a company size band or industry. */
+  size?: string;
+  industry?: string;
   x?: string;
   y?: string;
   /** The phone inbox's chips (P1-7): "new" or "starred". */
@@ -582,7 +589,16 @@ export default async function ResponsesPage({
   // The phone inbox's New and Starred chips (P1-7), on the people list.
   const inbox =
     completed && tab === "table" && isInboxFilter(sp.show) ? sp.show : undefined;
+  // Lead enrichment (P3 spec 59): company columns and their filters,
+  // once the form enriches (or has enriched responses).
+  const company = completed
+    ? await companyFilterChoices(supabase, formId)
+    : { on: false, sizes: [], industries: [] };
+  const companySize = company.sizes.find((v) => v === sp.size);
+  const companyIndustry = company.industries.find((v) => v === sp.industry);
   const filters: ResponseFilters = {
+    companySize,
+    companyIndustry,
     since: fromUrl.since,
     endingId: ending?.id,
     outcome: outcomeFilter?.key,
@@ -682,6 +698,8 @@ export default async function ResponsesPage({
     approval: approvalStatus,
     source: filters.source,
     wave: filters.wave,
+    size: companySize,
+    industry: companyIndustry,
     x: tab === "crosstab" ? crossRow : undefined,
     y: tab === "crosstab" ? crossColumn : undefined,
     show: inbox,
@@ -707,6 +725,8 @@ export default async function ResponsesPage({
     assignee ||
     approvalStatus ||
     filters.source ||
+    companySize ||
+    companyIndustry ||
     inbox ||
     kind !== "live"
   );
@@ -746,6 +766,7 @@ export default async function ResponsesPage({
         questionTypes,
         memberName: new Map(members.map((m) => [m.id, m.name])),
         outcomePoints: outcomeChoices.length > 0 ? outcomePointColumns(latest) : [],
+        company: company.on,
       })
     : null;
   const notifyBlocked =
@@ -770,6 +791,8 @@ export default async function ResponsesPage({
       approval: current.approval,
       source: current.source,
       wave: current.wave,
+      size: current.size,
+      industry: current.industry,
       kind: current.kind,
     }).filter((e): e is [string, string] => typeof e[1] === "string"),
   );
@@ -1234,6 +1257,34 @@ export default async function ResponsesPage({
                     }))}
                   />
                 )}
+                {company.sizes.length > 0 && (
+                  <FilterChip
+                    icon={<Building2 />}
+                    label={companySize ? `Size: ${companySize}` : "Company size"}
+                    active={!!companySize}
+                    clearHref={href({ size: undefined, page: undefined })}
+                    clearLabel="Clear the company size filter"
+                    options={company.sizes.map((v) => ({
+                      label: v,
+                      href: href({ size: v, page: undefined }),
+                      selected: v === companySize,
+                    }))}
+                  />
+                )}
+                {company.industries.length > 0 && (
+                  <FilterChip
+                    icon={<Factory />}
+                    label={companyIndustry ? `Industry: ${companyIndustry}` : "Industry"}
+                    active={!!companyIndustry}
+                    clearHref={href({ industry: undefined, page: undefined })}
+                    clearLabel="Clear the industry filter"
+                    options={company.industries.map((v) => ({
+                      label: v,
+                      href: href({ industry: v, page: undefined }),
+                      selected: v === companyIndustry,
+                    }))}
+                  />
+                )}
                 {answerGroups.length > 0 && (
                   <FilterChip
                     icon={<Plus />}
@@ -1645,6 +1696,8 @@ function buildTable(
     memberName: Map<string, string>;
     /** Outcome quizzes (P3 spec 56): each outcome's key and label. */
     outcomePoints: [key: string, label: string][];
+    /** Lead enrichment (P3 spec 59): the company columns. */
+    company: boolean;
   },
 ): { columns: TableColumn[]; rows: TableRow[] } {
   const { completed, workflow, approvals, questionTypes, memberName, outcomePoints } =
@@ -1680,6 +1733,20 @@ function buildTable(
               ]
             : []),
           { key: "time", label: "Time taken", width: 120, hiddenByDefault: true },
+          // Lead enrichment (P3 spec 59): optional company columns.
+          ...(options.company
+            ? [
+                { key: "company", label: "Company", width: 200 },
+                { key: "company_size", label: "Size", width: 130 },
+                { key: "company_industry", label: "Industry", width: 150 },
+                {
+                  key: "company_location",
+                  label: "Location",
+                  width: 160,
+                  hiddenByDefault: true,
+                },
+              ]
+            : []),
           ...responses.resultColumns.map((name) => ({
             key: `result:${name}`,
             label: name,
@@ -1818,6 +1885,16 @@ function buildTable(
         ) : (
           (duration(item.startedAt, item.completedAt) ?? MUTED_DASH)
         );
+      if (options.company) {
+        const e = item.enrichment;
+        const d = e?.status === "enriched" ? e.data : null;
+        cells.company = <CompanyCell enrichment={e} />;
+        titles.company = d?.name ?? undefined;
+        cells.company_size = d?.size ?? MUTED_DASH;
+        cells.company_industry = d?.industry ?? MUTED_DASH;
+        cells.company_location = d?.location ?? MUTED_DASH;
+        titles.company_location = d?.location ?? undefined;
+      }
       for (const name of responses.resultColumns) {
         cells[`result:${name}`] = (
           <span className="tabular-nums">{item.results[name] || MUTED_DASH}</span>

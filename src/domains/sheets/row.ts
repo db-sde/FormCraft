@@ -17,6 +17,10 @@ import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import { shownSchema } from "@/domains/responses/results";
 import { hasPipes } from "@/domains/logic/pipes";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
+import {
+  readCompany,
+  readSettings as readEnrichmentSettings,
+} from "@/domains/enrichment/settings";
 
 type Client = SupabaseClient<Database>;
 
@@ -104,6 +108,22 @@ export async function buildResponseRowForSheet(
   const outcomes = !!schema?.outcomes?.on && schema.outcomes.list.length > 0;
   const outcome = response ? outcomeOutput(response as OutcomeRow, schema) : null;
   const pointColumns = outcomes ? outcomePointColumns(schema) : [];
+  // Lead enrichment (P3 spec 59): four company columns at the end, on
+  // forms that enrich.
+  const { data: formRow } = await supabase
+    .from("forms")
+    .select("enrichment")
+    .eq("id", formId)
+    .maybeSingle();
+  const enriches = readEnrichmentSettings(formRow?.enrichment).on;
+  const { data: enrichment } = enriches
+    ? await supabase
+        .from("response_enrichments")
+        .select("status, data")
+        .eq("response_id", responseId)
+        .maybeSingle()
+    : { data: null };
+  const company = enrichment?.status === "enriched" ? readCompany(enrichment.data) : null;
   return {
     header: [
       // The time in UTC, as Sheets reads a date (QA FC15-53).
@@ -120,6 +140,7 @@ export async function buildResponseRowForSheet(
       ...(timed
         ? ["time_taken_seconds", "timed_out", "timed_out_questions", "extra_time"]
         : []),
+      ...(enriches ? SHEET_COMPANY_COLUMNS : []),
     ],
     values: [
       sheetDateTime(response?.completed_at ?? new Date().toISOString()),
@@ -153,9 +174,25 @@ export async function buildResponseRowForSheet(
             quizCells?.extra_time ?? "",
           ]
         : []),
+      ...(enriches
+        ? [
+            company?.name ?? "",
+            company?.size ?? "",
+            company?.industry ?? "",
+            company?.location ?? "",
+          ]
+        : []),
     ],
   };
 }
+
+/** The company columns a Sheet gets with lead enrichment on (P3 spec 59). */
+export const SHEET_COMPANY_COLUMNS = [
+  "Company",
+  "Company size",
+  "Company industry",
+  "Company location",
+];
 
 /** "2026-11-28 07:22:28": a UTC time Google Sheets reads as a date and
  * time, unlike the database's ISO form with its offset. */
