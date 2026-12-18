@@ -525,7 +525,7 @@ export function AppShell({
         <Dialog.Portal>
           <Dialog.Overlay className="bg-scrim data-open:animate-in data-open:fade-in-0 fixed inset-0 z-50 md:hidden" />
           <Dialog.Content
-            className="border-ink bg-card data-open:animate-in data-open:slide-in-from-bottom-6 fixed inset-x-0 bottom-0 z-50 flex flex-col gap-1.5 rounded-t-[20px] border-t px-4 pt-3 pb-7 outline-none md:hidden"
+            className="border-ink bg-card data-open:animate-in data-open:slide-in-from-bottom-6 fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-24px)] flex-col gap-1.5 overflow-y-auto overscroll-contain rounded-t-[20px] border-t px-4 pt-3 pb-7 outline-none md:hidden"
             aria-describedby={undefined}
             onCloseAutoFocus={(event) => {
               // There's no Dialog.Trigger (the button lives in the top

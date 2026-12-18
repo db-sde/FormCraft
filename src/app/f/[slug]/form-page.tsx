@@ -619,7 +619,9 @@ export async function renderPublicForm(
     privacyLine: readEnrichmentSettings(enrichmentRow?.data?.enrichment).on
       ? ENRICHMENT_PRIVACY_LINE
       : undefined,
-    rewards,
+    // Nothing at all when neither is on: a form without rewards sends
+    // no "points" key (QA FC4-02 checks quiz pages for one).
+    rewards: rewards && (rewards.points || rewards.game) ? rewards : null,
     htmlBlocks: custom?.blocks ? { origin: blocksOrigin() } : null,
     // The owner's code runs on no test (it may fire their own tracking).
     afterSubmitCode: test ? null : custom?.code?.afterSubmit || null,

@@ -246,8 +246,15 @@ test("a respondent signs in with a code and sees only their own responses", asyn
     // The owner signs everyone out: Priya's next load asks her to sign in.
     await page.reload();
     await expect(page.getByTestId("portal-sessions")).toHaveText("1");
-    await page.getByRole("button", { name: "Sign everyone out" }).click();
-    await expect(page.getByText(/Signed out 1/)).toBeVisible();
+    // Clicked again until the page is ready for it (a click before the
+    // page hydrates does nothing).
+    await expect(async () => {
+      await page.getByRole("button", { name: "Sign everyone out" }).click();
+      await expect(page.getByText(/Signed out \d+ sessions?\./)).toBeVisible({
+        timeout: 3_000,
+      });
+    }).toPass({ timeout: 20_000 });
+    await expect(page.getByTestId("portal-sessions")).toHaveText("0");
     await portal.goto(`/portal/${ws!.slug}`);
     await expect(portal.getByTestId("portal-sign-in")).toBeVisible();
     await visitor.close();
@@ -333,7 +340,11 @@ test("on a white-labelled custom domain, the portal and its email never say Haik
         return mail?.subject ?? "";
       })
       .toBe("Your sign-in code for Acme Admissions");
-    expect(JSON.stringify(mail)).not.toMatch(/haikuform/i);
+    // The sender's name is the client's. Its address is the app's own
+    // until the workspace verifies a sending domain, so it isn't checked.
+    const { from: sender, ...shown } = mail!;
+    expect(sender).toMatch(/^Acme Forms </);
+    expect(JSON.stringify(shown)).not.toMatch(/haikuform/i);
     const code = /\b(\d{6})\b/.exec(mail!.text ?? "")![1];
     await page.getByLabel("6-digit code").fill(code);
     await page.getByRole("button", { name: "Sign in" }).click();

@@ -64,6 +64,9 @@ export default async function FormBuilderPage({
   const { id } = await params;
   const { leadCapture, preview, question, pane } = await searchParams;
   const { supabase, workspace } = await getCurrentWorkspace();
+  // Here too, not only in generateMetadata: metadata can stream after the
+  // page, and the builder would mount (and try to join co-editing) first.
+  if (!canEdit(workspace.role)) redirect(`/forms/${id}/responses`);
 
   const [
     draft,

@@ -68,6 +68,7 @@ test.describe("automations", () => {
     page,
     request,
     playwright,
+    baseURL,
   }) => {
     test.setTimeout(150_000);
     const user = await createConfirmedUser("automations");
@@ -169,9 +170,8 @@ test.describe("automations", () => {
         .select("id")
         .eq("form_id", formId)
         .single();
-      const anonymous = await playwright.request.newContext({
-        baseURL: process.env.PLAYWRIGHT_BASE_URL,
-      });
+      // The test's own base URL (CI sets no PLAYWRIGHT_BASE_URL).
+      const anonymous = await playwright.request.newContext({ baseURL });
       const res = await anonymous.put(
         `/api/forms/${formId}/automations/${automation!.id}`,
         {

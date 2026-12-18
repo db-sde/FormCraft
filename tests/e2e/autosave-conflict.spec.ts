@@ -94,7 +94,9 @@ test.describe("autosave on a bad network", () => {
     const { user, formId, before } = await openNewForm(page, "e2e-save-hung");
     try {
       let held = false;
-      await page.route("**/api/forms/*/draft", async (route) => {
+      // The builder's save: the plain route, or the co-editing one.
+      await page.route(/\/api\/forms\/[^/]+\/draft(\/commands)?$/, async (route) => {
+        if (route.request().method() !== "POST") return route.fallback();
         if (held) return route.fallback();
         held = true;
         // Arrives long after the builder stopped waiting.
@@ -121,18 +123,22 @@ test.describe("autosave on a bad network", () => {
     }
   });
 
-  test("a real edit from another tab is still caught", async ({ page, context }) => {
-    const { user, formId } = await openNewForm(page, "e2e-save-other");
+  test("an edit from another tab is merged, not refused (P3 spec 50)", async ({
+    page,
+    context,
+  }) => {
+    const { user, formId, before } = await openNewForm(page, "e2e-save-other");
     try {
       const other = await context.newPage();
       await other.goto(`/forms/${formId}`);
       await addQuestion(other, "Email");
       await waitForSaved(other);
       await addQuestion(page, "Number");
-      await expect(page.locator('[data-save-state="stale"]')).toBeVisible({
-        timeout: 15_000,
-      });
-      await expect(page.getByText("Edited elsewhere. Reload to continue.")).toBeVisible();
+      await expectSavedCount(formId, before + 2);
+      expect((await draftQuestions(formId)).map((q) => q.type)).toEqual(
+        expect.arrayContaining(["email", "number"]),
+      );
+      await expect(page.locator('[data-save-state="stale"]')).toHaveCount(0);
     } finally {
       await deleteUser(user.userId);
     }
@@ -182,6 +188,9 @@ test.describe("autosave on a bad network", () => {
     page,
     context,
   }) => {
+    // Without co-editing (its service down), saves are whole drafts again
+    // and another tab's edit is a real conflict.
+    await page.route("**/api/forms/*/coedit", (route) => route.abort());
     const { user, formId } = await openNewForm(page, "e2e-save-stash");
     try {
       const other = await context.newPage();
@@ -194,6 +203,7 @@ test.describe("autosave on a bad network", () => {
       await expect(page.locator('[data-save-state="stale"]')).toBeVisible({
         timeout: 15_000,
       });
+      await expect(page.getByText("Edited elsewhere. Reload to continue.")).toBeVisible();
       page.on("dialog", (d) => void d.accept());
       await page.reload();
       await expect(page.getByText("Restore your unsaved changes?")).toBeVisible();
