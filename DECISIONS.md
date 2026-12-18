@@ -7769,3 +7769,46 @@ definer` function (service role only) that locks the attempt row
   to 10 an hour per member (`rateLimit`), skips the cache, and counts
   as a lookup.
 - **Left out, per "Later":** person-level details and lead scoring.
+
+## 2026-12-18 — P3 pack, spec 59: review fixes
+
+- **Who reads enrichment:** a response's enrichment row is read like the
+  response itself (`view_responses` through its current form) and is
+  hidden on confidential forms. The cache, which lists the companies
+  whose people answered, also needs `view_responses`. Confidential
+  forms are never enriched (no row, no lookup).
+- **The monthly lookup limit is the workspace's.** The spec says "for this
+  workspace", so it is stored once (`workspaces.enrichment_monthly_limit`)
+  and every form reads it. The form panel still shows the field, but
+  only admins or members with `manage_integrations` can change it, since
+  it caps spending on the owner's key. A form's old `monthlyLimit`
+  value is ignored.
+- **The cache is per source.** A provider's forms use only cache rows
+  from that provider; a website-only answer never stands in for one.
+  When the provider was asked and only the free reader found something,
+  the row is kept under the provider, so the provider isn't asked again
+  for 30 days. The free reader's forms use any row that found a company.
+- **"Look up again" keeps what was known.** The row keeps its company
+  while the new lookup runs. If the lookup ends skipped or failed, the
+  earlier company stays, with the reason noted. At the month's limit
+  the button refuses at once with the pause message.
+- **Waiting deliveries keep their time.** Enrichment finishing adds the
+  company to pending deliveries' payloads but no longer moves
+  `next_attempt_at`, so quiet hours and retry backoff still apply. The
+  submit already holds deliveries in process until enrichment finishes
+  or the wait ends.
+- **Time limits:** a submit holds emails and integrations for at most 25
+  seconds (the form's wait, capped), and the documents get what's left
+  of 45 seconds (5 to 30), all inside the request's 60. Above 25
+  seconds, the wait setting is capped to that. The quiz timer's
+  batch auto-submit only queues enrichment, which the connectors cron
+  runs. The cron claims one job at a time for up to 15 seconds, after
+  reminders and the calendar sync.
+- **Moved forms:** triggers on `responses.form_id` and `forms.workspace_id`
+  keep `response_enrichments` in step, so `move_form` (migration 124)
+  needs no new version. Logos stay under the old workspace's folder,
+  and the response page signs them with the server's client after the
+  member's client read the row.
+- **Hunter's balance** is read again from its account endpoint after a
+  lookup, at most once an hour. The settings page shows the last
+  balance read, even from an earlier month.

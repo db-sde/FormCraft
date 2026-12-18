@@ -16,12 +16,20 @@
 -- * enrichment_domain_leases: two responses from the same new domain at
 --   once spend one lookup (a short lease on workspace + domain).
 --
--- Members read all of it; only the server writes.
+-- Members who may see responses read a response's enrichment (as the
+-- response itself, hidden on confidential forms) and the cache; members
+-- read the counter. Only the server writes.
 
 -- 1. The form's settings ------------------------------------------------------
 alter table public.forms
   add column enrichment jsonb
   check (enrichment is null or jsonb_typeof(enrichment) = 'object');
+
+-- The monthly provider-lookup limit is the workspace's, not a form's: one
+-- number, changed by admins or members who manage integrations.
+alter table public.workspaces
+  add column enrichment_monthly_limit integer not null default 500
+  check (enrichment_monthly_limit between 0 and 100000);
 
 -- 2. The cache -----------------------------------------------------------------
 create table public.enrichment_cache (
@@ -236,15 +244,33 @@ values ('enrichment-logos', 'enrichment-logos', false, 524288, array['image/png'
 on conflict (id) do update
   set public = false, file_size_limit = 524288, allowed_mime_types = array['image/png'];
 
--- 8. Members read; the server writes ---------------------------------------------
+-- 8. Who reads; the server writes ---------------------------------------------
 alter table public.enrichment_cache enable row level security;
 alter table public.response_enrichments enable row level security;
 alter table public.enrichment_usage enable row level security;
 alter table public.enrichment_domain_leases enable row level security;
-create policy "enrichment_cache: members read" on public.enrichment_cache
-  for select to authenticated using (public.is_workspace_member(workspace_id));
-create policy "response_enrichments: members read" on public.response_enrichments
-  for select to authenticated using (public.is_workspace_member(workspace_id));
+-- The cache says which companies' people answered: only for members who
+-- see responses.
+create policy "enrichment_cache: members who see responses read" on public.enrichment_cache
+  for select to authenticated
+  using (public.has_permission(workspace_id, 'view_responses'));
+-- A response's enrichment is read as the response is (migration 034),
+-- through its current form, never the denormalized workspace_id.
+create policy "response_enrichments: permitted members read via response"
+  on public.response_enrichments for select to authenticated
+  using (exists (
+    select 1 from public.responses r
+      join public.forms f on f.id = r.form_id
+     where r.id = response_enrichments.response_id
+       and public.has_permission(f.workspace_id, 'view_responses')
+  ));
+create policy "response_enrichments: confidential forms hide individuals"
+  on public.response_enrichments as restrictive for select to authenticated
+  using (not exists (
+    select 1 from public.responses r
+     where r.id = response_enrichments.response_id
+       and (select public.response_is_confidential(r.form_id))
+  ));
 create policy "enrichment_usage: members read" on public.enrichment_usage
   for select to authenticated using (public.is_workspace_member(workspace_id));
 create policy "mfa: second factor when enrolled" on public.enrichment_cache as restrictive
@@ -270,3 +296,48 @@ create policy "enrichment-logos: members read" on storage.objects
     bucket_id = 'enrichment-logos'
     and public.is_workspace_member(((storage.foldername(name))[1])::uuid)
   );
+
+-- 9. A form moved to another workspace (move_form, migration 124) takes
+--    its responses' enrichment along; responses left behind in the
+--    archive form keep theirs there. Triggers, so any move path stays in
+--    step without redefining move_form.
+create function private.response_enrichments_follow_response()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.response_enrichments e
+     set form_id = new.form_id,
+         workspace_id = f.workspace_id
+    from public.forms f
+   where f.id = new.form_id and e.response_id = new.id;
+  return null;
+end;
+$$;
+create trigger response_enrichments_follow_response
+  after update of form_id on public.responses
+  for each row when (old.form_id is distinct from new.form_id)
+  execute function private.response_enrichments_follow_response();
+
+create function private.response_enrichments_follow_form()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.response_enrichments
+     set workspace_id = new.workspace_id
+   where form_id = new.id;
+  return null;
+end;
+$$;
+create trigger response_enrichments_follow_form
+  after update of workspace_id on public.forms
+  for each row when (old.workspace_id is distinct from new.workspace_id)
+  execute function private.response_enrichments_follow_form();
+
+revoke all on function private.response_enrichments_follow_response() from public, anon, authenticated;
+revoke all on function private.response_enrichments_follow_form() from public, anon, authenticated;

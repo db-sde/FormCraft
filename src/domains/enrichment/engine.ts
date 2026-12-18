@@ -12,11 +12,17 @@ import { renderEmailHtml } from "@/domains/notifications/email-layout";
 import { reportError } from "@/lib/observability/report";
 import { SQL_NULL } from "@/lib/supabase/sql-null";
 import { emailDomain, kindFromRows } from "./domains";
-import { lookupCompany, PROVIDER_INFO, type LookupOutcome } from "./providers";
+import {
+  checkBalance,
+  lookupCompany,
+  PROVIDER_INFO,
+  type LookupOutcome,
+} from "./providers";
 import { downloadLogo, readWebsite, type ReaderDeps } from "./website";
 import {
   CACHE_FOUND_MS,
   CACHE_NOT_FOUND_MS,
+  DEFAULT_MONTHLY_LIMIT,
   emailFromAnswer,
   enrichmentPayload,
   fillGaps,
@@ -106,14 +112,19 @@ export async function startEnrichment(
   const { data: r } = await admin
     .from("responses")
     .select(
-      "id, status, is_test, form_id, form_version_id, forms!inner(workspace_id, enrichment)",
+      "id, status, is_test, form_id, form_version_id, forms!inner(workspace_id, enrichment, confidential)",
     )
     .eq("id", responseId)
     .maybeSingle();
   if (!r || r.status !== "completed" || r.is_test) return null;
-  const form = r.forms as { workspace_id: string; enrichment: Json | null };
+  const form = r.forms as {
+    workspace_id: string;
+    enrichment: Json | null;
+    confidential: Json | null;
+  };
   const settings = readSettings(form.enrichment);
-  if (!settings.on) return null;
+  // Confidential feedback (F-30): nothing ties a response to a company.
+  if (!settings.on || form.confidential != null) return null;
   const plan = await getWorkspacePlan(admin, form.workspace_id);
   if (!plan.entitlements.lead_enrichment) return null;
   const waitMs = settings.wait ? settings.waitSeconds * 1000 : 0;
@@ -155,8 +166,8 @@ export async function startEnrichment(
     workspace_id: form.workspace_id,
     form_id: r.form_id,
     domain,
-    source: null,
-    data: null,
+    source: null as Source | null,
+    data: null as Json,
     refresh: false,
     attempts: 0,
     next_attempt_at: now,
@@ -181,6 +192,12 @@ export async function startEnrichment(
           refresh: !!options.refresh,
         };
   }
+  // "Look up again" keeps what was known until the new answer is in:
+  // a lookup that is skipped or fails doesn't wipe a known company.
+  if (options.refresh && row.status === "pending") {
+    delete row.data;
+    delete row.source;
+  }
   const { error } = await admin
     .from("response_enrichments")
     .upsert(row, { onConflict: "response_id", ignoreDuplicates: !options.refresh });
@@ -198,6 +215,8 @@ type Outcome = {
   reason: string | null;
   /** A real answer (found or not), worth caching. */
   cache: boolean;
+  /** The provider that answered, when the details came from elsewhere. */
+  asked?: Source | null;
 };
 
 /**
@@ -206,11 +225,34 @@ type Outcome = {
  */
 export async function processEnrichments(
   admin: Client,
-  options: { responseId?: string; limit?: number } & EngineDeps = {},
+  options: {
+    responseId?: string;
+    limit?: number;
+    /**
+     * Stop claiming after this many ms (the cron): jobs are then claimed
+     * one at a time, so none is claimed and left unrun.
+     */
+    budgetMs?: number;
+  } & EngineDeps = {},
 ): Promise<{ processed: number }> {
+  const limit = options.limit ?? 10;
+  if (options.budgetMs !== undefined) {
+    const until = Date.now() + options.budgetMs;
+    let processed = 0;
+    while (processed < limit && Date.now() < until) {
+      const { processed: one } = await processEnrichments(admin, {
+        ...options,
+        budgetMs: undefined,
+        limit: 1,
+      });
+      if (!one) break;
+      processed += one;
+    }
+    return { processed };
+  }
   const { data: rows, error } = await admin.rpc("enrichment_claim", {
     p_response_id: options.responseId ?? SQL_NULL,
-    p_limit: options.limit ?? 10,
+    p_limit: limit,
     p_lease_seconds: LEASE_SECONDS,
   });
   if (error) throw error;
@@ -280,8 +322,20 @@ async function scheduleRetry(admin: Client, row: Row, reason: string) {
   return true;
 }
 
-/** A fresh cached answer for the domain, or null. */
-async function cached(admin: Client, workspaceId: string, domain: string) {
+/**
+ * A fresh cached answer the form's source can use, or null. The cache
+ * row's `source` is who was asked: the free reader's forms take any
+ * answer found (a provider's has more), a provider's forms only that
+ * provider's, so a website-only answer never stands in for the
+ * provider. `data.answered_by` says who actually found the details
+ * (the free reader, when the provider knew nothing).
+ */
+async function cached(
+  admin: Client,
+  workspaceId: string,
+  domain: string,
+  wanted: Source,
+): Promise<{ found: boolean; source: Source; data: CompanyData | null } | null> {
   const { data } = await admin
     .from("enrichment_cache")
     .select("found, source, data, fetched_at")
@@ -289,18 +343,31 @@ async function cached(admin: Client, workspaceId: string, domain: string) {
     .eq("domain", domain)
     .maybeSingle();
   if (!data) return null;
+  // A provider's "not found" doesn't speak for the company's website.
+  if (
+    wanted === "website"
+      ? data.source !== "website" && !data.found
+      : data.source !== wanted
+  )
+    return null;
   const age = Date.now() - Date.parse(data.fetched_at);
-  return age < (data.found ? CACHE_FOUND_MS : CACHE_NOT_FOUND_MS) ? data : null;
+  if (age >= (data.found ? CACHE_FOUND_MS : CACHE_NOT_FOUND_MS)) return null;
+  const raw = (data.data ?? {}) as { answered_by?: unknown };
+  const answeredBy =
+    typeof raw.answered_by === "string" && raw.answered_by in SOURCE_LABEL
+      ? (raw.answered_by as Source)
+      : (data.source as Source);
+  return { found: data.found, source: answeredBy, data: readCompany(data.data) };
 }
 
 async function enrichOne(admin: Client, row: Row, deps: EngineDeps) {
   const { data: form } = await admin
     .from("forms")
-    .select("enrichment")
+    .select("enrichment, confidential")
     .eq("id", row.form_id)
     .maybeSingle();
   const settings = readSettings(form?.enrichment);
-  if (!settings.on || !row.domain) {
+  if (!settings.on || !row.domain || form?.confidential != null) {
     await finish(admin, row, settings, {
       status: "skipped",
       source: null,
@@ -324,13 +391,13 @@ async function enrichOne(admin: Client, row: Row, deps: EngineDeps) {
   const domain = row.domain;
   const fromCache = async () => {
     if (row.refresh) return false;
-    const hit = await cached(admin, row.workspace_id, domain);
+    const hit = await cached(admin, row.workspace_id, domain, settings.source);
     if (!hit) return false;
     await admin.rpc("enrichment_cache_hit", { p_workspace_id: row.workspace_id });
     await finish(admin, row, settings, {
       status: hit.found ? "enriched" : "not_found",
-      source: hit.source as Source,
-      data: readCompany(hit.data),
+      source: hit.source,
+      data: hit.data,
       reason: null,
       cache: false,
     });
@@ -360,13 +427,18 @@ async function enrichOne(admin: Client, row: Row, deps: EngineDeps) {
     const outcome = await lookUp(admin, row, settings, deps);
     if (outcome === "retry") return;
     if (outcome.cache) {
+      // Kept under who was asked (the provider, even when only the free
+      // reader found something), with who answered in the data.
+      const asked = outcome.asked ?? outcome.source ?? "website";
       await admin.from("enrichment_cache").upsert(
         {
           workspace_id: row.workspace_id,
           domain,
-          source: outcome.source ?? "website",
+          source: asked,
           found: outcome.status === "enriched",
-          data: (outcome.data ?? null) as Json,
+          data: (outcome.data
+            ? { ...outcome.data, answered_by: outcome.source ?? asked }
+            : null) as Json,
           fetched_at: new Date().toISOString(),
         },
         { onConflict: "workspace_id,domain" },
@@ -418,14 +490,15 @@ async function lookUp(
       reason = "provider_401";
       useWebsite = settings.fillGaps;
     } else {
+      const limit = await workspaceLimit(admin, ws);
       const { data: count, error } = await admin.rpc("enrichment_reserve", {
         p_workspace_id: ws,
         p_kind: "provider",
-        p_limit: settings.monthlyLimit,
+        p_limit: limit,
       });
       if (error) throw error;
       if (count === null) {
-        await notePaused(admin, ws, settings.monthlyLimit, deps);
+        await notePaused(admin, ws, limit, deps);
         return {
           status: "skipped",
           source: null,
@@ -434,10 +507,11 @@ async function lookUp(
           cache: false,
         };
       }
-      await maybeWarn(admin, ws, count, settings.monthlyLimit, deps);
+      await maybeWarn(admin, ws, count, limit, deps);
+      const apiKey = keyValue(connection, "apiKey");
       const out: LookupOutcome = await lookupCompany(
         provider,
-        keyValue(connection, "apiKey"),
+        apiKey,
         domain,
         deps.fetch,
       );
@@ -446,11 +520,11 @@ async function lookUp(
           primary = out.data;
           logoUrl = out.logoUrl;
           providerAnswered = true;
-          await noteProviderReply(admin, ws, provider, out.balance);
+          await noteProviderReply(admin, ws, provider, out.balance, apiKey, deps);
           break;
         case "not_found":
           providerAnswered = true;
-          await noteProviderReply(admin, ws, provider, out.balance);
+          await noteProviderReply(admin, ws, provider, out.balance, apiKey, deps);
           break;
         case "auth":
           await admin.rpc("enrichment_unreserve", { p_workspace_id: ws });
@@ -543,6 +617,7 @@ async function lookUp(
       // A website-only answer after a provider failure isn't cached, so
       // the provider is asked again next time.
       cache: primary ? true : settings.source === "website" || providerAnswered,
+      asked: providerAnswered ? provider : null,
     };
   }
   if (providerAnswered || (settings.source === "website" && siteAnswered)) {
@@ -569,6 +644,27 @@ async function finish(
   settings: EnrichmentSettings,
   outcome: Outcome,
 ) {
+  // "Look up again" that ends skipped or failed (the month's limit, a
+  // network error) keeps the company already known, with why.
+  const known =
+    row.refresh && outcome.status !== "enriched" && outcome.status !== "not_found"
+      ? readCompany(row.data)
+      : null;
+  if (known && hasCompany(known)) {
+    const { data: updated } = await admin
+      .from("response_enrichments")
+      .update({
+        status: "enriched",
+        reason: outcome.reason,
+        refresh: false,
+        finished_at: new Date().toISOString(),
+      })
+      .eq("response_id", row.response_id)
+      .eq("status", "pending")
+      .select("response_id");
+    if (updated?.length) await afterEnriched(admin, row.response_id, { notify: false });
+    return;
+  }
   const data =
     outcome.status === "enriched" && outcome.data
       ? keepDetails(outcome.data, settings.details)
@@ -597,7 +693,11 @@ async function finish(
  * a response.enriched event follows (webhooks), and apps that take
  * updates get the response again.
  */
-export async function afterEnriched(admin: Client, responseId: string): Promise<void> {
+export async function afterEnriched(
+  admin: Client,
+  responseId: string,
+  options: { notify?: boolean } = {},
+): Promise<void> {
   const { data: row } = await admin
     .from("response_enrichments")
     .select("status, domain, source, data, finished_at")
@@ -614,11 +714,12 @@ export async function afterEnriched(admin: Client, responseId: string): Promise<
   const now = new Date().toISOString();
   for (const d of deliveries ?? []) {
     if (d.status === "pending" || d.status === "failed") {
+      // Only the payload: a delivery held for quiet hours or backing off
+      // after an error keeps its time.
       await admin
         .from("webhook_deliveries")
         .update({
           payload: { ...(d.payload as Record<string, unknown>), enrichment } as Json,
-          ...(d.status === "pending" ? { next_attempt_at: now } : {}),
         })
         .eq("id", d.id)
         .in("status", ["pending", "failed"]);
@@ -630,6 +731,9 @@ export async function afterEnriched(admin: Client, responseId: string): Promise<
     import("@/domains/webhooks/queries"),
     import("@/domains/connectors/links"),
   ]);
+  // A kept answer ("Look up again" that found nothing new) changes
+  // nothing that already left.
+  if (options.notify === false) return;
   const stamp = String(Date.parse(row.finished_at ?? now));
   if (left && row.status === "enriched")
     await enqueueResponseEnriched(admin, responseId, `enriched:${stamp}`).catch((e) =>
@@ -659,12 +763,47 @@ function currentMonth(now = Date.now()): string {
     .slice(0, 10);
 }
 
+/** The workspace's monthly provider-lookup limit (one for all its forms). */
+export async function workspaceLimit(
+  admin: Client,
+  workspaceId: string,
+): Promise<number> {
+  const { data } = await admin
+    .from("workspaces")
+    .select("enrichment_monthly_limit")
+    .eq("id", workspaceId)
+    .maybeSingle();
+  return data?.enrichment_monthly_limit ?? DEFAULT_MONTHLY_LIMIT;
+}
+
+/** How often Hunter's account endpoint is asked for the balance. */
+const HUNTER_BALANCE_EVERY_MS = 60 * 60_000;
+
 async function noteProviderReply(
   admin: Client,
   workspaceId: string,
   provider: Provider,
-  balance: number | null,
+  replied: number | null,
+  apiKey: string,
+  deps: EngineDeps,
 ) {
+  let balance = replied;
+  // Hunter reports its balance only on its account endpoint: read it
+  // after a lookup, at most once an hour.
+  if (balance === null && provider === "hunter") {
+    const { data: usage } = await admin
+      .from("enrichment_usage")
+      .select("balance_provider, balance_checked_at")
+      .eq("workspace_id", workspaceId)
+      .eq("month", currentMonth())
+      .maybeSingle();
+    const checked =
+      usage?.balance_provider === "hunter" && usage.balance_checked_at
+        ? Date.parse(usage.balance_checked_at)
+        : 0;
+    if (Date.now() - checked >= HUNTER_BALANCE_EVERY_MS)
+      balance = await checkBalance("hunter", apiKey, deps.fetch);
+  }
   await admin
     .from("enrichment_usage")
     .update({
@@ -739,7 +878,7 @@ async function maybeWarn(
     subject: "Lead enrichment: 80% of this month's lookups used",
     tag: "Lead enrichment",
     title: `${count.toLocaleString("en-US")} of ${limit.toLocaleString("en-US")} lookups used`,
-    body: `Your workspace has used ${count.toLocaleString("en-US")} of its ${limit.toLocaleString("en-US")} company lookups this month. At the limit, enrichment pauses until ${resetDay(Date.now())}. You can raise the limit in the form's Settings → Lead enrichment.`,
+    body: `Your workspace has used ${count.toLocaleString("en-US")} of its ${limit.toLocaleString("en-US")} company lookups this month. At the limit, enrichment pauses until ${resetDay(Date.now())}. Admins can raise the limit in any form's Settings → Lead enrichment.`,
     key: `enrichment-warn:${workspaceId}:${month}`,
   }).catch(() => false);
 }

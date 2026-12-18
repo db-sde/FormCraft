@@ -38,6 +38,8 @@ export type KeyView = {
   ending: string | null;
 };
 export type UsageView = {
+  /** The workspace's monthly limit, shared by all its forms. */
+  limit: number;
   used: number;
   cacheHits: number;
   balance: { provider: Provider; credits: number; checkedAt: string | null } | null;
@@ -77,7 +79,7 @@ export function EnrichmentPanel({
     ...initial,
     questionId: initial.questionId ?? questions[0]?.id ?? null,
   });
-  const [limitText, setLimitText] = useState(String(initial.monthlyLimit));
+  const [limitText, setLimitText] = useState(String(usage.limit));
   const [waitText, setWaitText] = useState(String(initial.waitSeconds));
   const [keyBox, setKeyBox] = useState<Provider | null>(null);
   const [key, setKey] = useState("");
@@ -90,9 +92,9 @@ export function EnrichmentPanel({
   const keyFor = (p: Provider) => keys.find((k) => k.provider === p) ?? null;
   const provider = s.source === "website" ? null : (s.source as Provider);
   const providerLabel = provider ? SOURCE_LABEL[provider] : null;
-  const paused = provider !== null && s.monthlyLimit > 0 && usage.used >= s.monthlyLimit;
-  const share =
-    s.monthlyLimit > 0 ? Math.min(100, (usage.used / s.monthlyLimit) * 100) : 0;
+  const limit = usage.limit;
+  const paused = provider !== null && usage.used >= limit;
+  const share = limit > 0 ? Math.min(100, (usage.used / limit) * 100) : 0;
 
   function save() {
     const monthlyLimit = Number(limitText);
@@ -358,10 +360,14 @@ export function EnrichmentPanel({
                 id="enrich-limit"
                 inputMode="numeric"
                 value={limitText}
+                disabled={!canManageKeys}
                 onChange={(e) => setLimitText(e.target.value.replace(/\D/g, ""))}
               />
               <p className="text-muted-foreground text-xs">
-                Provider lookups for this workspace. Cached answers don&apos;t count.
+                Provider lookups for this workspace, shared by all its forms. Cached
+                answers don&apos;t count.
+                {!canManageKeys &&
+                  " Admins and members who manage integrations can change it."}
               </p>
             </div>
 
@@ -402,7 +408,7 @@ export function EnrichmentPanel({
                   {usage.used.toLocaleString("en-US")}
                 </b>
                 <span className="text-muted-foreground text-sm">
-                  of {s.monthlyLimit.toLocaleString("en-US")} lookups
+                  of {limit.toLocaleString("en-US")} lookups
                 </span>
               </p>
               <div className="bg-border mt-2 h-2.5 rounded-full" aria-hidden>
@@ -418,7 +424,7 @@ export function EnrichmentPanel({
                 data-testid="enrichment-paused"
               >
                 <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                {pausedText(s.monthlyLimit, now)}
+                {pausedText(limit, now)}
               </p>
             )}
             {usage.outOfCredits && (

@@ -4,6 +4,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { saveConnection } from "@/domains/connectors/framework";
 import { keyEnding, keyProblem, PROVIDER_INFO, testKey } from "./providers";
 import {
+  DEFAULT_MONTHLY_LIMIT,
   isProvider,
   monthKey,
   PROVIDERS,
@@ -49,6 +50,8 @@ export async function keyStates(
 }
 
 export type UsageOverview = {
+  /** The workspace's monthly provider-lookup limit (all its forms). */
+  limit: number;
   used: number;
   cacheHits: number;
   websiteLookups: number;
@@ -72,12 +75,33 @@ export async function usageOverview(
       .select("response_id", { count: "exact", head: true })
       .eq("workspace_id", workspaceId)
       .gte("finished_at", since);
-  const [{ data: usage }, enriched, notFound, skippedFree] = await Promise.all([
+  const [
+    { data: usage },
+    { data: lastBalance },
+    { data: ws },
+    enriched,
+    notFound,
+    skippedFree,
+  ] = await Promise.all([
     supabase
       .from("enrichment_usage")
       .select("*")
       .eq("workspace_id", workspaceId)
       .eq("month", month)
+      .maybeSingle(),
+    // The provider's balance carries over the 1st: the last one read.
+    supabase
+      .from("enrichment_usage")
+      .select("provider_balance, balance_provider, balance_checked_at")
+      .eq("workspace_id", workspaceId)
+      .not("provider_balance", "is", null)
+      .order("month", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("workspaces")
+      .select("enrichment_monthly_limit")
+      .eq("id", workspaceId)
       .maybeSingle(),
     count(base().eq("status", "enriched")),
     count(base().eq("status", "not_found")),
@@ -86,15 +110,16 @@ export async function usageOverview(
     ),
   ]);
   return {
+    limit: ws?.enrichment_monthly_limit ?? DEFAULT_MONTHLY_LIMIT,
     used: usage?.provider_lookups ?? 0,
     cacheHits: usage?.cache_hits ?? 0,
     websiteLookups: usage?.website_lookups ?? 0,
     balance:
-      usage?.provider_balance != null && isProvider(usage.balance_provider)
+      lastBalance?.provider_balance != null && isProvider(lastBalance.balance_provider)
         ? {
-            provider: usage.balance_provider,
-            credits: usage.provider_balance,
-            checkedAt: usage.balance_checked_at,
+            provider: lastBalance.balance_provider,
+            credits: lastBalance.provider_balance,
+            checkedAt: lastBalance.balance_checked_at,
           }
         : null,
     outOfCredits: isProvider(usage?.out_of_credits_provider)

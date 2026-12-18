@@ -7,8 +7,18 @@ import { canEdit } from "@/domains/workspaces";
 import { hasPermission } from "@/domains/workspaces/permissions";
 import { recordAudit } from "@/domains/audit/record";
 import { rateLimit } from "@/domains/abuse/limit";
-import { runEnrichmentNow, startEnrichment } from "@/domains/enrichment/engine";
-import { LOOKUPS_AGAIN_PER_HOUR } from "@/domains/enrichment/settings";
+import {
+  runEnrichmentNow,
+  startEnrichment,
+  workspaceLimit,
+} from "@/domains/enrichment/engine";
+import {
+  isProvider,
+  LOOKUPS_AGAIN_PER_HOUR,
+  monthKey,
+  pausedText,
+  readSettings,
+} from "@/domains/enrichment/settings";
 
 type Result = { ok: true; status: string } | { ok: false; message: string };
 
@@ -30,7 +40,7 @@ export async function lookUpAgainAction(
     return { ok: false, message: "You don't have permission to do this." };
   const { data: response } = await supabase
     .from("responses")
-    .select("id, form_id, forms!inner(workspace_id)")
+    .select("id, form_id, forms!inner(workspace_id, enrichment)")
     .eq("id", responseId)
     .eq("form_id", formId)
     .eq("forms.workspace_id", workspace.id)
@@ -45,6 +55,24 @@ export async function lookUpAgainAction(
       message: `You can look up ${LOOKUPS_AGAIN_PER_HOUR} companies again an hour. Try again later.`,
     };
   const admin = createAdminClient();
+  // At the month's limit a provider lookup can't happen: said now, and
+  // the company already found stays as it is.
+  const source = readSettings(
+    (response.forms as { enrichment: unknown } | null)?.enrichment,
+  ).source;
+  if (isProvider(source)) {
+    const [limit, { data: usage }] = await Promise.all([
+      workspaceLimit(admin, workspace.id),
+      admin
+        .from("enrichment_usage")
+        .select("provider_lookups")
+        .eq("workspace_id", workspace.id)
+        .eq("month", monthKey(Date.now()))
+        .maybeSingle(),
+    ]);
+    if ((usage?.provider_lookups ?? 0) >= limit)
+      return { ok: false, message: pausedText(limit, Date.now()) };
+  }
   const started = await startEnrichment(admin, responseId, { refresh: true });
   if (!started)
     return {

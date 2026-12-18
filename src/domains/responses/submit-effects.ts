@@ -22,6 +22,13 @@ import { runEnrichmentNow, startEnrichment } from "@/domains/enrichment/engine";
 
 type Client = SupabaseClient<Database>;
 
+/** Lead enrichment's lookup right after a submit (the cron finishes it). */
+const ENRICHMENT_RUN_MS = 20_000;
+/** The longest a submit holds emails and integrations for enrichment. */
+const ENRICHMENT_WAIT_CAP_MS = 25_000;
+/** The time the waits share inside the request's 60 seconds. */
+const SUBMIT_BUDGET_MS = 45_000;
+
 /**
  * Everything a completed response sets off, after the respondent has
  * their reply: analytics, emails, Meta, webhooks, Sheets, documents,
@@ -45,6 +52,12 @@ export async function runSubmitEffects(
     editLinkUrl?: string;
     /** What Meta needs to match the event (stage 3). */
     metaInput?: Parameters<typeof recordMetaSubmit>[3];
+    /**
+     * Lead enrichment (P3 spec 59): "now" looks the company up here and
+     * waits for it (one submit per request); "queue" only records the
+     * job for the connectors cron (batches, like the quiz timer's).
+     */
+    enrichment?: "now" | "queue";
   },
 ): Promise<void> {
   const id = input.responseId;
@@ -110,17 +123,21 @@ export async function runSubmitEffects(
   // integrations carry the company. Never part of the submit itself; a
   // lookup that takes longer finishes below, and what already left gets
   // a response.enriched event.
+  // The wait and the lookup are capped so they, plus the documents'
+  // 30 seconds, stay inside the request's 60.
+  const startedAt = Date.now();
   let enrichment: Promise<unknown> | null = null;
   await step("enrichment", async () => {
     const started = await startEnrichment(admin, id);
-    if (started?.status !== "pending") return;
-    enrichment = runEnrichmentNow(admin, id, 30_000).catch((error) =>
+    if (started?.status !== "pending" || input.enrichment === "queue") return;
+    enrichment = runEnrichmentNow(admin, id, ENRICHMENT_RUN_MS).catch((error) =>
       reportError(error, { operation: "submit.enrichment", responseId: id }),
     );
-    if (started.waitMs > 0)
+    const waitMs = Math.min(started.waitMs, ENRICHMENT_WAIT_CAP_MS);
+    if (waitMs > 0)
       await Promise.race([
         enrichment,
-        new Promise((resolve) => setTimeout(resolve, started.waitMs)),
+        new Promise((resolve) => setTimeout(resolve, waitMs)),
       ]);
   });
   const enrichmentDone = async () => {
@@ -135,7 +152,14 @@ export async function runSubmitEffects(
     // queues them here (a second call adds nothing).
     const queued = await queueDocuments(admin, id, "trigger");
     if (queued.some((d) => d.status === "queued")) {
-      await runDocumentsNow(admin, { responseId: id }, 30_000);
+      // What enrichment's wait left of the request's time, 30 seconds
+      // at most (5 at least).
+      const left = SUBMIT_BUDGET_MS - (Date.now() - startedAt);
+      await runDocumentsNow(
+        admin,
+        { responseId: id },
+        Math.max(5_000, Math.min(30_000, left)),
+      );
     }
   });
   // Approvals (P3 spec 26): started by the submit route already; the

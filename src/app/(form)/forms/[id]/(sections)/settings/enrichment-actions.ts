@@ -65,6 +65,22 @@ export async function saveEnrichmentSettingsAction(
   const schema = await getLatestSchema(ctx.supabase, formId);
   const problem = settingsProblem(settings, schema);
   if (problem) return { ok: false, message: problem };
+  // The monthly limit is the workspace's (every form shares it), and it
+  // spends the owner's provider credits: admins or members who manage
+  // integrations change it.
+  const { data: ws } = await ctx.supabase
+    .from("workspaces")
+    .select("enrichment_monthly_limit")
+    .eq("id", ctx.workspace.id)
+    .maybeSingle();
+  const limitBefore = ws?.enrichment_monthly_limit ?? null;
+  const limitChanged = limitBefore !== settings.monthlyLimit;
+  if (limitChanged && !(await mayManageKeys(ctx)))
+    return {
+      ok: false,
+      message:
+        "Only admins and members who manage integrations can change the monthly lookup limit.",
+    };
   if (settings.on && isProvider(settings.source)) {
     const { data: keys } = await ctx.supabase.rpc("connector_status", {
       p_workspace_id: ctx.workspace.id,
@@ -88,6 +104,13 @@ export async function saveEnrichmentSettingsAction(
     .is("deleted_at", null)
     .select("id");
   if (error || !data?.length) return { ok: false, message: "Couldn't save that." };
+  if (limitChanged) {
+    const { error: limitError } = await createAdminClient()
+      .from("workspaces")
+      .update({ enrichment_monthly_limit: settings.monthlyLimit })
+      .eq("id", ctx.workspace.id);
+    if (limitError) return { ok: false, message: "Couldn't save the monthly limit." };
+  }
   await recordAudit({
     workspaceId: ctx.workspace.id,
     actorId: ctx.user.id,
@@ -97,6 +120,7 @@ export async function saveEnrichmentSettingsAction(
       on: settings.on,
       source: settings.source,
       limit: settings.monthlyLimit,
+      ...(limitChanged ? { limit_before: limitBefore } : {}),
       wait: settings.wait ? settings.waitSeconds : 0,
     },
   });
@@ -104,16 +128,20 @@ export async function saveEnrichmentSettingsAction(
   return { ok: true };
 }
 
+type Editor = NonNullable<Awaited<ReturnType<typeof formEditor>>>;
+
+async function mayManageKeys(ctx: Editor) {
+  return (
+    canAdmin(ctx.workspace.role) ||
+    (await hasPermission(ctx.supabase, ctx.workspace.id, "manage_integrations"))
+  );
+}
+
 /** Admins and members who may manage integrations connect keys. */
 async function keyManager(formId: string) {
   const ctx = await formEditor(formId);
   if (!ctx) return null;
-  if (
-    !canAdmin(ctx.workspace.role) &&
-    !(await hasPermission(ctx.supabase, ctx.workspace.id, "manage_integrations"))
-  )
-    return null;
-  return ctx;
+  return (await mayManageKeys(ctx)) ? ctx : null;
 }
 
 /**

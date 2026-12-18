@@ -13,6 +13,7 @@ import { NO_ANSWER_TIMED_OUT } from "@/domains/quiz/timer";
 import { ConsentCertificateCard } from "@/components/responses/consent-certificate-card";
 import { CompanyCard } from "@/components/enrichment/company-card";
 import { responseEnrichment } from "@/domains/enrichment/manage";
+import { logoUrl } from "@/domains/enrichment/engine";
 import { certificateRows, type CertificateBody } from "@/domains/leads/certificates";
 import { appBaseUrlFor } from "@/domains/white-label/app-host";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -184,15 +185,11 @@ export default async function ResponseDetailPage({
   ]);
   const insight = insights.get(responseId) ?? null;
   // Lead enrichment (P3 spec 59): the Company card, with the logo from
-  // our own storage (members read their workspace's logos).
+  // our own storage. The row is read with the member's client (RLS: who
+  // may see the response); its logo is signed by the server, since a
+  // moved form's logos stay under the old workspace's folder.
   const enrichment = await responseEnrichment(supabase, responseId);
-  const companyLogo = enrichment?.data?.logo_path
-    ? ((
-        await supabase.storage
-          .from("enrichment-logos")
-          .createSignedUrl(enrichment.data.logo_path, 3600)
-      ).data?.signedUrl ?? null)
-    : null;
+  const companyLogo = await logoUrl(createAdminClient(), enrichment?.data?.logo_path);
   const followUps = new Map((followUpRows ?? []).map((f) => [f.question_id, f]));
   const adjacent = await getAdjacentResponseIds(supabase, formId, detail);
   const [
