@@ -252,6 +252,24 @@ test.describe("smoke: every page renders cleanly", () => {
       signedIn["/forms/[id]/integrations/pdfs/[templateId]"] =
         `/forms/${formId}/integrations/pdfs/${pdfTemplate!.id}`;
       // Not an agency: the page says what the Agency plan adds.
+      // Importers (P3 spec 60): the tools, and one finished import's review.
+      const { data: smokeImport } = await adminClient()
+        .from("imports")
+        .insert({
+          workspace_id: workspace!.id,
+          tool: "google_forms",
+          source_form_id: "smoke",
+          source_name: "Smoke import",
+          form_id: formId,
+          status: "done",
+          phase: "finished",
+          counts: { questions: { imported: 1, changed: 0, skipped: 0 } },
+          created_by: user.userId,
+        })
+        .select("id")
+        .single();
+      signedIn["/imports"] = "/imports";
+      signedIn["/imports/[id]"] = `/imports/${smokeImport!.id}`;
       signedIn["/clients"] = "/clients";
       // Not an agency either: the brand kit says which plan has it.
       signedIn["/brand-kit"] = "/brand-kit";

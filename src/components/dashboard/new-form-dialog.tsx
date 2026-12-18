@@ -216,6 +216,12 @@ function NewFormSheet({ aiLocked, onClose }: { aiLocked: boolean; onClose: () =>
           "Import from a link",
           "Paste a link to a form you already have",
         )}
+        {go(
+          "/imports",
+          Link2,
+          "Import from another tool",
+          "Typeform, Jotform, SurveyMonkey and more, with past responses",
+        )}
         {state?.message && (
           <p role="alert" className="text-destructive text-[13px]">
             {state.message}
@@ -378,6 +384,14 @@ export function NewFormDialog({ onClose }: { onClose: () => void }) {
               >
                 <Link2 className="size-3.5" />
                 Import from a link
+              </Link>{" "}
+              or{" "}
+              <Link
+                href="/imports"
+                onClick={onClose}
+                className="fc-focus text-primary inline-flex items-center gap-1 rounded-xs font-semibold hover:underline"
+              >
+                import from another tool
               </Link>
             </p>
           </div>

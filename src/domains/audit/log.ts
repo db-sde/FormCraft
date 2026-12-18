@@ -152,6 +152,11 @@ export type AuditAction =
   | "pdf_template.saved"
   | "pdf_template.deleted"
   | "pdf_template.form_made"
+  // P3 spec 60: importing forms from other tools.
+  | "import.started"
+  | "import.resumed"
+  | "import.undone"
+  | "import.sync_stopped"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

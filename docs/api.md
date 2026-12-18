@@ -1149,3 +1149,20 @@ responseId?}`: the filled PDF, nothing stored; 20 a minute per
   from the PDF; `{formId}`.
 - Documents from fillable PDFs use spec 29's routes (`/api/documents/…`);
   "Make again" takes a PDF's id as `templateId`.
+
+## Importers (P3 spec 60)
+
+- Server actions in `src/app/(dashboard)/imports/actions.ts` (editors
+  only): `listSourceFormsAction` (token → up to 200 forms; 30 an hour
+  per member), `startImportAction` (up to 20 forms, past responses on
+  Starter and up, keep syncing on Pro and up; 10 imports an hour per
+  workspace; audit `import.started`), `importLinkAction` (Google or
+  Microsoft public link), `resumeImportAction` (a new token for a
+  paused or failed import; `import.resumed`), `undoImportAction`
+  (within 7 days; `import.undone`), `stopSyncAction`
+  (`import.sync_stopped`).
+- `GET|POST /api/cron/imports` (CRON_SECRET): runs queued imports and
+  due syncs for up to 250 s and wipes expired tokens;
+  `{steps, synced, wiped}`.
+- `GET /api/imports/{id}/review.csv`: the review list as CSV (members
+  of the import's workspace).

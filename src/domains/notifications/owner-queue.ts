@@ -192,6 +192,8 @@ export async function recoverMissedOwnerEmails(admin: Client): Promise<number> {
     .from("responses")
     .select("id")
     .eq("status", "completed")
+    // Past responses brought in by an import never email (P3 spec 60).
+    .is("import_id", null)
     .gte("completed_at", new Date(now - 15 * 60_000).toISOString())
     .lte("completed_at", new Date(now - 60_000).toISOString())
     .limit(200);

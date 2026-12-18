@@ -273,6 +273,9 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Shared results reports (P2 spec 9): the builder's live preview reads through report_source like the public page, after checking the member may see responses; and the workspace's own link address (appBaseUrlFor).",
   "src/app/(form)/forms/[id]/(sections)/responses/reports/report-actions.ts":
     "Shared results reports (P2 spec 9): writes reports (no write policies) after checking the member may see the form's responses and the plan includes reports.",
+  "src/app/(dashboard)/imports/actions.ts":
+    "Importers (P3 spec 60): imports and import_items have no member write policies; writes them (and creates the imported form in one database function) after checking the member may edit the workspace, and counts the hourly import limit.",
+  "src/app/api/cron/imports/route.ts": "scheduled worker: no user, CRON_SECRET",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
 };
