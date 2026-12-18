@@ -134,7 +134,11 @@ export default defineConfig({
       reuseExistingServer: true,
     },
     {
-      command: "npm run build && npm run start",
+      // CI builds in its own step first (E2E_PREBUILT); locally the
+      // build runs here.
+      command: process.env.E2E_PREBUILT
+        ? "npm run start"
+        : "npm run build && npm run start",
       // Wait for (or reuse) the server the tests will actually hit, so a
       // custom base URL never "reuses" an unrelated app on port 3000.
       url: baseURL,

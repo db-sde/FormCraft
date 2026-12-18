@@ -66,7 +66,17 @@ jobs:
       # Left out: services the app and tests never call (Studio's UI,
       # edge functions, image transforms, log collection), which only
       # cost start-up time.
-      - run: supabase start -x studio,edge-runtime,imgproxy,logflare,vector
+      # Several jobs pull the same images at once, and the registry can
+      # answer "Rate exceeded": a failed start is stopped cleanly and tried
+      # again after a pause, up to three times.
+      - name: Start Supabase
+        run: |
+          for attempt in 1 2 3; do
+            supabase start -x studio,edge-runtime,imgproxy,logflare,vector && exit 0
+            supabase stop --no-backup || true
+            sleep $((attempt * 30))
+          done
+          exit 1
 
       # `supabase status -o env`'s own variable names (API_URL,
       # ANON_KEY, SERVICE_ROLE_KEY, ...) don't match this app's env var
@@ -142,7 +152,17 @@ jobs:
       # Left out: services the app and tests never call (Studio's UI,
       # edge functions, image transforms, log collection), which only
       # cost start-up time.
-      - run: supabase start -x studio,edge-runtime,imgproxy,logflare,vector
+      # Several jobs pull the same images at once, and the registry can
+      # answer "Rate exceeded": a failed start is stopped cleanly and tried
+      # again after a pause, up to three times.
+      - name: Start Supabase
+        run: |
+          for attempt in 1 2 3; do
+            supabase start -x studio,edge-runtime,imgproxy,logflare,vector && exit 0
+            supabase stop --no-backup || true
+            sleep $((attempt * 30))
+          done
+          exit 1
 
       # `supabase status -o env`'s own variable names (API_URL,
       # ANON_KEY, SERVICE_ROLE_KEY, ...) don't match this app's env var
@@ -166,9 +186,14 @@ jobs:
       # browser tests use it, and a fresh database starts without it.
       - run: npm run db:seed-templates
 
-      # webServer in playwright.config.ts runs `npm run build && npm
-      # run start` itself against the now-exported Supabase env vars.
+      # Built here, against the now-exported Supabase env vars, rather
+      # than inside Playwright's server start-up window (a busy runner
+      # could take longer than it allows). The tests then only start it.
+      - run: npm run build
+
       - run: npx playwright test --project=chromium --project=mobile --shard=${{ matrix.shard }}/4
+        env:
+          E2E_PREBUILT: "1"
 
       - uses: actions/upload-artifact@v4
         if: failure()
