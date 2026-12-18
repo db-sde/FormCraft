@@ -1,3 +1,9 @@
+import {
+  CSV_COLUMNS as ENRICHMENT_CSV_COLUMNS,
+  csvCells as enrichmentCsvCells,
+  readCompany,
+  type CompanyData,
+} from "@/domains/enrichment/settings";
 import { localParts } from "@/domains/surveys/model";
 import {
   APPROVAL_STATUSES,
@@ -101,6 +107,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The responses page's filters from its URL (`period`, `ending`, `q` +
  * `a`, `search`) — shared with the exports so they hold exactly what's
  * shown. Unknown ids simply match nothing; access is still scoped by RLS. */
+/** A size or industry to filter by: plain text, capped. */
+function companyFilterValue(raw: string | null | undefined): string | undefined {
+  const v = raw?.trim().slice(0, 120);
+  return v && /^[\p{L}\p{N} ,.&+/()'-]+$/u.test(v) ? v : undefined;
+}
+
 export function filtersFromParams(params: {
   period?: string | null;
   ending?: string | null;
@@ -121,6 +133,9 @@ export function filtersFromParams(params: {
   approval?: string | null;
   /** A recurring survey's wave, by its send id (P3 spec 42). */
   wave?: string | null;
+  /** A company size band or industry (P3 spec 59). */
+  size?: string | null;
+  industry?: string | null;
 }): ResponseFilters {
   const period = RESPONSE_PERIODS.find((p) => p.id === params.period);
   const search = params.search?.trim().slice(0, MAX_RESPONSE_SEARCH);
@@ -146,6 +161,8 @@ export function filtersFromParams(params: {
         : undefined,
     search: search || undefined,
     wave: params.wave && UUID.test(params.wave) ? params.wave : undefined,
+    companySize: companyFilterValue(params.size),
+    companyIndustry: companyFilterValue(params.industry),
     source: source && /^[\w .:/-]+$/.test(source) ? source : undefined,
     since: period?.days ? new Date(Date.now() - period.days * 86_400_000) : undefined,
     endingId: params.ending || undefined,
@@ -210,7 +227,14 @@ export type ResponseFilters = {
   /** A recurring survey's wave (P3 spec 42): responses through that
    * wave's links (its send's id). */
   wave?: string;
+  /** Lead enrichment (P3 spec 59): the company's size band or industry. */
+  companySize?: string;
+  companyIndustry?: string;
 };
+
+/** Responses whose company has this size or industry (P3 spec 59). */
+export const COMPANY_JOIN =
+  "company_match:response_enrichments!inner(company_size, company_industry)";
 
 /** Responses through one wave's links (P3 spec 42). */
 export const WAVE_JOIN = "wave_match:survey_send_recipients!inner(send_id)";
@@ -331,6 +355,13 @@ export type ResponseListItem = {
   quiz: QuizOutput | null;
   /** An outcome quiz's outcome (P3 spec 56). */
   outcome: OutcomeOutput | null;
+  /** Lead enrichment (P3 spec 59): the company, or why there's none. */
+  enrichment: {
+    status: string;
+    reason: string | null;
+    domain: string | null;
+    data: CompanyData | null;
+  } | null;
 };
 
 export type ResponseListPage = {
@@ -406,6 +437,8 @@ function filteredResponses<Row = ResponseRow>(
     : columns;
   if (filters.search) select = `${select}, ${SEARCH_JOIN}`;
   if (filters.wave) select = `${select}, ${WAVE_JOIN}`;
+  if (filters.companySize || filters.companyIndustry)
+    select = `${select}, ${COMPANY_JOIN}`;
   let query = supabase
     .from("responses")
     .select(select, count ? { count } : undefined)
@@ -433,6 +466,10 @@ function filteredResponses<Row = ResponseRow>(
   }
   query = withSource(query, filters.source);
   if (filters.wave) query = query.eq("wave_match.send_id", filters.wave);
+  if (filters.companySize)
+    query = query.eq("company_match.company_size", filters.companySize);
+  if (filters.companyIndustry)
+    query = query.eq("company_match.company_industry", filters.companyIndustry);
   if (filters.ids) query = query.in("id", filters.ids);
   if (filters.reviewStatus) query = query.eq("review_status", filters.reviewStatus);
   if (filters.approvalStatus) query = query.eq("approval_status", filters.approvalStatus);
@@ -544,6 +581,21 @@ export async function listResponses(
       answersByResponse.set(a.response_id, forResponse);
     }
     if ((answerRows?.length ?? 0) < FETCH_PAGE) break;
+  }
+  // Lead enrichment (P3 spec 59): each row's company.
+  const companies = new Map<string, ResponseListItem["enrichment"]>();
+  if (responseIds.length > 0 && view === "completed") {
+    const { data: enriched } = await supabase
+      .from("response_enrichments")
+      .select("response_id, status, reason, domain, data")
+      .in("response_id", responseIds);
+    for (const e of enriched ?? [])
+      companies.set(e.response_id, {
+        status: e.status,
+        reason: e.reason,
+        domain: e.domain,
+        data: readCompany(e.data),
+      });
   }
   // Which have a consent certificate (P2 spec 5): the shield in the row.
   const certified = new Set<string>();
@@ -699,6 +751,7 @@ export async function listResponses(
         : null,
       quiz: quizOutput(row),
       outcome: outcomeOutput(row, latest),
+      enrichment: companies.get(row.id) ?? null,
     });
   }
 
@@ -1367,6 +1420,24 @@ export async function buildResponsesTable(
       }
     }
   }
+  // Lead enrichment (P3 spec 59): company columns once any response has
+  // been looked up (completed responses only).
+  const enrichments = new Map<
+    string,
+    { status: string; source: string | null; data: CompanyData | null }
+  >();
+  if (view === "completed") {
+    for (let i = 0; i < responses.length; i += ID_BATCH) {
+      const ids = responses.slice(i, i + ID_BATCH).map((r) => r.id);
+      const { data, error } = await supabase
+        .from("response_enrichments")
+        .select("response_id, status, source, data")
+        .in("response_id", ids);
+      if (error) throw error;
+      for (const e of data)
+        enrichments.set(e.response_id, { ...e, data: readCompany(e.data) });
+    }
+  }
   for (let i = 0; i < responses.length; i += ID_BATCH) {
     const ids = responses.slice(i, i + ID_BATCH).map((r) => r.id);
     for (let from = 0; ; from += FETCH_PAGE) {
@@ -1572,6 +1643,8 @@ export async function buildResponsesTable(
     // "Include test responses" (P3 spec 55): which ones are tests.
     if (filters.kind === "all" || filters.kind === "test")
       row["Is test"] = response.is_test ? "yes" : "no";
+    if (enrichments.size > 0)
+      Object.assign(row, enrichmentCsvCells(enrichments.get(response.id) ?? null));
     Object.assign(row, {
       Referrer: response.referrer ?? "",
       "UTM source": response.utm_source ?? "",
@@ -1623,6 +1696,7 @@ export async function buildResponsesTable(
       ? ["time_taken_seconds", "timed_out", "timed_out_questions", "extra_time"]
       : []),
     ...(filters.kind === "all" || filters.kind === "test" ? ["Is test"] : []),
+    ...(enrichments.size > 0 ? ENRICHMENT_CSV_COLUMNS : []),
     ...ATTRIBUTION_COLUMNS,
   ];
   if (rows.length > MAX_SYNCHRONOUS_EXPORT_ROWS) {

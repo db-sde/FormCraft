@@ -41,6 +41,9 @@ export async function GET(
     source: search.get("source"),
     // A recurring survey's wave (P3 spec 42).
     wave: search.get("wave"),
+    // Lead enrichment (P3 spec 59): a company size or industry.
+    size: search.get("size"),
+    industry: search.get("industry"),
     status: search.get("status"),
     assignee: search.get("assignee"),
     approval: search.get("approval"),

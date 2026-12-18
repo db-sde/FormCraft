@@ -120,6 +120,7 @@ const PRO_FEATURES: Feature[] = [
   "recurring_surveys",
   "recovery_emails",
   "co_editing",
+  "lead_enrichment",
   "multiple_workspaces",
   "granular_permissions",
 ];
@@ -387,6 +388,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "recurring_surveys",
       "recovery_emails",
       "co_editing",
+      "lead_enrichment",
       "crm",
       "advanced_pixels",
       "team_hosts",

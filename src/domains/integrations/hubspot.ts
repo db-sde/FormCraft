@@ -48,9 +48,17 @@ export function contactProperties(
   schema: FormSchemaV1,
   answers: Record<string, unknown>,
   mapping: HubspotMapping,
+  /** Lead enrichment (P3 spec 59): "Company details" sources read
+   * `company:name`, `company:size`… */
+  company: Partial<Record<string, string | null>> | null = null,
 ): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [property, source] of Object.entries(mapping)) {
+    if (source.startsWith("company:")) {
+      const value = company?.[source.slice("company:".length)];
+      if (typeof value === "string" && value) out[property] = value.slice(0, 65_000);
+      continue;
+    }
     const [questionId, field] = source.split(".");
     const question = schema.questions.find((q) => q.id === questionId);
     if (!question) continue;
@@ -79,6 +87,7 @@ export function mappingProblems(schema: FormSchemaV1, mapping: HubspotMapping): 
   for (const [property, source] of Object.entries(mapping)) {
     if (!/^[a-z][a-z0-9_]{0,99}$/.test(property))
       problems.push(`“${property}” isn't a HubSpot property name.`);
+    if (source.startsWith("company:")) continue;
     const [questionId] = source.split(".");
     if (!schema.questions.some((q) => q.id === questionId)) {
       problems.push(`The question mapped to ${property} no longer exists.`);
@@ -97,6 +106,7 @@ export async function sendToHubspot(
     schema: FormSchemaV1;
     answers: Record<string, unknown>;
     mapping: HubspotMapping;
+    company?: Partial<Record<string, string | null>> | null;
   },
   fetchImpl: typeof fetch = fetch,
 ): Promise<HubspotResult> {
@@ -106,7 +116,12 @@ export async function sendToHubspot(
     "hubspot",
   );
   if (!credential) return { status: "failed", error: "HubSpot isn't connected" };
-  const properties = contactProperties(input.schema, input.answers, input.mapping);
+  const properties = contactProperties(
+    input.schema,
+    input.answers,
+    input.mapping,
+    input.company ?? null,
+  );
   if (!properties.email)
     return { status: "failed", error: "no email answer to match the contact by" };
   const headers = {

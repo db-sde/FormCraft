@@ -129,6 +129,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   recurring_surveys: { kind: "feature", label: "Recurring surveys" },
   recovery_emails: { kind: "feature", label: "Recovery emails" },
   co_editing: { kind: "feature", label: "Co-editing in the builder" },
+  lead_enrichment: { kind: "feature", label: "Lead enrichment" },
   consent_certificates: { kind: "feature", label: "Consent certificates" },
   custom_code: { kind: "feature", label: "Custom code and HTML blocks" },
   multiple_workspaces: { kind: "feature", label: "Multiple workspaces" },

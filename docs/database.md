@@ -1322,3 +1322,60 @@ scored_with}`) and saves it in the submit transaction.
   with a form moved to another workspace (dropping mentions of people
   outside it) and clears its locks. Logic rules lock their own question
   (`rule:{id}` / `logic:{id}` commands).
+
+## Lead enrichment (migration 158, P3 spec 59)
+
+- `forms.enrichment` (jsonb object): the form's settings.
+  - `on`, `questionId`
+  - `source`: `website`, `apollo`, `peopledatalabs` or `hunter`
+  - `details[]`, `skipFree`, `fillGaps`
+  - `monthlyLimit`: the value the panel sent; the limit itself is
+    `workspaces.enrichment_monthly_limit`
+  - `wait`, `waitSeconds`: 5 to 60
+- `workspaces.enrichment_monthly_limit` (0 to 100,000, default 500): the
+  workspace's provider lookups a month, shared by all its forms.
+- `enrichment_cache` (workspace_id, domain): `source`, `found`, `data`
+  (company details only, never people), `fetched_at`. A found company is
+  kept 30 days, not found 7. `source` is who was asked: a provider's
+  forms use only that provider's rows; the free reader's forms use any
+  found row. `data.answered_by` says who found the details (the free
+  reader, when the provider knew nothing).
+- `response_enrichments` (one per response, deleted with it):
+  - `status`: pending, enriched, not_found, skipped or failed
+  - `reason`, e.g. free_domain, disposable_domain, no_email,
+    limit_reached, website_limit, provider_401, out_of_credits,
+    disconnected, network, private_address
+  - `domain`, `source`, `data`, `refresh`, `attempts`,
+    `next_attempt_at`, `finished_at`
+  - generated `company_size` and `company_industry` (indexed per form)
+    for the responses filter
+  - it is also the job queue: `enrichment_claim(response, limit, lease)`
+    takes due rows with skip locked
+- `enrichment_usage` (workspace_id, month):
+  - counters: `provider_lookups`, `cache_hits`, `website_lookups`
+  - balance: `provider_balance`, `balance_provider`,
+    `balance_checked_at`
+  - status: `out_of_credits_provider` / `_at`, `warned_at` (the 80%
+    email) and `paused_at`
+  - `enrichment_reserve(workspace, kind, limit)` adds one, or returns
+    null at the limit; `enrichment_unreserve` and `enrichment_cache_hit`
+    adjust it
+- `enrichment_domain_leases` (workspace_id, domain, until):
+  `enrichment_take_domain(workspace, domain, seconds)`, so two responses
+  from a new domain spend one lookup.
+- Keys: `connector_connections` rows with provider `apollo`,
+  `peopledatalabs` or `hunter` (no user). The key is encrypted in
+  `encrypted`, and `settings.keyEnding` holds its last four characters.
+- Storage: the private bucket `enrichment-logos`,
+  `{workspace_id}/{domain}.png` (128px PNG, 512 KB cap). Members read
+  their workspace's folder; only the server writes.
+- RLS: a response's enrichment is read as the response is
+  (`view_responses` on its current form's workspace), and hidden on
+  confidential forms (restrictive policy); the cache needs
+  `view_responses`; members read usage. The restrictive MFA policy
+  applies; only the server writes. The functions are service-role only.
+- Moves: triggers keep `response_enrichments.form_id` and
+  `workspace_id` in step when a response's `form_id` or a form's
+  `workspace_id` changes (`move_form`). Logos stay in the old folder;
+  the dashboard signs them with the server's client after reading the
+  row with the member's.

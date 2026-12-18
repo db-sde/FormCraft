@@ -9,6 +9,7 @@ import {
 import { formatAnswerValue } from "@/domains/responses/format";
 import type { ResponseContext } from "@/domains/responses/context";
 import { isTicked } from "@/domains/forms/toggles";
+import { COMPANY_SOURCES, companyValue } from "@/domains/enrichment/settings";
 
 /**
  * Field mapping for connectors (master spec §5.3, Phase 6): each row says
@@ -20,7 +21,8 @@ import { isTicked } from "@/domains/forms/toggles";
  *   answer (`.email`, `.city`…);
  * - `meta:response_id` | `meta:submitted_at` | `meta:form_title`;
  * - `hidden:<name>` — a URL field; `variable:<name>` — a score or result;
- * - `text:<value>` — fixed text (a tag, a lead source).
+ * - `text:<value>` — fixed text (a tag, a lead source);
+ * - `company:<detail>` — lead enrichment's company details (P3 spec 59).
  *
  * Uploads and signatures are never sent out.
  */
@@ -46,6 +48,7 @@ export type MappingContext = Pick<
   | "variables"
   | "quiz"
   | "outcome"
+  | "enrichment"
 > & {
   /** Questions on the path the respondent took; answers left behind on
    * a skipped branch aren't sent. Absent: every answer counts. */
@@ -115,6 +118,11 @@ export function resolveSource(ctx: MappingContext, source: string): MappingValue
     }
     case "text":
       return ref.slice(0, 500);
+    // Lead enrichment (P3 spec 59): "Company details".
+    case "company":
+      return ctx.enrichment?.status === "enriched"
+        ? companyValue(ctx.enrichment.data, ref)
+        : null;
     default:
       return null;
   }
@@ -135,7 +143,10 @@ export function applyMapping(
 }
 
 /** What a mapping can read from a form, for the builder's pickers. */
-export function sourceOptions(schema: FormSchemaV1): { value: string; label: string }[] {
+export function sourceOptions(
+  schema: FormSchemaV1,
+  options: { company?: boolean } = {},
+): { value: string; label: string }[] {
   const out: { value: string; label: string }[] = [];
   let n = 0;
   for (const q of [...schema.questions].sort((a, b) => a.order - b.order)) {
@@ -191,6 +202,14 @@ export function sourceOptions(schema: FormSchemaV1): { value: string; label: str
       ...schema.outcomes.list.map((o) => ({
         value: `meta:outcome_points:${o.key}`,
         label: `Points: ${o.label}`,
+      })),
+    );
+  // Lead enrichment (P3 spec 59), on forms that have it.
+  if (options.company)
+    out.push(
+      ...COMPANY_SOURCES.map((c) => ({
+        value: c.value,
+        label: `Company details: ${c.label}`,
       })),
     );
   return out;

@@ -42,6 +42,7 @@ import {
 import { decryptJson, type EncryptedPayload } from "@/lib/crypto/encryption";
 import { conditionHolds, loadResponseContext } from "@/domains/responses/context";
 import { sendToHubspot } from "@/domains/integrations/hubspot";
+import { enrichmentPayload, readCompany } from "@/domains/enrichment/settings";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { withKnownOptions } from "@/domains/sources/serve";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
@@ -269,6 +270,13 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
     .select("id")
     .eq("response_id", responseId)
     .maybeSingle();
+  // Lead enrichment (P3 spec 59): once it has finished.
+  const { data: enriched } = await admin
+    .from("response_enrichments")
+    .select("status, domain, source, data")
+    .eq("response_id", responseId)
+    .neq("status", "pending")
+    .maybeSingle();
 
   const answers = Object.fromEntries(
     (answerRows ?? []).map((a) => [a.question_id, a.value]),
@@ -303,6 +311,9 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
     })(),
     endingId: response.ending_id,
     submittedAt: response.completed_at ?? new Date().toISOString(),
+    enrichment: enriched
+      ? enrichmentPayload({ ...enriched, data: readCompany(enriched.data) })
+      : null,
     answers,
     results: computeResponseResults({
       schema: version.schema,
@@ -408,6 +419,7 @@ export async function enqueueWebhookDeliveries(
       quiz: response.quiz,
       outcome: response.outcome,
     });
+    if (response.enrichment) payload.enrichment = response.enrichment;
     const timing = chatTiming.get(endpoint.id);
     const testSkip = response.test ? testSkipReason(endpoint.kind, response.test) : null;
     const skip = testSkip ?? (timing?.skip ? "Didn't match the alert's filter" : null);
@@ -556,6 +568,75 @@ export async function enqueueApprovalDecided(
         event_id: payload.eventId,
         event_type: payload.eventType,
         dedupe_key: approval.decisionId,
+        payload: payload as unknown as Json,
+        status: "pending" as const,
+      };
+    });
+  if (rows.length === 0) return [];
+  const { data, error: insertError } = await admin
+    .from("webhook_deliveries")
+    .upsert(rows, {
+      onConflict: "endpoint_id,response_id,event_type,dedupe_key",
+      ignoreDuplicates: true,
+    })
+    .select("id");
+  if (insertError) throw insertError;
+  return (data ?? []).map((r) => r.id);
+}
+
+/**
+ * response.enriched (P3 spec 59): the company details, when they arrived
+ * after response.completed had already left. To the endpoints that get
+ * completed responses (or chose this event); one per enrichment.
+ */
+export async function enqueueResponseEnriched(
+  admin: Client,
+  responseId: string,
+  dedupe: string,
+): Promise<string[]> {
+  const response = await loadResponseForDelivery(admin, responseId);
+  if (!response || response.test || !response.enrichment) return [];
+  const { data: endpoints, error } = await admin
+    .from("webhook_endpoints")
+    .select("id, config")
+    .eq("form_id", response.formId)
+    .eq("enabled", true)
+    .in("kind", ["webhook", "n8n"]);
+  if (error) throw error;
+  const enrichment = response.enrichment;
+  const rows = (endpoints ?? [])
+    .filter((e) => {
+      const events = endpointEvents(e.config);
+      return (
+        events.includes("response.enriched") || events.includes("response.completed")
+      );
+    })
+    .map((endpoint) => {
+      const payload: WebhookPayload = {
+        ...buildWebhookPayload({
+          eventId: crypto.randomUUID(),
+          formId: response.formId,
+          responseId,
+          submittedAt: response.submittedAt,
+          endingId: response.endingId,
+          answers: response.answers,
+          variables: response.results.variables,
+          hidden: response.results.hidden,
+          calculations: response.results.calculations,
+          shownLabels: response.shownLabels,
+          consentCertificateId: response.consentCertificateId,
+          quiz: response.quiz,
+          outcome: response.outcome,
+        }),
+        eventType: "response.enriched",
+        enrichment,
+      };
+      return {
+        endpoint_id: endpoint.id,
+        response_id: responseId,
+        event_id: payload.eventId,
+        event_type: payload.eventType,
+        dedupe_key: dedupe.slice(0, 64),
         payload: payload as unknown as Json,
         status: "pending" as const,
       };
@@ -1121,6 +1202,7 @@ async function hubspotDelivery(admin: Client, payload: WebhookPayload, config: J
     ),
     answers: payload.answers,
     mapping,
+    company: payload.enrichment?.company ?? null,
   });
 }
 

@@ -18,8 +18,16 @@ import { enqueueConnectorSyncs } from "@/domains/connectors/links";
 import { dispatchDueMetaEvents, recordMetaSubmit } from "@/domains/meta/capi";
 import { queueDocuments, runDocumentsNow } from "@/domains/doc-templates/jobs";
 import "@/domains/connectors/registry";
+import { runEnrichmentNow, startEnrichment } from "@/domains/enrichment/engine";
 
 type Client = SupabaseClient<Database>;
+
+/** Lead enrichment's lookup right after a submit (the cron finishes it). */
+const ENRICHMENT_RUN_MS = 20_000;
+/** The longest a submit holds emails and integrations for enrichment. */
+const ENRICHMENT_WAIT_CAP_MS = 25_000;
+/** The time the waits share inside the request's 60 seconds. */
+const SUBMIT_BUDGET_MS = 45_000;
 
 /**
  * Everything a completed response sets off, after the respondent has
@@ -44,6 +52,12 @@ export async function runSubmitEffects(
     editLinkUrl?: string;
     /** What Meta needs to match the event (stage 3). */
     metaInput?: Parameters<typeof recordMetaSubmit>[3];
+    /**
+     * Lead enrichment (P3 spec 59): "now" looks the company up here and
+     * waits for it (one submit per request); "queue" only records the
+     * job for the connectors cron (batches, like the quiz timer's).
+     */
+    enrichment?: "now" | "queue";
   },
 ): Promise<void> {
   const id = input.responseId;
@@ -104,6 +118,31 @@ export async function runSubmitEffects(
       detail: event.reason ? { reason: event.reason } : {},
     });
   };
+  // Lead enrichment (P3 spec 59): looked up now, while the rest waits
+  // up to the form's limit (20 seconds by default) so emails and
+  // integrations carry the company. Never part of the submit itself; a
+  // lookup that takes longer finishes below, and what already left gets
+  // a response.enriched event.
+  // The wait and the lookup are capped so they, plus the documents'
+  // 30 seconds, stay inside the request's 60.
+  const startedAt = Date.now();
+  let enrichment: Promise<unknown> | null = null;
+  await step("enrichment", async () => {
+    const started = await startEnrichment(admin, id);
+    if (started?.status !== "pending" || input.enrichment === "queue") return;
+    enrichment = runEnrichmentNow(admin, id, ENRICHMENT_RUN_MS).catch((error) =>
+      reportError(error, { operation: "submit.enrichment", responseId: id }),
+    );
+    const waitMs = Math.min(started.waitMs, ENRICHMENT_WAIT_CAP_MS);
+    if (waitMs > 0)
+      await Promise.race([
+        enrichment,
+        new Promise((resolve) => setTimeout(resolve, waitMs)),
+      ]);
+  });
+  const enrichmentDone = async () => {
+    if (enrichment) await enrichment;
+  };
   // Documents from the owner's templates (P3 spec 29), queued by the
   // submit: made first (up to 30 seconds) so the emails can carry them.
   // Anything not ready by then is made by the next run, and the emails
@@ -113,7 +152,14 @@ export async function runSubmitEffects(
     // queues them here (a second call adds nothing).
     const queued = await queueDocuments(admin, id, "trigger");
     if (queued.some((d) => d.status === "queued")) {
-      await runDocumentsNow(admin, { responseId: id }, 30_000);
+      // What enrichment's wait left of the request's time, 30 seconds
+      // at most (5 at least).
+      const left = SUBMIT_BUDGET_MS - (Date.now() - startedAt);
+      await runDocumentsNow(
+        admin,
+        { responseId: id },
+        Math.max(5_000, Math.min(30_000, left)),
+      );
     }
   });
   // Approvals (P3 spec 26): started by the submit route already; the
@@ -152,7 +198,10 @@ export async function runSubmitEffects(
     .select("confidential")
     .eq("id", result.formId)
     .maybeSingle();
-  if (formRow?.confidential) return;
+  if (formRow?.confidential) {
+    await enrichmentDone();
+    return;
+  }
   // Meta Conversions API (stage 3): the consent, then the Lead,
   // queued and sent now; the once-a-minute job retries.
   // Webhooks, Sheets and apps log a test as skipped themselves; Meta
@@ -182,4 +231,5 @@ export async function runSubmitEffects(
   // Business apps (Phase 6): one job per linked app, run now; the
   // connectors cron retries and recovers.
   await step("connectors", () => enqueueConnectorSyncs(admin, id));
+  await enrichmentDone();
 }

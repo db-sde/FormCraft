@@ -1,3 +1,4 @@
+import { companyLine } from "@/domains/enrichment/settings";
 import {
   documentsForEmail,
   withDocumentLinks,
@@ -434,6 +435,9 @@ async function composeOwnerEmailBody(admin: Client, row: LogRow) {
       settingsUrl,
       recipient: row.recipient,
       answers,
+      company: form?.confidential
+        ? null
+        : companyLine(ctx.enrichment?.status === "enriched" ? ctx.enrichment.data : null),
     }),
     fromName,
     from,

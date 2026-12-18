@@ -9,6 +9,7 @@ import { sendBookingEmails, sendDueReminders } from "@/domains/bookings/emails";
 import { refreshDueChoiceSources } from "@/domains/sources/refresh";
 import { refreshDueSheetLists } from "@/domains/choice-lists/sheet";
 import { runDocumentsNow } from "@/domains/doc-templates/jobs";
+import { processEnrichments, remindAttention } from "@/domains/enrichment/engine";
 import {
   emailBrokenConnections,
   purgeOldDeliveries,
@@ -52,6 +53,15 @@ async function run(request: NextRequest) {
       await sendBookingEmails(admin, id, null, "cancelled").catch(() => null);
     },
   });
+  // Lead enrichment (P3 spec 59): lookups a request didn't finish,
+  // network retries, and the daily "needs attention" email. Last, and
+  // one job at a time for up to 15 seconds, so a provider outage can't
+  // hold up the rest of the run.
+  const enrichment = await processEnrichments(admin, {
+    limit: 25,
+    budgetMs: 15_000,
+  }).catch(() => ({ processed: 0 }));
+  const enrichmentAlerts = await remindAttention(admin).catch(() => 0);
   return NextResponse.json({
     jobs: jobs.processed,
     recovered: recovered.recovered,
@@ -60,6 +70,8 @@ async function run(request: NextRequest) {
     purged,
     choices,
     lists,
+    enrichment: enrichment.processed,
+    enrichmentAlerts,
     reminders,
     calendar,
   });

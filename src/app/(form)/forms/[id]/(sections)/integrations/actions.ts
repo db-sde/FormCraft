@@ -591,7 +591,12 @@ export async function savePaymentConfigAction(
 const HubspotMappingInput = z
   .record(
     z.string().regex(/^[a-z][a-z0-9_]{0,99}$/),
-    z.string().regex(/^[A-Za-z0-9_-]{1,64}(\.[a-z]+)?$/),
+    // A question (and part), or a company detail (P3 spec 59).
+    z
+      .string()
+      .regex(
+        /^([A-Za-z0-9_-]{1,64}(\.[a-z]+)?|company:(name|size|industry|location|linkedin|website))$/,
+      ),
   )
   .refine((m) => Object.keys(m).length <= 50, "Map up to 50 properties.");
 

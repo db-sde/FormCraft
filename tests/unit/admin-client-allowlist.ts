@@ -6,6 +6,10 @@
  * (recordAudit, rateLimit) or a security-definer function.
  */
 export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
+  "src/app/(form)/forms/[id]/(sections)/settings/enrichment-actions.ts":
+    "Lead enrichment (P3 spec 59): connecting or removing an Apollo, People Data Labs or Hunter key, or changing the workspace's monthly lookup limit, after editor, publish and admin-or-manage_integrations checks and the plan; keys are encrypted in connector_connections (server-written) and never come back",
+  "src/app/(form)/forms/[id]/(sections)/responses/enrichment-actions.ts":
+    'Lead enrichment (P3 spec 59): "Look up again" after the response is found with the member\'s own client, rate limited 10 an hour per member; enrichment rows, usage and the cache are server-written',
   "src/app/api/documents/run/route.ts":
     "makes documents from the owner's templates (P3 spec 29): claims due rows, takes the month's quota, prints with Chromium and stores files in the private documents bucket (CRON_SECRET)",
   "src/app/api/documents/[id]/route.ts":
@@ -332,7 +336,7 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/api/responses/check-email/route.ts":
     "a respondent's email lead checks on leaving the field (P2 spec 5): reads the published form and plan, the domain lists and the mail-server cache (service-role-only tables); rate limited",
   "src/app/(form)/forms/[id]/(sections)/responses/[responseId]/page.tsx":
-    "the consent certificate's share link: the workspace's own app address (white-label hosts, read by appBaseUrlFor); the certificate itself is read with the member's client",
+    "the consent certificate's share link: the workspace's own app address (white-label hosts, read by appBaseUrlFor); the certificate itself is read with the member's client. Lead enrichment (P3 spec 59): signs the company logo whose path came from the enrichment row read with the member's client (a moved form's logos stay under the old workspace's folder)",
   "src/app/consent/verify/actions.ts":
     "the public certificate check (P2 spec 5): compares an uploaded file with a certificate's stored hash and signature only; nothing else is read or shown",
   "src/app/e/[token]/page.tsx":

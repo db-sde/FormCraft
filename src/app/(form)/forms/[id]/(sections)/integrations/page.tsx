@@ -1,4 +1,8 @@
 import { ApprovalFlowBuilder } from "@/components/approvals/flow-builder";
+import {
+  COMPANY_SOURCES,
+  readSettings as readEnrichmentSettings,
+} from "@/domains/enrichment/settings";
 import { AutomationsList } from "@/components/automations/automations-list";
 import { listAutomations } from "@/domains/automations/manage";
 import { editorFlow } from "@/domains/approvals/manage";
@@ -277,11 +281,13 @@ export default async function IntegrationsPage({
     supabase
       .from("forms")
       .select(
-        "ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, payment_config, confidential, save_partial_responses, opens_at, schedule_tz, reconnect_after_restore, moved_from",
+        "ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, payment_config, confidential, save_partial_responses, opens_at, schedule_tz, reconnect_after_restore, moved_from, enrichment",
       )
       .eq("id", formId)
       .single(),
   ]);
+  // Lead enrichment (P3 spec 59): "Company details" sources to map.
+  const companyOn = readEnrichmentSettings(tracking?.enrichment).on;
   // Where a moved form came from, and payments waiting (P1 spec 12).
   const movedNote = tracking?.moved_from as {
     workspace_name?: string;
@@ -953,32 +959,41 @@ export default async function IntegrationsPage({
                 (hubspotConfig?.config as { mapping?: Record<string, string> } | null)
                   ?.mapping ?? null
               }
-              sources={numbered.flatMap(({ question: q, number }) => {
-                const label = `${number} · ${q.label.trim() || "Untitled"}`;
-                if (q.type === "contact_info") {
-                  return ((q.settings as { fields?: string[] }).fields ?? []).map(
-                    (field) => ({
-                      value: `${q.id}.${field}`,
-                      label: `${label} → ${field}`,
-                    }),
-                  );
-                }
-                if (q.type === "address") {
-                  return ((q.settings as { fields?: string[] }).fields ?? []).map(
-                    (field) => ({
-                      value: `${q.id}.${field}`,
-                      label: `${label} → ${field}`,
-                    }),
-                  );
-                }
-                if (
-                  q.type === "statement" ||
-                  UPLOAD_ANSWER_TYPES.has(q.type) ||
-                  q.type === "matrix"
-                )
-                  return [];
-                return [{ value: q.id, label }];
-              })}
+              sources={numbered
+                .flatMap(({ question: q, number }) => {
+                  const label = `${number} · ${q.label.trim() || "Untitled"}`;
+                  if (q.type === "contact_info") {
+                    return ((q.settings as { fields?: string[] }).fields ?? []).map(
+                      (field) => ({
+                        value: `${q.id}.${field}`,
+                        label: `${label} → ${field}`,
+                      }),
+                    );
+                  }
+                  if (q.type === "address") {
+                    return ((q.settings as { fields?: string[] }).fields ?? []).map(
+                      (field) => ({
+                        value: `${q.id}.${field}`,
+                        label: `${label} → ${field}`,
+                      }),
+                    );
+                  }
+                  if (
+                    q.type === "statement" ||
+                    UPLOAD_ANSWER_TYPES.has(q.type) ||
+                    q.type === "matrix"
+                  )
+                    return [];
+                  return [{ value: q.id, label }];
+                })
+                .concat(
+                  companyOn
+                    ? COMPANY_SOURCES.map((c) => ({
+                        value: c.value,
+                        label: `Company details: ${c.label}`,
+                      }))
+                    : [],
+                )}
             />
           </Section>
         );
@@ -992,7 +1007,7 @@ export default async function IntegrationsPage({
               tab={tabParam === "log" ? "log" : "setup"}
               reconnect={reconnectParam === "1"}
               schema={schema}
-              sources={schema ? sourceOptions(schema) : []}
+              sources={schema ? sourceOptions(schema, { company: companyOn }) : []}
               questions={numbered.map(({ question: q, number }) => ({
                 id: q.id,
                 type: q.type,

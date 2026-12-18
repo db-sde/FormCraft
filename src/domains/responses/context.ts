@@ -21,6 +21,12 @@ import type { Condition } from "@/domains/forms/schema/logic-model";
 import { formatAnswerValue } from "./format";
 import { getOrder, type SavedOrder } from "./orders";
 import { pipeSchema } from "@/domains/logic/pipes";
+import {
+  enrichmentPayload,
+  readCompany,
+  type CompanyData,
+  type EnrichmentPayload,
+} from "@/domains/enrichment/settings";
 
 type Client = SupabaseClient<Database>;
 
@@ -57,6 +63,20 @@ export type ResponseContext = {
   quiz?: QuizOutput | null;
   /** An outcome quiz's outcome (P3 spec 56), as saved at submit. */
   outcome?: OutcomeOutput | null;
+  /** Lead enrichment (P3 spec 59): the company, once looked up. */
+  enrichment?: ResponseEnrichment | null;
+};
+
+/** A response's company details (P3 spec 59). */
+export type ResponseEnrichment = {
+  status: string;
+  domain: string | null;
+  source: string | null;
+  reason: string | null;
+  finishedAt: string | null;
+  data: CompanyData | null;
+  /** The details integrations map ("Company details"). */
+  company: EnrichmentPayload["company"];
 };
 
 /** A response's payment (F-22): amounts in minor units. */
@@ -94,6 +114,7 @@ export async function loadResponseContext(
     { data: uploadRows },
     order,
     { data: payment },
+    { data: enrichmentRow },
   ] = await Promise.all([
     admin
       .from("form_versions")
@@ -111,6 +132,11 @@ export async function loadResponseContext(
       .select(
         "status, amount, currency, subtotal, discount, coupon_code, provider, provider_payment_id, paid_at, refunded_amount",
       )
+      .eq("response_id", responseId)
+      .maybeSingle(),
+    admin
+      .from("response_enrichments")
+      .select("status, domain, source, reason, data, finished_at")
       .eq("response_id", responseId)
       .maybeSingle(),
   ]);
@@ -193,6 +219,27 @@ export async function loadResponseContext(
           refundedAmount: payment.refunded_amount,
         }
       : null,
+    enrichment: enrichmentRow ? toEnrichment(enrichmentRow) : null,
+  };
+}
+
+function toEnrichment(row: {
+  status: string;
+  domain: string | null;
+  source: string | null;
+  reason: string | null;
+  data: unknown;
+  finished_at: string | null;
+}): ResponseEnrichment {
+  const data = readCompany(row.data);
+  return {
+    status: row.status,
+    domain: row.domain,
+    source: row.source,
+    reason: row.reason,
+    finishedAt: row.finished_at,
+    data,
+    company: enrichmentPayload({ ...row, data }).company,
   };
 }
 

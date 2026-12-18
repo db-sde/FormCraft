@@ -1,5 +1,6 @@
 import type { AnswerMap } from "@/domains/logic";
 import { outgoingAnswer } from "@/domains/choice-lists/model";
+import type { EnrichmentPayload } from "@/domains/enrichment/settings";
 
 /** What an endpoint can be sent (F-53). Without its own list an endpoint
  * gets completed responses only. */
@@ -22,6 +23,8 @@ export const WEBHOOK_EVENTS = [
   // P3 spec 28: a signing request changed (sent, signed, declined,
   // completed, cancelled, expired, paused).
   "signature.updated",
+  // P3 spec 59: the company details arrived after response.completed left.
+  "response.enriched",
 ] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
@@ -72,6 +75,10 @@ export type WebhookPayload = {
   /** An outcome quiz (P3 spec 56): `{key, label, points: {explorer: 11,
    * foodie: 7}, tie}`. A null key: no clear outcome. */
   outcome?: OutcomePayload;
+  /** Lead enrichment (P3 spec 59): the company found from the work
+   * email's domain. On response.completed when it finished first, and
+   * on response.enriched when it finished after. */
+  enrichment?: EnrichmentPayload;
 };
 
 export type SignaturePayload = {

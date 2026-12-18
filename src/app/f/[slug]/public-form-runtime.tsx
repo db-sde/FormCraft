@@ -337,6 +337,7 @@ export function PublicFormRuntime({
   invite,
   inmail,
   pdfNote,
+  privacyLine,
   resumeLinks = false,
   resume = null,
   madeWith = null,
@@ -437,6 +438,8 @@ export function PublicFormRuntime({
   };
   /** "This form fills in …pdf" on a form made from a PDF (P3 spec 30). */
   pdfNote?: string;
+  /** Lead enrichment (P3 spec 59): what's looked up, above Submit. */
+  privacyLine?: string;
   /** An answer tapped in a survey email (P3 spec 41), and the banner
    * that says it was saved. */
   inmail?: { arrival: InmailArrival; notice: string };
@@ -1941,13 +1944,25 @@ export function PublicFormRuntime({
                       }
                       noticeOnArrival={arrived}
                       submitNote={
-                        meta?.askConsent ? (
-                          <MetaConsentLine
-                            text={meta.consentText}
-                            privacyUrl={meta.privacyUrl}
-                            checked={metaConsent}
-                            onChange={setMetaConsent}
-                          />
+                        meta?.askConsent || privacyLine ? (
+                          <>
+                            {meta?.askConsent && (
+                              <MetaConsentLine
+                                text={meta.consentText}
+                                privacyUrl={meta.privacyUrl}
+                                checked={metaConsent}
+                                onChange={setMetaConsent}
+                              />
+                            )}
+                            {privacyLine && (
+                              <p
+                                className="fc-enrichment-note max-w-[560px] text-[13px] leading-[1.45] text-(--st-muted)"
+                                data-testid="enrichment-privacy-line"
+                              >
+                                {privacyLine}
+                              </p>
+                            )}
+                          </>
                         ) : undefined
                       }
                       // Embedded: natural height, reported to the host page so its

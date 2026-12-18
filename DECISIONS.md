@@ -7836,3 +7836,114 @@ definer` function (service role only) that locks the attempt row
   falling back to 7 days.
 - **Restore runs the shared-block check** every save runs, so an old
   copy of a locked library block can't come back through History.
+
+## 2026-12-18 — P3 pack, spec 59: lead enrichment (migration 158)
+
+- **Plan gate:** `lead_enrichment`, Pro and up, as the spec writes it.
+  Responses already enriched stay visible after a downgrade; new ones
+  aren't looked up.
+- **A lease row, not an advisory lock.** The spec asks for an advisory
+  lock on (workspace, domain) so two responses from a new domain spend
+  one lookup. PostgREST pools connections, so a session lock can't be
+  held across the lookup. `enrichment_take_domain` takes a 30-second
+  lease row instead (insert, or take it over once expired). The second
+  job waits a second without spending an attempt, then finds the cache.
+- **The job queue is `response_enrichments` itself** (status pending,
+  `next_attempt_at`, claimed with skip locked by `enrichment_claim`),
+  not `connector_jobs`. It runs inline right after submit and from the
+  connectors cron as the fallback. That keeps one row per response, the
+  statuses the page shows, and retries at 1 and 5 minutes on network
+  errors only.
+- **"Wait for enrichment"** is done in the submit's own background
+  work: it waits up to the chosen seconds (default 20) before emails,
+  webhooks, Sheets and connectors are queued. When it finishes later:
+  - pending `response.completed` webhook deliveries get `enrichment`
+    added to their payload
+  - if a delivery already went, endpoints receiving `response.completed`
+    (or that chose the new "Company details" event) get a
+    `response.enriched` event
+  - connector syncs that already succeeded are queued again so mapped
+    company fields reach the CRM
+
+  Google Sheets rows aren't updated when enrichment arrives late (the
+  row is appended once).
+
+- **The free reader** uses the existing `safeFetch` and
+  `classifyAddress`, with DNS checked before every hop. Redirects are
+  followed by hand (at most 3) on ports 80 and 443 only. A domain that
+  resolves to a private address ends as failed with reason
+  `private_address`.
+- **Logos** are always stored as 128px PNGs (sharp). SVGs are sanitised
+  first. ICO files aren't supported, so the reader prefers the JSON-LD
+  logo, then apple-touch-icon, then og:image.
+- **Logo access:** logos sit in the private `enrichment-logos` bucket.
+  Members read their own workspace's folder; the page signs a URL for an
+  hour.
+- **At the monthly limit** a provider lookup is skipped with
+  `limit_reached`, and the free reader doesn't stand in for it. The
+  pause should be visible, not silently replaced. The reader's own
+  monthly cap is 2,000 a workspace.
+- **A refused key (401/403)** marks the connection invalid ("Needs
+  attention"), emails admins at most once a day, and is not counted
+  against the month. The free reader still fills in when "Fill gaps"
+  is on.
+- **People Data Labs' balance** is read from the `x-totallimit-remaining`
+  header (falling back to `x-ratelimit-remaining-total`). This needs
+  checking against their current docs. Apollo shows "Apollo doesn't
+  report a balance here." Hunter's balance comes from its account
+  endpoint when the key is connected.
+- **Test responses are never enriched** (no row, no lookup), so preview
+  traffic never spends credits.
+- **Removing a key deletes the connection row** (and the encrypted key
+  with it); forms using that provider then end as failed `disconnected`
+  until another source is chosen.
+- **Who manages keys:** connecting or removing a key needs editor and
+  publish rights plus admin or `manage_integrations`. Changing the
+  form's settings needs editor and publish rights.
+- **"Look up again"** needs editor and `view_responses`. It is limited
+  to 10 an hour per member (`rateLimit`), skips the cache, and counts
+  as a lookup.
+- **Left out, per "Later":** person-level details and lead scoring.
+
+## 2026-12-18 — P3 pack, spec 59: review fixes
+
+- **Who reads enrichment:** a response's enrichment row is read like the
+  response itself (`view_responses` through its current form) and is
+  hidden on confidential forms. The cache, which lists the companies
+  whose people answered, also needs `view_responses`. Confidential
+  forms are never enriched (no row, no lookup).
+- **The monthly lookup limit is the workspace's.** The spec says "for this
+  workspace", so it is stored once (`workspaces.enrichment_monthly_limit`)
+  and every form reads it. The form panel still shows the field, but
+  only admins or members with `manage_integrations` can change it, since
+  it caps spending on the owner's key. A form's old `monthlyLimit`
+  value is ignored.
+- **The cache is per source.** A provider's forms use only cache rows
+  from that provider; a website-only answer never stands in for one.
+  When the provider was asked and only the free reader found something,
+  the row is kept under the provider, so the provider isn't asked again
+  for 30 days. The free reader's forms use any row that found a company.
+- **"Look up again" keeps what was known.** The row keeps its company
+  while the new lookup runs. If the lookup ends skipped or failed, the
+  earlier company stays, with the reason noted. At the month's limit
+  the button refuses at once with the pause message.
+- **Waiting deliveries keep their time.** Enrichment finishing adds the
+  company to pending deliveries' payloads but no longer moves
+  `next_attempt_at`, so quiet hours and retry backoff still apply. The
+  submit already holds deliveries in process until enrichment finishes
+  or the wait ends.
+- **Time limits:** a submit holds emails and integrations for at most 25
+  seconds (the form's wait, capped), and the documents get what's left
+  of 45 seconds (5 to 30), all inside the request's 60. Above 25
+  seconds, the wait setting is capped to that. The quiz timer's
+  batch auto-submit only queues enrichment, which the connectors cron
+  runs. The cron claims one job at a time for up to 15 seconds, after
+  reminders and the calendar sync.
+- **Moved forms:** triggers on `responses.form_id` and `forms.workspace_id`
+  keep `response_enrichments` in step, so `move_form` (migration 124)
+  needs no new version. Logos stay under the old workspace's folder,
+  and the response page signs them with the server's client after the
+  member's client read the row.
+- **Hunter's balance** is read again from its account endpoint after a
+  lookup, at most once an hour. The settings page shows the last
+  balance read, even from an earlier month.

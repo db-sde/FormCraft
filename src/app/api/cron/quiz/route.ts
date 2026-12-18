@@ -53,6 +53,8 @@ async function run(request: NextRequest) {
           formId: result.formId,
           endingId: result.endingId,
           test: !!response.is_test,
+          // Many in one run: the connectors cron looks the companies up.
+          enrichment: "queue",
         });
       } else if (!result.ok) {
         // Refused for good (the form filled up, say): kept as it is, and
