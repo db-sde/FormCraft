@@ -6,10 +6,14 @@ import {
   MUST_BE_ENCRYPTED,
   checkEncryptedSubmission,
   encryptableQuestions,
+  encryptedBranchers,
   encryptedQuestionIds,
   encryptionBlockReason,
+  encryptionDowngrade,
   withoutEncrypted,
 } from "@/domains/encryption/rules";
+import { inmailArrival, inmailQuestion } from "@/domains/surveys/inmail";
+import { encryptedLabels } from "@/components/encryption/encrypted-fields-notice";
 import { passphraseProblem, passphraseStrength } from "@/domains/encryption/passphrase";
 import {
   ENCRYPTED_MARKER,
@@ -133,6 +137,107 @@ describe("which questions can be encrypted", () => {
     expect(EncryptionSettings.safeParse({ ...on(), relockMinutes: 20 }).success).toBe(
       false,
     );
+  });
+});
+
+describe("never quietly back to plain text", () => {
+  const ctx = (context = {}) => ({ schema, context });
+  const withQ3 = (extra: Record<string, unknown>) =>
+    ({
+      ...schema,
+      questions: schema.questions.map((x) => (x.id === "q3" ? { ...x, ...extra } : x)),
+    }) as unknown as FormSchemaV1;
+
+  it("refuses another setting that would use an encrypted question", () => {
+    expect(
+      encryptionDowngrade(on(), ctx(), ctx({ duplicateQuestionId: "q3" })),
+    ).toMatchObject({ questionId: "q3", label: "Medical history" });
+    expect(
+      encryptionDowngrade(
+        on({ questionIds: ["q2", "q3"] }),
+        ctx(),
+        ctx({ confirmationRecipientId: "q2" }),
+      ),
+    ).toMatchObject({ questionId: "q2", reason: expect.stringMatching(/send messages/) });
+    // A question that isn't encrypted is fine to use.
+    expect(encryptionDowngrade(on(), ctx(), ctx({ duplicateQuestionId: "q1" }))).toBe(
+      null,
+    );
+    // Nothing to protect when encryption is off.
+    expect(
+      encryptionDowngrade(
+        on({ enabled: false }),
+        ctx(),
+        ctx({ duplicateQuestionId: "q3" }),
+      ),
+    ).toBeNull();
+  });
+
+  it("refuses publishing a version that can't encrypt it", () => {
+    expect(
+      encryptionDowngrade(on(), ctx(), {
+        schema: withQ3({ hiddenFromRespondents: true }),
+        context: {},
+      }),
+    ).toMatchObject({ questionId: "q3", reason: expect.stringMatching(/Hidden fields/) });
+    // The whole form: every question it encrypted before counts.
+    expect(
+      encryptionDowngrade(on({ scope: "whole" }), ctx(), ctx({ portalIdentityId: "q2" })),
+    ).toMatchObject({ questionId: "q2" });
+    // A question deleted from the form isn't a downgrade.
+    expect(
+      encryptionDowngrade(on(), ctx(), {
+        schema: {
+          ...schema,
+          questions: schema.questions.filter((x) => x.id !== "q3"),
+        } as FormSchemaV1,
+        context: {},
+      }),
+    ).toBeNull();
+  });
+
+  it("branching is only past the encrypted question the logic reads", () => {
+    const branching = {
+      ...schema,
+      rules: [
+        {
+          id: "r1",
+          on: { event: "question_answered", questionId: "q3" },
+          when: {
+            type: "compare",
+            op: "eq",
+            left: { type: "answer", questionId: "q3" },
+            right: { type: "literal", value: "yes" },
+          },
+          then: [{ type: "jump_to_question", questionId: "q6" }],
+        },
+      ],
+    } as unknown as FormSchemaV1;
+    expect(encryptedBranchers(branching, ["q1", "q3"])).toEqual(["q3"]);
+    expect(encryptedBranchers(schema, ["q1", "q3"])).toEqual([]);
+  });
+
+  it("an encrypted first question is answered on the form, not in the email", () => {
+    const survey = {
+      ...schema,
+      questions: [
+        q("q1", "rating", { label: "How was your visit?", settings: { scale: 5 } }),
+      ],
+    } as unknown as FormSchemaV1;
+    expect("reason" in inmailQuestion(survey)).toBe(false);
+    expect(inmailQuestion(survey, ["q1"])).toEqual({
+      reason: expect.stringMatching(/encrypted/),
+    });
+    expect(inmailArrival(survey, "2", ["q1"])).toEqual({
+      questionId: "q1",
+      invalid: true,
+    });
+  });
+
+  it("templates name the fields left blank", () => {
+    expect(encryptedLabels(schema, on())).toEqual(["Medical history"]);
+    expect(encryptedLabels(schema, on({ enabled: false }))).toEqual([]);
+    expect(encryptedLabels(schema, null)).toEqual([]);
   });
 });
 

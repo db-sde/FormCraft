@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parseFormSchema } from "@/domains/forms/schema";
+import { encryptionConflict } from "@/domains/encryption/manage";
 import { resolveEntitlements, minimumPlan } from "@/domains/billing/entitlements";
 import { customDomainOf } from "@/domains/domains/custom-domains";
 import { effectiveWhiteLabel } from "@/domains/white-label";
@@ -226,6 +227,11 @@ export async function savePortal(
         message: `${row.title || "A form"}: ${joinProblem(schema) ?? "choose one of its email questions"}.`,
       };
     }
+    // An encrypted email can't be the sign-in (P3 spec 38).
+    const conflict = await encryptionConflict(admin, f.formId, {
+      context: { portalIdentityId: f.identityQuestionId },
+    });
+    if (conflict) return { ok: false, message: `${row.title || "A form"}: ${conflict}` };
   }
   const [{ data: before }, { data: beforeForms }] = await Promise.all([
     admin

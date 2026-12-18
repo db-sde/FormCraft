@@ -8,6 +8,7 @@ import { getPublishedSchema } from "@/domains/forms/queries";
 import { prefillable } from "@/domains/sources/prefill";
 import { listSummaries } from "@/domains/surveys/contacts";
 import { inmailQuestion } from "@/domains/surveys/inmail";
+import { submitEncryption } from "@/domains/encryption/state";
 import { audienceOf, linkBase } from "@/domains/surveys/sends";
 import { clockLabel, SendEmail } from "@/domains/surveys/model";
 import {
@@ -134,7 +135,11 @@ export default async function SchedulePage({
           trendQuestions={schema ? trendQuestions(schema) : []}
           firstQuestion={
             schema
-              ? inmailQuestion(schema)
+              ? inmailQuestion(
+                  schema,
+                  // An encrypted first question stays on the form (P3 spec 38).
+                  (await submitEncryption(admin, formId, schema)).encryptedIds,
+                )
               : { reason: "Publish the form to put its first question in the email." }
           }
           formUrl={`${base}/f/${form.slug}`}

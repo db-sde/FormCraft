@@ -1258,7 +1258,7 @@ scored_with}`) and saves it in the submit transaction.
 ## Encrypted forms (migration 161, P3 spec 38)
 
 - `forms.encryption` (jsonb): `{ enabled, scope: chosen|whole,
-  questionIds, relockMinutes, acknowledged, changedAt }`.
+questionIds, relockMinutes, acknowledged, changedAt }`.
 - `member_keys` (workspace, member): public JWK, fingerprint, the
   private key locked with the passphrase (salt, iv, iterations ≥
   600,000). Members read the public columns; the locked key is only
@@ -1275,3 +1275,5 @@ scored_with}`) and saves it in the submit transaction.
   `last_reader`), `encryption_keyring`. A trigger on
   `workspace_members` delete removes the member's key and grants.
 - RLS on all three tables plus the restrictive MFA policy.
+- `encryption_add_grants` never replaces a copy a member already holds
+  (`on conflict do nothing`) and returns how many it added.

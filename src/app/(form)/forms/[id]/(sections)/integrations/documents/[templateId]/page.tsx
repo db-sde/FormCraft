@@ -15,6 +15,10 @@ import {
 } from "@/domains/doc-templates/keys";
 import { parseDocPage, parseDocSettings } from "@/domains/doc-templates/settings";
 import { TemplateEditor } from "@/components/doc-templates/template-editor";
+import {
+  EncryptedFieldsNotice,
+  encryptedLabels,
+} from "@/components/encryption/encrypted-fields-notice";
 import { FormSectionHeader } from "@/components/forms/form-top-bar";
 import { FormPageActions } from "@/components/forms/form-page-actions";
 import { PhoneSectionBack } from "@/components/forms/phone-section-list";
@@ -58,7 +62,11 @@ export default async function DocumentTemplatePage({
       .eq("form_id", formId)
       .eq("status", "draft")
       .maybeSingle(),
-    supabase.from("forms").select("title, document_tag_keys").eq("id", formId).single(),
+    supabase
+      .from("forms")
+      .select("title, document_tag_keys, encryption")
+      .eq("id", formId)
+      .single(),
     getWorkspacePlan(supabase, workspace.id),
     getConfirmationSettings(supabase, formId),
     supabase
@@ -153,6 +161,7 @@ export default async function DocumentTemplatePage({
           />
         }
       />
+      <EncryptedFieldsNotice labels={encryptedLabels(schema, form.encryption)} />
       <TemplateEditor
         key={
           template

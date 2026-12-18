@@ -44,7 +44,7 @@ import {
   SubmittedEncryption,
   calculationsReadingEncrypted,
   checkEncryptedSubmission,
-  logicReadsEncrypted,
+  encryptedBranchers,
 } from "@/domains/encryption/rules";
 
 // Background work (emails, PDFs, deliveries) runs after the reply;
@@ -204,7 +204,7 @@ async function complete(
               ids: encryption.encryptedIds,
               answered: check.answered,
               envelope: parsed.data.encryption?.envelope ?? null,
-              lenient: logicReadsEncrypted(versionSchema, encryption.encryptedIds),
+              branchers: encryptedBranchers(versionSchema, encryption.encryptedIds),
               calculations: calculationsReadingEncrypted(
                 versionSchema,
                 encryption.encryptedIds,

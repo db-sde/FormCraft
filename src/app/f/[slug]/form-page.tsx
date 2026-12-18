@@ -13,6 +13,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { pdfNoteFor } from "@/domains/fillable-pdfs/manage";
 import { PublicFormRuntime } from "./public-form-runtime";
 import { runtimeEncryption } from "@/domains/encryption/state";
+import { withTransientRetry } from "@/lib/supabase/transient";
 import { TrackingScripts } from "./tracking-scripts";
 import { htmlBlocks, publicCustomCode } from "@/domains/custom-code/server";
 import { pageCodeScript } from "@/domains/custom-code/runner";
@@ -127,9 +128,14 @@ export type PublicQuery = {
 /** An answer tapped in a survey email (P3 spec 41): from a personal
  * link only when its send puts the question in the email; from copied
  * HTML on the form's own link. */
-function inmailFor(schema: FormSchemaV1, a: string | undefined, invite?: InviteView) {
+function inmailFor(
+  schema: FormSchemaV1,
+  a: string | undefined,
+  invite?: InviteView,
+  encryptedIds?: readonly string[],
+) {
   if (a === undefined || (invite && !invite.inmail)) return undefined;
-  const arrival = inmailArrival(schema, a);
+  const arrival = inmailArrival(schema, a, encryptedIds);
   return arrival
     ? { arrival, notice: arrivalNotice(arrival, invite?.firstName) }
     : undefined;
@@ -500,12 +506,12 @@ export async function renderPublicForm(
 
   // Encrypted forms (P3 spec 38): the form's public key and the
   // questions to encrypt in this browser. Such a page loads no
-  // third-party scripts and no custom code.
-  const encryption = await runtimeEncryption(
-    createAdminClient(),
-    publicForm.formId,
-    publicForm.compiled.schema,
-  ).catch(() => null);
+  // third-party scripts and no custom code. Fails closed: a read that
+  // went wrong is tried once more, then shows the error page, never the
+  // form as if nothing were encrypted.
+  const encryption = await withTransientRetry(() =>
+    runtimeEncryption(createAdminClient(), publicForm.formId, publicForm.compiled.schema),
+  );
 
   // The owner's own code and HTML blocks (P2 spec 7). Never on a
   // look-only embed (the WordPress block editor's preview), nor on an
@@ -584,7 +590,12 @@ export async function renderPublicForm(
     experimentId: experimentId,
     test: test ? { token: test.token } : undefined,
     invite,
-    inmail: inmailFor(publicForm.compiled.schema, query.a, invite),
+    inmail: inmailFor(
+      publicForm.compiled.schema,
+      query.a,
+      invite,
+      encryption?.questionIds,
+    ),
     // A resume link keeps the variant its response was served.
     variant:
       resume?.ok && resume.response.variant

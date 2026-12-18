@@ -9,6 +9,7 @@ import { buildResponseRowForSheet } from "@/domains/sheets/row";
 import { keyring } from "@/domains/encryption/server";
 import {
   EncryptionError,
+  encryptionConflict,
   exportRows,
   remove,
   rotate,
@@ -22,10 +23,10 @@ import {
   runtimeEncryption,
   submitEncryption,
 } from "@/domains/encryption/state";
-import {
-  checkEncryptedSubmission,
-  logicReadsEncrypted,
-} from "@/domains/encryption/rules";
+import { checkEncryptedSubmission, encryptedBranchers } from "@/domains/encryption/rules";
+import { NextRequest } from "next/server";
+import { POST as completeRoute } from "@/app/api/responses/[id]/complete/route";
+import { WRITE_SECRET_COOKIE, writeSecretFor } from "@/domains/responses/write-secret";
 import {
   createFormKey,
   createMemberKey,
@@ -142,7 +143,7 @@ async function submit(answers: Record<string, unknown>) {
         ids: enc.encryptedIds,
         answered: check.answered,
         envelope: sealed.encryption?.envelope ?? null,
-        lenient: logicReadsEncrypted(intake, enc.encryptedIds),
+        branchers: encryptedBranchers(intake, enc.encryptedIds),
         calculations: [],
       },
     },
@@ -359,13 +360,42 @@ describe("encrypted forms", () => {
           ids: enc.encryptedIds,
           answered: [],
           envelope: null,
-          lenient: false,
+          branchers: [],
           calculations: [],
         },
       },
     );
     expect(done).toMatchObject({ ok: false, code: "missing_required" });
-  });
+
+    // Through the submit route itself: 422, and nothing completed.
+    const res = await completeRoute(
+      new NextRequest(`http://localhost/api/responses/${responseId}/complete`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: `${WRITE_SECRET_COOKIE}=${writeSecretFor(responseId)}`,
+        },
+        body: JSON.stringify({
+          clientRevision: 0,
+          lastQuestionId: "q_meds",
+          answers: { q_name: "Arjun", q_history: "Diabetes" },
+          idempotencyKey: crypto.randomUUID(),
+        }),
+      }),
+      { params: Promise.resolve({ id: responseId }) },
+    );
+    expect(res.status).toBe(422);
+    expect(await res.json()).toMatchObject({
+      error: { code: "must_be_encrypted", message: "This answer must be encrypted." },
+      question_id: "q_history",
+    });
+    const { data: still } = await admin
+      .from("responses")
+      .select("status")
+      .eq("id", responseId)
+      .single();
+    expect(still?.status).not.toBe("completed");
+  }, 30_000);
 
   it("Sheets, senders and exports get Encrypted, never the answer", async () => {
     const row = await buildResponseRowForSheet(
@@ -413,7 +443,24 @@ describe("encrypted forms", () => {
         grants: grants.map((g) => ({ ...g, memberId: users.neha })),
       }),
     ).rejects.toThrow(/hasn't set up their key/);
-    await share(admin, { formId, workspaceId, actorId: users.asha, grants });
+    expect(
+      (await share(admin, { formId, workspaceId, actorId: users.asha, grants })).added,
+    ).toBe(grants.length);
+    expect((await readAs("ravi", first)).answers.q_history).toBe(
+      "Asthma since childhood, mild.",
+    );
+    // A copy Ravi holds is never replaced, even by a reader's bad wrap.
+    const stranger = await createFormKey();
+    const bad = await Promise.all(
+      grants.map(async (g) => ({
+        ...g,
+        ...(await wrapFormKey(stranger.privateJwk, keys.ravi!.stored.publicKey)),
+      })),
+    );
+    expect(
+      (await share(admin, { formId, workspaceId, actorId: users.asha, grants: bad }))
+        .added,
+    ).toBe(0);
     expect((await readAs("ravi", first)).answers.q_history).toBe(
       "Asthma since childhood, mild.",
     );
@@ -495,6 +542,102 @@ describe("encrypted forms", () => {
     });
     expect(saved.settings.questionIds).toEqual(["q_history", "q_meds"]);
   });
+
+  it("other settings and publishing can't quietly stop encrypting a question", async () => {
+    expect(
+      await encryptionConflict(admin, formId, {
+        context: { duplicateQuestionId: "q_history" },
+      }),
+    ).toMatch(/“Medical history” is encrypted on this form/);
+    expect(
+      await encryptionConflict(admin, formId, {
+        context: { confirmationRecipientId: "q_meds" },
+      }),
+    ).toMatch(/Current medications/);
+    expect(
+      await encryptionConflict(admin, formId, {
+        context: { duplicateQuestionId: "q_name" },
+      }),
+    ).toBeNull();
+    // A draft that hides Medical history isn't published.
+    const hidden = {
+      ...intake,
+      questions: intake.questions.map((q) =>
+        q.id === "q_history" ? { ...q, hiddenFromRespondents: true } : q,
+      ),
+    };
+    const setDraft = async (schema: unknown) => {
+      const { error } = await admin
+        .from("form_versions")
+        .update({ schema: schema as Json })
+        .eq("form_id", formId)
+        .eq("status", "draft");
+      if (error) throw error;
+    };
+    await setDraft(hidden);
+    try {
+      expect(await encryptionConflict(admin, formId, { publish: true })).toMatch(
+        /this version can't encrypt it: Hidden fields/,
+      );
+    } finally {
+      await setDraft(intake);
+    }
+    expect(await encryptionConflict(admin, formId, { publish: true })).toBeNull();
+  });
+
+  it("exports every response and answer past the first 1,000", async () => {
+    const { data: big } = await admin
+      .from("forms")
+      .insert({
+        workspace_id: workspaceId,
+        title: "Big export",
+        slug: `big-${runId}`,
+        created_by: users.asha,
+      })
+      .select("id")
+      .single();
+    const { error: pubError } = await admin.rpc("publish_form_version", {
+      target_form_id: big!.id,
+      compiled_schema: intake as unknown as Json,
+    });
+    if (pubError) throw pubError;
+    const { data: version } = await admin
+      .from("form_versions")
+      .select("id")
+      .eq("form_id", big!.id)
+      .eq("status", "published")
+      .single();
+    const total = 1_005;
+    const ids = Array.from({ length: total }, () => crypto.randomUUID());
+    const at = Date.parse("2026-12-01T00:00:00Z");
+    for (let i = 0; i < total; i += 500) {
+      const { error } = await admin.from("responses").insert(
+        ids.slice(i, i + 500).map((id, j) => ({
+          id,
+          form_id: big!.id,
+          form_version_id: version!.id,
+          status: "completed" as const,
+          completed_at: new Date(at + (i + j) * 1000).toISOString(),
+        })),
+      );
+      if (error) throw error;
+      const answerRows = ids.slice(i, i + 500).flatMap((id) => [
+        { response_id: id, question_id: "q_name", value: `Name ${id}` },
+        { response_id: id, question_id: "q_meds", value: "None" },
+      ]);
+      const { error: answersError } = await admin.from("answers").insert(answerRows);
+      if (answersError) throw answersError;
+    }
+    const exported = await exportRows(admin, big!.id);
+    expect(exported.rows).toHaveLength(total);
+    expect(exported.truncated).toBe(false);
+    expect(new Set(exported.rows.map((r) => r.id)).size).toBe(total);
+    expect(
+      exported.rows.every(
+        (r) => r.answers.q_name === `Name ${r.id}` && r.answers.q_meds === "None",
+      ),
+    ).toBe(true);
+  }, 120_000);
 
   it("a recovery restore keeps the same key; a different key is refused", async () => {
     await expect(

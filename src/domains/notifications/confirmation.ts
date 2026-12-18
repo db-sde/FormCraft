@@ -1,4 +1,5 @@
 import "server-only";
+import { markEncrypted } from "@/domains/encryption/marker";
 import { savedOutcome, type SavedOutcome } from "@/domains/quiz/outcomes";
 import {
   documentsForEmail,
@@ -289,7 +290,7 @@ export async function sendConfirmationEmail(
     const { data: response } = await admin
       .from("responses")
       .select(
-        "form_id, form_version_id, status, spam_suspected, hidden_fields, random_seed, completed_at, language, is_test, forms!inner(workspace_id), form_test_links(settings)",
+        "form_id, form_version_id, status, spam_suspected, hidden_fields, random_seed, completed_at, language, is_test, encrypted_question_ids, forms!inner(workspace_id), form_test_links(settings)",
       )
       .eq("id", responseId)
       .single();
@@ -425,7 +426,8 @@ export async function sendConfirmationEmail(
                   )
                 : settings,
               schema: language ? translateSchema(schema, language) : schema,
-              answers,
+              // Encrypted answers (P3 spec 38) say so, never blank.
+              answers: markEncrypted(answers, response.encrypted_question_ids),
               variables: walk.variables,
               hidden,
               to,

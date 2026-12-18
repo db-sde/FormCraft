@@ -77,10 +77,12 @@ export async function keyringAction(
 ): Promise<EncryptionResult<{ keyring: FormKeyring }>> {
   const ctx = await memberOfForm(formId);
   if (!ctx) return NO_ACCESS;
-  return {
-    ok: true,
-    keyring: await keyring(createAdminClient(), ctx.workspace.id, ctx.userId, formId),
-  };
+  const ring = await keyring(createAdminClient(), ctx.workspace.id, ctx.userId, formId);
+  // Their own locked key always (to change or restore it); the form's
+  // keys only while they may see responses.
+  if (!(await hasPermission(ctx.supabase, ctx.workspace.id, "view_responses")))
+    return { ok: true, keyring: { ...ring, grants: [] } };
+  return { ok: true, keyring: ring };
 }
 
 /**
@@ -93,6 +95,12 @@ export async function encryptedExportAction(
 ): Promise<EncryptionResult<{ rows: ExportRow[]; truncated: boolean }>> {
   const ctx = await memberOfForm(formId);
   if (!ctx) return NO_ACCESS;
+  // As the CSV export: seeing and exporting responses, both.
+  if (
+    !(await hasPermission(ctx.supabase, ctx.workspace.id, "view_responses")) ||
+    !(await hasPermission(ctx.supabase, ctx.workspace.id, "export_responses"))
+  )
+    return { ok: false, message: "You don't have permission to export responses." };
   const admin = createAdminClient();
   const ring = await keyring(admin, ctx.workspace.id, ctx.userId, formId);
   if (ring.grants.length === 0)
@@ -320,6 +328,9 @@ export async function shareAccessAction(
       actorId: ctx.userId,
       grants,
     });
+    // A copy someone already holds is never replaced.
+    if (shared.added === 0)
+      return { ok: false, message: "They can already read this form's answers." };
     for (const memberId of shared.memberIds) {
       await recordAudit({
         workspaceId: ctx.workspace.id,
@@ -373,7 +384,10 @@ export async function rotateFormKeyAction(
   input: { key: unknown; grants: unknown },
 ): Promise<EncryptionResult<{ version: number }>> {
   const ctx = await memberOfForm(formId);
-  if (!ctx) return NO_ACCESS;
+  // A publisher on the list: the wrapped copies for everyone else come
+  // from their browser, and the server can't check them.
+  if (!ctx || !(await canPublish(ctx)))
+    return { ok: false, message: "You don't have permission to change this." };
   try {
     const made = await rotate(createAdminClient(), {
       formId,

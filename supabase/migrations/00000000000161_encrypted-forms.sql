@@ -253,6 +253,7 @@ declare
   v_ws uuid;
   v_grant jsonb;
   v_count int := 0;
+  v_added int;
 begin
   select workspace_id into v_ws from public.forms where id = p_form_id;
   if v_ws is null then
@@ -276,13 +277,12 @@ begin
     values ((v_grant->>'formKeyId')::uuid, v_ws, (v_grant->>'memberId')::uuid,
         decode(v_grant->>'wrapped', 'base64'), v_grant->'epk',
         decode(v_grant->>'iv', 'base64'), p_actor)
-    on conflict (form_key_id, member_id) do update set
-      wrapped_private_key = excluded.wrapped_private_key,
-      wrap_epk = excluded.wrap_epk,
-      wrap_iv = excluded.wrap_iv,
-      granted_by = excluded.granted_by,
-      created_at = now();
-    v_count := v_count + 1;
+    -- A copy the member already holds is never replaced: the server
+    -- can't tell a good wrap from a bad one. (A key reset deletes the
+    -- member's copies first, so sharing again after one still works.)
+    on conflict (form_key_id, member_id) do nothing;
+    get diagnostics v_added = row_count;
+    v_count := v_count + v_added;
   end loop;
   return v_count;
 end;

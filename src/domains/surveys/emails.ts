@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { OutgoingEmail } from "@/domains/notifications/mailer";
 import { getPublishedSchema } from "@/domains/forms/queries";
+import { submitEncryption } from "@/domains/encryption/state";
 import { cleanSubject } from "@/domains/notifications/mailer";
 import {
   INMAIL_STYLE,
@@ -138,6 +139,9 @@ export async function questionFor(
   if (!email.inmail.on) return null;
   const schema = await getPublishedSchema(admin, formId).catch(() => null);
   if (!schema) return null;
-  const question = inmailQuestion(schema);
+  // An encrypted first question gets the usual button (P3 spec 38).
+  const encrypted = await submitEncryption(admin, formId, schema).catch(() => null);
+  if (!encrypted) return null;
+  const question = inmailQuestion(schema, encrypted.encryptedIds);
   return "reason" in question ? null : question;
 }

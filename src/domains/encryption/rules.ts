@@ -157,6 +157,50 @@ export function encryptedQuestionIds(
     .map((q) => q.id);
 }
 
+/**
+ * Would a change stop encrypting a question the form encrypts now? The
+ * form and its other settings before and after the change (a draft
+ * being published, a confirmation email's recipient, duplicate
+ * blocking's question...). The first such question, with why, or null.
+ * Questions already left out before the change, or gone after it, don't
+ * count: only a question that would quietly go back to plain text.
+ */
+export function encryptionDowngrade(
+  settings: EncryptionSettings | null,
+  before: { schema: FormSchemaV1; context: EncryptionContext } | null,
+  after: { schema: FormSchemaV1; context: EncryptionContext },
+): { questionId: string; label: string; reason: string } | null {
+  if (!settings?.enabled) return null;
+  const was = before
+    ? new Set(encryptedQuestionIds(before.schema, settings, before.context))
+    : null;
+  const wanted =
+    settings.scope === "chosen"
+      ? settings.questionIds.filter(
+          (id) =>
+            !was || was.has(id) || !before!.schema.questions.some((q) => q.id === id),
+        )
+      : [...(was ?? [])];
+  for (const row of encryptableQuestions(after.schema, after.context)) {
+    if (row.reason && wanted.includes(row.id))
+      return { questionId: row.id, label: row.label, reason: row.reason };
+  }
+  return null;
+}
+
+/** What another setting says when it would use an encrypted question. */
+export function downgradeMessage(found: { label: string; reason: string }): string {
+  return `“${found.label}” is encrypted on this form, so it can't be used for this. Stop encrypting it in Settings → Encryption first.`;
+}
+
+/** What publishing says when the new version can't encrypt a question. */
+export function publishDowngradeMessage(found: {
+  label: string;
+  reason: string;
+}): string {
+  return `“${found.label}” is encrypted on this form, but this version can't encrypt it: ${found.reason} Undo that change, or stop encrypting it in Settings → Encryption first.`;
+}
+
 /** Does a calculation (or one it uses) read this question? */
 export function calculationReads(
   schema: Pick<FormSchemaV1, "calculations">,
@@ -191,16 +235,25 @@ export function calculationsReadingEncrypted(
     .map((c) => c.name);
 }
 
-/** Logic that branches on an encrypted answer: the server can't follow
- * the same path, so it leaves "required" to the browser for this form. */
+/** The encrypted questions whose answer the form's logic or show
+ * conditions read. Past the first of them on the path, the server can't
+ * follow the respondent's path, so it leaves blanks there to the
+ * browser; before it, everything is checked as usual. */
+export function encryptedBranchers(
+  schema: FormSchemaV1,
+  encryptedIds: readonly string[],
+): string[] {
+  return encryptedIds.filter((id) => {
+    const refs = questionReferences(schema, id);
+    return refs.ruleIds.length > 0 || refs.questionIds.length > 0;
+  });
+}
+
 export function logicReadsEncrypted(
   schema: FormSchemaV1,
   encryptedIds: readonly string[],
 ): boolean {
-  return encryptedIds.some((id) => {
-    const refs = questionReferences(schema, id);
-    return refs.ruleIds.length > 0 || refs.questionIds.length > 0;
-  });
+  return encryptedBranchers(schema, encryptedIds).length > 0;
 }
 
 export { passphraseProblem, passphraseStrength } from "./passphrase";

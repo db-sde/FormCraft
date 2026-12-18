@@ -52,6 +52,8 @@ const STOPS: [string, string][] = [
   ["Edit after submitting", "Off for this form"],
   ["Partial saving and recovery emails", "Encrypted answers aren't saved before submit"],
   ["Custom code and tracking pixels", "Off for this form"],
+  ["Survey emails", "An encrypted first question is answered on the form"],
+  ["Google Drive", "Encrypted files aren't copied"],
   ["CSV export", "Works: decrypted in your browser"],
 ];
 
@@ -438,6 +440,8 @@ export function EncryptionPanel({
             <ShieldAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
             Haikuform serves this page&apos;s code. Encryption protects stored answers
             (against a database leak, backups and our staff), not a compromised Haikuform.
+            The page loads no third-party scripts, except Cloudflare&apos;s bot check when
+            bot protection is on.
           </p>
         </div>
       </SettingsSection>

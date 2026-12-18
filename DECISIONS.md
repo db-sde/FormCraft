@@ -7756,3 +7756,56 @@ definer` function (service role only) that locks the attempt row
   (trigger), so a returning member sets up a new key.
 - Custom code and tracking pixels are off on encrypted forms; edit
   after submitting can't be turned on.
+
+## 2026-12-18 — P3 pack, spec 38: review fixes
+
+- **Fail closed, never a quiet downgrade.** A question the form encrypts
+  can't be taken back to plain text by another setting. Saving
+  duplicate blocking, the confirmation email's recipient, the portal's
+  sign-in email or a payment amount that would use an encrypted
+  question is refused ("Stop encrypting it in Settings → Encryption
+  first"), and so is publishing a version in which an encrypted question
+  can no longer be encrypted (made hidden, verified, limited, a booking,
+  and so on). Questions deleted from the form don't count. The check is
+  `encryptionConflict` in `domains/encryption/manage.ts`. Brand-kit
+  re-publishing (theme only) isn't checked.
+- **Reading encryption settings fails closed.** A database error while
+  reading a form's encryption or keys is tried once more and then shows
+  the error page; it never renders the form as unencrypted (with pixels
+  and custom code back on).
+- **Lenient path checks are narrower.** The server's walk is trusted up
+  to and including the first question on it whose encrypted answer the
+  logic or a show condition reads. Before that point every required
+  question (encrypted ones too: they must be in the envelope) is checked
+  as usual; only after it are blanks left to the browser, and answers to
+  questions the server knows were skipped before it are dropped.
+- **Permissions.** The decrypted export needs "See responses" and
+  "Export responses" (like the CSV export). Without "See responses" the
+  keyring returns the member's own key (to change or restore it) but no
+  form keys. Rotating the form key needs a publisher who is a reader
+  (the wrapped copies for others come from their browser).
+- **Sharing never replaces a copy someone holds** (`on conflict do
+nothing`): the server can't tell a good wrap from a bad one. A key
+  reset deletes the member's copies first, so sharing again after one
+  still works. Sharing with someone who already has every version says
+  so.
+- **Survey emails (spec 41)**: an encrypted first question is never put
+  in the email; the email has the usual button, the survey editor shows
+  why, and an older email's tap is refused ("Please choose again" on
+  the form) instead of saving the answer in plain text.
+- **Google Drive** doesn't copy encrypted files (they're ciphertext).
+  Confirmation emails show "Encrypted" for encrypted answers they quote.
+- **Document and fillable PDF templates** show a notice naming the
+  encrypted questions whose fields are left blank.
+- **Cloudflare Turnstile is the one third-party script** an encrypted
+  form may load, when bot protection is on: turning it off would leave
+  encrypted forms with only server rate limits, and its check runs in
+  Cloudflare's own frame. The settings page says so. Everything else
+  third-party (pixels, Meta, custom code) stays off.
+- **Deferred**: charts and shareable reports don't show an explicit
+  "counts only" message for encrypted questions (they have no plain
+  answers to chart, so they show none); spec 51 chat-agent forms
+  aren't in this codebase yet, so there's nothing to block.
+- **Plans**: `encrypted_forms` is registered in catalog.ts,
+  entitlements.ts and the admin list; `private.entitlement_kinds()` and
+  the plan seed are regenerated once for the whole pack at merge.

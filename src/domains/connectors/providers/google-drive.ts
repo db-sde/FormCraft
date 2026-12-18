@@ -1,4 +1,5 @@
 import { GoogleDriveSettings } from "../catalog";
+import { isEncryptedMarker } from "@/domains/encryption/marker";
 import { providerCall, registerAction, type ActionResult } from "../framework";
 import { loadSync, mappingProblem } from "../links";
 import { configCall, type ProviderAdapter } from "./shared";
@@ -218,7 +219,12 @@ registerAction(
     // The response's files, in the order of the questions they answer.
     const order = new Map(response.path.map((q, i) => [q.id, i]));
     const files = [...response.uploads.entries()]
-      .filter(([, u]) => response.answers[u.questionId] !== undefined)
+      // An encrypted file (P3 spec 38) is only ciphertext here: never sent.
+      .filter(
+        ([, u]) =>
+          response.answers[u.questionId] !== undefined &&
+          !isEncryptedMarker(response.answers[u.questionId]),
+      )
       .sort(
         ([, a], [, b]) => (order.get(a.questionId) ?? 0) - (order.get(b.questionId) ?? 0),
       );

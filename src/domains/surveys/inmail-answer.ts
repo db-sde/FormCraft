@@ -14,6 +14,7 @@ import {
 } from "@/domains/responses/queries";
 import { inviteFill, findInvite, CLOSED, linkClosed, linkResponse } from "./invite";
 import { inmailQuestion } from "./inmail";
+import { submitEncryption } from "@/domains/encryption/state";
 import { SendEmail } from "./model";
 
 type Client = SupabaseClient<Database>;
@@ -101,7 +102,10 @@ export async function recordInmailAnswer(
   if (!version) return closed;
   const schema = parseFormSchema(version.schema);
 
-  const question = inmailQuestion(schema);
+  // Encrypted forms (P3 spec 38): an encrypted first question is never
+  // saved from an email tap (it would be stored in plain text).
+  const { encryptedIds } = await submitEncryption(admin, row.form_id, schema);
+  const question = inmailQuestion(schema, encryptedIds);
   const choice = "reason" in question ? undefined : question.choices[input.value];
   if ("reason" in question || !choice)
     return {

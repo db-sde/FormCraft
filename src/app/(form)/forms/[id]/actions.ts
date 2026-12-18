@@ -26,6 +26,7 @@ import { parseFormSchema } from "@/domains/forms/schema";
 import { after } from "next/server";
 import { markFirstPublished } from "@/domains/flywheel/server";
 import { notifyMissingTags } from "@/domains/doc-templates/manage";
+import { encryptionConflict } from "@/domains/encryption/manage";
 import { notifyBrokenPdfLinks } from "@/domains/fillable-pdfs/manage";
 import { classifyForm } from "@/domains/flywheel/classify";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
@@ -114,6 +115,14 @@ export async function publishAction(formId: string): Promise<PublishResult> {
   if (cannotCreate(workspace)) {
     return { ok: false, code: "unknown", message: cannotCreate(workspace)! };
   }
+
+  // Encrypted forms (P3 spec 38): a version that can't encrypt a
+  // question the form encrypts (now hidden, verified, a booking...)
+  // isn't published, so it never quietly goes back to plain text.
+  const conflict = await encryptionConflict(createAdminClient(), formId, {
+    publish: true,
+  });
+  if (conflict) return { ok: false, code: "invalid", message: conflict };
 
   try {
     const admin = createAdminClient();

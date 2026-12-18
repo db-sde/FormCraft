@@ -43,15 +43,19 @@ export async function formEncryption(
   active: ActiveFormKey | null;
   previous: { version: number; retiredAt: string } | null;
 }> {
-  const [{ data: form }, { data: keys }] = await Promise.all([
-    admin.from("forms").select("encryption").eq("id", formId).maybeSingle(),
-    admin
-      .from("form_keys")
-      .select("id, version, public_key, fingerprint, status, retired_at, created_at")
-      .eq("form_id", formId)
-      .order("version", { ascending: false })
-      .limit(2),
-  ]);
+  const [{ data: form, error: formError }, { data: keys, error: keysError }] =
+    await Promise.all([
+      admin.from("forms").select("encryption").eq("id", formId).maybeSingle(),
+      admin
+        .from("form_keys")
+        .select("id, version, public_key, fingerprint, status, retired_at, created_at")
+        .eq("form_id", formId)
+        .order("version", { ascending: false })
+        .limit(2),
+    ]);
+  // Fails closed: a read that went wrong never looks like "not encrypted".
+  if (formError) throw formError;
+  if (keysError) throw keysError;
   const activeRow = (keys ?? []).find((k) => k.status === "active");
   const previousRow = (keys ?? []).find((k) => k.status === "retired" && k.retired_at);
   return {
@@ -78,7 +82,11 @@ export async function encryptionContext(
   formId: string,
   schema: FormSchemaV1,
 ): Promise<EncryptionContext> {
-  const [{ data: confirmation }, { data: portal }, { data: form }] = await Promise.all([
+  const [
+    { data: confirmation, error: confirmationError },
+    { data: portal, error: portalError },
+    { data: form, error: formError },
+  ] = await Promise.all([
     admin
       .from("confirmation_emails")
       .select("enabled, recipient_question_id")
@@ -95,6 +103,9 @@ export async function encryptionContext(
       .eq("id", formId)
       .maybeSingle(),
   ]);
+  if (confirmationError) throw confirmationError;
+  if (portalError) throw portalError;
+  if (formError) throw formError;
   return {
     confirmationRecipientId: confirmation?.enabled
       ? confirmation.recipient_question_id
@@ -164,11 +175,12 @@ export async function partialSaveEncryptedIds(
   admin: Client,
   responseId: string,
 ): Promise<string[]> {
-  const { data } = await admin
+  const { data, error } = await admin
     .from("responses")
     .select("form_id, form_version_id, forms!inner(encryption)")
     .eq("id", responseId)
     .maybeSingle();
+  if (error) throw error;
   const settings = readEncryptionSettings(
     (data?.forms as { encryption: unknown } | null)?.encryption,
   );

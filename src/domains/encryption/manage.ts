@@ -11,7 +11,10 @@ import {
   KeyInputSchema,
   FormKeyInputSchema,
   LAST_READER_MESSAGE,
+  downgradeMessage,
   encryptableQuestions,
+  encryptionDowngrade,
+  publishDowngradeMessage,
   readEncryptionSettings,
   type EncryptionContext,
 } from "./rules";
@@ -45,6 +48,11 @@ import {
  */
 
 type Client = SupabaseClient<Database>;
+
+/** Rows per request: the API's own cap (max_rows) is 1,000. */
+const EXPORT_PAGE = 1000;
+/** Responses per answers query (kept short for the URL). */
+const ANSWER_CHUNK = 200;
 
 const z_grantsWithKey = GrantInputSchema.extend({ formKeyId: z.string().uuid() })
   .array()
@@ -295,7 +303,7 @@ export async function share(
     actorId: string;
     grants: unknown;
   },
-): Promise<{ memberIds: string[] }> {
+): Promise<{ memberIds: string[]; added: number }> {
   if (!(await isReader(admin, input.formId, input.actorId)))
     throw new EncryptionError(
       "Only people who can read this form's answers can share them.",
@@ -312,8 +320,11 @@ export async function share(
   const heldIds = new Set((held ?? []).map((h) => h.form_key_id));
   if (parsed.data.some((g) => !heldIds.has(g.formKeyId)))
     throw new EncryptionError("You can only share keys you hold.", "invalid");
+  let added = 0;
   try {
-    await addGrants(admin, {
+    // A copy someone already holds is kept: the server can't tell a good
+    // wrap from a bad one, so nobody's access is replaced by another's.
+    added = await addGrants(admin, {
       formId: input.formId,
       actorId: input.actorId,
       grants: parsed.data,
@@ -321,7 +332,7 @@ export async function share(
   } catch (error) {
     friendly(error);
   }
-  return { memberIds: [...new Set(parsed.data.map((g) => g.memberId))] };
+  return { memberIds: [...new Set(parsed.data.map((g) => g.memberId))], added };
 }
 
 /** Removing someone's access: every wrapped copy for this form goes. */
@@ -390,41 +401,114 @@ export async function exportRows(
   admin: Client,
   formId: string,
 ): Promise<{ rows: ExportRow[]; truncated: boolean }> {
-  const { data, error } = await admin
-    .from("responses")
-    .select("id, completed_at, form_version_id, encrypted_payload")
-    .eq("form_id", formId)
-    .eq("status", "completed")
-    .eq("is_test", false)
-    .eq("spam_suspected", false)
-    .order("completed_at", { ascending: false })
-    .limit(EXPORT_LIMIT + 1);
-  if (error) throw error;
-  const list = (data ?? []).slice(0, EXPORT_LIMIT);
+  // Paged: the API returns at most 1,000 rows a request (max_rows).
+  const list: {
+    id: string;
+    completed_at: string | null;
+    form_version_id: string;
+    encrypted_payload: unknown;
+  }[] = [];
+  for (let from = 0; list.length <= EXPORT_LIMIT; from += EXPORT_PAGE) {
+    const { data, error } = await admin
+      .from("responses")
+      .select("id, completed_at, form_version_id, encrypted_payload")
+      .eq("form_id", formId)
+      .eq("status", "completed")
+      .eq("is_test", false)
+      .eq("spam_suspected", false)
+      .order("completed_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, Math.min(from + EXPORT_PAGE, EXPORT_LIMIT + 1) - 1);
+    if (error) throw error;
+    list.push(...(data ?? []));
+    if ((data ?? []).length < EXPORT_PAGE) break;
+  }
+  const truncated = list.length > EXPORT_LIMIT;
+  const kept = list.slice(0, EXPORT_LIMIT);
   const answers = new Map<string, Record<string, unknown>>();
-  const ids = list.map((r) => r.id);
-  for (let i = 0; i < ids.length; i += 500) {
-    const { data: rows, error: answersError } = await admin
-      .from("answers")
-      .select("response_id, question_id, value")
-      .in("response_id", ids.slice(i, i + 500));
-    if (answersError) throw answersError;
-    for (const a of rows ?? []) {
-      const map = answers.get(a.response_id) ?? {};
-      map[a.question_id] = a.value;
-      answers.set(a.response_id, map);
+  const ids = kept.map((r) => r.id);
+  for (let i = 0; i < ids.length; i += ANSWER_CHUNK) {
+    const chunk = ids.slice(i, i + ANSWER_CHUNK);
+    for (let from = 0; ; from += EXPORT_PAGE) {
+      const { data: rows, error: answersError } = await admin
+        .from("answers")
+        .select("response_id, question_id, value")
+        .in("response_id", chunk)
+        .order("response_id", { ascending: true })
+        .order("question_id", { ascending: true })
+        .range(from, from + EXPORT_PAGE - 1);
+      if (answersError) throw answersError;
+      for (const a of rows ?? []) {
+        const map = answers.get(a.response_id) ?? {};
+        map[a.question_id] = a.value;
+        answers.set(a.response_id, map);
+      }
+      if ((rows ?? []).length < EXPORT_PAGE) break;
     }
   }
   return {
-    rows: list.map((r) => ({
+    rows: kept.map((r) => ({
       id: r.id,
       completedAt: r.completed_at,
       formVersionId: r.form_version_id,
       answers: answers.get(r.id) ?? {},
       envelope: r.encrypted_payload,
     })),
-    truncated: (data ?? []).length > EXPORT_LIMIT,
+    truncated,
   };
+}
+
+/**
+ * Fail closed (P3 spec 38): a change elsewhere that would stop encrypting
+ * a question this form encrypts is refused, never applied quietly.
+ * `context`: another setting about to use a question (the confirmation
+ * email's recipient, the portal's sign-in email, duplicate blocking's
+ * question, the payment's amount), checked against the live form and the
+ * draft. `publish`: the draft about to go live, against the live form.
+ * The message to show, or null when nothing changes for encryption.
+ */
+export async function encryptionConflict(
+  admin: Client,
+  formId: string,
+  change: { context?: Partial<EncryptionContext>; publish?: true },
+): Promise<string | null> {
+  const { data: form } = await admin
+    .from("forms")
+    .select("encryption")
+    .eq("id", formId)
+    .maybeSingle();
+  const settings = readEncryptionSettings(form?.encryption);
+  if (!settings?.enabled) return null;
+  const { data: versions } = await admin
+    .from("form_versions")
+    .select("schema, status")
+    .eq("form_id", formId)
+    .in("status", ["draft", "published"]);
+  const live = versions?.find((v) => v.status === "published");
+  const draft = versions?.find((v) => v.status === "draft");
+  const withContext = async (raw: unknown) => {
+    const schema = parseFormSchema(raw);
+    return { schema, context: await encryptionContext(admin, formId, schema) };
+  };
+  if (change.publish) {
+    if (!draft) return null;
+    const found = encryptionDowngrade(
+      settings,
+      live ? await withContext(live.schema) : null,
+      await withContext(draft.schema),
+    );
+    return found ? publishDowngradeMessage(found) : null;
+  }
+  for (const version of [live, draft]) {
+    if (!version) continue;
+    const before = await withContext(version.schema);
+    const found = encryptionDowngrade(settings, before, {
+      schema: before.schema,
+      context: { ...before.context, ...change.context },
+    });
+    if (found) return downgradeMessage(found);
+  }
+  return null;
 }
 
 /** Is the form encrypting answers now? */

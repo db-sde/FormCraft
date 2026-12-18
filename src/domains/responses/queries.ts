@@ -815,13 +815,13 @@ async function leadCheckErrors(
  * questions they keep unchanged.
  */
 /** Encrypted forms (P3 spec 38): the questions this response encrypts,
- * those the envelope holds an answer for, and whether the form's logic
- * reads an encrypted answer (then the server can't tell the path, and
- * leaves blanks to the browser). */
+ * those the envelope holds an answer for, and those whose answer the
+ * form's logic reads (past the first of them on the path the server
+ * can't tell the path, so it leaves blanks there to the browser). */
 export type EncryptedCheck = {
   ids: ReadonlySet<string>;
   answered: ReadonlySet<string>;
-  lenient: boolean;
+  branchers: ReadonlySet<string>;
 };
 
 export async function checkAnswers(
@@ -860,18 +860,28 @@ export async function checkAnswers(
   const ranOut = (q: QuestionV1) =>
     !!context.timedOut?.(q.id) && !hasAnswer(q, knownAnswers[q.id]);
   const encrypted = context.encrypted;
+  // Encrypted forms (P3 spec 38): the server's walk is sure of the path
+  // up to the first question on it whose encrypted answer the logic
+  // reads. After that it can't follow the respondent, so only there are
+  // blanks left to the browser.
+  const branchAt = encrypted
+    ? walk.visitedQuestionIds.findIndex((id) => encrypted.branchers.has(id))
+    : -1;
+  const surePath =
+    branchAt >= 0 ? new Set(walk.visitedQuestionIds.slice(0, branchAt + 1)) : null;
+  const unsure = (questionId: string) => surePath !== null && !surePath.has(questionId);
   const errors: AnswerError[] = pathQuestions.flatMap((q) => {
     if (ranOut(q)) return [];
     // Encrypted (P3 spec 38): the browser checked the answer; the server
-    // only knows whether there is one.
+    // checks there is one where it's required.
     if (encrypted?.ids.has(q.id)) {
-      if (encrypted.answered.has(q.id) || encrypted.lenient) return [];
+      if (encrypted.answered.has(q.id) || unsure(q.id)) return [];
       const missing = validateAnswer(q, undefined);
       return missing.ok ? [] : [{ questionId: q.id, message: missing.message }];
     }
-    // Logic that reads an encrypted answer: the server can't follow the
-    // respondent's path, so a blank answer is left to the browser.
-    if (encrypted?.lenient && !hasAnswer(q, knownAnswers[q.id])) return [];
+    // Past logic that reads an encrypted answer, a blank answer is left to
+    // the browser.
+    if (unsure(q.id) && !hasAnswer(q, knownAnswers[q.id])) return [];
     const result = validateAnswer(q, knownAnswers[q.id]);
     if (!result.ok) return [{ questionId: q.id, message: result.message }];
     // Carried-forward options: only the ones this respondent was offered.
@@ -884,7 +894,10 @@ export async function checkAnswers(
   for (const failure of walk.validationErrors) {
     const q = pathQuestions.find((x) => x.id === failure.questionId);
     if (q && ranOut(q)) continue;
-    if (encrypted && (encrypted.lenient || encrypted.ids.has(failure.questionId)))
+    if (
+      encrypted &&
+      (encrypted.ids.has(failure.questionId) || unsure(failure.questionId))
+    )
       continue;
     if (!errors.some((e) => e.questionId === failure.questionId)) errors.push(failure);
   }
@@ -982,10 +995,18 @@ export async function checkAnswers(
     };
   }
 
+  // Past that point the server can't tell which questions were reached,
+  // so answers to later questions are kept; earlier ones it skipped stay
+  // out.
+  const order = compiled.orderedQuestionIds;
+  const branchOrder =
+    branchAt >= 0 ? order.indexOf(walk.visitedQuestionIds[branchAt]) : -1;
+  const pastBranch = (questionId: string) =>
+    branchOrder >= 0 && order.indexOf(questionId) > branchOrder;
   const pathAnswers = {
     ...Object.fromEntries(
       Object.entries(knownAnswers).filter(
-        ([questionId]) => reached.has(questionId) || !!encrypted?.lenient,
+        ([questionId]) => reached.has(questionId) || pastBranch(questionId),
       ),
     ),
     // A hidden question is never on the path, but a link value for it is
@@ -1031,7 +1052,8 @@ export async function completeResponse(
       ids: string[];
       answered: string[];
       envelope: unknown;
-      lenient: boolean;
+      /** Encrypted questions whose answer the logic reads. */
+      branchers: string[];
       calculations: string[];
     };
   } = {},
@@ -1188,7 +1210,7 @@ export async function completeResponse(
           encrypted: {
             ids: new Set(encryption.ids),
             answered: new Set(encryption.answered),
-            lenient: encryption.lenient,
+            branchers: new Set(encryption.branchers),
           },
         }
       : {}),
