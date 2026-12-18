@@ -162,6 +162,71 @@ describe("co-editing commands (P3 spec 50)", () => {
     expect(kept.map((c) => c.target)).toContain("q:name");
   });
 
+  it("sends logic rules one at a time, each locking its own question", () => {
+    const rule = (id: string, questionId: string, to = "end") => ({
+      id,
+      on: { event: "question_answered", questionId },
+      then: [{ type: "jump", to }],
+    });
+    const withRules = (rules: unknown[]) =>
+      ({ ...base, rules }) as unknown as FormSchemaV1;
+    const before = withRules([rule("r3", "course"), rule("r9", "branch")]);
+    // Ana edits the rule on Course; Ravi, meanwhile, the one on Branch.
+    const anas = withRules([rule("r3", "course", "x"), rule("r9", "branch")]);
+    const ravis = withRules([rule("r3", "course"), rule("r9", "branch", "y")]);
+    const anaCommands = diffCommands(before, anas);
+    expect(anaCommands).toEqual([
+      { target: "rule:r3", op: "set", value: rule("r3", "course", "x") },
+    ]);
+    expect(commandTargets(anaCommands, before).targets).toEqual(["q:course"]);
+    const ravisCommands = diffCommands(before, ravis);
+    expect(commandTargets(ravisCommands, before).targets).toEqual(["q:branch"]);
+    // Both land, merged by rule id.
+    const merged = applyCommands(applyCommands(before, anaCommands), ravisCommands) as {
+      rules?: unknown[];
+    };
+    expect(merged.rules).toEqual([rule("r3", "course", "x"), rule("r9", "branch", "y")]);
+    // Someone holding Course keeps only Ana's rule back.
+    expect(withoutTargets(anaCommands, new Set(["q:course"]), before)).toEqual([]);
+    expect(withoutTargets(ravisCommands, new Set(["q:course"]), before)).toHaveLength(1);
+    // A new rule goes where it was put; a deleted one is unset; a rule
+    // moved to another question needs both questions.
+    const added = withRules([
+      rule("r3", "course"),
+      rule("r5", "phone"),
+      rule("r9", "branch"),
+    ]);
+    expect(diffCommands(before, added)).toEqual([
+      { target: "rule:r5", op: "set", value: rule("r5", "phone"), after: "r3" },
+    ]);
+    expect(
+      (
+        applyCommands(before, diffCommands(before, added)) as { rules?: { id: string }[] }
+      ).rules?.map((r) => r.id),
+    ).toEqual(["r3", "r5", "r9"]);
+    const removed = withRules([rule("r9", "branch")]);
+    expect(diffCommands(before, removed)).toEqual([{ target: "rule:r3", op: "unset" }]);
+    expect(commandTargets(diffCommands(before, removed), before).targets).toEqual([
+      "q:course",
+    ]);
+    const moved = withRules([rule("r3", "phone"), rule("r9", "branch")]);
+    expect(commandTargets(diffCommands(before, moved), before).targets.sort()).toEqual([
+      "q:course",
+      "q:phone",
+    ]);
+    // A rule someone else deleted isn't brought back by an edit.
+    expect(
+      (applyCommands(removed, anaCommands) as { rules?: { id: string }[] }).rules?.map(
+        (r) => r.id,
+      ),
+    ).toEqual(["r9"]);
+  });
+
+  it("a restore ('*') drops every pending change", () => {
+    const next = edit(base, "course", "A");
+    expect(withoutTargets(diffCommands(base, next), new Set(["*"]))).toEqual([]);
+  });
+
   it("maps builder selections to parts", () => {
     expect(selectionTarget({ kind: "question", id: "x" })).toBe("q:x");
     expect(selectionTarget({ kind: "ending", id: "end" })).toBe("ending:end");
@@ -178,6 +243,8 @@ describe("co-editing rules (P3 spec 50)", () => {
     expect(fullMessage(10)).toBe(
       "10 people are editing this form. You can view it and comment.",
     );
+    // Comments are Pro and up, so the one-editor message doesn't offer them.
+    expect(fullMessage(1)).not.toContain("comment");
   });
 
   it("one face per person, colours by join order", () => {
@@ -300,7 +367,7 @@ describe("channel tokens (P3 spec 50)", () => {
       coedit_user: "user-1",
     });
     expect(payload.sub).toBeUndefined();
-    expect(payload.exp - payload.iat).toBe(60);
+    expect(payload.exp - payload.iat).toBe(30);
     expect(mintChannelToken("f", "u", 0, undefined)).toBeNull();
     expect(mintChannelToken("f", "u", 0, "short")).toBeNull();
   });

@@ -175,12 +175,17 @@ export type CommitResult =
   /** `schema`: the stored draft, when other people's changes were merged
    * in (the browser takes it and keeps its own later edits on top). */
   | { ok: true; revision: number; schema?: FormSchemaV1 }
-  /** Someone else holds a part this batch changes (or deletes): nothing
-   * was written. The browser keeps the server's version of it. */
+  /** Someone else holds a part this batch changes (or deletes), or
+   * changed it after the copy this tab worked on (`conflict`: a lock
+   * that lapsed while it was offline): nothing was written. The browser
+   * keeps the server's version of `targets` ('*': a restore, all of it)
+   * and sends the rest again. */
   | {
       ok: false;
       code: "held";
       target: string;
+      targets: string[];
+      conflict: boolean;
       holder: string;
       deleting: boolean;
       revision: number;
@@ -222,7 +227,6 @@ export async function commitCommands(
   if (!limited.allowed) {
     return { ok: false, code: "rate_limited", message: "Saving too fast. Trying again." };
   }
-  const { targets, deleted } = commandTargets(input.commands);
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const { data: draft } = await admin
       .from("form_versions")
@@ -233,8 +237,9 @@ export async function commitCommands(
       .maybeSingle();
     if (!draft) return { ok: false, code: "not_found", message: "Form not found." };
     let merged: FormSchemaV1;
+    let stored: FormSchemaV1;
     try {
-      const stored = parseFormSchema(draft.schema);
+      stored = parseFormSchema(draft.schema);
       merged = parseFormSchema(applyCommands(stored, input.commands));
       validateSemantics(merged);
       if (merged.questions.some((q) => q.block)) {
@@ -246,11 +251,14 @@ export async function commitCommands(
       }
       throw error;
     }
+    // A rule's lock is its question's, as stored and as sent.
+    const { targets, deleted } = commandTargets(input.commands, stored);
     const { data, error } = await admin.rpc("coedit_commit", {
       p_form: input.formId,
       p_draft: input.draftVersionId,
       p_user: input.userId,
       p_session: input.sessionId,
+      p_base: input.baseRevision,
       p_expected_rev: draft.revision,
       p_schema: merged as unknown as Json,
       p_targets: targets,
@@ -262,6 +270,8 @@ export async function commitCommands(
       code: string;
       revision?: number;
       target?: string;
+      targets?: string[];
+      conflict?: boolean;
       holder?: string;
       deleting?: boolean;
     };
@@ -279,6 +289,8 @@ export async function commitCommands(
         ok: false,
         code: "held",
         target: r.target ?? "*",
+        targets: r.targets?.length ? r.targets : [r.target ?? "*"],
+        conflict: Boolean(r.conflict),
         holder: await nameOf(admin, r.holder),
         deleting: Boolean(r.deleting),
         revision: draft.revision,
@@ -395,8 +407,10 @@ export type RestoreResult =
  * current draft is kept first as "Before restore", so it can be undone. */
 export async function restoreSnapshot(
   admin: Client,
+  supabase: Client,
   input: {
     formId: string;
+    workspaceId: string;
     draftVersionId: string;
     snapshotId: string;
     userId: string;
@@ -410,13 +424,28 @@ export async function restoreSnapshot(
     .eq("form_id", input.formId)
     .maybeSingle();
   if (!snap) return { ok: false, message: "That version is gone." };
+  let parsed: FormSchemaV1;
   try {
-    validateSemantics(parseFormSchema(snap.draft));
+    parsed = parseFormSchema(snap.draft);
+    validateSemantics(parsed);
   } catch {
     return {
       ok: false,
       message: "This version can't be restored: it no longer passes the form's checks.",
     };
+  }
+  // The same shared-block check as every save: an old copy of a locked
+  // library block can't come back through a restore.
+  if (parsed.questions.some((q) => q.block)) {
+    try {
+      await assertBlockLocks(supabase, input.workspaceId, parsed);
+    } catch (error) {
+      if (!(error instanceof FormSchemaError)) throw error;
+      return {
+        ok: false,
+        message: `This version can't be restored: ${schemaErrorMessage(error)}`,
+      };
+    }
   }
   const { data, error } = await admin.rpc("coedit_restore", {
     p_form: input.formId,
@@ -440,6 +469,9 @@ export async function restoreSnapshot(
       ok: false,
       message: "Someone is restoring a version. Try again in a moment.",
     };
+  }
+  if (r.code === "no_seat") {
+    return { ok: false, message: "You're viewing this form. Open it again to edit." };
   }
   return { ok: false, message: "That version couldn't be restored." };
 }

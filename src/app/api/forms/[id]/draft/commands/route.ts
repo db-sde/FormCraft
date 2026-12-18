@@ -14,6 +14,8 @@ const CommandSchema = z.union([
       .refine((t) => t !== "structure"),
     op: z.literal("set"),
     value: z.unknown(),
+    // Where a new or moved logic rule goes.
+    after: Id.nullable().optional(),
   }),
   z.object({
     target: z

@@ -1280,3 +1280,13 @@ scored_with}`) and saves it in the submit transaction.
   broadcast when the draft is written outside `coedit_commit`.
 - RLS: members read all five tables (mentions: your own), with the
   restrictive second-factor policy; the server writes.
+- Review fixes: every function acts for a tab only when the caller holds
+  that tab's seat (`private.coedit_owns_seat`). `coedit_commit` takes
+  `p_base` (the browser's revision) and refuses with `conflict` and
+  `targets` when someone else's batch changed the same parts after it.
+  Server broadcasts go on `form-server:{id}` (members may only read it);
+  `form:{id}` carries presence and cursors. Trigger
+  `forms_coedit_follow_form` moves versions, comments, ops and mentions
+  with a form moved to another workspace (dropping mentions of people
+  outside it) and clears its locks. Logic rules lock their own question
+  (`rule:{id}` / `logic:{id}` commands).

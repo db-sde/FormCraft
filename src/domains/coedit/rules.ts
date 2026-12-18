@@ -129,7 +129,7 @@ export function seatFree(
 
 export const fullMessage = (limit: number) =>
   limit === 1
-    ? "Someone else is editing this form. You can view it and comment. Editing together is on Pro and up."
+    ? "Someone else is editing this form. You can view it. Editing together is on Pro and up."
     : `${limit} people are editing this form. You can view it and comment.`;
 
 /** How a part reads in words: "Question 4", "Design", "the welcome screen". */

@@ -132,7 +132,10 @@ as $$
    where o.form_id = p_form and o.rev > coalesce(p_rev, -1);
 $$;
 
--- Broadcast on the form's private channel (delivered on commit).
+-- Broadcast on the form's server-only private channel
+-- `form-server:{id}` (delivered on commit). Browsers may only listen
+-- there (section 12), so a draft, lock, ask or restore event can't be
+-- forged by a member's own broadcast.
 create or replace function private.coedit_send(p_form uuid, p_event text, p_payload jsonb)
 returns void
 language plpgsql
@@ -140,12 +143,29 @@ security definer
 set search_path = ''
 as $$
 begin
-  perform realtime.send(p_payload, p_event, 'form:' || p_form::text, true);
+  perform realtime.send(p_payload, p_event, 'form-server:' || p_form::text, true);
 exception when others then
   -- Realtime missing or down: the write still stands; browsers catch up
   -- on their next save or reload.
   null;
 end;
+$$;
+
+-- A tab's session id isn't a secret (presence and lock events carry it),
+-- so the server ties it to the person who took its seat: only they may
+-- act for it. `p_live`: the seat must also be unexpired.
+create or replace function private.coedit_owns_seat(
+  p_form uuid, p_user uuid, p_session text, p_live boolean)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.form_edit_locks
+     where form_id = p_form and target = 'seat:' || p_session and user_id = p_user
+       and (not p_live or expires_at >= now()));
 $$;
 
 -- 7. Seats: take or renew this tab's seat, or give it up. Counts people,
@@ -161,11 +181,16 @@ declare
   v_ws uuid;
   v_others int;
   v_mine boolean;
+  v_got boolean;
 begin
   if p_release then
+    -- Only the tab's own person can let its seat and locks go.
     delete from public.form_edit_locks
-     where form_id = p_form and session_id = p_session;
-    perform private.coedit_send(p_form, 'locks', jsonb_build_object('session', p_session, 'released', true));
+     where form_id = p_form and session_id = p_session and user_id = p_user;
+    if found then
+      perform private.coedit_send(p_form, 'locks',
+        jsonb_build_object('session', p_session, 'released', true));
+    end if;
     return jsonb_build_object('ok', true);
   end if;
   if not private.coedit_is_editor(p_form, p_user) then
@@ -186,7 +211,13 @@ begin
   insert into public.form_edit_locks (form_id, target, workspace_id, user_id, session_id, expires_at)
   values (p_form, 'seat:' || p_session, v_ws, p_user, p_session, now() + interval '30 seconds')
   on conflict (form_id, target) do update set expires_at = excluded.expires_at
-   where public.form_edit_locks.session_id = excluded.session_id;
+   where public.form_edit_locks.session_id = excluded.session_id
+     and public.form_edit_locks.user_id = excluded.user_id
+  returning true into v_got;
+  -- Someone else's live seat under this tab id: never take it over.
+  if v_got is null then
+    return jsonb_build_object('ok', false, 'code', 'forbidden');
+  end if;
   -- Locks this tab holds are renewed with its seat only while it keeps
   -- working on them (see coedit_lock 'renew').
   return jsonb_build_object('ok', true);
@@ -219,17 +250,26 @@ begin
 
   if p_action = 'release' then
     delete from public.form_edit_locks
-     where form_id = p_form and target = p_target and session_id = p_session;
-    perform private.coedit_send(p_form, 'locks',
-      jsonb_build_object('target', p_target, 'released', true, 'session', p_session));
+     where form_id = p_form and target = p_target and session_id = p_session
+       and user_id = p_user;
+    if found then
+      perform private.coedit_send(p_form, 'locks',
+        jsonb_build_object('target', p_target, 'released', true, 'session', p_session));
+    end if;
     return jsonb_build_object('ok', true);
+  end if;
+
+  -- Acting for a tab needs that tab's live seat, held by this person.
+  if not private.coedit_owns_seat(p_form, p_user, p_session, true) then
+    return jsonb_build_object('ok', false, 'code', 'forbidden');
   end if;
 
   select * into v_row from public.form_edit_locks
    where form_id = p_form and target = p_target for update;
 
   if p_action = 'ask' then
-    if v_row.form_id is null or v_row.expires_at < now() or v_row.session_id = p_session then
+    if v_row.form_id is null or v_row.expires_at < now()
+       or (v_row.session_id = p_session and v_row.user_id = p_user) then
       p_action := 'take';
     else
       update public.form_edit_locks
@@ -244,7 +284,8 @@ begin
   end if;
 
   if p_action in ('handover', 'keep') then
-    if v_row.form_id is null or v_row.session_id <> p_session or v_row.asked_session is null then
+    if v_row.form_id is null or v_row.session_id <> p_session or v_row.user_id <> p_user
+       or v_row.asked_session is null then
       return jsonb_build_object('ok', false, 'code', 'not_held');
     end if;
     if p_action = 'keep' then
@@ -268,8 +309,9 @@ begin
 
   -- take / renew. An ask that waited 15 seconds without an answer wins.
   if v_row.form_id is not null and v_row.expires_at >= now()
-     and v_row.session_id <> p_session
-     and v_row.asked_session = p_session and v_row.asked_at <= now() - interval '15 seconds' then
+     and (v_row.session_id <> p_session or v_row.user_id <> p_user)
+     and v_row.asked_session = p_session and v_row.asked_by = p_user
+     and v_row.asked_at <= now() - interval '15 seconds' then
     update public.form_edit_locks
        set user_id = p_user, session_id = p_session, expires_at = now() + interval '30 seconds',
            asked_by = null, asked_session = null, asked_at = null
@@ -279,7 +321,8 @@ begin
       'expires_at', now() + interval '30 seconds', 'handed_over', true));
     return jsonb_build_object('ok', true, 'expires_at', now() + interval '30 seconds');
   end if;
-  if p_action = 'renew' and (v_row.form_id is null or v_row.session_id <> p_session) then
+  if p_action = 'renew' and (v_row.form_id is null or v_row.session_id <> p_session
+                             or v_row.user_id <> p_user) then
     -- Lost meanwhile: take it again only if nobody else has it.
     p_action := 'take';
   end if;
@@ -292,13 +335,15 @@ begin
          asked_by = case when l.session_id = excluded.session_id then l.asked_by end,
          asked_session = case when l.session_id = excluded.session_id then l.asked_session end,
          asked_at = case when l.session_id = excluded.session_id then l.asked_at end
-   where l.expires_at < now() or l.session_id = excluded.session_id
+   where l.expires_at < now()
+      or (l.session_id = excluded.session_id and l.user_id = excluded.user_id)
   returning true into v_got;
   if v_got is null then
     return jsonb_build_object('ok', false, 'code', 'held', 'holder', v_row.user_id,
       'expires_at', v_row.expires_at);
   end if;
-  if v_row.form_id is null or v_row.session_id <> p_session or v_row.expires_at < now() then
+  if v_row.form_id is null or v_row.session_id <> p_session or v_row.user_id <> p_user
+     or v_row.expires_at < now() then
     perform private.coedit_send(p_form, 'locks', jsonb_build_object(
       'target', p_target, 'user', p_user, 'session', p_session,
       'expires_at', now() + interval '30 seconds'));
@@ -314,11 +359,18 @@ $$;
 -- batch logged and broadcast. Every 10 minutes of editing the draft as
 -- it was is kept as a version first (skipped when nothing changed since
 -- the last one).
+--
+-- `p_base` is the revision the browser's changes were made on. If
+-- someone else's batch changed one of the same parts after it (a lock
+-- that lapsed while this tab was offline, spec step 4), nothing is
+-- written: the reply names every such part, so the browser keeps the
+-- server's version of them and shows the person what they had typed.
 create or replace function public.coedit_commit(
   p_form uuid,
   p_draft uuid,
   p_user uuid,
   p_session text,
+  p_base bigint,
   p_expected_rev bigint,
   p_schema jsonb,
   p_targets text[],
@@ -337,6 +389,9 @@ declare
   v_t text;
   v_last public.form_snapshots;
   v_new_rev bigint;
+  v_parts text[] := coalesce(p_targets, '{}') || coalesce(p_deleted, '{}');
+  v_changed text[];
+  v_by uuid;
 begin
   if not private.coedit_is_editor(p_form, p_user) then
     return jsonb_build_object('code', 'forbidden');
@@ -348,28 +403,47 @@ begin
   if v_ws is null then
     return jsonb_build_object('code', 'not_found');
   end if;
-  -- A seat: the 10-people limit (1 below Pro) is the server's.
-  if not exists (select 1 from public.form_edit_locks
-                  where form_id = p_form and target = 'seat:' || p_session
-                    and expires_at >= now()) then
+  -- A seat this person holds: the 10-people limit (1 below Pro) is the
+  -- server's, and a tab id alone proves nothing.
+  if not private.coedit_owns_seat(p_form, p_user, p_session, true) then
     return jsonb_build_object('code', 'no_seat');
   end if;
   if v_rev <> p_expected_rev then
     return jsonb_build_object('code', 'retry', 'revision', v_rev);
   end if;
+  -- A lock is this tab's own only when both its tab and person match.
   select * into v_lock from public.form_edit_locks
-   where form_id = p_form and target = '*' and expires_at >= now() and session_id <> p_session;
+   where form_id = p_form and target = '*' and expires_at >= now()
+     and (session_id <> p_session or user_id <> p_user);
   if v_lock.form_id is not null then
-    return jsonb_build_object('code', 'held', 'target', '*', 'holder', v_lock.user_id);
+    return jsonb_build_object('code', 'held', 'target', '*', 'targets', array['*'],
+      'holder', v_lock.user_id);
   end if;
-  foreach v_t in array coalesce(p_targets, '{}') || coalesce(p_deleted, '{}') loop
+  foreach v_t in array v_parts loop
     select * into v_lock from public.form_edit_locks
-     where form_id = p_form and target = v_t and expires_at >= now() and session_id <> p_session;
+     where form_id = p_form and target = v_t and expires_at >= now()
+       and (session_id <> p_session or user_id <> p_user);
     if v_lock.form_id is not null then
-      return jsonb_build_object('code', 'held', 'target', v_t, 'holder', v_lock.user_id,
-        'deleting', v_t = any(coalesce(p_deleted, '{}')));
+      return jsonb_build_object('code', 'held', 'target', v_t, 'targets', array[v_t],
+        'holder', v_lock.user_id, 'deleting', v_t = any(coalesce(p_deleted, '{}')));
     end if;
   end loop;
+  -- Changed by someone else since this tab's copy (or restored: '*').
+  if p_base is not null and p_base < v_rev and cardinality(v_parts) > 0 then
+    select array_agg(distinct t.part), (array_agg(o.user_id order by o.rev desc))[1]
+      into v_changed, v_by
+      from public.form_draft_ops o
+      cross join lateral unnest(o.targets) as t(part)
+     where o.form_id = p_form and o.rev > p_base
+       and not (o.session_id = p_session and o.user_id is not distinct from p_user)
+       and (t.part = '*' or t.part = any(v_parts));
+    if v_changed is not null then
+      return jsonb_build_object('code', 'held', 'conflict', true,
+        'target', case when '*' = any(v_changed) then '*' else v_changed[1] end,
+        'targets', to_jsonb(v_changed), 'holder', v_by,
+        'deleting', v_changed && coalesce(p_deleted, '{}'));
+    end if;
+  end if;
   foreach v_t in array coalesce(p_targets, '{}') loop
     insert into public.form_edit_locks as l (form_id, target, workspace_id, user_id, session_id, expires_at)
     values (p_form, v_t, v_ws, p_user, p_session, now() + interval '30 seconds')
@@ -521,8 +595,11 @@ begin
   if v_snap.id is null then
     return jsonb_build_object('code', 'not_found');
   end if;
+  if not private.coedit_owns_seat(p_form, p_user, p_session, true) then
+    return jsonb_build_object('code', 'no_seat');
+  end if;
   if exists (select 1 from public.form_edit_locks where form_id = p_form and target = '*'
-              and expires_at >= now() and session_id <> p_session) then
+              and expires_at >= now() and (session_id <> p_session or user_id <> p_user)) then
     return jsonb_build_object('code', 'held', 'target', '*');
   end if;
   select s.draft_rev into v_last_rev from public.form_snapshots s
@@ -577,7 +654,9 @@ begin
                then (w.entitlement_overrides->>'version_history_days')::int
              when p.entitlements ? 'version_history_days'
                then (p.entitlements->>'version_history_days')::int
-             else 7
+             -- A plan row without the key (not seeded yet): keep everything
+             -- rather than guess a window.
+             else null
            end as days
       from public.workspaces w left join public.plans p on p.id = w.plan_id
   ), old as (
@@ -596,11 +675,43 @@ begin
 end;
 $$;
 
--- 12. The private channel: only a token the server minted for this form
+-- 11b. A form moved to another workspace (move_form) takes its history,
+-- comments and ops along, so the old workspace stops reading them and the
+-- new one sees them. Mentions of people outside the new workspace go (as
+-- move_form does for alert recipients), and every lock and seat is
+-- dropped: open builders join again under the new workspace's rules.
+create or replace function private.coedit_follow_form()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.form_snapshots set workspace_id = new.workspace_id where form_id = new.id;
+  update public.form_comments set workspace_id = new.workspace_id where form_id = new.id;
+  update public.form_draft_ops set workspace_id = new.workspace_id where form_id = new.id;
+  delete from public.form_comment_mentions m
+   where m.form_id = new.id
+     and not exists (select 1 from public.workspace_members w
+                      where w.workspace_id = new.workspace_id and w.user_id = m.user_id);
+  update public.form_comment_mentions set workspace_id = new.workspace_id where form_id = new.id;
+  delete from public.form_edit_locks where form_id = new.id;
+  return new;
+end;
+$$;
+create trigger forms_coedit_follow_form
+  after update of workspace_id on public.forms
+  for each row when (old.workspace_id is distinct from new.workspace_id)
+  execute function private.coedit_follow_form();
+
+-- 12. The private channels: only a token the server minted for this form
 -- and person (claims coedit_form, coedit_user), and only while they
 -- still edit in its workspace. The token's role is anon, so it opens
 -- nothing else; the user id is in a claim of its own, not `sub`, so
--- auth.uid() stays empty for it.
+-- auth.uid() stays empty for it. `form:{id}` carries presence and
+-- cursors (browsers send); `form-server:{id}` carries the server's
+-- draft, lock, ask and restore events (browsers only listen; only
+-- realtime.send from the database posts there).
 create or replace function public.coedit_channel_ok(p_topic text)
 returns boolean
 language sql
@@ -608,7 +719,8 @@ stable
 security definer
 set search_path = ''
 as $$
-  select coalesce(p_topic = 'form:' || (auth.jwt() ->> 'coedit_form'), false)
+  select coalesce(p_topic in ('form:' || (auth.jwt() ->> 'coedit_form'),
+                              'form-server:' || (auth.jwt() ->> 'coedit_form')), false)
      and exists (
        select 1 from public.forms f
          join public.workspace_members wm on wm.workspace_id = f.workspace_id
@@ -619,12 +731,15 @@ $$;
 
 create policy "form channels: editors receive" on realtime.messages
   for select to anon, authenticated
-  using (realtime.topic() like 'form:%' and public.coedit_channel_ok(realtime.topic()));
+  using ((realtime.topic() like 'form:%' or realtime.topic() like 'form-server:%')
+         and public.coedit_channel_ok(realtime.topic()));
 create policy "form channels: editors send" on realtime.messages
   for insert to anon, authenticated
   with check (realtime.topic() like 'form:%' and public.coedit_channel_ok(realtime.topic()));
 
 revoke all on function private.coedit_is_editor(uuid, uuid) from public, anon, authenticated;
+revoke all on function private.coedit_owns_seat(uuid, uuid, text, boolean) from public, anon, authenticated;
+revoke all on function private.coedit_follow_form() from public, anon, authenticated;
 revoke all on function private.coedit_editors_since(uuid, bigint) from public, anon, authenticated;
 revoke all on function private.coedit_send(uuid, text, jsonb) from public, anon, authenticated;
 revoke all on function private.coedit_mark_gone(uuid, jsonb) from public, anon, authenticated;
@@ -632,13 +747,13 @@ revoke all on function private.coedit_draft_written() from public, anon, authent
 revoke all on function private.coedit_snapshot_on_publish() from public, anon, authenticated;
 revoke all on function public.coedit_seat(uuid, uuid, text, int, boolean) from public, anon, authenticated;
 revoke all on function public.coedit_lock(uuid, uuid, text, text, text) from public, anon, authenticated;
-revoke all on function public.coedit_commit(uuid, uuid, uuid, text, bigint, jsonb, text[], text[], jsonb)
+revoke all on function public.coedit_commit(uuid, uuid, uuid, text, bigint, bigint, jsonb, text[], text[], jsonb)
   from public, anon, authenticated;
 revoke all on function public.coedit_restore(uuid, uuid, uuid, uuid, text) from public, anon, authenticated;
 revoke all on function public.coedit_prune() from public, anon, authenticated;
 grant execute on function public.coedit_seat(uuid, uuid, text, int, boolean) to service_role;
 grant execute on function public.coedit_lock(uuid, uuid, text, text, text) to service_role;
-grant execute on function public.coedit_commit(uuid, uuid, uuid, text, bigint, jsonb, text[], text[], jsonb)
+grant execute on function public.coedit_commit(uuid, uuid, uuid, text, bigint, bigint, jsonb, text[], text[], jsonb)
   to service_role;
 grant execute on function public.coedit_restore(uuid, uuid, uuid, uuid, text) to service_role;
 grant execute on function public.coedit_prune() to service_role;

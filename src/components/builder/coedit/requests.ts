@@ -37,6 +37,8 @@ export type CommandsReply =
       ok: false;
       code: "held";
       target: string;
+      targets: string[];
+      conflict: boolean;
       holder: string;
       deleting: boolean;
       revision: number;

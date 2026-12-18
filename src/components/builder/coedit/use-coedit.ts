@@ -70,8 +70,9 @@ export type CoEditing = ReturnType<typeof useCoEditing>;
 /**
  * Co-editing in the builder (P3 spec 50), the browser's half: joins the
  * form (a seat, or view-only as the 11th person), the private Realtime
- * channel `form:{id}` for faces, cursors and the server's broadcasts
- * (draft changes, locks, asks, restores), and keeps the seat, the
+ * channel `form:{id}` for faces and cursors and the listen-only
+ * `form-server:{id}` for the server's broadcasts (draft changes, locks,
+ * asks, restores: no browser can post there), and keeps the seat, the
  * channel token and the selected part's lock fresh every 10 seconds.
  */
 export function useCoEditing({
@@ -104,6 +105,7 @@ export function useCoEditing({
   const [hideCursors, setHideCursors] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const channelRef = useRef<RealtimeChannel | null>(null);
+  const serverChannelRef = useRef<RealtimeChannel | null>(null);
   const clientRef = useRef<SupabaseClient | null>(null);
   const lastCursorRef = useRef(0);
   const namesRef = useRef(new Map<string, string>());
@@ -184,6 +186,17 @@ export function useCoEditing({
             new Map(current).set(c.session, { ...c, at: Date.now() }),
           );
         })
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED" && joined.current) {
+            void channel.track(presencePayload());
+          }
+        });
+      // The server's events: only the database posts on this topic.
+      const server = client.channel(`form-server:${formId}`, {
+        config: { private: true },
+      });
+      serverChannelRef.current = server;
+      server
         .on("broadcast", { event: "draft" }, ({ payload }) => {
           const d = payload as DraftEvent;
           if (d?.session === sessionId) return;
@@ -209,11 +222,7 @@ export function useCoEditing({
           setLocks(new Map());
           if (r?.session !== sessionId) callbacks.current.onRestored(r, nameOf(r.user));
         })
-        .subscribe((status) => {
-          if (status === "SUBSCRIBED" && joined.current) {
-            void channel.track(presencePayload());
-          }
-        });
+        .subscribe();
     }
     const joined = { current: null as { userId: string; name: string } | null };
     const presencePayload = (): PresenceEntry => ({
@@ -266,9 +275,11 @@ export function useCoEditing({
       clearInterval(heartbeat);
       window.removeEventListener("pagehide", onLeave);
       onLeave();
-      const channel = channelRef.current;
-      channelRef.current = null;
-      if (channel) void clientRef.current?.removeChannel(channel);
+      for (const ref of [channelRef, serverChannelRef]) {
+        const channel = ref.current;
+        ref.current = null;
+        if (channel) void clientRef.current?.removeChannel(channel);
+      }
     };
   }, [formId, sessionId, joinedAt, applyLockEvent, nameOf]);
 

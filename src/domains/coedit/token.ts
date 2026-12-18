@@ -2,8 +2,9 @@ import "server-only";
 import { createHmac } from "node:crypto";
 
 /** How long a channel token lasts: a removed member's builder loses the
- * channel when it runs out, since the next one is refused. */
-export const CHANNEL_TOKEN_SECONDS = 60;
+ * channel when it runs out, since the next one is refused (the spec's
+ * "within 30 seconds"). Builders get a new one every 10 seconds. */
+export const CHANNEL_TOKEN_SECONDS = 30;
 
 function b64url(input: string | Buffer): string {
   return Buffer.from(input).toString("base64url");
@@ -15,7 +16,7 @@ function b64url(input: string | Buffer): string {
  * instead, after checking the person edits in the form's workspace. Its
  * role is anon (it opens nothing else), the person and form are claims
  * of their own (the Realtime policy reads them, `sub` stays empty), and
- * it lasts a minute. Null when SUPABASE_JWT_SECRET isn't set: the
+ * it lasts 30 seconds. Null when SUPABASE_JWT_SECRET isn't set: the
  * builder then works without live presence.
  */
 export function mintChannelToken(

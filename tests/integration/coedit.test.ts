@@ -1,5 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import {
+  createClient,
+  type RealtimeChannel,
+  type SupabaseClient,
+} from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import type { OutgoingEmail, Send } from "@/domains/notifications/mailer";
@@ -289,6 +293,13 @@ describe("part locks and merged commands (P3 spec 50)", () => {
   it("one person per question; Ask to edit moves it after 15 seconds", async () => {
     const take = (userId: string, sessionId: string, action: "take" | "ask") =>
       lockPart(admin, { formId, userId, sessionId, target: "q:q_branch", action });
+    // Locks are taken by tabs that hold a seat.
+    for (const [userId, sessionId] of [
+      [ravi, sid("ravi-1")],
+      [ana, sid("ana-1")],
+    ]) {
+      await takeSeat(admin, { formId, userId, sessionId, coEditing: true });
+    }
     expect(await take(ravi, sid("ravi-1"), "take")).toMatchObject({ ok: true });
     const anas = await take(ana, sid("ana-1"), "take");
     expect(anas).toMatchObject({ ok: false, code: "held", holder: "Ravi Kumar" });
@@ -388,6 +399,134 @@ describe("part locks and merged commands (P3 spec 50)", () => {
       action: "release",
     });
   });
+
+  it("a tab id alone proves nothing: another person can't act for it", async () => {
+    const ravis = sid("ravi-own");
+    await takeSeat(admin, { formId, userId: ravi, sessionId: ravis, coEditing: true });
+    expect(
+      await lockPart(admin, {
+        formId,
+        userId: ravi,
+        sessionId: ravis,
+        target: "q:q_phone",
+        action: "take",
+      }),
+    ).toMatchObject({ ok: true });
+    const start = await draft();
+    // Ana copies Ravi's tab id from presence.
+    const asRavi = await commitCommands(admin, admin, {
+      formId,
+      workspaceId,
+      draftVersionId: draftId,
+      userId: ana,
+      sessionId: ravis,
+      baseRevision: start.revision,
+      commands: diffCommands(
+        start.schema,
+        withLabel(start.schema, "q_phone", "Hijacked"),
+      ),
+    });
+    expect(asRavi).toMatchObject({ ok: false, code: "no_seat" });
+    expect(
+      await lockPart(admin, {
+        formId,
+        userId: ana,
+        sessionId: ravis,
+        target: "q:q_phone",
+        action: "release",
+      }),
+    ).toMatchObject({ ok: true });
+    expect(
+      await lockPart(admin, {
+        formId,
+        userId: ana,
+        sessionId: ravis,
+        target: "q:q_name",
+        action: "take",
+      }),
+    ).toMatchObject({ ok: false, code: "forbidden" });
+    // Her seat can't take over his tab id either, and "leave" leaves his
+    // seat and lock where they are.
+    expect(
+      await takeSeat(admin, { formId, userId: ana, sessionId: ravis, coEditing: true }),
+    ).toMatchObject({ ok: false, code: "forbidden" });
+    await takeSeat(admin, {
+      formId,
+      userId: ana,
+      sessionId: ravis,
+      coEditing: true,
+      release: true,
+    });
+    const { data: still } = await admin
+      .from("form_edit_locks")
+      .select("target, user_id")
+      .eq("form_id", formId)
+      .eq("session_id", ravis);
+    expect(still?.map((r) => r.target).sort()).toEqual(["q:q_phone", `seat:${ravis}`]);
+    expect(still?.every((r) => r.user_id === ravi)).toBe(true);
+    await takeSeat(admin, {
+      formId,
+      userId: ravi,
+      sessionId: ravis,
+      coEditing: true,
+      release: true,
+    });
+  });
+
+  it("a part someone changed while this tab was offline keeps their version", async () => {
+    const start = await draft();
+    // Ravi changes Phone, then his lock lapses.
+    const ravis = await commit(
+      ravi,
+      sid("ravi-off"),
+      start.revision,
+      start.schema,
+      withLabel(start.schema, "q_phone", "Mobile number"),
+    );
+    expect(ravis.ok).toBe(true);
+    await admin
+      .from("form_edit_locks")
+      .delete()
+      .eq("form_id", formId)
+      .eq("target", "q:q_phone");
+    // Ana comes back with a change to Phone made on the older copy.
+    const stale = await commit(
+      ana,
+      sid("ana-off"),
+      start.revision,
+      start.schema,
+      withLabel(withLabel(start.schema, "q_phone", "Phone (old)"), "q_name", "Name"),
+    );
+    expect(stale).toMatchObject({
+      ok: false,
+      code: "held",
+      conflict: true,
+      targets: ["q:q_phone"],
+      holder: "Ravi Kumar",
+    });
+    expect((await draft()).schema.questions.find((x) => x.id === "q_phone")?.label).toBe(
+      "Mobile number",
+    );
+    // A part nobody else touched still goes on the old copy.
+    const fine = await commit(
+      ana,
+      sid("ana-off"),
+      start.revision,
+      start.schema,
+      withLabel(start.schema, "q_name", "Name"),
+    );
+    expect(fine.ok).toBe(true);
+    // Put things back for the tests below.
+    const now = await draft();
+    await commit(
+      ana,
+      sid("ana-off"),
+      now.revision,
+      now.schema,
+      withLabel(withLabel(now.schema, "q_name", "Your name"), "q_phone", "Phone"),
+    );
+    await admin.from("form_edit_locks").delete().eq("form_id", formId);
+  });
 });
 
 describe("version history (P3 spec 50)", () => {
@@ -422,8 +561,25 @@ describe("version history (P3 spec 50)", () => {
       action: "release",
     });
 
-    const restored = await restoreSnapshot(admin, {
+    // Restoring, like saving, needs this tab's seat.
+    const noSeat = await restoreSnapshot(admin, admin, {
       formId,
+      workspaceId,
+      draftVersionId: draftId,
+      snapshotId: published.id,
+      userId: ana,
+      sessionId: sid("ana-4"),
+    });
+    expect(noSeat.ok).toBe(false);
+    await takeSeat(admin, {
+      formId,
+      userId: ana,
+      sessionId: sid("ana-4"),
+      coEditing: true,
+    });
+    const restored = await restoreSnapshot(admin, admin, {
+      formId,
+      workspaceId,
       draftVersionId: draftId,
       snapshotId: published.id,
       userId: ana,
@@ -450,8 +606,15 @@ describe("version history (P3 spec 50)", () => {
     const before = after.find((v) => v.kind === "before_restore")!;
     expect(before).toBeTruthy();
     await admin.from("form_edit_locks").delete().eq("form_id", formId);
-    const undone = await restoreSnapshot(admin, {
+    await takeSeat(admin, {
       formId,
+      userId: ana,
+      sessionId: sid("ana-4"),
+      coEditing: true,
+    });
+    const undone = await restoreSnapshot(admin, admin, {
+      formId,
+      workspaceId,
       draftVersionId: draftId,
       snapshotId: before.id,
       userId: ana,
@@ -569,5 +732,138 @@ describe("the form's private channel (P3 spec 50)", () => {
     expect(await channelOk(outsider, formId, `form:${formId}`)).toBe(false);
     // A token for one form doesn't open another.
     expect(await channelOk(ravi, formId, `form:${crypto.randomUUID()}`)).toBe(false);
+  });
+
+  /** Joins through Realtime itself (its policies on realtime.messages). */
+  async function join(
+    token: string,
+    topic: string,
+    onEvent?: (event: string) => void,
+  ): Promise<{ status: string; channel: RealtimeChannel; leave: () => Promise<void> }> {
+    const client = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      { auth: { persistSession: false } },
+    );
+    await client.realtime.setAuth(token);
+    const channel = client.channel(topic, { config: { private: true } });
+    if (onEvent) {
+      channel.on("broadcast", { event: "*" }, ({ event }) => onEvent(event));
+    }
+    const status = await new Promise<string>((resolve) => {
+      const timer = setTimeout(() => resolve("TIMED_OUT"), 10_000);
+      channel.subscribe((s) => {
+        if (s === "SUBSCRIBED" || s === "CHANNEL_ERROR" || s === "TIMED_OUT") {
+          clearTimeout(timer);
+          resolve(s);
+        }
+      });
+    });
+    return {
+      status,
+      channel,
+      leave: async () => {
+        await client.removeAllChannels();
+        client.realtime.disconnect();
+      },
+    };
+  }
+
+  it("Realtime lets members join and refuses outsiders", async () => {
+    const token = (user: string, form = formId) =>
+      mintChannelToken(form, user, Date.now(), JWT_SECRET)!.token;
+    const events: string[] = [];
+    const member = await join(token(ravi), `form:${formId}`);
+    const server = await join(token(ravi), `form-server:${formId}`, (e) =>
+      events.push(e),
+    );
+    const outsiders = await join(token(outsider), `form:${formId}`);
+    const otherForm = await join(token(ravi, crypto.randomUUID()), `form:${formId}`);
+    try {
+      expect(member.status).toBe("SUBSCRIBED");
+      expect(server.status).toBe("SUBSCRIBED");
+      expect(outsiders.status).not.toBe("SUBSCRIBED");
+      expect(otherForm.status).not.toBe("SUBSCRIBED");
+      // The server's lock events come on the listen-only topic.
+      await takeSeat(admin, {
+        formId,
+        userId: ana,
+        sessionId: sid("rt"),
+        coEditing: true,
+      });
+      await lockPart(admin, {
+        formId,
+        userId: ana,
+        sessionId: sid("rt"),
+        target: "q:q_course",
+        action: "take",
+      });
+      for (let i = 0; i < 50 && !events.includes("locks"); i += 1) {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      expect(events).toContain("locks");
+    } finally {
+      await Promise.all([member, server, outsiders, otherForm].map((c) => c.leave()));
+      await admin.from("form_edit_locks").delete().eq("form_id", formId);
+    }
+  }, 30_000);
+
+  it("browsers post cursors, but can't forge the server's events", async () => {
+    const token = (user: string) =>
+      mintChannelToken(formId, user, Date.now(), JWT_SECRET)!.token;
+    const onForm: string[] = [];
+    const onServer: string[] = [];
+    const listen = await join(token(ravi), `form:${formId}`, (e) => onForm.push(e));
+    const listenServer = await join(token(ravi), `form-server:${formId}`, (e) =>
+      onServer.push(e),
+    );
+    const sender = await join(token(ana), `form:${formId}`);
+    const forger = await join(token(ana), `form-server:${formId}`);
+    try {
+      await sender.channel.send({
+        type: "broadcast",
+        event: "cursor",
+        payload: { x: 1 },
+      });
+      await forger.channel.send({
+        type: "broadcast",
+        event: "restored",
+        payload: { rev: 999999 },
+      });
+      for (let i = 0; i < 30 && !onForm.includes("cursor"); i += 1) {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+      expect(onForm).toContain("cursor");
+      expect(onServer).not.toContain("restored");
+    } finally {
+      await Promise.all([listen, listenServer, sender, forger].map((c) => c.leave()));
+    }
+  }, 30_000);
+});
+
+describe("moving the form to another workspace (P3 spec 50)", () => {
+  it("history, comments and ops follow it; locks and outsiders' mentions go", async () => {
+    await takeSeat(admin, { formId, userId: ana, sessionId: sid("mv"), coEditing: true });
+    await admin.from("forms").update({ workspace_id: otherWorkspaceId }).eq("id", formId);
+    for (const table of ["form_snapshots", "form_comments", "form_draft_ops"] as const) {
+      const { data } = await admin
+        .from(table)
+        .select("workspace_id")
+        .eq("form_id", formId);
+      expect(data?.length).toBeGreaterThan(0);
+      expect(data?.every((r) => r.workspace_id === otherWorkspaceId)).toBe(true);
+    }
+    // Priya isn't in the new workspace: her mentions go.
+    const { count: mentions } = await admin
+      .from("form_comment_mentions")
+      .select("id", { count: "exact", head: true })
+      .eq("form_id", formId);
+    expect(mentions).toBe(0);
+    const { count: locks } = await admin
+      .from("form_edit_locks")
+      .select("form_id", { count: "exact", head: true })
+      .eq("form_id", formId);
+    expect(locks).toBe(0);
   });
 });

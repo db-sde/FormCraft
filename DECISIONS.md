@@ -7759,3 +7759,48 @@ definer` function (service role only) that locks the attempt row
 - **Mention emails** go at most once per person per form every 10
   minutes (the email cron sends what waited), and count as emails in
   the plan's quota.
+
+## 2026-12-18 — P3 pack, spec 50: review fixes
+
+- **A tab id is not proof.** Session ids travel in presence and lock
+  events, so every co-editing function now ties a tab to the person who
+  took its seat (`private.coedit_owns_seat`): leaving, releasing,
+  taking, renewing, asking, handing over, saving and restoring need the
+  caller's own live seat, and a lock counts as "yours" only when both
+  tab and person match. Restoring therefore needs a seat too (a
+  view-only tab can't restore).
+- **Server events have their own topic.** Draft, lock, ask and restore
+  broadcasts go on `form-server:{id}`, which browsers may only read;
+  only `realtime.send` from the database posts there. Members still
+  send presence and cursors on `form:{id}`. Realtime checks a channel's
+  write right when it's joined, not per event, so a separate topic is
+  the only way to stop a member forging a "restored" or "locks" event.
+- **Offline conflicts are found on the server.** A save carries the
+  revision its changes were made on; `coedit_commit` refuses (409,
+  `conflict: true`, `targets` = every such part) when someone else's
+  batch changed one of the same parts after it, or restored the form.
+  The browser keeps the server's version of those parts, shows what the
+  person had typed, and still sends their other changes. We don't throw
+  away untouched edits on reconnect ("replays nothing" in the spec):
+  nothing in them conflicts, and dropping them would lose work.
+- **Logic rules are sent one rule at a time** (`rule:{id}`, legacy
+  `logic:{id}`), merged by rule id, and lock the rule's own question
+  (as stored and as sent, so moving a rule from Question 3 to Question
+  9 needs both). Rules not tied to a question (on start, on completion)
+  lock `settings:rules`. An edit to a rule someone else deleted doesn't
+  bring it back.
+- **Commenting is a member permission** (`comment_forms`, added to the
+  Team settings permissions): on for editors, off for viewers by
+  default. An agency's admins allow a client viewer to comment with the
+  same per-member switch; no separate agency-wide setting was added.
+  Viewers still don't join the live channel: presence shows editors.
+- **A moved form takes its co-editing data along**: a trigger on
+  `forms.workspace_id` moves versions, comments, ops and mentions, drops
+  mentions of people outside the new workspace, and clears every lock
+  and seat.
+- **Channel tokens last 30 seconds** (renewed every 10), so a removed
+  member loses the channel within 30 seconds, as the spec says.
+- **Retention without a seeded plan key** keeps versions rather than
+  falling back to 7 days.
+- **Restore runs the shared-block check** every save runs, so an old
+  copy of a locked library block can't come back through History.

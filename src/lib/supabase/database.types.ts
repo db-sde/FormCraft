@@ -7577,6 +7577,7 @@ export type Database = {
           id: string;
           is_no_prize: boolean;
           is_test: boolean;
+          kind: string;
           odds: Json;
           prize_id: string | null;
           prize_label: string;
@@ -7595,6 +7596,7 @@ export type Database = {
           id?: string;
           is_no_prize?: boolean;
           is_test?: boolean;
+          kind: string;
           odds: Json;
           prize_id?: string | null;
           prize_label: string;
@@ -7612,6 +7614,7 @@ export type Database = {
           id?: string;
           is_no_prize?: boolean;
           is_test?: boolean;
+          kind?: string;
           odds?: Json;
           prize_id?: string | null;
           prize_label?: string;
@@ -10843,6 +10846,7 @@ export type Database = {
       coedit_channel_ok: { Args: { p_topic: string }; Returns: boolean };
       coedit_commit: {
         Args: {
+          p_base: number;
           p_deleted: string[];
           p_draft: string;
           p_expected_rev: number;
@@ -11675,6 +11679,10 @@ export type Database = {
           codes_total: number;
           prize_id: string;
         }[];
+      };
+      reward_save_prizes: {
+        Args: { p_game_id: string; p_prizes: Json };
+        Returns: string[];
       };
       roll_up_step_stats: {
         Args: { p_form_id?: string; p_from?: string };

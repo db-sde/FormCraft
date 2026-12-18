@@ -10,8 +10,14 @@ import { syncCarriedOptions } from "@/domains/forms/options";
  *   q:{id}          a question (the welcome screen is one too)
  *   ending:{id}     an ending
  *   design          the theme
- *   settings:{key}  any other top-level part (meta, logic rules,
- *                   translations, ...), one lock per key
+ *   settings:{key}  any other top-level part (meta, translations, ...),
+ *                   one lock per key
+ *
+ * Logic rules are sent one rule at a time ("rule:{id}" for `rules`,
+ * "logic:{id}" for the legacy `logic` list) and lock the rule's own
+ * question: editing the rule on Question 3 takes "q:{Q3}", so someone
+ * else can edit the rule on Question 9 meanwhile. A rule not tied to a
+ * question (on start, on completion) locks "settings:rules".
  *
  * Adding, moving and deleting questions and endings are "structure"
  * commands: they take no lock and always merge, applied in the order the
@@ -22,7 +28,9 @@ import { syncCarriedOptions } from "@/domains/forms/options";
 export type PartKind = "q" | "ending";
 
 export type Command =
-  | { target: string; op: "set"; value: unknown }
+  /** `after`: for a rule, where it goes (a new or moved rule); a rule
+   * set without it is replaced where it stands. */
+  | { target: string; op: "set"; value: unknown; after?: string | null }
   | { target: string; op: "unset" }
   | {
       target: "structure";
@@ -42,6 +50,44 @@ export const questionTarget = (id: string) => `q:${id}`;
 export const endingTarget = (id: string) => `ending:${id}`;
 export const DESIGN_TARGET = "design";
 export const settingsTarget = (key: string) => `settings:${key}`;
+
+/** The two rule lists, each sent one rule at a time. */
+const RULE_LISTS = { rules: "rule", logic: "logic" } as const;
+type RuleKey = keyof typeof RULE_LISTS;
+const RULE_PREFIX: Record<string, RuleKey> = { rule: "rules", logic: "logic" };
+
+/** The rule list and id a "rule:{id}" / "logic:{id}" target names. */
+function ruleTarget(target: string): { key: RuleKey; id: string } | null {
+  const at = target.indexOf(":");
+  if (at < 1) return null;
+  const key = RULE_PREFIX[target.slice(0, at)];
+  return key ? { key, id: target.slice(at + 1) } : null;
+}
+
+/** The lock a rule takes: its own question's, else the Logic section's. */
+function ruleLock(key: RuleKey, rule: unknown): string {
+  if (rule && typeof rule === "object") {
+    const r = rule as {
+      questionId?: unknown;
+      on?: { event?: unknown; questionId?: unknown };
+    };
+    if (key === "logic" && typeof r.questionId === "string")
+      return questionTarget(r.questionId);
+    if (
+      key === "rules" &&
+      r.on?.event === "question_answered" &&
+      typeof r.on.questionId === "string"
+    ) {
+      return questionTarget(r.on.questionId);
+    }
+  }
+  return settingsTarget(key);
+}
+
+function ruleList(schema: unknown, key: RuleKey): { id: string }[] | undefined {
+  const list = (schema as Record<string, unknown> | null | undefined)?.[key];
+  return Array.isArray(list) ? (list as { id: string }[]) : undefined;
+}
 
 /** Whether `a` and `b` hold the same JSON (key order ignored). */
 export function sameJson(a: unknown, b: unknown): boolean {
@@ -165,12 +211,52 @@ export function diffCommands(base: FormSchemaV1, next: FormSchemaV1): Command[] 
   );
   for (const key of keys.sort()) {
     if (sameJson(b[key], n[key])) continue;
+    const before = key in RULE_LISTS ? ruleList(b, key as RuleKey) : undefined;
+    const after = key in RULE_LISTS ? ruleList(n, key as RuleKey) : undefined;
+    if (before && after) {
+      out.push(...ruleCommands(key as RuleKey, before, after));
+      continue;
+    }
     out.push(
       n[key] === undefined
         ? { target: settingsTarget(key), op: "unset" }
         : { target: settingsTarget(key), op: "set", value: n[key] },
     );
   }
+  return out;
+}
+
+/** One command per rule that was added, changed, moved or deleted. */
+function ruleCommands(
+  key: RuleKey,
+  base: { id: string }[],
+  next: { id: string }[],
+): Command[] {
+  const prefix = RULE_LISTS[key];
+  const baseById = new Map(base.map((r) => [r.id, r]));
+  const nextIds = next.map((r) => r.id);
+  const nextSet = new Set(nextIds);
+  const out: Command[] = base
+    .filter((r) => !nextSet.has(r.id))
+    .map((r) => ({ target: `${prefix}:${r.id}`, op: "unset" as const }));
+  const staying = stayingIds(
+    base.map((r) => r.id).filter((id) => nextSet.has(id)),
+    nextIds.filter((id) => baseById.has(id)),
+  );
+  next.forEach((rule, index) => {
+    const before = baseById.get(rule.id);
+    const target = `${prefix}:${rule.id}`;
+    if (!before || !staying.has(rule.id)) {
+      out.push({
+        target,
+        op: "set",
+        value: rule,
+        after: index === 0 ? null : nextIds[index - 1],
+      });
+    } else if (!sameJson(before, rule)) {
+      out.push({ target, op: "set", value: rule });
+    }
+  });
   return out;
 }
 
@@ -216,6 +302,19 @@ export function applyCommands(schema: FormSchemaV1, commands: Command[]): FormSc
       else endings = next as FormSchemaV1["endings"];
       continue;
     }
+    const rule = ruleTarget(c.target);
+    if (rule) {
+      const list = ruleList(rest, rule.key) ?? [];
+      if (c.op === "unset") {
+        rest[rule.key] = list.filter((r) => r.id !== rule.id);
+      } else if (c.op === "set") {
+        const value = { ...(c.value as object), id: rule.id };
+        if (c.after !== undefined) rest[rule.key] = place(list, value, c.after);
+        // A rule someone else deleted stays deleted.
+        else rest[rule.key] = list.map((r) => (r.id === rule.id ? value : r));
+      }
+      continue;
+    }
     const [kind, ...idParts] = c.target.split(":");
     const id = idParts.join(":");
     if (kind === "q" && c.op === "set") {
@@ -254,17 +353,36 @@ export function rebase(
   return pending.length === 0 ? server : applyCommands(server, pending);
 }
 
+/** The locks one non-structure command needs. A rule locks its own
+ * question, as it is now (`stored`, the draft it applies to) and as it
+ * will be, so moving a rule from Question 3 to Question 9 needs both. */
+function lockTargetsOf(c: Command, stored?: FormSchemaV1 | null): string[] {
+  const rule = ruleTarget(c.target);
+  if (!rule) return [c.target];
+  const locks = new Set<string>();
+  if (c.op === "set") locks.add(ruleLock(rule.key, c.value));
+  const old = ruleList(stored, rule.key)?.find((r) => r.id === rule.id);
+  if (old) locks.add(ruleLock(rule.key, old));
+  if (locks.size === 0) locks.add(settingsTarget(rule.key));
+  return [...locks];
+}
+
 /** The parts a batch changes and takes locks on (a new question or
- * ending included), and the questions and endings it deletes. */
-export function commandTargets(commands: Command[]): {
+ * ending included), and the questions and endings it deletes. `stored`:
+ * the draft the batch applies to (for the locks of rules it changes). */
+export function commandTargets(
+  commands: Command[],
+  stored?: FormSchemaV1 | null,
+): {
   targets: string[];
   deleted: string[];
 } {
   const targets = new Set<string>();
   const deleted = new Set<string>();
   for (const c of commands) {
-    if (c.target !== "structure") targets.add(c.target);
-    else if (c.op === "add")
+    if (c.target !== "structure") {
+      for (const t of lockTargetsOf(c, stored)) targets.add(t);
+    } else if (c.op === "add")
       targets.add(c.kind === "q" ? questionTarget(c.id) : endingTarget(c.id));
     else if (c.op === "delete") {
       deleted.add(c.kind === "q" ? questionTarget(c.id) : endingTarget(c.id));
@@ -277,15 +395,20 @@ export function commandTargets(commands: Command[]): {
  * builder's check against other people's locks. Moves don't count. */
 export function editedParts(current: FormSchemaV1, next: FormSchemaV1): string[] {
   if (current === next) return [];
-  const { targets, deleted } = commandTargets(diffCommands(current, next));
+  const { targets, deleted } = commandTargets(diffCommands(current, next), current);
   return [...targets, ...deleted];
 }
 
-/** Drops the commands on given parts (a lock someone else holds): what's
- * left still goes. */
-export function withoutTargets(commands: Command[], parts: Set<string>): Command[] {
+/** Drops the commands on given parts (a lock someone else holds, or a
+ * part someone else changed): what's left still goes. '*' drops all. */
+export function withoutTargets(
+  commands: Command[],
+  parts: Set<string>,
+  stored?: FormSchemaV1 | null,
+): Command[] {
+  if (parts.has("*")) return [];
   return commands.filter((c) => {
-    if (!("kind" in c)) return !parts.has(c.target);
+    if (!("kind" in c)) return !lockTargetsOf(c, stored).some((t) => parts.has(t));
     if (c.op === "move") return true;
     return !parts.has(c.kind === "q" ? questionTarget(c.id) : endingTarget(c.id));
   });

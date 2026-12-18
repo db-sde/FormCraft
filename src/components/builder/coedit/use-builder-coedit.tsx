@@ -9,6 +9,7 @@ import {
   applyCommands,
   commandTargets,
   diffCommands,
+  editedParts,
   rebase,
   selectionTarget,
   withoutTargets,
@@ -254,7 +255,7 @@ export function useBuilderCoedit({
       if (c.readOnly) {
         message = c.viewMessage ?? "You're viewing this form.";
       } else if (c.mode === "edit") {
-        const { targets, deleted } = commandTargets(diffCommands(current, next));
+        const { targets, deleted } = commandTargets(diffCommands(current, next), current);
         for (const part of deleted) {
           const held = c.heldByOther(part);
           if (held) {
@@ -308,7 +309,7 @@ export function useBuilderCoedit({
       commands,
     });
     if (reply.ok) {
-      coeditRef.current.holdLocally(commandTargets(commands).targets);
+      coeditRef.current.holdLocally(commandTargets(commands, base).targets);
       if (!reply.schema) {
         return { result: { ok: true, revision: reply.revision }, saved: sent };
       }
@@ -326,17 +327,29 @@ export function useBuilderCoedit({
       return { result: { ok: true, revision: reply.revision }, saved: server };
     }
     if (reply.code === "held") {
-      // Someone else has that part now (a lapsed lock, a refused delete):
-      // their version stays; the rest of this tab's edits still go.
+      // Someone else has those parts now, or changed them while this tab
+      // was offline (a lapsed lock, a refused delete, a restore): their
+      // version stays; the rest of this tab's edits still go.
       const server = reply.schema;
       const local = latestSchemaRef.current;
-      const kept = withoutTargets(diffCommands(base, local), new Set([reply.target]));
+      const parts = new Set(reply.targets?.length ? reply.targets : [reply.target]);
+      const kept = withoutTargets(diffCommands(base, local), parts, base);
       const view = kept.length > 0 ? applyCommands(server, kept) : server;
       remoteRef.current = true;
       latestSchemaRef.current = view;
       setRawSchema(view);
+      // A restore ('*') took everything back: show all this tab had typed.
+      const lost = parts.has("*") ? editedParts(base, local) : [...parts];
+      const typed = [...new Set(lost)]
+        .map((t) => typedText(local, t))
+        .filter(Boolean)
+        .join("\n\n");
       if (reply.deleting) toast.error(deleteRefusedMessage(reply.holder));
-      else setConflict({ holder: reply.holder, text: typedText(local, reply.target) });
+      else if (parts.has("*") && !typed) {
+        toast.error(
+          `${reply.holder} restored an earlier version while you were offline. Your unsaved changes weren't kept.`,
+        );
+      } else setConflict({ holder: reply.holder, text: typed });
       return { result: { ok: true, revision: reply.revision }, saved: server };
     }
     return {

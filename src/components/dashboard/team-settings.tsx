@@ -331,6 +331,7 @@ const PERMISSION_ROWS: [string, string][] = [
   ["publish", "Publish forms"],
   ["manage_integrations", "Manage integrations"],
   ["edit_responses", "Correct submitted answers"],
+  ["comment_forms", "Comment on forms"],
 ];
 
 /** What one editor or viewer may do (P3.15), beyond their role's defaults. */

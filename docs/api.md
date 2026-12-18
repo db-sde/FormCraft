@@ -1323,3 +1323,10 @@ deleting, revision, schema }` when someone else holds a part. Other
   mentions bell.
 - `/forms/{id}/comments?target=&mention=`: one part's comments on a
   phone, where mention emails link.
+- Review fixes: the channel token now lasts 30 seconds. The 409 from
+  `draft/commands` also carries `targets` (every part to keep the
+  server's version of; `*` after a restore) and `conflict` (true when
+  someone else changed those parts after `baseRevision`). A `set`
+  command may carry `after` (where a new or moved logic rule goes);
+  rules are sent as `rule:{id}` / `logic:{id}`. Join the listen-only
+  `form-server:{id}` channel for draft, lock, ask and restore events.

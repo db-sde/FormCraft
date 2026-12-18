@@ -166,8 +166,9 @@ export async function restoreVersionAction(
   ) {
     return fail("Version not found.");
   }
-  const result = await restoreSnapshot(ctx.admin, {
+  const result = await restoreSnapshot(ctx.admin, ctx.supabase, {
     formId,
+    workspaceId: ctx.workspace.id,
     draftVersionId: input.draftVersionId,
     snapshotId: input.snapshotId,
     userId: ctx.user.id,
