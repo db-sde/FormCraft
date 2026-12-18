@@ -44,7 +44,10 @@ import { VariantTestPanel } from "@/components/forms/variant-test-panel";
 import { ConfidentialPanel } from "@/components/forms/confidential-panel";
 import { RecoveryPanel } from "@/components/forms/recovery-panel";
 import { readRecoverySettings } from "@/domains/recovery/server";
-import { emailQuestions, neverSaved } from "@/domains/recovery/model";
+import {
+  emailQuestions as recoveryEmailQuestions,
+  neverSaved,
+} from "@/domains/recovery/model";
 import { FormSeoPanel } from "@/components/forms/form-seo-panel";
 import { ArchiveFormSection } from "@/components/forms/archive-form-section";
 import { defaultShareDescription, readSeo } from "@/domains/forms/seo";
@@ -212,7 +215,7 @@ export default async function FormSettingsPage({
           const SKIP = new Set(["welcome_screen", "statement", "page_break", "media"]);
           return {
             initial,
-            emailQuestions: emailQuestions(shown),
+            emailQuestions: recoveryEmailQuestions(shown),
             questions: shown.questions
               .filter((q) => !neverSaved(q) && !SKIP.has(q.type) && q.type !== "email")
               .filter((q) => !q.type.startsWith("jump_to"))
