@@ -175,7 +175,7 @@ def form_builder():
 <section class="sec-silk"><div class="wrap">{sec_head("How it works", "How do you build a form with Haikuform?", "Five steps, about two minutes for your first form.")}
 <div class="grid" style="grid-template-columns:repeat(5,1fr)" >{"".join(f'<div class="card"><span class="num">0{i+1}</span><h3>{t}</h3><p>{p}</p></div>' for i, (_, t, p) in enumerate(steps5))}</div></div></section>
 <section id="question-types"><div class="wrap">{sec_head("Question types", "Which question types can I use?", "30 types, all on the Free plan, including payments and bookings.")}
-<div class="table-wrap"><table><thead><tr><th>Group</th><th>Question types</th></tr></thead><tbody>{qtable}</tbody></table></div></div></section>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Group</th><th>Question types</th></tr></thead><tbody>{qtable}</tbody></table></div></div></section>
 <section class="sec-silk"><div class="wrap split rev"><div>{scene_logic("The flow map shows every path through the form.")}</div><div>{sec_head("Logic", "Logic you can read")}
 <p class="lede">Rules read like sentences: "If Budget is over $5,000, go to Book a call." Branch to different paths, show and hide questions, calculate prices and scores, pipe earlier answers into later questions and set default values.</p>
 <ul class="checks"><li>Jump rules, show/hide, required-if and page logic</li><li>Variables, formulas and calculator fields</li><li>Hidden fields, UTM capture and prefill from the link</li><li>Look up data from an outside API mid-form</li></ul></div></div></section>
@@ -403,7 +403,7 @@ def pricing():
 <div class="plans" style="text-align:left">{"".join(plans)}</div>
 <p class="small muted" style="margin-top:18px">Prices in US dollars, before tax. [Confirm rupee prices and GST for India.]</p></div></section>
 <section class="sec-silk" id="compare"><div class="wrap">{sec_head("Compare plans", "What's in each Haikuform plan?")}
-<div class="table-wrap"><table><thead><tr><th>Feature</th><th>Free</th><th>Starter</th><th class="hl">Pro</th><th>Business</th><th>Agency</th></tr></thead><tbody>{"".join(rows)}</tbody>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Feature</th><th>Free</th><th>Starter</th><th class="hl">Pro</th><th>Business</th><th>Agency</th></tr></thead><tbody>{"".join(rows)}</tbody>
 </table></div></div></section>
 <section><div class="wrap"><div class="card split" style="padding:40px"><div><span class="eyebrow">Enterprise</span><h2>Need more than Business?</h2><p class="muted">Custom response volumes, a signed DPA, security reviews, invoicing and onboarding help for larger teams.</p></div>
 <div class="btns" style="justify-content:flex-end"><a class="btn btn-ink" href="/enterprise">Talk to us</a><a class="btn btn-line" href="/security">Security</a></div></div></div></section>

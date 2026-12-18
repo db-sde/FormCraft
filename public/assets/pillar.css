@@ -39,7 +39,7 @@
 .pp-cta .btn-line{color:#fff;border-color:#fff}
 .pp .q-list{counter-reset:qq;list-style:none;padding:0}
 .pp .q-list li{counter-increment:qq;position:relative;padding:10px 0 10px 44px;border-bottom:1px solid var(--line)}
-.pp .q-list li::before{content:counter(qq);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:9px;background:var(--red-tint);color:var(--red);font-weight:700;font-size:.85rem;display:grid;place-items:center}
+.pp .q-list li::before{content:counter(qq);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:9px;background:var(--red-tint);color:var(--red-ink);font-weight:700;font-size:.85rem;display:grid;place-items:center}
 .pp .q-list li em{display:block;font-style:normal;font-size:.88rem;color:var(--muted);margin-top:2px}
 .pp .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
 .pp .mini{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff}

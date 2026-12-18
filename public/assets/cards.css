@@ -2,7 +2,7 @@
    The picture at the top of every template card. 21 card types, 6 backgrounds, 5 frames.
    Markup comes from tools/cards.py (card-map.json "html"). Colours are the Pill homepage tokens.
    Everything is prefixed hfc- so it can sit next to site.css and the app's own styles. */
-.hfc-tile,.hfc-pv,[class*="hfc-bg-"]{--hfc-red:#C93A23;--hfc-shu:#E2452C;--hfc-tint:#FCE9E5;--hfc-ink:#17181C;--hfc-ink2:#3D4048;--hfc-muted:#5E626B;--hfc-quiet:#8B8F97;--hfc-silk:#F4F2EE;--hfc-line:#E6E3DD;--hfc-ctl:#C9C6BF;--hfc-indigo:#1E3A5F;--hfc-ind-t:#E3EAF3;--hfc-good:#1A6B43;--hfc-good-t:#DDF0E3}
+.hfc-tile,.hfc-pv,[class*="hfc-bg-"]{--hfc-red:#C93A23;--hfc-shu:#E2452C;--hfc-tint:#FCE9E5;--hfc-ink:#B03019;--hfc-ink:#17181C;--hfc-ink2:#3D4048;--hfc-muted:#5E626B;--hfc-quiet:#666A73;--hfc-silk:#F4F2EE;--hfc-line:#E6E3DD;--hfc-ctl:#C9C6BF;--hfc-indigo:#1E3A5F;--hfc-ind-t:#E3EAF3;--hfc-good:#1A6B43;--hfc-good-t:#DDF0E3}
 
 /* ── the gallery card around the picture (same as the homepage .t card) ── */
 .hfc-tile{container:hfc/inline-size;display:flex;flex-direction:column;border:1px solid var(--hfc-line);border-radius:22px;overflow:hidden;background:#fff;color:var(--hfc-ink);text-decoration:none;transition:transform .2s,box-shadow .2s;min-width:0}
@@ -59,7 +59,7 @@
 .hfc-tt{display:flex;justify-content:space-between;gap:8px;margin-top:auto;background:var(--hfc-ink);color:#fff;border-radius:8px;padding:6px 8px;font-weight:700;white-space:nowrap}
 .hfc-pill{align-self:flex-start;border-radius:999px;padding:2px 9px;font-size:9.5px;font-weight:700;background:var(--hfc-silk)}
 .hfc-good{background:var(--hfc-good-t);color:var(--hfc-good)}
-.hfc-warn{background:var(--hfc-tint);color:var(--hfc-red)}
+.hfc-warn{background:var(--hfc-tint);color:var(--hfc-ink)}
 .hfc-sk{display:grid;gap:4px;flex:none}.hfc-sk i{display:block;height:6px;border-radius:4px;background:var(--hfc-line)}
 .hfc-prog{height:5px;border-radius:9px;background:var(--hfc-line);overflow:hidden;flex:none}.hfc-prog i{display:block;height:100%;background:var(--hfc-red);border-radius:9px}
 .hfc-calh{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -100,7 +100,7 @@ kbd{font:inherit}
 .hfc-grid7 span.f{background:var(--hfc-silk);color:var(--hfc-quiet);text-decoration:line-through}.hfc-grid7 span.on{background:var(--hfc-ink);color:#fff;border-color:var(--hfc-ink)}
 /* files */
 .hfc-chipf{display:flex;align-items:center;gap:6px;border:1px solid var(--hfc-line);border-radius:8px;padding:4px 6px;white-space:nowrap;overflow:hidden}
-.hfc-chipf i{font-style:normal;background:var(--hfc-tint);color:var(--hfc-red);border-radius:4px;padding:1px 4px;font-weight:700;font-size:9px;flex:none}
+.hfc-chipf i{font-style:normal;background:var(--hfc-tint);color:var(--hfc-ink);border-radius:4px;padding:1px 4px;font-weight:700;font-size:9px;flex:none}
 .hfc-chipf b{margin-left:auto;font-weight:500;color:var(--hfc-quiet);font-size:9px;flex:none;padding-left:6px}
 /* calendar */
 .hfc-calh b{font-size:11px;flex:none}
@@ -116,7 +116,7 @@ kbd{font:inherit}
 .hfc-fr-tilt .hfc-addr,.hfc-fr-rise .hfc-addr,.hfc-fr-phone .hfc-addr{bottom:30px}
 /* donate */
 .hfc-seg{display:grid;grid-template-columns:1fr 1fr;padding:2px;border-radius:999px;background:var(--hfc-silk)}.hfc-seg span{text-align:center;border-radius:999px;padding:3px 0;font-size:9.5px;color:var(--hfc-muted)}.hfc-seg span.on{background:#fff;color:var(--hfc-ink);font-weight:700;box-shadow:0 1px 3px rgba(23,24,28,.1)}
-.hfc-amts{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:4px}.hfc-amts span{text-align:center;border:1px solid var(--hfc-line);border-radius:8px;padding:5px 0;font-weight:700;font-size:10px;white-space:nowrap}.hfc-amts span.on{border-color:var(--hfc-red);background:var(--hfc-tint);color:var(--hfc-red)}
+.hfc-amts{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:4px}.hfc-amts span{text-align:center;border:1px solid var(--hfc-line);border-radius:8px;padding:5px 0;font-weight:700;font-size:10px;white-space:nowrap}.hfc-amts span.on{border-color:var(--hfc-red);background:var(--hfc-tint);color:var(--hfc-ink)}
 /* choice */
 .hfc-opt{display:flex;align-items:center;gap:6px;border:1px solid var(--hfc-line);border-radius:8px;padding:4px 6px}
 .hfc-opt kbd{flex:none;width:15px;height:15px;display:grid;place-items:center;border:1px solid var(--hfc-ctl);border-radius:4px;font-size:8.5px;font-weight:700}
@@ -132,7 +132,7 @@ kbd{font:inherit}
 .hfc-t-issue .hfc-calh b{font-size:11px;color:var(--hfc-muted)}
 /* profile */
 .hfc-who{display:flex;align-items:center;gap:8px}
-.hfc-av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--hfc-tint);color:var(--hfc-red);font-weight:900;font-size:11px}
+.hfc-av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--hfc-tint);color:var(--hfc-ink);font-weight:900;font-size:11px}
 .hfc-who .hfc-sk{gap:5px;flex:1}
 .hfc-steps{display:flex;gap:3px;margin-top:4px}.hfc-steps i{flex:1;height:4px;border-radius:4px;background:var(--hfc-line)}.hfc-steps i.on{background:var(--hfc-red)}
 /* quiz question tiles */
@@ -145,7 +145,7 @@ kbd{font:inherit}
 .hfc-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
 .hfc-vs>div{border:1px solid var(--hfc-line);border-radius:10px;padding:7px 4px;text-align:center;display:grid;gap:1px}
 .hfc-vs>div b{font-size:16px;line-height:1.1}.hfc-vs>div span{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hfc-vs>div.on{border-color:var(--hfc-red);background:var(--hfc-tint);color:var(--hfc-red)}
+.hfc-vs>div.on{border-color:var(--hfc-red);background:var(--hfc-tint);color:var(--hfc-ink)}
 .hfc-vs>i{font-style:normal;font-size:9px;color:var(--hfc-quiet)}
 .hfc-split{height:5px;border-radius:9px;background:var(--hfc-line);overflow:hidden}.hfc-split i{display:block;height:100%;background:var(--hfc-red)}
 

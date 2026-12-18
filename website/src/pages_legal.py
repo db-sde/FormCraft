@@ -87,7 +87,7 @@ def md_body(lines):
                 i += 1
             head = "".join(f"<th>{inline(c)}</th>" for c in rows[0])
             body = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in rows[1:])
-            out.append(f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'); continue
+            out.append(f'<div class="table-wrap" tabindex="0"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'); continue
         if re.match(r"^\s*[-*] ", l):
             items = []
             while i < len(lines) and re.match(r"^\s*[-*] ", lines[i]):

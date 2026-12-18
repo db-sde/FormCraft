@@ -10,7 +10,7 @@ def table(head, rows, hl=1, caption=""):
     th = "".join(f'<th{" class=hl" if i == hl else ""}>{h}</th>' for i, h in enumerate(head))
     tr = "".join("<tr>" + "".join(f'<td{" class=hl" if i == hl else ""}>{c}</td>' for i, c in enumerate(r)) + "</tr>" for r in rows)
     cap = f"<caption>{caption}</caption>" if caption else ""
-    return f'<div class="table-wrap"><table>{cap}<thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+    return f'<div class="table-wrap" tabindex="0"><table>{cap}<thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
 
 def wins(them, theirs, ours):
     return f'''<div class="grid g2" style="margin-top:28px"><div class="card"><span class="eyebrow" style="color:var(--muted)">Where {them} wins</span><p style="margin-top:8px">{theirs}</p></div>

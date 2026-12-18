@@ -8497,3 +8497,18 @@ Choices made while building:
 - **Wording:** the security FAQ's "Is Haikuform SOC 2 certified?" became
   "Has Haikuform had its own SOC 2 audit?" (same "No" answer), so the
   SOC 2 wording check passes.
+
+## 2026-12-18 — The website: accessibility fixes
+
+CI's accessibility check (WCAG 2.1 AA, serious and critical only) failed
+on the new homepage; a sweep of about 140 site pages found the same few
+causes, fixed in the website's source, not per page:
+
+- The light grey (`--quiet`, #8B8F97) is now #666A73: at least 4.6:1 on
+  white and the site's pale backgrounds. The handoff's grey was 2.9:1.
+- Red text on the pale red tint (icons, badges, file chips, avatars, the
+  red callout's title) uses a darker red, `--red-ink` #B03019 (5.5:1).
+  Buttons and other red on white keep the brand red.
+- The homepage's "Data residency" link inside a sentence is underlined.
+- Wide tables (`.table-wrap`) can take keyboard focus, so they scroll
+  without a mouse.

@@ -223,7 +223,7 @@ def security():
             ("Own certifications", "None yet: no SOC 2, ISO 27001, HIPAA BAA or PCI DSS of our own")]
     tbl = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td></tr>" for a, b in rows)
     body = f'''{hero("Security", "Security at Haikuform, in plain words", "How Haikuform protects your forms and responses, what our providers certify, and what we don't have yet.", ("Read the DPA", "/legal/dpa"), ("Subprocessors", "/legal/subprocessors"), "", crumbs=[("Security", "/security")])}
-<section style="padding-top:0"><div class="wrap narrow">{updated_line()}<div class="table-wrap"><table><tbody>{tbl}</tbody></table></div>
+<section style="padding-top:0"><div class="wrap narrow">{updated_line()}<div class="table-wrap" tabindex="0"><table><tbody>{tbl}</tbody></table></div>
 <div class="callout"><b>What we don't claim</b>Haikuform has not completed its own SOC 2 audit and holds no ISO 27001, HIPAA or PCI certification. Card details are handled by Stripe, Razorpay or PayPal and never touch our servers.</div></div></section>
 {faq_html(faq)}'''
     page("/security", "Security: Encryption, SSO and Hosting | Haikuform", "How Haikuform secures forms and responses: hosting on SOC 2 Type 2 infrastructure in Sydney, encryption, 2FA, SSO, SCIM and audit logs.",
@@ -244,7 +244,7 @@ def trust_pages():
              ("eye", "Accessibility", "How we build for everyone.", "/accessibility"), ("spark", "AI at Haikuform", "How we use AI and your data.", "/ai")], 4), primary=("Security", "/security"))
     simple("/data-residency", "Data Residency", "Data Residency: Where Haikuform Stores Data | Haikuform", "Haikuform stores data by default in Sydney, Australia, on Supabase and Vercel, with a choice of region for new workspaces on Business and Agency.",
       "Data residency", "Where does Haikuform store my data?", "By default, in Sydney, Australia. Business and Agency workspaces can choose another region when they are created.",
-      f'''<div class="narrow">{updated_line()}<div class="table-wrap"><table><thead><tr><th>Data</th><th>Where</th><th>Provider</th></tr></thead><tbody>
+      f'''<div class="narrow">{updated_line()}<div class="table-wrap" tabindex="0"><table><thead><tr><th>Data</th><th>Where</th><th>Provider</th></tr></thead><tbody>
 <tr><td>Forms and responses</td><td>Sydney, Australia (default)</td><td>Supabase</td></tr><tr><td>Uploaded files</td><td>Sydney, Australia (default)</td><td>Supabase Storage</td></tr>
 <tr><td>App and pages</td><td>Global edge, origin in Sydney</td><td>Vercel</td></tr><tr><td>Payments</td><td>Your payment provider</td><td>Stripe, Razorpay, PayPal</td></tr>
 <tr><td>Other regions</td><td>[Confirm: EU and US region locations]</td><td>Supabase and Vercel</td></tr></tbody></table></div>
@@ -284,7 +284,7 @@ def company_pages():
              ("plug", "Integrations", "Build on our API and webhooks and get listed on our integrations page.", "/developers")], 3), primary=("Apply to partner", "/contact?topic=partners"))
     simple("/press", "Press", "Press and Brand Assets | Haikuform", "Haikuform press kit: company facts, logos, product screenshots and media contact.",
       "Press", "Haikuform press kit", "Facts, logos and a contact for journalists.",
-      f'''<div class="narrow"><div class="table-wrap"><table><tbody><tr><td><b>Product</b></td><td>{AEO}</td></tr><tr><td><b>Company</b></td><td>{ENTITY}, India</td></tr><tr><td><b>Website</b></td><td>www.haikuform.com</td></tr><tr><td><b>Press contact</b></td><td><a href="mailto:{EMAIL}">{EMAIL}</a></td></tr></tbody></table></div>
+      f'''<div class="narrow"><div class="table-wrap" tabindex="0"><table><tbody><tr><td><b>Product</b></td><td>{AEO}</td></tr><tr><td><b>Company</b></td><td>{ENTITY}, India</td></tr><tr><td><b>Website</b></td><td>www.haikuform.com</td></tr><tr><td><b>Press contact</b></td><td><a href="mailto:{EMAIL}">{EMAIL}</a></td></tr></tbody></table></div>
 <h2>Logos</h2><div class="grid g3"><div class="card center"><img src="/assets/brand/haikuform-mark-ink.svg" alt="Haikuform mark" width="64" height="64" style="margin:0 auto"><p><a href="/assets/brand/haikuform-mark-ink.svg">Mark (SVG)</a></p></div><div class="card center"><img src="/assets/brand/haikuform-lockup-horizontal.svg" alt="Haikuform logo" width="200" height="40" style="margin:12px auto"><p><a href="/assets/brand/haikuform-lockup-horizontal.svg">Horizontal logo (SVG)</a></p></div><div class="card center" style="background:var(--ink)"><img src="/assets/brand/haikuform-lockup-horizontal-white.svg" alt="Haikuform logo, white" width="200" height="45" style="margin:12px auto"><p><a style="color:#fff" href="/assets/brand/haikuform-lockup-horizontal-white.svg">White lockup (SVG)</a></p></div></div>
 <p class="muted small" style="margin-top:16px">Please keep the vermilion mark as it is and give it room to breathe.</p></div>''', primary=("Email press", f"mailto:{EMAIL}"))
     simple("/customers", "Customers", "Customer Stories | Haikuform", "Stories from teams using Haikuform for lead generation, feedback, intake and events.",
@@ -292,7 +292,7 @@ def company_pages():
       '<div class="grid g3">' + "".join('<div class="card" style="border-style:dashed"><span class="badge">[Industry]</span><h3 style="margin-top:12px">[Customer name]</h3><p>[One-line result, e.g. "doubled completed applications"], used with written permission.</p></div>' for _ in range(6)) + '</div>')
     simple("/status", "Status", "System Status | Haikuform", "Live status of the Haikuform app, forms, API and integrations, with incident history.",
       "Status", "Haikuform system status", "[Link this page to your status provider, such as Better Stack or Instatus.]",
-      '<div class="narrow"><div class="table-wrap"><table><tbody>' + "".join(f'<tr><td><b>{n}</b></td><td class="y">[Operational]</td></tr>' for n in ["Builder and dashboard", "Published forms", "API and webhooks", "Payments", "Email delivery", "Integrations"]) + '</tbody></table></div></div>', primary=("Contact support", "/support"))
+      '<div class="narrow"><div class="table-wrap" tabindex="0"><table><tbody>' + "".join(f'<tr><td><b>{n}</b></td><td class="y">[Operational]</td></tr>' for n in ["Builder and dashboard", "Published forms", "API and webhooks", "Payments", "Email delivery", "Integrations"]) + '</tbody></table></div></div>', primary=("Contact support", "/support"))
     entries = [("December 2026", "Agency plan, client workspaces and full white-label", ["Agency plan with 10 client workspaces and client logins", "Shared brand kit and full white-label", "Slider, switch, multiselect and default values", "Open on a set date, duplicate blocking and trash", "Video or GIF on questions and media embeds", "WordPress plugin", "Help Centre"]),
                ("November 2026", "Calculator fields, flow map and Meta Conversions API", ["Calculator fields", "Visual logic flow map", "Per-question drop-off", "Meta Conversions API"]),
                ("October 2026", "420 new templates", ["420 templates in 22 categories", "Template search and categories"])]
