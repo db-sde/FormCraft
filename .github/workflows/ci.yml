@@ -35,7 +35,9 @@ jobs:
 
       - run: npm run build
 
-  integration-and-e2e:
+  # The database checks and the integration tests, on their own machine
+  # so they run alongside the browser tests rather than before them.
+  integration:
     runs-on: ubuntu-latest
     env:
       NEXT_PUBLIC_APP_URL: http://localhost:3000
@@ -61,7 +63,10 @@ jobs:
       # `supabase start` gives every contributor locally, applying all
       # of supabase/migrations along the way — integration tests and
       # E2E both run against this, never a mocked or hand-rolled DB.
-      - run: supabase start
+      # Left out: services the app and tests never call (Studio's UI,
+      # edge functions, image transforms, log collection), which only
+      # cost start-up time.
+      - run: supabase start -x studio,edge-runtime,imgproxy,logflare,vector
 
       # `supabase status -o env`'s own variable names (API_URL,
       # ANON_KEY, SERVICE_ROLE_KEY, ...) don't match this app's env var
@@ -93,11 +98,69 @@ jobs:
       - name: Database functions pass the linter
         run: supabase db lint --schema public --fail-on error
 
-      # Before the integration tests: the document tests (P3 spec 29)
-      # print real PDFs with Playwright's Chromium.
+      # The document tests (P3 spec 29) print real PDFs with
+      # Playwright's Chromium.
       - run: npx playwright install --with-deps chromium
 
       - run: npm run test:integration
+
+  # Every browser test, split across four machines (Playwright's
+  # --shard), each with its own database and app server. The same tests
+  # and retries as one machine, in about a quarter of the time; a
+  # failing shard doesn't stop the others, so every failure is reported.
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: e2e (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      APP_SECRET: ci-placeholder-secret
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Pinned: `latest` lets a CLI release change the generated types or
+      # the local stack's behaviour under an unrelated change. Bump it
+      # deliberately (and regenerate `npm run db:types`) when upgrading.
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+
+      # Starts the same local Postgres/Auth/Storage/Data-API stack
+      # `supabase start` gives every contributor locally, applying all
+      # of supabase/migrations along the way — integration tests and
+      # E2E both run against this, never a mocked or hand-rolled DB.
+      # Left out: services the app and tests never call (Studio's UI,
+      # edge functions, image transforms, log collection), which only
+      # cost start-up time.
+      - run: supabase start -x studio,edge-runtime,imgproxy,logflare,vector
+
+      # `supabase status -o env`'s own variable names (API_URL,
+      # ANON_KEY, SERVICE_ROLE_KEY, ...) don't match this app's env var
+      # names — --override-name renames the ones the app actually
+      # reads (see .env.example); stdout also has a stray
+      # "Stopped services: [...]" notice line ahead of the real KEY="..."
+      # lines, filtered out here since GITHUB_ENV only tolerates
+      # KEY=value lines.
+      - name: Export local Supabase connection details
+        run: |
+          supabase status -o env \
+            --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+            --override-name auth.anon_key=NEXT_PUBLIC_SUPABASE_ANON_KEY \
+            --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY \
+            --override-name auth.jwt_secret=SUPABASE_JWT_SECRET \
+            | grep -E '^[A-Z_]+=' | sed -E 's/^([A-Z_]+)="(.*)"$/\1=\2/' >> "$GITHUB_ENV"
+
+      - run: npx playwright install --with-deps chromium
 
       # The built-in template gallery (scripts/seed-templates.ts): the
       # browser tests use it, and a fresh database starts without it.
@@ -105,11 +168,11 @@ jobs:
 
       # webServer in playwright.config.ts runs `npm run build && npm
       # run start` itself against the now-exported Supabase env vars.
-      - run: npx playwright test --project=chromium --project=mobile
+      - run: npx playwright test --project=chromium --project=mobile --shard=${{ matrix.shard }}/4
 
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 7
