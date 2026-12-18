@@ -7701,3 +7701,61 @@ definer` function (service role only) that locks the attempt row
 - **Downgrade, closed or trashed form, or a stopped workspace** pause
   the schedule when its next wave is due, with the reason on the page
   and an email to the workspace's admins.
+
+## 2026-12-18 — P3 pack, spec 50: co-editing in the builder (migration 157)
+
+- **Per-part locks, not a CRDT.** A part is a question (`q:{id}`, the
+  welcome screen included, since it is a question type), an ending
+  (`ending:{id}`), Design (`design`) or one top-level settings section
+  (`settings:{key}`). Adding, deleting and moving take no lock and
+  always merge; deleting a part someone else holds is refused with the
+  spec's words.
+- **The spec's `form_versions` history table is `form_snapshots`**: the
+  name `form_versions` already holds the draft and published versions.
+  The draft's existing `revision` is the spec's `draft_rev`.
+- **One op row per save, not per keystroke.** The builder already
+  saves at most every 400 ms; each save sends its commands as one
+  batch (`form_draft_ops` row, `ops` an array). A changed question or
+  ending is sent whole (`set` on the part), so two people never write
+  inside the same part anyway.
+- **The server merges.** `POST /api/forms/{id}/draft/commands` applies
+  the commands onto the stored draft (validated like any save), then
+  `coedit_commit` checks the revision under a row lock and retries the
+  merge on the newer draft if it moved (up to 5 times). A save whose
+  part is now someone else's keeps their version; the person sees
+  "Ravi was editing this question" with what they typed to copy.
+- **Seats are lock rows** (`seat:{session}`), 30-second leases renewed
+  with the heartbeat, so the 10-editor limit (1 below Pro) is enforced
+  by the server, not by presence. Two tabs of one person are one seat.
+  Viewers (the 11th person, or the second person below Pro) are read
+  only and can still comment.
+- **The realtime channel token.** The session cookie is HttpOnly, so
+  the server mints a 60-second HS256 token (role anon, claims
+  `coedit_form` and `coedit_user`, no `sub`) after its own editor
+  check, signed with the new `SUPABASE_JWT_SECRET`. The channel's
+  policies call `public.coedit_channel_ok(topic)`, which is granted to
+  anon and authenticated (an exception to "revoke new functions from
+  anon": it only answers for the token's own form and person). A
+  removed member's next token is refused, so they drop off within a
+  minute. Without the secret the builder still saves as commands; it
+  just shows no faces or cursors.
+- **Broadcasts come from the database** (`realtime.send` inside the
+  commit, restore and lock functions), so a change and its broadcast
+  can't disagree. Other writers of the draft (AI edits, imports, the
+  old save route) trigger a "reload" broadcast.
+- **Auto versions** are taken on the first change after 10 quiet
+  minutes and on every publish (trigger), plus "Before restore". Each
+  lists the people who edited since the last version.
+- **History is every plan** (7 days Free and Starter, 90 Pro, 1 year
+  Business and up, as `version_history_days`); faces, cursors, locks,
+  ten editors and comments are `co_editing` (Pro and up).
+- **Comment rights** are `has_permission(workspace, 'comment_forms')`:
+  owners, admins and editors, and viewers only if the workspace lets
+  them. Comments are on questions, endings and Design.
+- **No "View" menu exists** in the builder, so "hide others' cursors"
+  is a toggle button by the faces.
+- **Ask to edit** shows the holder a toast with Hand over and Keep
+  editing; with no answer the lock moves after 15 seconds.
+- **Mention emails** go at most once per person per form every 10
+  minutes (the email cron sends what waited), and count as emails in
+  the plan's quota.

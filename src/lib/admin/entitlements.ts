@@ -63,6 +63,11 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   },
   api_burst: { kind: "limit", label: "API burst", unit: "count" },
   api_requests_per_day: { kind: "limit", label: "API requests a day", unit: "per_day" },
+  version_history_days: {
+    kind: "limit",
+    label: "Days of version history",
+    unit: "count",
+  },
   client_workspace_slots: {
     kind: "limit",
     label: "Client workspaces included",
@@ -122,6 +127,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   custom_smtp: { kind: "feature", label: "Your own SMTP server" },
   survey_sends: { kind: "feature", label: "Email surveys to a contact list" },
   recurring_surveys: { kind: "feature", label: "Recurring surveys" },
+  co_editing: { kind: "feature", label: "Co-editing in the builder" },
   consent_certificates: { kind: "feature", label: "Consent certificates" },
   custom_code: { kind: "feature", label: "Custom code and HTML blocks" },
   multiple_workspaces: { kind: "feature", label: "Multiple workspaces" },

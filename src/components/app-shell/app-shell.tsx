@@ -28,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "cn";
+import { MentionsBell } from "@/components/builder/coedit/mentions-bell";
 import { Dialog } from "radix-ui";
 import { NewFormButton } from "@/components/dashboard/new-form-dialog";
 import { logOutAction } from "@/app/(auth)/actions";
@@ -336,8 +337,10 @@ function Sidebar({
   const isActive = useIsActive();
   return (
     <div className="flex h-full flex-col gap-[18px] px-4 py-[22px]">
-      <div className="px-1.5">
+      <div className="flex items-center justify-between gap-2 px-1.5">
         <Brand href="/dashboard" />
+        {/* @mentions in builder comments (P3 spec 50). */}
+        <MentionsBell />
       </div>
       <WorkspaceSwitcher
         name={workspaceName}
@@ -639,6 +642,7 @@ export function AppShell({
             <Brand href="/dashboard" size="sm" />
           )}
           <div className="flex-1" />
+          <MentionsBell />
           {plan && !product.whiteLabel && (
             <Link
               href="/settings?tab=plan"

@@ -72,6 +72,7 @@ export const PAGE_ROUTES = [
   "/trash",
   "/forms/[id]",
   "/forms/[id]/share",
+  "/forms/[id]/comments",
   "/forms/[id]/responses",
   "/forms/[id]/responses/[responseId]",
   "/forms/[id]/responses/reports",

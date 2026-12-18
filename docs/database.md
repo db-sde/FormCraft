@@ -1254,3 +1254,29 @@ scored_with}`) and saves it in the submit transaction.
   `survey_start_wave(...)` makes one wave in one transaction.
   `survey_invite` now also returns `links_close_at`.
 - RLS: members read schedules and wave stats; the server writes.
+
+## Co-editing in the builder (migration 157, P3 spec 50)
+
+- `form_draft_ops`: one row per merged save (`form_id`, `rev` = the
+  draft's new revision, `user_id`, `session_id`, `targets`, `ops`).
+  Kept 7 days.
+- `form_edit_locks`: part locks (`target` `q:{id}`, `ending:{id}`,
+  `design`, `settings:{key}`), seats (`seat:{session}`) and a restore's
+  5-second `*`. `expires_at` (30-second lease), `asked_by`,
+  `asked_session`, `asked_at` for Ask to edit.
+- `form_snapshots`: version history (`draft`, `draft_rev`, `kind`
+  publish, auto or before_restore, `published_version`, `name`,
+  `named_by`, `editors`). Unnamed ones are pruned after the plan's
+  `version_history_days`.
+- `form_comments` (`target`, `target_label`, `parent_id`, `body` up to
+  2,000, `mentions`, `resolved_at/by`, `target_gone_at`) and
+  `form_comment_mentions` (one per person per comment, `read_at`,
+  `emailed_at`). Threads on deleted parts go 30 days after.
+- Functions (service role only): `coedit_seat`, `coedit_lock`,
+  `coedit_commit`, `coedit_restore`, `coedit_prune`.
+  `coedit_channel_ok(topic)` backs the policies on `realtime.messages`
+  for `form:{id}` topics (anon and authenticated).
+- Triggers on `form_versions`: a snapshot on publish; a reload
+  broadcast when the draft is written outside `coedit_commit`.
+- RLS: members read all five tables (mentions: your own), with the
+  restrictive second-factor policy; the server writes.

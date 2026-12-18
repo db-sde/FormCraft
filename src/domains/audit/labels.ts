@@ -172,6 +172,8 @@ const LABEL: Record<string, string> = {
   "survey_schedule.paused": "Paused a recurring survey",
   "survey_schedule.resumed": "Resumed a recurring survey",
   "survey_schedule.ended": "Ended a recurring survey",
+  "form_history.restored": "Restored a version from a form's history",
+  "form_history.deleted": "Deleted a version from a form's history",
   "form.test_responses_cleared": "Cleared test responses",
   "auth.signed_in": "Signed in",
   "auth.sign_in_failed": "Failed to sign in",
