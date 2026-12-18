@@ -369,6 +369,12 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Shared results reports (P2 spec 9): the builder's live preview reads through report_source like the public page, after checking the member may see responses; and the workspace's own link address (appBaseUrlFor).",
   "src/app/(form)/forms/[id]/(sections)/responses/reports/report-actions.ts":
     "Shared results reports (P2 spec 9): writes reports (no write policies) after checking the member may see the form's responses and the plan includes reports.",
+  "src/app/api/forms/[id]/coedit/context.ts":
+    "Co-editing in the builder (P3 spec 50): after an editor check (can_edit_workspace, second factor), takes seats and part locks and commits draft commands through service-role-only functions (coedit_seat, coedit_lock, coedit_commit); locks and ops have no write policies",
+  "src/app/(form)/forms/[id]/coedit-actions.ts":
+    "Co-editing in the builder (P3 spec 50): version history and comments (server-written tables) after the form is checked as the workspace's and edit or comment_forms rights are checked; members' names for mentions",
+  "src/app/(form)/forms/[id]/comments/page.tsx":
+    "Comments on a phone (P3 spec 50): reads who holds a part's lock (form_edit_locks has no read policy for names) once the form is checked as the member's",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
 };

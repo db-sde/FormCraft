@@ -178,6 +178,7 @@ test.describe("smoke: every page renders cleanly", () => {
         "/forms/[id]/integrations": `/forms/${formId}/integrations`,
         "/forms/[id]/settings": `/forms/${formId}/settings`,
         "/forms/[id]/live": `/forms/${formId}/live`,
+        "/forms/[id]/comments": `/forms/${formId}/comments`,
         // No draft in this browser: on to the dashboard.
         "/make/finish": "/make/finish",
       };

@@ -55,6 +55,9 @@ export const ENTITLEMENT_DEFAULTS = {
   /** Client workspaces an agency may run at once (P1 spec 1), before
    * extra slots it buys. */
   client_workspace_slots: 0 as number | null,
+  /** Days unnamed versions stay in a form's version history (P3 spec
+   * 50): 7 on Free and Starter, 90 on Pro, a year on Business and up. */
+  version_history_days: 7 as number | null,
   // Features on every plan.
   popup_embeds: true,
   multilingual: true,
@@ -119,6 +122,9 @@ export const ENTITLEMENT_DEFAULTS = {
   recurring_surveys: false,
   /** Abandoned-form recovery emails (P3 spec 62). */
   recovery_emails: false,
+  /** Live editing by several people at once, cursors and comments in
+   * the builder (P3 spec 50). Presence and history are on every plan. */
+  co_editing: false,
   automation_waits: false,
   custom_smtp: false,
   respondent_portal: false,
@@ -278,6 +284,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   survey_sends: "Email surveys to a contact list",
   recurring_surveys: "Recurring surveys",
   recovery_emails: "Recovery emails",
+  co_editing: "Co-editing in the builder",
   automation_waits: "Scheduled automations and Wait steps",
   custom_smtp: "Your own SMTP server",
   respondent_portal: "Respondent portal",
@@ -400,6 +407,7 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   survey_sends: "Available on Starter and up.",
   recurring_surveys: "Available on Pro and up.",
   recovery_emails: "Available on Pro and up.",
+  co_editing: "Available on Pro and up.",
   automation_waits: "Available on Pro and up.",
   custom_smtp: "Available on Pro and up.",
   respondent_portal: "Available on Business and up.",

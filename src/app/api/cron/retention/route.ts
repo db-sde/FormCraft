@@ -13,6 +13,7 @@ import { purgeOldBlockedRepeats } from "@/domains/responses/repeats";
 import { purgeExpiredTrash } from "@/domains/trash";
 import { purgeExpiredTestResponses } from "@/domains/testing/responses";
 import { purgeOldCountryBlocks } from "@/domains/geo/log";
+import { pruneCoediting } from "@/domains/coedit/server";
 
 // A batch of background work: bounded explicitly (seconds).
 export const maxDuration = 60;
@@ -83,6 +84,9 @@ async function run(request: NextRequest) {
     country_blocks: await job(admin, "country_blocks", () =>
       purgeOldCountryBlocks(admin),
     ),
+    // Co-editing (P3 spec 50): ops past 7 days, unnamed versions past the
+    // plan's days, threads on parts deleted 30 days ago.
+    co_editing: await job(admin, "co_editing", () => pruneCoediting(admin)),
     rate_limits: await job(admin, "rate_limits", async () => {
       await pruneRateLimits(admin);
       return {};

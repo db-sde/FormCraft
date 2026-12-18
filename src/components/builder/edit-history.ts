@@ -14,6 +14,9 @@ export type EditHistory<T> = {
   subscribe: (listener: () => void) => () => void;
   /** "undo count:redo count", for useSyncExternalStore. */
   snapshot: () => string;
+  /** Rewrites every step (a teammate's change arrived, P3 spec 50), so
+   * Undo takes back this person's own edits without undoing theirs. */
+  transform: (fn: (step: T) => T) => void;
 };
 
 /** Changes this close together are one step. */
@@ -60,5 +63,9 @@ export function createEditHistory<T>(): EditHistory<T> {
       return () => listeners.delete(listener);
     },
     snapshot: () => `${past.length}:${future.length}`,
+    transform(fn) {
+      for (let i = 0; i < past.length; i += 1) past[i] = fn(past[i]);
+      future = future.map(fn);
+    },
   };
 }

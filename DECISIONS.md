@@ -7733,3 +7733,106 @@ definer` function (service role only) that locks the attempt row
 - **The Unfinished tab** for recovery lives on Responses → Recovery
   (with Delete); the existing Unfinished view of partial responses is
   unchanged.
+
+## 2026-12-18 — P3 pack, spec 50: co-editing in the builder (migration 157)
+
+- **Per-part locks, not a CRDT.** A part is a question (`q:{id}`, the
+  welcome screen included, since it is a question type), an ending
+  (`ending:{id}`), Design (`design`) or one top-level settings section
+  (`settings:{key}`). Adding, deleting and moving take no lock and
+  always merge; deleting a part someone else holds is refused with the
+  spec's words.
+- **The spec's `form_versions` history table is `form_snapshots`**: the
+  name `form_versions` already holds the draft and published versions.
+  The draft's existing `revision` is the spec's `draft_rev`.
+- **One op row per save, not per keystroke.** The builder already
+  saves at most every 400 ms; each save sends its commands as one
+  batch (`form_draft_ops` row, `ops` an array). A changed question or
+  ending is sent whole (`set` on the part), so two people never write
+  inside the same part anyway.
+- **The server merges.** `POST /api/forms/{id}/draft/commands` applies
+  the commands onto the stored draft (validated like any save), then
+  `coedit_commit` checks the revision under a row lock and retries the
+  merge on the newer draft if it moved (up to 5 times). A save whose
+  part is now someone else's keeps their version; the person sees
+  "Ravi was editing this question" with what they typed to copy.
+- **Seats are lock rows** (`seat:{session}`), 30-second leases renewed
+  with the heartbeat, so the 10-editor limit (1 below Pro) is enforced
+  by the server, not by presence. Two tabs of one person are one seat.
+  Viewers (the 11th person, or the second person below Pro) are read
+  only and can still comment.
+- **The realtime channel token.** The session cookie is HttpOnly, so
+  the server mints a 60-second HS256 token (role anon, claims
+  `coedit_form` and `coedit_user`, no `sub`) after its own editor
+  check, signed with the new `SUPABASE_JWT_SECRET`. The channel's
+  policies call `public.coedit_channel_ok(topic)`, which is granted to
+  anon and authenticated (an exception to "revoke new functions from
+  anon": it only answers for the token's own form and person). A
+  removed member's next token is refused, so they drop off within a
+  minute. Without the secret the builder still saves as commands; it
+  just shows no faces or cursors.
+- **Broadcasts come from the database** (`realtime.send` inside the
+  commit, restore and lock functions), so a change and its broadcast
+  can't disagree. Other writers of the draft (AI edits, imports, the
+  old save route) trigger a "reload" broadcast.
+- **Auto versions** are taken on the first change after 10 quiet
+  minutes and on every publish (trigger), plus "Before restore". Each
+  lists the people who edited since the last version.
+- **History is every plan** (7 days Free and Starter, 90 Pro, 1 year
+  Business and up, as `version_history_days`); faces, cursors, locks,
+  ten editors and comments are `co_editing` (Pro and up).
+- **Comment rights** are `has_permission(workspace, 'comment_forms')`:
+  owners, admins and editors, and viewers only if the workspace lets
+  them. Comments are on questions, endings and Design.
+- **No "View" menu exists** in the builder, so "hide others' cursors"
+  is a toggle button by the faces.
+- **Ask to edit** shows the holder a toast with Hand over and Keep
+  editing; with no answer the lock moves after 15 seconds.
+- **Mention emails** go at most once per person per form every 10
+  minutes (the email cron sends what waited), and count as emails in
+  the plan's quota.
+
+## 2026-12-18 — P3 pack, spec 50: review fixes
+
+- **A tab id is not proof.** Session ids travel in presence and lock
+  events, so every co-editing function now ties a tab to the person who
+  took its seat (`private.coedit_owns_seat`): leaving, releasing,
+  taking, renewing, asking, handing over, saving and restoring need the
+  caller's own live seat, and a lock counts as "yours" only when both
+  tab and person match. Restoring therefore needs a seat too (a
+  view-only tab can't restore).
+- **Server events have their own topic.** Draft, lock, ask and restore
+  broadcasts go on `form-server:{id}`, which browsers may only read;
+  only `realtime.send` from the database posts there. Members still
+  send presence and cursors on `form:{id}`. Realtime checks a channel's
+  write right when it's joined, not per event, so a separate topic is
+  the only way to stop a member forging a "restored" or "locks" event.
+- **Offline conflicts are found on the server.** A save carries the
+  revision its changes were made on; `coedit_commit` refuses (409,
+  `conflict: true`, `targets` = every such part) when someone else's
+  batch changed one of the same parts after it, or restored the form.
+  The browser keeps the server's version of those parts, shows what the
+  person had typed, and still sends their other changes. We don't throw
+  away untouched edits on reconnect ("replays nothing" in the spec):
+  nothing in them conflicts, and dropping them would lose work.
+- **Logic rules are sent one rule at a time** (`rule:{id}`, legacy
+  `logic:{id}`), merged by rule id, and lock the rule's own question
+  (as stored and as sent, so moving a rule from Question 3 to Question
+  9 needs both). Rules not tied to a question (on start, on completion)
+  lock `settings:rules`. An edit to a rule someone else deleted doesn't
+  bring it back.
+- **Commenting is a member permission** (`comment_forms`, added to the
+  Team settings permissions): on for editors, off for viewers by
+  default. An agency's admins allow a client viewer to comment with the
+  same per-member switch; no separate agency-wide setting was added.
+  Viewers still don't join the live channel: presence shows editors.
+- **A moved form takes its co-editing data along**: a trigger on
+  `forms.workspace_id` moves versions, comments, ops and mentions, drops
+  mentions of people outside the new workspace, and clears every lock
+  and seat.
+- **Channel tokens last 30 seconds** (renewed every 10), so a removed
+  member loses the channel within 30 seconds, as the spec says.
+- **Retention without a seeded plan key** keeps versions rather than
+  falling back to 7 days.
+- **Restore runs the shared-block check** every save runs, so an old
+  copy of a locked library block can't come back through History.

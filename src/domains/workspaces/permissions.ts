@@ -16,6 +16,9 @@ export const PERMISSIONS = [
   "publish",
   "manage_integrations",
   "edit_responses",
+  // Comments in the builder (P3 spec 50): editors by default; a viewer
+  // (an agency's client viewer too) only when an admin allows it.
+  "comment_forms",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -25,6 +28,7 @@ export const PERMISSION_LABEL: Record<Permission, string> = {
   publish: "Publish forms",
   manage_integrations: "Manage integrations",
   edit_responses: "Correct submitted answers",
+  comment_forms: "Comment on forms",
 };
 
 export type PermissionOverrides = Partial<Record<Permission, boolean>>;

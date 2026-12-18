@@ -176,6 +176,8 @@ const LABEL: Record<string, string> = {
   "recovery.turned_off": "Turned off recovery emails",
   "recovery.changed": "Changed recovery email settings",
   "recovery.unfinished_deleted": "Deleted an unfinished response",
+  "form_history.restored": "Restored a version from a form's history",
+  "form_history.deleted": "Deleted a version from a form's history",
   "form.test_responses_cleared": "Cleared test responses",
   "auth.signed_in": "Signed in",
   "auth.sign_in_failed": "Failed to sign in",

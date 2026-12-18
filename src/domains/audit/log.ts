@@ -200,6 +200,9 @@ export type AuditAction =
   | "recovery.turned_off"
   | "recovery.changed"
   | "recovery.unfinished_deleted"
+  // P3 spec 50: the builder's version history.
+  | "form_history.restored"
+  | "form_history.deleted"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

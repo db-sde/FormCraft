@@ -121,7 +121,11 @@ export function QuestionList({
   logic,
   rowTags,
   pointsQuestionIds,
+  presence,
 }: {
+  /** Co-editing (P3 spec 50): rings on questions teammates have open,
+   * and open-comment counts. */
+  presence?: Map<string, React.ReactNode>;
   /** "row 2" beside questions that share a row (P1 spec 7). */
   rowTags?: Map<string, string>;
   /** Outcome quizzes (P3 spec 56): questions whose answers give points. */
@@ -379,6 +383,7 @@ export function QuestionList({
                 marks={logic?.get(question.id)}
                 compact={selected}
               />
+              {presence?.get(question.id)}
             </button>
             {invalidId === question.id && (
               <span

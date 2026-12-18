@@ -1286,3 +1286,39 @@ scored_with}`) and saves it in the submit transaction.
   off skips every queued email (trigger). Service role only.
 - RLS: members read settings, and contacts and emails of responses they
   can read; only the server writes.
+
+## Co-editing in the builder (migration 157, P3 spec 50)
+
+- `form_draft_ops`: one row per merged save (`form_id`, `rev` = the
+  draft's new revision, `user_id`, `session_id`, `targets`, `ops`).
+  Kept 7 days.
+- `form_edit_locks`: part locks (`target` `q:{id}`, `ending:{id}`,
+  `design`, `settings:{key}`), seats (`seat:{session}`) and a restore's
+  5-second `*`. `expires_at` (30-second lease), `asked_by`,
+  `asked_session`, `asked_at` for Ask to edit.
+- `form_snapshots`: version history (`draft`, `draft_rev`, `kind`
+  publish, auto or before_restore, `published_version`, `name`,
+  `named_by`, `editors`). Unnamed ones are pruned after the plan's
+  `version_history_days`.
+- `form_comments` (`target`, `target_label`, `parent_id`, `body` up to
+  2,000, `mentions`, `resolved_at/by`, `target_gone_at`) and
+  `form_comment_mentions` (one per person per comment, `read_at`,
+  `emailed_at`). Threads on deleted parts go 30 days after.
+- Functions (service role only): `coedit_seat`, `coedit_lock`,
+  `coedit_commit`, `coedit_restore`, `coedit_prune`.
+  `coedit_channel_ok(topic)` backs the policies on `realtime.messages`
+  for `form:{id}` topics (anon and authenticated).
+- Triggers on `form_versions`: a snapshot on publish; a reload
+  broadcast when the draft is written outside `coedit_commit`.
+- RLS: members read all five tables (mentions: your own), with the
+  restrictive second-factor policy; the server writes.
+- Review fixes: every function acts for a tab only when the caller holds
+  that tab's seat (`private.coedit_owns_seat`). `coedit_commit` takes
+  `p_base` (the browser's revision) and refuses with `conflict` and
+  `targets` when someone else's batch changed the same parts after it.
+  Server broadcasts go on `form-server:{id}` (members may only read it);
+  `form:{id}` carries presence and cursors. Trigger
+  `forms_coedit_follow_form` moves versions, comments, ops and mentions
+  with a form moved to another workspace (dropping mentions of people
+  outside it) and clears its locks. Logic rules lock their own question
+  (`rule:{id}` / `logic:{id}` commands).

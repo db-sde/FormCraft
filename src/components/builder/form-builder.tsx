@@ -63,6 +63,8 @@ import {
   LayoutTemplate,
   ChevronDown,
   FlaskConical,
+  History as HistoryIcon,
+  MousePointer2,
 } from "lucide-react";
 import {
   FormSchemaV1,
@@ -257,6 +259,13 @@ import {
 import { OptionLimitsProvider } from "@/components/runtime/option-limits";
 import { HtmlBlocksBuilderProvider } from "./html-block-settings";
 import { passableQuestion } from "@/domains/custom-code/rules";
+import { useBuilderCoedit } from "./coedit/use-builder-coedit";
+import { CursorLayer, FaceStack } from "./coedit/presence";
+import { ConflictDialog, LockedBanner } from "./coedit/locked";
+import { CommentThreads } from "./coedit/comments";
+import { HistoryOverlay } from "./coedit/history";
+import { MentionsBell } from "./coedit/mentions-bell";
+import { deleteRefusedMessage, targetLabel } from "@/domains/coedit/rules";
 
 type Selection =
   | { kind: "question"; id: string }
@@ -371,6 +380,38 @@ async function testTheDraft(formId: string) {
     // A blocked popup: the link opens here instead.
     window.location.assign(new URL(url, window.location.origin).href);
   }
+}
+
+/** Co-editing (P3 spec 50): the panel's banner when someone else is
+ * editing what it shows. */
+function PanelLockBanner({
+  cb,
+  coedit,
+  schema,
+}: {
+  cb: ReturnType<typeof useBuilderCoedit>;
+  coedit: ReturnType<typeof useBuilderCoedit>["coedit"];
+  schema: FormSchemaV1;
+}) {
+  const lock = cb.panelLock;
+  const target = cb.panelTarget;
+  if (!lock || !target) return null;
+  const bundle = cb.commentsBundle;
+  return (
+    <LockedBanner
+      holder={lock.name}
+      colour={coedit.people.find((p) => p.userId === lock.userId)?.colour ?? "#5A6B1F"}
+      what={target.startsWith("q:") ? "this question" : targetLabel(target, schema)}
+      asking={cb.asking === target}
+      canAsk={lock.target !== "*"}
+      onComment={
+        bundle && !bundle.gate
+          ? () => cb.commentsRef.current?.querySelector("textarea")?.focus()
+          : undefined
+      }
+      onAsk={() => void cb.askToEdit(target)}
+    />
+  );
 }
 
 export function FormBuilder({
@@ -514,6 +555,11 @@ export function FormBuilder({
       added: false,
     };
   });
+  // Co-editing (P3 spec 50): says no to an edit of a part someone else
+  // is editing (or to any edit while viewing). Set once co-editing joins.
+  const editGuardRef = useRef<
+    ((current: FormSchemaV1, next: FormSchemaV1) => boolean) | null
+  >(null);
   const [schema, setRawSchema] = useState(opening.schema);
   // Every edit goes through here, so carried-forward options always
   // match the question they come from (domains/forms/options.ts).
@@ -521,11 +567,14 @@ export function FormBuilder({
     (update: FormSchemaV1 | ((current: FormSchemaV1) => FormSchemaV1)) => {
       // Rows that no longer hold go (P1 spec 7): a question moved off its
       // row's page or between its neighbours leaves it.
-      setRawSchema((current) =>
-        withNormalizedRows(
+      setRawSchema((current) => {
+        const next = withNormalizedRows(
           syncCarriedOptions(typeof update === "function" ? update(current) : update),
-        ),
-      );
+        );
+        // Co-editing (P3 spec 50): a part someone else is editing (or the
+        // whole form, while viewing) stays as it is.
+        return editGuardRef.current?.(current, next) ? current : next;
+      });
       // Not "Saved" while an edit waits to be sent (QA FC18-04): Publish
       // pressed then looked safe when it wasn't.
       setSaveState((state) => (state === "saved" || state === "idle" ? "saving" : state));
@@ -550,12 +599,18 @@ export function FormBuilder({
   const [undoCount, redoCount] = historyCounts.split(":").map(Number);
   const recordedSchemaRef = useRef(opening.schema);
   const travellingRef = useRef(false);
+  // A teammate's change (P3 spec 50) isn't this person's step to undo.
+  const remoteRef = useRef(false);
   useEffect(() => {
     if (schema === recordedSchemaRef.current) return;
     const previous = recordedSchemaRef.current;
     recordedSchemaRef.current = schema;
     if (travellingRef.current) {
       travellingRef.current = false;
+      return;
+    }
+    if (remoteRef.current) {
+      remoteRef.current = false;
       return;
     }
     // A change that leaves the form as it was isn't a step: Undo would
@@ -937,6 +992,26 @@ export function FormBuilder({
 
   latestSchemaRef.current = schema;
 
+  // Co-editing (P3 spec 50): faces, cursors, locks, comments, history,
+  // and saves as commands merged on the server.
+  const cb = useBuilderCoedit({
+    formId,
+    draftVersionId,
+    selection,
+    revisionRef,
+    savedSchemaRef,
+    latestSchemaRef,
+    isSavingRef,
+    remoteRef,
+    editGuardRef,
+    setRawSchema,
+    setSaveState,
+    history,
+    flushPendingSave: () => flushPendingSave(),
+  });
+  const coedit = cb.coedit;
+  const coeditRef = cb.coeditRef;
+
   async function performSave(schemaToSave: FormSchemaV1) {
     if (staleRef.current) {
       // Edits made after the conflict are kept too, for after the reload.
@@ -976,12 +1051,20 @@ export function FormBuilder({
     // the first save may still land (a second would then look stale).
     const slowTimer = setTimeout(() => setSaveState("slow"), SLOW_SAVE_MS);
     // Never throws: a lost connection or a timeout is "unknown" (retried).
-    let result = await saveDraftRequest(
-      formId,
-      draftVersionId,
-      revisionRef.current,
-      schemaToSave,
-    );
+    let result: Awaited<ReturnType<typeof saveDraftRequest>>;
+    if (coeditRef.current.usesCommands) {
+      // Co-editing (P3 spec 50): merged on the server, part by part.
+      const sent = await cb.saveAsCommands(schemaToSave);
+      result = sent.result;
+      schemaToSave = sent.saved;
+    } else {
+      result = await saveDraftRequest(
+        formId,
+        draftVersionId,
+        revisionRef.current,
+        schemaToSave,
+      );
+    }
     clearTimeout(slowTimer);
 
     // "Stale", but what's stored is a save of ours whose reply was lost:
@@ -1055,6 +1138,8 @@ export function FormBuilder({
       needsResaveRef.current = false;
       void performSave(latestSchemaRef.current);
     }
+    // A teammate's change came in while this save was out.
+    cb.afterSave();
   }
 
   const performSaveRef = useRef(performSave);
@@ -1282,6 +1367,12 @@ export function FormBuilder({
   }
 
   function requestDeleteQuestion(id: string) {
+    // Co-editing (P3 spec 50): not while someone else is editing it.
+    const holder = coedit.heldByOther(`q:${id}`);
+    if (holder) {
+      toast.error(deleteRefusedMessage(holder.name));
+      return;
+    }
     const question = schema.questions.find((q) => q.id === id);
     if (!question || !canDeleteQuestion(schema.questions, id)) return;
     const unsetIds = jumpsLeftUnset(schema, id);
@@ -1580,6 +1671,23 @@ export function FormBuilder({
           "Your latest changes haven't saved yet. Please try again in a moment.",
       });
       return;
+    }
+    // Co-editing (P3 spec 50): publishing takes everyone's saved draft;
+    // say so if someone is mid-edit.
+    const stillEditing = coeditRef.current.heldLocks[0];
+    if (stillEditing) {
+      const ok = await confirmDialog({
+        title: `${stillEditing.name} is still editing ${targetLabel(
+          stillEditing.target,
+          latestSchemaRef.current,
+        )}. Publish anyway?`,
+        description: "Publishing takes everyone's saved changes so far.",
+        confirmLabel: "Publish anyway",
+      });
+      if (!ok) {
+        setPublishing(false);
+        return;
+      }
     }
     // Translations made from older text (P2 spec 10): the live form would
     // keep showing them, so say so first.
@@ -2308,6 +2416,14 @@ export function FormBuilder({
                       onProblemClick={showProblem}
                     />
                   )}
+                  {/* Who else is here (P3 spec 50). */}
+                  {!narrow && (
+                    <FaceStack
+                      people={coedit.people}
+                      me={coedit.me?.userId ?? null}
+                      schema={schema}
+                    />
+                  )}
                   {!narrow && changeCount > 0 && (
                     // P1 spec 10: what the next publish will change.
                     <span
@@ -2393,6 +2509,37 @@ export function FormBuilder({
                       <Sparkles /> <span className="max-xl:sr-only">Edit with AI</span>
                     </Button>
                   )}
+                  {coedit.coEditing && coedit.others.length > 0 && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="size-9 max-lg:hidden"
+                      aria-pressed={coedit.hideCursors}
+                      aria-label={
+                        coedit.hideCursors
+                          ? "Show others' cursors"
+                          : "Hide others' cursors"
+                      }
+                      title={
+                        coedit.hideCursors
+                          ? "Show others' cursors"
+                          : "Hide others' cursors"
+                      }
+                      onClick={() => coedit.setHideCursors((v) => !v)}
+                    >
+                      <MousePointer2 className={cn(coedit.hideCursors && "opacity-40")} />
+                    </Button>
+                  )}
+                  {/* Version history (P3 spec 50). */}
+                  <Button
+                    variant="outline"
+                    className="h-9 px-3 max-lg:hidden"
+                    data-testid="open-history"
+                    onClick={() => cb.setHistoryOpen(true)}
+                  >
+                    <HistoryIcon /> <span className="max-xl:sr-only">History</span>
+                  </Button>
+                  <MentionsBell className="max-lg:hidden" />
                   {/* Preview, or test the draft for real (P3 spec 55). */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -2570,9 +2717,27 @@ export function FormBuilder({
                 }}
               />
 
+              {coedit.readOnly && (
+                <div
+                  role="status"
+                  data-testid="coedit-view-only"
+                  className="mx-3 mt-2 rounded-[12px] bg-[var(--chip-progress-bg)] px-4 py-2 text-[13.5px] font-semibold text-[var(--chip-progress-fg)]"
+                >
+                  {coedit.viewMessage}
+                </div>
+              )}
               <div
+                onPointerMove={(e) => {
+                  // Live cursors (P3 spec 50), as a share of the board.
+                  const box = e.currentTarget.getBoundingClientRect();
+                  if (box.width === 0 || box.height === 0) return;
+                  coedit.sendCursor(
+                    ((e.clientX - box.left) / box.width) * 100,
+                    ((e.clientY - box.top) / box.height) * 100,
+                  );
+                }}
                 className={cn(
-                  "grid min-h-0 flex-1 max-lg:flex max-lg:flex-col",
+                  "relative grid min-h-0 flex-1 max-lg:flex max-lg:flex-col",
                   // Room for the tab bar, which hides while typing.
                   !keyboardOpen && "max-lg:pb-[calc(60px+env(safe-area-inset-bottom))]",
                   mapMode
@@ -2740,6 +2905,7 @@ export function FormBuilder({
                                   )
                                 : undefined
                             }
+                            presence={cb.listMarks}
                           />
                         )}
                         {stepCount === 0 && (
@@ -3414,309 +3580,374 @@ export function FormBuilder({
                           <X className="size-4" />
                         </button>
                       )}
-                      <div
-                        className={cn(
-                          "flex flex-col gap-[18px] px-[18px] pt-[18px] pb-10",
-                          narrow && mobilePane === "design" && !designMore && "hidden",
-                          mapPanelShown && "[&>*:first-child]:pr-11",
-                        )}
+                      {cb.panelLock && cb.panelTarget && (
+                        <div className="px-[18px] pt-[18px]">
+                          <PanelLockBanner cb={cb} coedit={coedit} schema={schema} />
+                        </div>
+                      )}
+                      <fieldset
+                        disabled={Boolean(cb.panelLock) || coedit.readOnly}
+                        className="contents"
+                        aria-label={
+                          cb.panelLock ? "Being edited by someone else" : undefined
+                        }
                       >
-                        {starter && (
-                          <ReadyChecklist
-                            formName={currentTitle}
-                            hasQuestion={stepCount > 0}
-                            endingTitle={
-                              (
-                                schema.endings.find((e) => e.isDefault) ??
-                                schema.endings[0]
-                              )?.title ?? ""
-                            }
-                            published={isLive}
-                          />
-                        )}
-                        {rowPanelShown && selectedQuestion && (
-                          <RowLayoutPanel
-                            schema={schema}
-                            questionId={selectedQuestion.id}
-                            onClose={() => setRowPanelOpen(false)}
-                            onChange={(next, message) => {
-                              const before = schema;
-                              setSchema(next);
-                              if (message) announceWithUndo(message, before, next);
-                            }}
-                          />
-                        )}
-                        {panelQuestion && (
-                          <PanelHeader
-                            tile={<TypeTile type={addKindOf(panelQuestion)} size={34} />}
-                            title={questionTypeLabel(panelQuestion)}
-                            subtitle={
-                              panelQuestion.type === "welcome_screen"
-                                ? "Always shown first"
-                                : panelQuestion.type === "page_break"
-                                  ? // Not numbered (QA FC17-P02): say where it falls.
-                                    pageBreakPlace(
-                                      schema.questions,
-                                      panelQuestion.id,
-                                      numbers,
-                                    )
-                                  : `Question ${numbers.get(panelQuestion.id)} of ${stepCount}`
-                            }
-                          />
-                        )}
-                        {selectedEnding && (
-                          <PanelHeader
-                            tile={panelTile(<Flag className="size-[17px]" />, "screens")}
-                            title={selectedEnding.isDefault ? "Default ending" : "Ending"}
-                            subtitle={
-                              selectedEnding.isDefault
-                                ? "Shown when no rule picks another ending"
-                                : "Reached through logic rules"
-                            }
-                          />
-                        )}
-                        {selection.kind === "theme" && (
-                          <PanelHeader
-                            tile={panelTile(<Palette className="size-[17px]" />, "scale")}
-                            title="Design"
-                            subtitle="Applies to the whole form"
-                          />
-                        )}
-                        {selectedProblem && (
-                          <NotSavedAlert>{selectedProblem}</NotSavedAlert>
-                        )}
-                        {panelQuestion?.block && (
-                          <BlockNotice
-                            question={panelQuestion}
-                            status={blockStatus.get(panelQuestion.block.id)}
-                            schema={schema}
-                            onSchema={setSchema}
-                          />
-                        )}
-                        {panelQuestion && panelQuestion.type !== "welcome_screen" && (
-                          <HiddenSection
-                            schema={schema}
-                            question={panelQuestion}
-                            onPage={
-                              !panelQuestion.hiddenFromRespondents &&
-                              hiddenIds.has(panelQuestion.id)
-                            }
-                            numberOf={(id) => String(numbers.get(id) ?? "")}
-                            onToggle={() => toggleHidden(panelQuestion.id)}
-                            repeatsHref={
-                              panelQuestion.id === repeatQuestionId
-                                ? `/forms/${formId}/settings?section=duplicates`
-                                : undefined
-                            }
-                          />
-                        )}
-                        {panelQuestion && (
-                          <fieldset
-                            disabled={!!panelQuestion.block}
-                            className="contents"
-                            aria-label={
-                              panelQuestion.block ? "Locked by its block" : undefined
-                            }
-                          >
-                            <SettingsPanel
-                              workspaceId={workspaceId}
-                              leadChecksAllowed={entitlements?.lead_checks ?? true}
-                              uploadMaxMb={Math.min(entitlements?.upload_mb ?? 100, 100)}
-                              unavailableEmbeds={unavailableEmbeds}
-                              formId={formId}
-                              layout={schema.meta.layout ?? "conversational"}
-                              formAutoAdvance={schema.meta.autoAdvance}
-                              allQuestions={numberedQuestions(schema).map(
-                                ({ question: q, number }) => ({
-                                  id: q.id,
-                                  type: q.type,
-                                  label: `${number} · ${q.label.trim() || "Untitled"}`,
-                                }),
-                              )}
-                              question={panelQuestion}
-                              formQuestions={schema.questions}
-                              recall={recallChoices(schema, panelQuestion.id)}
-                              calculations={schema.calculations ?? []}
-                              onAddCalculation={handleAddCalculation}
-                              invalid={!!selectedProblem}
-                              aiAvailable={aiEnabled}
-                              onChange={updateQuestion}
-                              onChangeType={(to) => requestTypeChange(panelQuestion, to)}
-                              earlierChoices={numberedQuestions(schema)
-                                .filter(
-                                  ({ question: q }) =>
-                                    CHOICE_TYPES.has(q.type) &&
-                                    q.order < panelQuestion.order,
-                                )
-                                .map(({ question: q, number }) => ({
-                                  id: q.id,
-                                  number,
-                                  label: q.label.trim() || "Untitled",
-                                }))}
-                            />
-                          </fieldset>
-                        )}
-                        {panelQuestion && (
-                          <QuestionRowSection
-                            schema={schema}
-                            question={panelQuestion}
-                            onChange={(next, message) => {
-                              const before = schema;
-                              setSchema(next);
-                              if (message) announceWithUndo(message, before, next);
-                            }}
-                          />
-                        )}
-                        {panelQuestion && isQuizForm(schema) && (
-                          <QuizTimerSettings
-                            schema={schema}
-                            question={panelQuestion}
-                            allowed={entitlements?.quiz_timer ?? true}
-                            linksAllowed={entitlements?.quiz_extra_time_links ?? true}
-                            onChange={(next, message) => {
-                              const before = schema;
-                              setSchema(next);
-                              if (message) announceWithUndo(message, before, next);
-                            }}
-                          />
-                        )}
-                        {panelQuestion &&
-                          !panelQuestion.block &&
-                          panelQuestion.type !== "welcome_screen" && (
-                            <button
-                              type="button"
-                              onClick={() => setSavingBlockFrom(panelQuestion.id)}
-                              className="fc-focus text-muted-foreground hover:text-foreground flex items-center gap-1.5 self-start text-[13px] font-semibold underline underline-offset-2"
-                            >
-                              Save to block library
-                            </button>
+                        <div
+                          className={cn(
+                            "flex flex-col gap-[18px] px-[18px] pt-[18px] pb-10",
+                            narrow && mobilePane === "design" && !designMore && "hidden",
+                            mapPanelShown && "[&>*:first-child]:pr-11",
                           )}
-                        {savingBlockFrom && (
-                          <SaveBlockDialog
-                            schema={schema}
-                            initialIds={[savingBlockFrom]}
-                            onClose={() => setSavingBlockFrom(null)}
-                            onSaved={(next) => {
-                              setSchema(next);
-                              setSavingBlockFrom(null);
-                            }}
-                          />
-                        )}
-                        {panelQuestion &&
-                          schema.outcomes?.on &&
-                          POINTS_TYPES.has(panelQuestion.type) && (
-                            <OutcomePointsSettings
+                        >
+                          {starter && (
+                            <ReadyChecklist
+                              formName={currentTitle}
+                              hasQuestion={stepCount > 0}
+                              endingTitle={
+                                (
+                                  schema.endings.find((e) => e.isDefault) ??
+                                  schema.endings[0]
+                                )?.title ?? ""
+                              }
+                              published={isLive}
+                            />
+                          )}
+                          {rowPanelShown && selectedQuestion && (
+                            <RowLayoutPanel
+                              schema={schema}
+                              questionId={selectedQuestion.id}
+                              onClose={() => setRowPanelOpen(false)}
+                              onChange={(next, message) => {
+                                const before = schema;
+                                setSchema(next);
+                                if (message) announceWithUndo(message, before, next);
+                              }}
+                            />
+                          )}
+                          {panelQuestion && (
+                            <PanelHeader
+                              tile={
+                                <TypeTile type={addKindOf(panelQuestion)} size={34} />
+                              }
+                              title={questionTypeLabel(panelQuestion)}
+                              subtitle={
+                                panelQuestion.type === "welcome_screen"
+                                  ? "Always shown first"
+                                  : panelQuestion.type === "page_break"
+                                    ? // Not numbered (QA FC17-P02): say where it falls.
+                                      pageBreakPlace(
+                                        schema.questions,
+                                        panelQuestion.id,
+                                        numbers,
+                                      )
+                                    : `Question ${numbers.get(panelQuestion.id)} of ${stepCount}`
+                              }
+                            />
+                          )}
+                          {selectedEnding && (
+                            <PanelHeader
+                              tile={panelTile(
+                                <Flag className="size-[17px]" />,
+                                "screens",
+                              )}
+                              title={
+                                selectedEnding.isDefault ? "Default ending" : "Ending"
+                              }
+                              subtitle={
+                                selectedEnding.isDefault
+                                  ? "Shown when no rule picks another ending"
+                                  : "Reached through logic rules"
+                              }
+                            />
+                          )}
+                          {selection.kind === "theme" && (
+                            <PanelHeader
+                              tile={panelTile(
+                                <Palette className="size-[17px]" />,
+                                "scale",
+                              )}
+                              title="Design"
+                              subtitle="Applies to the whole form"
+                            />
+                          )}
+                          {selectedProblem && (
+                            <NotSavedAlert>{selectedProblem}</NotSavedAlert>
+                          )}
+                          {panelQuestion?.block && (
+                            <BlockNotice
+                              question={panelQuestion}
+                              status={blockStatus.get(panelQuestion.block.id)}
+                              schema={schema}
+                              onSchema={setSchema}
+                            />
+                          )}
+                          {panelQuestion && panelQuestion.type !== "welcome_screen" && (
+                            <HiddenSection
+                              schema={schema}
+                              question={panelQuestion}
+                              onPage={
+                                !panelQuestion.hiddenFromRespondents &&
+                                hiddenIds.has(panelQuestion.id)
+                              }
+                              numberOf={(id) => String(numbers.get(id) ?? "")}
+                              onToggle={() => toggleHidden(panelQuestion.id)}
+                              repeatsHref={
+                                panelQuestion.id === repeatQuestionId
+                                  ? `/forms/${formId}/settings?section=duplicates`
+                                  : undefined
+                              }
+                            />
+                          )}
+                          {panelQuestion && (
+                            <fieldset
+                              disabled={!!panelQuestion.block}
+                              className="contents"
+                              aria-label={
+                                panelQuestion.block ? "Locked by its block" : undefined
+                              }
+                            >
+                              <SettingsPanel
+                                workspaceId={workspaceId}
+                                leadChecksAllowed={entitlements?.lead_checks ?? true}
+                                uploadMaxMb={Math.min(
+                                  entitlements?.upload_mb ?? 100,
+                                  100,
+                                )}
+                                unavailableEmbeds={unavailableEmbeds}
+                                formId={formId}
+                                layout={schema.meta.layout ?? "conversational"}
+                                formAutoAdvance={schema.meta.autoAdvance}
+                                allQuestions={numberedQuestions(schema).map(
+                                  ({ question: q, number }) => ({
+                                    id: q.id,
+                                    type: q.type,
+                                    label: `${number} · ${q.label.trim() || "Untitled"}`,
+                                  }),
+                                )}
+                                question={panelQuestion}
+                                formQuestions={schema.questions}
+                                recall={recallChoices(schema, panelQuestion.id)}
+                                calculations={schema.calculations ?? []}
+                                onAddCalculation={handleAddCalculation}
+                                invalid={!!selectedProblem}
+                                aiAvailable={aiEnabled}
+                                onChange={updateQuestion}
+                                onChangeType={(to) =>
+                                  requestTypeChange(panelQuestion, to)
+                                }
+                                earlierChoices={numberedQuestions(schema)
+                                  .filter(
+                                    ({ question: q }) =>
+                                      CHOICE_TYPES.has(q.type) &&
+                                      q.order < panelQuestion.order,
+                                  )
+                                  .map(({ question: q, number }) => ({
+                                    id: q.id,
+                                    number,
+                                    label: q.label.trim() || "Untitled",
+                                  }))}
+                              />
+                            </fieldset>
+                          )}
+                          {panelQuestion && (
+                            <QuestionRowSection
                               schema={schema}
                               question={panelQuestion}
                               onChange={(next, message) => {
                                 const before = schema;
-                                updateQuestion(next);
-                                if (message)
-                                  announceWithUndo(message, before, {
-                                    ...schema,
-                                    questions: schema.questions.map((q) =>
-                                      q.id === next.id ? next : q,
-                                    ),
-                                  });
+                                setSchema(next);
+                                if (message) announceWithUndo(message, before, next);
                               }}
                             />
                           )}
-                        {panelQuestion && (
-                          <QuestionLogicPanel
-                            schema={schema}
-                            question={panelQuestion}
-                            onChange={updateQuestion}
-                            onSchemaChange={updateLogic}
-                          />
-                        )}
-                        {selectedEnding && (
-                          <EndingSettingsPanel
-                            key={selectedEnding.id}
-                            ending={selectedEnding}
-                            onChange={updateEnding}
-                            meta={schema.meta}
-                            onMetaChange={(meta) => setSchema((s) => ({ ...s, meta }))}
-                            brandingRemovable={brandingRemovable}
-                            badgeOn={badgeSwitchOn(schema)}
-                            workspaceId={workspaceId}
-                            formId={formId}
-                            endingMediaAllowed={entitlements?.ending_media ?? true}
-                            unavailableEmbeds={unavailableEmbeds}
-                          />
-                        )}
-                        {selection.kind === "theme" && (
-                          <ThemeSettingsPanel
-                            theme={schema.theme}
-                            workspaceId={workspaceId}
-                            formId={formId}
-                            onChange={updateTheme}
-                            linkThemes={{
-                              variants: schema.themeVariants ?? [],
-                              formUrl: publicFormUrl(liveSlug),
-                              onChange: (themeVariants) =>
+                          {panelQuestion && isQuizForm(schema) && (
+                            <QuizTimerSettings
+                              schema={schema}
+                              question={panelQuestion}
+                              allowed={entitlements?.quiz_timer ?? true}
+                              linksAllowed={entitlements?.quiz_extra_time_links ?? true}
+                              onChange={(next, message) => {
+                                const before = schema;
+                                setSchema(next);
+                                if (message) announceWithUndo(message, before, next);
+                              }}
+                            />
+                          )}
+                          {panelQuestion &&
+                            !panelQuestion.block &&
+                            panelQuestion.type !== "welcome_screen" && (
+                              <button
+                                type="button"
+                                onClick={() => setSavingBlockFrom(panelQuestion.id)}
+                                className="fc-focus text-muted-foreground hover:text-foreground flex items-center gap-1.5 self-start text-[13px] font-semibold underline underline-offset-2"
+                              >
+                                Save to block library
+                              </button>
+                            )}
+                          {savingBlockFrom && (
+                            <SaveBlockDialog
+                              schema={schema}
+                              initialIds={[savingBlockFrom]}
+                              onClose={() => setSavingBlockFrom(null)}
+                              onSaved={(next) => {
+                                setSchema(next);
+                                setSavingBlockFrom(null);
+                              }}
+                            />
+                          )}
+                          {panelQuestion &&
+                            schema.outcomes?.on &&
+                            POINTS_TYPES.has(panelQuestion.type) && (
+                              <OutcomePointsSettings
+                                schema={schema}
+                                question={panelQuestion}
+                                onChange={(next, message) => {
+                                  const before = schema;
+                                  updateQuestion(next);
+                                  if (message)
+                                    announceWithUndo(message, before, {
+                                      ...schema,
+                                      questions: schema.questions.map((q) =>
+                                        q.id === next.id ? next : q,
+                                      ),
+                                    });
+                                }}
+                              />
+                            )}
+                          {panelQuestion && (
+                            <QuestionLogicPanel
+                              schema={schema}
+                              question={panelQuestion}
+                              onChange={updateQuestion}
+                              onSchemaChange={updateLogic}
+                            />
+                          )}
+                          {selectedEnding && (
+                            <EndingSettingsPanel
+                              key={selectedEnding.id}
+                              ending={selectedEnding}
+                              onChange={updateEnding}
+                              meta={schema.meta}
+                              onMetaChange={(meta) => setSchema((s) => ({ ...s, meta }))}
+                              brandingRemovable={brandingRemovable}
+                              badgeOn={badgeSwitchOn(schema)}
+                              workspaceId={workspaceId}
+                              formId={formId}
+                              endingMediaAllowed={entitlements?.ending_media ?? true}
+                              unavailableEmbeds={unavailableEmbeds}
+                            />
+                          )}
+                          {selection.kind === "theme" && (
+                            <ThemeSettingsPanel
+                              theme={schema.theme}
+                              workspaceId={workspaceId}
+                              formId={formId}
+                              onChange={updateTheme}
+                              linkThemes={{
+                                variants: schema.themeVariants ?? [],
+                                formUrl: publicFormUrl(liveSlug),
+                                onChange: (themeVariants) =>
+                                  setSchema((s) => ({
+                                    ...s,
+                                    themeVariants: themeVariants.length
+                                      ? themeVariants
+                                      : undefined,
+                                  })),
+                              }}
+                              customFonts={customFonts}
+                              formTitle={schema.meta.title}
+                              languages={[
+                                schema.languages?.default ?? "en",
+                                ...(schema.languages?.others ?? []),
+                              ]}
+                              layout={schema.meta.layout ?? "conversational"}
+                              onLayoutChange={(layout) =>
                                 setSchema((s) => ({
                                   ...s,
-                                  themeVariants: themeVariants.length
-                                    ? themeVariants
-                                    : undefined,
-                                })),
-                            }}
-                            customFonts={customFonts}
-                            formTitle={schema.meta.title}
-                            languages={[
-                              schema.languages?.default ?? "en",
-                              ...(schema.languages?.others ?? []),
-                            ]}
-                            layout={schema.meta.layout ?? "conversational"}
-                            onLayoutChange={(layout) =>
-                              setSchema((s) => ({
-                                ...s,
-                                meta: {
-                                  ...s.meta,
-                                  layout:
-                                    layout === "conversational" ? undefined : layout,
-                                },
-                              }))
-                            }
-                            reviewStep={schema.meta.reviewStep}
-                            onReviewStepChange={(on) =>
-                              setSchema((s) => ({
-                                ...s,
-                                meta: { ...s.meta, reviewStep: on || undefined },
-                              }))
-                            }
-                            autoAdvance={schema.meta.autoAdvance}
-                            onAutoAdvanceChange={(on) =>
-                              setSchema((s) => ({
-                                ...s,
-                                meta: { ...s.meta, autoAdvance: on ? undefined : false },
-                              }))
-                            }
-                            afterSubmit={{
-                              liveResults: schema.meta.liveResults,
-                              answerReview: schema.meta.answerReview,
-                              duplicatesHref: `/forms/${formId}/settings?section=duplicates`,
-                              hasChoices: pollQuestions(schema).length > 0,
-                              hasRightAnswers: schema.questions.some(
-                                (q) =>
-                                  "options" in q.settings &&
-                                  Array.isArray(q.settings.options) &&
-                                  (q.settings.options as { correct?: boolean }[]).some(
-                                    (o) => o.correct,
-                                  ),
-                              ),
-                              onChange: (patch) =>
+                                  meta: {
+                                    ...s.meta,
+                                    layout:
+                                      layout === "conversational" ? undefined : layout,
+                                  },
+                                }))
+                              }
+                              reviewStep={schema.meta.reviewStep}
+                              onReviewStepChange={(on) =>
                                 setSchema((s) => ({
                                   ...s,
-                                  meta: { ...s.meta, ...patch },
-                                })),
-                            }}
+                                  meta: { ...s.meta, reviewStep: on || undefined },
+                                }))
+                              }
+                              autoAdvance={schema.meta.autoAdvance}
+                              onAutoAdvanceChange={(on) =>
+                                setSchema((s) => ({
+                                  ...s,
+                                  meta: {
+                                    ...s.meta,
+                                    autoAdvance: on ? undefined : false,
+                                  },
+                                }))
+                              }
+                              afterSubmit={{
+                                liveResults: schema.meta.liveResults,
+                                answerReview: schema.meta.answerReview,
+                                duplicatesHref: `/forms/${formId}/settings?section=duplicates`,
+                                hasChoices: pollQuestions(schema).length > 0,
+                                hasRightAnswers: schema.questions.some(
+                                  (q) =>
+                                    "options" in q.settings &&
+                                    Array.isArray(q.settings.options) &&
+                                    (q.settings.options as { correct?: boolean }[]).some(
+                                      (o) => o.correct,
+                                    ),
+                                ),
+                                onChange: (patch) =>
+                                  setSchema((s) => ({
+                                    ...s,
+                                    meta: { ...s.meta, ...patch },
+                                  })),
+                              }}
+                            />
+                          )}
+                        </div>
+                      </fieldset>
+                      {cb.panelTarget && cb.commentsBundle && !cb.commentsBundle.gate && (
+                        <div
+                          ref={cb.commentsRef}
+                          className="border-border mx-[18px] mb-10 border-t pt-4"
+                        >
+                          <CommentThreads
+                            formId={formId}
+                            target={cb.panelTarget}
+                            bundle={cb.commentsBundle}
+                            onChanged={cb.refreshComments}
                           />
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </aside>
                   )}
+                <CursorLayer cursors={coedit.cursors} />
+                {cb.historyOpen && (
+                  <HistoryOverlay
+                    formId={formId}
+                    draftVersionId={draftVersionId}
+                    sessionId={coedit.sessionId}
+                    current={schema}
+                    readOnly={coedit.readOnly || archived}
+                    onRestored={(restored, revision, when) => {
+                      cb.takeServerDraft(restored, revision, true);
+                      toast.success(
+                        `You restored the version from ${when}. It isn't published.`,
+                      );
+                    }}
+                    onClose={() => cb.setHistoryOpen(false)}
+                  />
+                )}
               </div>
+              <ConflictDialog
+                conflict={cb.conflict}
+                onClose={() => cb.setConflict(null)}
+              />
 
               {/* Phones: the map's sheets (Formflow features, stage 4). */}
               {narrow && (

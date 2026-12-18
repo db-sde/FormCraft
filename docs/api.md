@@ -1314,3 +1314,32 @@ already_complete` once they've submitted, `410 form_closed` (closed,
   per address. Allowed on custom domains.
 - A copied-HTML tap (no token) starts a normal response through
   `POST /api/responses/start` and saves the answer like any other.
+
+## Co-editing in the builder (P3 spec 50)
+
+- `POST /api/forms/{id}/coedit` (same origin, editors). `{ action:
+"join", sessionId }` returns `mode` (edit or view), `message`,
+  `coEditing`, `me`, `locks` and a 60-second channel `token` (null
+  without `SUPABASE_JWT_SECRET`). `heartbeat` renews the seat and
+  returns a fresh token; `leave`; `lock` with `target` and `op` take,
+  renew, release, ask, handover or keep.
+- `POST /api/forms/{id}/draft/commands` `{ draftVersionId,
+baseRevision, sessionId, commands }` (up to 600): merged onto the
+  stored draft. `200 { revision, schema? }` (`schema` when others'
+  changes were merged in); `409 { code: "held", target, holder,
+deleting, revision, schema }` when someone else holds a part. Other
+  refusals are `200 { ok: false, code }` with `no_seat`, `invalid`,
+  `rate_limited` (over 10 a second), `forbidden` or `not_found`.
+- Server actions (`coedit-actions.ts`): history list, read, name,
+  delete and restore (audited as `form_history.restored` /
+  `form_history.deleted`); comments list, add, resolve, delete; the
+  mentions bell.
+- `/forms/{id}/comments?target=&mention=`: one part's comments on a
+  phone, where mention emails link.
+- Review fixes: the channel token now lasts 30 seconds. The 409 from
+  `draft/commands` also carries `targets` (every part to keep the
+  server's version of; `*` after a restore) and `conflict` (true when
+  someone else changed those parts after `baseRevision`). A `set`
+  command may carry `after` (where a new or moved logic rule goes);
+  rules are sent as `rule:{id}` / `logic:{id}`. Join the listen-only
+  `form-server:{id}` channel for draft, lock, ask and restore events.
