@@ -303,12 +303,69 @@ export function coerceValue(
   }
 }
 
+/** Letters and digits: a word's own characters. */
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+/** What an email or web address is made of (a "." or "/" only inside it). */
+const ADDRESS_CHAR = /[\p{L}\p{N}_%+\-@]/u;
+
+/**
+ * Whether `needle` is in `hay` as whole words: never the inside of a
+ * longer word ("Pun" is not in "Pune", "5" is not in "15").
+ */
+function containsWhole(hay: string, needle: string): boolean {
+  if (!needle) return false;
+  const startsWord = WORD_CHAR.test(needle[0]!);
+  const endsWord = WORD_CHAR.test(needle.at(-1)!);
+  for (let at = hay.indexOf(needle); at !== -1; at = hay.indexOf(needle, at + 1)) {
+    const before = hay[at - 1];
+    const after = hay[at + needle.length];
+    if (startsWord && before !== undefined && WORD_CHAR.test(before)) continue;
+    if (endsWord && after !== undefined && WORD_CHAR.test(after)) continue;
+    return true;
+  }
+  return false;
+}
+
+/** An email or web address in `hay`, not a piece of a longer one: what
+ * comes before or after it can't be part of an address ("a@mail.co" is
+ * not in "priya@mail.com"). A trailing "." or "/" ends a sentence or a
+ * path only when nothing address-like follows it. */
+function containsAddress(hay: string, address: string): boolean {
+  if (!address) return false;
+  for (let at = hay.indexOf(address); at !== -1; at = hay.indexOf(address, at + 1)) {
+    const before = hay[at - 1];
+    const after = hay[at + address.length];
+    if (before !== undefined && ADDRESS_CHAR.test(before)) continue;
+    if (after !== undefined) {
+      if (ADDRESS_CHAR.test(after)) continue;
+      const next = hay[at + address.length + 1];
+      if ((after === "." || after === "/") && next !== undefined && WORD_CHAR.test(next))
+        continue;
+    }
+    return true;
+  }
+  return false;
+}
+
+/** The phone numbers in a text: runs of digits with the usual spacing
+ * ("+91 98765-43210", "(022) 1234 5678"), as digits only. */
+const phoneRuns = (s: string) => (s.match(/\d(?:[\s\-.()]*\d)*/g) ?? []).map(digits);
+
+/** The numbers in a text ("1,500", "2.5", "-3"), as numbers. */
+const numberTokens = (s: string) =>
+  (s.match(/(?<![\p{L}\p{N}])-?\d[\d,]*(?:\.\d+)?(?![\p{L}\p{N}])/gu) ?? []).map((t) =>
+    Number(t.replace(/,/g, "")),
+  );
+
+const wordTokens = (s: string) => s.match(/[\p{L}\p{N}]+/gu) ?? [];
+
 /**
  * Evidence check: a typed value (free text, email, phone, number, a
  * contact detail, an "Other" choice) is kept only when the respondent
- * really said it. `evidence` must appear in their own messages, and the
- * value must be in the evidence: every word of a text value, the email
- * or web address itself, the digits of a phone number or number.
+ * really said it. `evidence` must appear in their own messages as whole
+ * words, and the value must be in the evidence as a whole: every word of
+ * a text value as a word, the email or web address itself (not a piece
+ * of a longer one), the digits of one phone number or one number exactly.
  */
 export function evidenceHolds(
   question: QuestionV1,
@@ -323,7 +380,7 @@ export function evidenceHolds(
   if (!needs) return true;
   const said = norm(respondentText);
   const ev = norm(evidence);
-  if (!ev || !said.includes(ev)) return false;
+  if (!ev || !containsWhole(said, ev)) return false;
   const raw =
     typeof value === "string"
       ? value.startsWith(OTHER_PREFIX)
@@ -338,15 +395,33 @@ export function evidenceHolds(
               .map((v) => v.slice(OTHER_PREFIX.length))
               .join(" ")
           : "";
-  if (question.type === "phone" || question.type === "number") {
+  const text = norm(raw);
+  // A contact detail is checked as what it is: an email, a phone number
+  // or words.
+  const kind =
+    question.type === "contact_info"
+      ? text.includes("@")
+        ? "email"
+        : /^\+?[\d\s\-.()]{6,}$/.test(text)
+          ? "phone"
+          : "text"
+      : question.type;
+  if (kind === "phone") {
     const d = digits(raw);
-    return d.length > 0 && digits(ev).includes(d);
+    return d.length > 0 && phoneRuns(ev).includes(d);
   }
-  if (question.type === "email" || question.type === "url") {
-    return ev.includes(norm(raw));
+  if (kind === "number") {
+    const n = Number(raw);
+    return (
+      raw.trim() !== "" &&
+      Number.isFinite(n) &&
+      numberTokens(ev).some((t) => Math.abs(t) === Math.abs(n))
+    );
   }
-  const words = norm(raw).match(/[\p{L}\p{N}]+/gu) ?? [];
-  return words.length > 0 && words.every((w) => ev.includes(w));
+  if (kind === "email" || kind === "url") return containsAddress(ev, text);
+  const words = wordTokens(text);
+  const evWords = new Set(wordTokens(ev));
+  return words.length > 0 && words.every((w) => evWords.has(w));
 }
 
 // --- the form's path ------------------------------------------------------------

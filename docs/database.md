@@ -1277,3 +1277,12 @@ scored_with}`) and saves it in the submit transaction.
   `responses_chat_on_complete` marks the chat submitted and, with "Keep
   chat transcripts" off, deletes its messages.
 - `private.ai_settings` gains the `form_chat` feature.
+- `chat_sessions.turn_id`: the turn holding the lease (set by
+  `chat_claim_turn`). `chat_save_turn(..., p_turn_id)` saves only while
+  that turn still holds it; switching to the classic form clears it, so
+  a reply that lands afterwards records only its credit.
+- `chat_forget_idle(p_idle default 24 hours)` (service role, the daily
+  retention cron): unsubmitted live chats idle that long on forms with
+  "Save partial responses" off lose their messages and answers, and on
+  forms with "Keep chat transcripts" off their messages; either way the
+  chat ends.

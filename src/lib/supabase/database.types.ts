@@ -1506,6 +1506,7 @@ export type Database = {
           status: string;
           switched_to_classic: boolean;
           token_hash: string;
+          turn_id: string | null;
           updated_at: string;
           workspace_id: string;
         };
@@ -1526,6 +1527,7 @@ export type Database = {
           status?: string;
           switched_to_classic?: boolean;
           token_hash: string;
+          turn_id?: string | null;
           updated_at?: string;
           workspace_id: string;
         };
@@ -1545,6 +1547,7 @@ export type Database = {
           status?: string;
           switched_to_classic?: boolean;
           token_hash?: string;
+          turn_id?: string | null;
           updated_at?: string;
           workspace_id?: string;
         };
@@ -3727,6 +3730,117 @@ export type Database = {
           },
         ];
       };
+      form_key_grants: {
+        Row: {
+          created_at: string;
+          form_key_id: string;
+          granted_by: string;
+          member_id: string;
+          workspace_id: string;
+          wrap_epk: Json;
+          wrap_iv: string;
+          wrapped_private_key: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          form_key_id: string;
+          granted_by: string;
+          member_id: string;
+          workspace_id: string;
+          wrap_epk: Json;
+          wrap_iv: string;
+          wrapped_private_key: string;
+        };
+        Update: {
+          created_at?: string;
+          form_key_id?: string;
+          granted_by?: string;
+          member_id?: string;
+          workspace_id?: string;
+          wrap_epk?: Json;
+          wrap_iv?: string;
+          wrapped_private_key?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_key_grants_form_key_id_fkey";
+            columns: ["form_key_id"];
+            isOneToOne: false;
+            referencedRelation: "form_keys";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_key_grants_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_key_grants_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      form_keys: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          fingerprint: string;
+          form_id: string;
+          id: string;
+          public_key: Json;
+          retired_at: string | null;
+          status: string;
+          version: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          fingerprint: string;
+          form_id: string;
+          id?: string;
+          public_key: Json;
+          retired_at?: string | null;
+          status?: string;
+          version: number;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          fingerprint?: string;
+          form_id?: string;
+          id?: string;
+          public_key?: Json;
+          retired_at?: string | null;
+          status?: string;
+          version?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_keys_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_keys_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       form_kiosk_secrets: {
         Row: {
           form_id: string;
@@ -4094,6 +4208,7 @@ export type Database = {
           duplicate_blocking: Json | null;
           embed_config: Json;
           embed_origins: string[] | null;
+          encryption: Json | null;
           enrichment: Json | null;
           folder_id: string | null;
           full_message: string | null;
@@ -4167,6 +4282,7 @@ export type Database = {
           duplicate_blocking?: Json | null;
           embed_config?: Json;
           embed_origins?: string[] | null;
+          encryption?: Json | null;
           enrichment?: Json | null;
           folder_id?: string | null;
           full_message?: string | null;
@@ -4239,6 +4355,7 @@ export type Database = {
           duplicate_blocking?: Json | null;
           embed_config?: Json;
           embed_origins?: string[] | null;
+          encryption?: Json | null;
           enrichment?: Json | null;
           folder_id?: string | null;
           full_message?: string | null;
@@ -4899,6 +5016,61 @@ export type Database = {
           },
           {
             foreignKeyName: "media_files_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      member_keys: {
+        Row: {
+          created_at: string;
+          encrypted_private_key: string;
+          fingerprint: string;
+          iv: string;
+          kdf_iterations: number;
+          kdf_salt: string;
+          member_id: string;
+          public_key: Json;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          encrypted_private_key: string;
+          fingerprint: string;
+          iv: string;
+          kdf_iterations?: number;
+          kdf_salt: string;
+          member_id: string;
+          public_key: Json;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          encrypted_private_key?: string;
+          fingerprint?: string;
+          iv?: string;
+          kdf_iterations?: number;
+          kdf_salt?: string;
+          member_id?: string;
+          public_key?: Json;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "member_keys_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "member_keys_workspace_id_fkey";
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
@@ -7308,6 +7480,8 @@ export type Database = {
           edit_token_hash: string | null;
           edits_disabled: boolean;
           embedded: boolean;
+          encrypted_payload: Json | null;
+          encrypted_question_ids: string[] | null;
           ending_id: string | null;
           experiment_id: string | null;
           form_id: string;
@@ -7380,6 +7554,8 @@ export type Database = {
           edit_token_hash?: string | null;
           edits_disabled?: boolean;
           embedded?: boolean;
+          encrypted_payload?: Json | null;
+          encrypted_question_ids?: string[] | null;
           ending_id?: string | null;
           experiment_id?: string | null;
           form_id: string;
@@ -7451,6 +7627,8 @@ export type Database = {
           edit_token_hash?: string | null;
           edits_disabled?: boolean;
           embedded?: boolean;
+          encrypted_payload?: Json | null;
+          encrypted_question_ids?: string[] | null;
           ending_id?: string | null;
           experiment_id?: string | null;
           form_id?: string;
@@ -10753,6 +10931,7 @@ export type Database = {
         Args: { p_session_id: string; p_token_hash: string };
         Returns: Json;
       };
+      chat_forget_idle: { Args: { p_idle?: string }; Returns: number };
       chat_form_credits_this_month: { Args: { p_form_id: string }; Returns: number };
       chat_form_encrypted: { Args: { p_form_id: string }; Returns: boolean };
       chat_save_turn: {
@@ -10764,6 +10943,7 @@ export type Database = {
           p_session_id: string;
           p_state: Json;
           p_status: string;
+          p_turn_id?: string;
         };
         Returns: number;
       };
@@ -11200,6 +11380,37 @@ export type Database = {
           expires_at: string;
           verified_at: string;
         }[];
+      };
+      encryption_add_grants: {
+        Args: { p_actor: string; p_form_id: string; p_grants: Json };
+        Returns: number;
+      };
+      encryption_keyring: {
+        Args: { p_form_id?: string; p_member_id: string; p_workspace_id: string };
+        Returns: Json;
+      };
+      encryption_new_form_key: {
+        Args: {
+          p_actor: string;
+          p_form_id: string;
+          p_grants: Json;
+          p_key: Json;
+          p_settings?: Json;
+        };
+        Returns: Json;
+      };
+      encryption_remove_access: {
+        Args: { p_form_id: string; p_member_id: string };
+        Returns: number;
+      };
+      encryption_save_member_key: {
+        Args: {
+          p_key: Json;
+          p_member_id: string;
+          p_mode: string;
+          p_workspace_id: string;
+        };
+        Returns: Json;
       };
       end_workspace_sessions: { Args: { p_workspace_id: string }; Returns: number };
       enrichment_cache_hit: { Args: { p_workspace_id: string }; Returns: undefined };

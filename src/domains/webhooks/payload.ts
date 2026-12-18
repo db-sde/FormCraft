@@ -70,10 +70,11 @@ export type WebhookPayload = {
   /** An outcome quiz (P3 spec 56): `{key, label, points: {explorer: 11,
    * foodie: 7}, tie}`. A null key: no clear outcome. */
   outcome?: OutcomePayload;
-  /** AI chat-agent forms (P3 spec 51): on a response that began as a
-   * chat, `chat`, its AI credits and whether it finished in the classic
-   * form. Absent on classic responses. */
-  form_style?: "chat";
+  /** AI chat-agent forms (P3 spec 51): on every response of a form set
+   * to chat style (or with any chat): `chat` or `classic`, the chat's AI
+   * credits (0 for classic) and whether it finished in the classic form.
+   * Absent on forms that never used the chat. */
+  form_style?: "chat" | "classic";
   chat_credits?: number;
   chat_switched_to_classic?: boolean;
 };
@@ -138,7 +139,11 @@ export function buildWebhookPayload(input: {
   test?: boolean;
   quiz?: QuizPayload | null;
   outcome?: OutcomePayload | null;
-  chat?: { chat_credits: number; chat_switched_to_classic: boolean } | null;
+  chat?: {
+    form_style: "chat" | "classic";
+    chat_credits: number;
+    chat_switched_to_classic: boolean;
+  } | null;
 }): WebhookPayload {
   return {
     eventId: input.eventId,
@@ -163,7 +168,7 @@ export function buildWebhookPayload(input: {
     ...(input.outcome ? { outcome: input.outcome } : {}),
     ...(input.chat
       ? {
-          form_style: "chat" as const,
+          form_style: input.chat.form_style,
           chat_credits: input.chat.chat_credits,
           chat_switched_to_classic: input.chat.chat_switched_to_classic,
         }

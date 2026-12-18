@@ -14,6 +14,7 @@ import { applyVariant, ORIGINAL } from "@/domains/forms/variants";
 import type { AnswerMap } from "@/domains/logic/engine";
 import { formatAnswerValue } from "@/domains/responses/format";
 import { saveResponseAnswers } from "@/domains/responses/queries";
+import { timerOf } from "@/domains/quiz/timer";
 import { creditsInfo } from "@/domains/translation/jobs";
 import {
   AI_NOTICE,
@@ -337,8 +338,28 @@ async function claim(
   return result.ok ? result : fail(result.code);
 }
 
-async function release(admin: Client, sessionId: string) {
-  await admin.from("chat_sessions").update({ busy_until: null }).eq("id", sessionId);
+/** Lets the session go, if this turn still holds it. */
+async function release(admin: Client, session: SessionRow) {
+  if (!session.turn_id) return;
+  await admin
+    .from("chat_sessions")
+    .update({ busy_until: null, turn_id: null })
+    .eq("id", session.id)
+    .eq("turn_id", session.turn_id);
+}
+
+/** Why a turn's save was refused: the chat moved to the classic form
+ * during the turn, or was submitted, or a newer turn holds it. */
+async function refused(admin: Client, sessionId: string): Promise<ChatFailure> {
+  const { data } = await admin
+    .from("chat_sessions")
+    .select("status")
+    .eq("id", sessionId)
+    .maybeSingle();
+  if (!data) return fail("not_found");
+  if (data.status === "classic") return fail("classic");
+  if (data.status === "open") return fail("busy");
+  return fail("closed");
 }
 
 type Outgoing = {
@@ -347,7 +368,8 @@ type Outgoing = {
   extracted?: { field: string; value: unknown }[];
 };
 
-/** Saves a turn and returns the session as it now is. */
+/** Saves a turn and returns the session as it now is, or null when the
+ * turn no longer holds the session (nothing was saved but its cost). */
 async function saveTurn(
   admin: Client,
   loaded: Loaded,
@@ -359,7 +381,7 @@ async function saveTurn(
     status: "open" | "classic" | "ended";
     classicReason?: ClassicReason;
   },
-): Promise<Loaded> {
+): Promise<Loaded | null> {
   const stateJson = {
     ...input.state,
     ...(loaded.testSettings
@@ -377,9 +399,11 @@ async function saveTurn(
     p_credits: input.credits,
     p_status: input.status,
     ...(input.classicReason ? { p_classic_reason: input.classicReason } : {}),
+    ...(loaded.session.turn_id ? { p_turn_id: loaded.session.turn_id } : {}),
   });
   if (error) throw error;
-  const firstSeq = (first as number | null) ?? loaded.messages.length + 1;
+  if (first === null) return null;
+  const firstSeq = first;
   const added = input.messages.map((m, i) => ({
     seq: firstSeq + i,
     role: m.role,
@@ -396,6 +420,7 @@ async function saveTurn(
         loaded.session.switched_to_classic || input.status === "classic",
       classic_reason: input.classicReason ?? loaded.session.classic_reason,
       busy_until: null,
+      turn_id: null,
     },
     messages: [...loaded.messages, ...added],
     state: input.state,
@@ -568,34 +593,59 @@ async function createSession(
     credits: 0,
     status: "open",
   });
+  if (!saved) return fail("closed");
   return { ok: true, sessionId: session.id, token, view: viewOf(saved, state) };
 }
 
 /** A chat for a response the classic runtime just started (or resumed:
- * answers it already has are kept and skipped). */
+ * answers it already has are kept and skipped). The server decides, as
+ * the page does, which visits keep the classic form: a preview, a test
+ * link, a personal survey link, an answer tapped in an email and a timed
+ * quiz never get a chat, whatever the browser asks. */
 export async function startChat(
   admin: Client,
   input: { responseId: string },
 ): Promise<StartedChat | ChatFailure> {
   const { data: response } = await admin
     .from("responses")
-    .select("id, form_id, form_version_id, status, forms!inner(workspace_id, chat_agent)")
+    .select(
+      "id, form_id, form_version_id, status, is_preview, is_test, test_link_id, started_in_email, forms!inner(workspace_id, chat_agent)",
+    )
     .eq("id", input.responseId)
     .maybeSingle();
   if (!response) return fail("not_found");
   if (response.status === "completed") return fail("closed");
+  if (
+    response.is_preview ||
+    response.is_test ||
+    response.test_link_id !== null ||
+    response.started_in_email
+  )
+    return fail("unavailable");
   const form = response.forms as { workspace_id: string; chat_agent: Json | null };
-  const { data: version } = await admin
-    .from("form_versions")
-    .select("schema")
-    .eq("id", response.form_version_id)
-    .single();
+  const [{ data: version }, { data: invited }, { entitlements }] = await Promise.all([
+    admin
+      .from("form_versions")
+      .select("schema")
+      .eq("id", response.form_version_id)
+      .single(),
+    admin
+      .from("survey_send_recipients")
+      .select("id")
+      .eq("response_id", response.id)
+      .limit(1),
+    getWorkspacePlan(admin, form.workspace_id),
+  ]);
   if (!version) return fail("not_found");
+  if ((invited ?? []).length > 0) return fail("unavailable");
+  const schema = parseFormSchema(version.schema);
+  if (entitlements.quiz_timer && timerOf(schema)) return fail("unavailable");
   const available = await chatAvailability(admin, {
     formId: response.form_id,
     workspaceId: form.workspace_id,
     chatAgent: form.chat_agent,
-    schema: parseFormSchema(version.schema),
+    schema,
+    entitlements,
   });
   if (!available.ok) return fail("unavailable");
   const { data: answerRows } = await admin
@@ -691,7 +741,7 @@ async function withClaim(
     return result;
   } finally {
     // A saved turn has let the session go already.
-    if (!done) await release(admin, sessionId);
+    if (!done) await release(admin, claimed.session);
   }
 }
 
@@ -712,6 +762,7 @@ async function goClassic(
     status: "classic",
     classicReason: reason,
   });
+  if (!saved) return refused(admin, loaded.session.id);
   return { ok: true, view: viewOf(saved, saved.state) };
 }
 
@@ -797,6 +848,7 @@ export async function sendChatMessage(
         credits: 0,
         status: "open",
       });
+      if (!saved) return refused(admin, session.id);
       return { ok: true, view: viewOf(saved, saved.state) };
     }
 
@@ -827,6 +879,9 @@ export async function sendChatMessage(
       status: outcome.status,
       classicReason: outcome.classicReason,
     });
+    // Switched to the classic form while the agent was replying: the
+    // classic form owns the response now, so nothing of this turn is saved.
+    if (!saved) return refused(admin, session.id);
     const revision = outcome.accepted.length
       ? await persistAnswers(admin, saved, outcome.state)
       : null;
@@ -879,13 +934,15 @@ export async function answerChatQuestion(
       credits: 0,
       status: "open",
     });
+    if (!saved) return refused(admin, session.id);
     const revision = await persistAnswers(admin, saved, next);
     return { ok: true, view: viewOf(saved, saved.state, { revision }) };
   });
 }
 
 /** "Switch to the classic form": every answer kept. Works on any
- * message, and from an ended chat. */
+ * message (even while the agent is replying: that reply is then
+ * dropped), and from an ended chat. */
 export async function switchChatToClassic(
   admin: Client,
   input: { sessionId: string; token: string },
@@ -904,7 +961,9 @@ export async function switchChatToClassic(
       status: "classic",
       switched_to_classic: true,
       classic_reason: session.classic_reason ?? "asked",
+      // A turn still running loses the session: its reply is not saved.
       busy_until: null,
+      turn_id: null,
       updated_at: new Date().toISOString(),
     })
     .eq("id", session.id)
@@ -949,6 +1008,7 @@ export async function resumeChat(
       credits: 0,
       status: "open",
     });
+    if (!saved) return refused(admin, session.id);
     return { ok: true, view: viewOf(saved, saved.state) };
   });
 }
@@ -980,6 +1040,7 @@ export async function finishTestChat(
     .update({
       status: "submitted",
       busy_until: null,
+      turn_id: null,
       updated_at: new Date().toISOString(),
     })
     .eq("id", input.sessionId)
@@ -987,4 +1048,16 @@ export async function finishTestChat(
     .eq("is_test", true)
     .select("id");
   return (data?.length ?? 0) > 0;
+}
+
+/**
+ * The retention cron's sweep (see chat_forget_idle): unfinished chats
+ * idle for a day on forms that keep nothing unfinished ("Save partial
+ * responses" off) lose their messages and answers; on forms with "Don't
+ * keep transcripts" they lose their messages. Either way the chat ends.
+ */
+export async function forgetIdleChats(admin: Client): Promise<{ cleared: number }> {
+  const { data, error } = await admin.rpc("chat_forget_idle", {});
+  if (error) throw error;
+  return { cleared: Number(data ?? 0) };
 }

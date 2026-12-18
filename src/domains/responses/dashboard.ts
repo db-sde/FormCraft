@@ -1,4 +1,4 @@
-import { chatColumnsFor } from "@/domains/chat-forms/records";
+import { chatColumnsFor, formUsesChat } from "@/domains/chat-forms/records";
 import { localParts } from "@/domains/surveys/model";
 import {
   APPROVAL_STATUSES,
@@ -1338,11 +1338,13 @@ export async function buildResponsesTable(
     for (const c of data) certificateIds.set(c.response_id, c.id);
   }
   // AI chat-agent forms (P3 spec 51): form_style, chat_credits and
-  // chat_switched_to_classic, once any exported response began as a chat.
+  // chat_switched_to_classic on a form that uses the chat, whatever the
+  // filter picked.
   const chatColumns = await chatColumnsFor(
     supabase,
     responses.map((r) => r.id),
   );
+  const withChat = chatColumns.size > 0 || (await formUsesChat(supabase, formId));
   // Recurring surveys (P3 spec 42): each response's wave, once the form
   // has any.
   const waves = new Map<string, { no: number; date: string }>();
@@ -1573,15 +1575,11 @@ export async function buildResponsesTable(
     }
     const outcome = view === "completed" ? outcomeOutput(response, latestSchema) : null;
     if (outcome) outcomeRows.push([row, outcome]);
-    if (chatColumns.size > 0) {
+    if (withChat) {
       const chat = chatColumns.get(response.id);
       row.form_style = chat ? "chat" : "classic";
       row.chat_credits = chat?.chat_credits ?? 0;
-      row.chat_switched_to_classic = chat
-        ? chat.chat_switched_to_classic
-          ? "yes"
-          : "no"
-        : "";
+      row.chat_switched_to_classic = chat?.chat_switched_to_classic ? "yes" : "no";
     }
     // "Include test responses" (P3 spec 55): which ones are tests.
     if (filters.kind === "all" || filters.kind === "test")
@@ -1636,9 +1634,7 @@ export async function buildResponsesTable(
       ? ["time_taken_seconds", "timed_out", "timed_out_questions", "extra_time"]
       : []),
     ...(filters.kind === "all" || filters.kind === "test" ? ["Is test"] : []),
-    ...(chatColumns.size > 0
-      ? ["form_style", "chat_credits", "chat_switched_to_classic"]
-      : []),
+    ...(withChat ? ["form_style", "chat_credits", "chat_switched_to_classic"] : []),
     ...ATTRIBUTION_COLUMNS,
   ];
   if (rows.length > MAX_SYNCHRONOUS_EXPORT_ROWS) {

@@ -70,6 +70,37 @@ export type ChatColumns = {
   chat_switched_to_classic: boolean;
 };
 
+/** The columns of a response that didn't begin as a chat, on a form
+ * that has the chat columns. */
+export const CLASSIC_COLUMNS: ChatColumns = {
+  form_style: "classic",
+  chat_credits: 0,
+  chat_switched_to_classic: false,
+};
+
+/**
+ * Whether a form's exports and webhooks carry the chat columns: it is set
+ * to chat style, or any of its responses began as a chat. Then every
+ * response has them (a classic one: "classic", 0, false), so the columns
+ * don't come and go with a filter or a date range.
+ */
+export async function formUsesChat(supabase: Client, formId: string): Promise<boolean> {
+  const [{ data: form, error }, { data: sessions, error: sessionsError }] =
+    await Promise.all([
+      supabase.from("forms").select("chat_agent").eq("id", formId).maybeSingle(),
+      supabase
+        .from("chat_sessions")
+        .select("id")
+        .eq("form_id", formId)
+        .eq("is_test", false)
+        .not("response_id", "is", null)
+        .limit(1),
+    ]);
+  if (error) throw error;
+  if (sessionsError) throw sessionsError;
+  return form?.chat_agent != null || (sessions ?? []).length > 0;
+}
+
 /** form_style, chat_credits and chat_switched_to_classic for each
  * response that began as a chat (exports, webhooks, the list's tag). */
 export async function chatColumnsFor(

@@ -199,6 +199,37 @@ describe("a chat turn", () => {
     ).toBe(true);
   });
 
+  it("never takes a piece of what was said as the value", () => {
+    // A number inside a longer number.
+    const years = "I have 15 years of experience";
+    expect(evidenceHolds(q("q_marks"), 5, "15", years)).toBe(false);
+    expect(evidenceHolds(q("q_marks"), 1, "15 years", years)).toBe(false);
+    expect(evidenceHolds(q("q_marks"), 15, "15 years", years)).toBe(true);
+    expect(evidenceHolds(q("q_marks"), 1500, "1,500", "about 1,500 marks")).toBe(true);
+    // Evidence that is only part of a word.
+    expect(evidenceHolds(q("q_marks"), 5, "5", years)).toBe(false);
+    // A phone number inside a longer one.
+    expect(
+      evidenceHolds(q("q_phone"), "9876543", "98765 43210", "call 98765 43210"),
+    ).toBe(false);
+    expect(
+      evidenceHolds(q("q_phone"), "9876543210", "98765-43210", "call 98765-43210"),
+    ).toBe(true);
+    // An email address inside a longer one.
+    expect(
+      evidenceHolds(q("q_email"), "a@mail.co", "priya@mail.com", "it's priya@mail.com"),
+    ).toBe(false);
+    expect(
+      evidenceHolds(q("q_email"), "priya@mail.co", "priya@mail.com", "priya@mail.com"),
+    ).toBe(false);
+    expect(
+      evidenceHolds(q("q_email"), "priya@mail.com", "priya@mail.com.", "priya@mail.com."),
+    ).toBe(true);
+    // A word that is only part of a word.
+    expect(evidenceHolds(q("q_city"), "Pun", "Pune", "I live in Pune")).toBe(false);
+    expect(evidenceHolds(q("q_city"), "Pune", "Pune", "I live in Pune")).toBe(true);
+  });
+
   it("drops a choice that isn't one of the options, and asks again", () => {
     const at = { ...started(), current: "q_exam", path: ["q_name", "q_email", "q_exam"] };
     const out = turn(

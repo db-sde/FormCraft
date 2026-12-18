@@ -3,9 +3,12 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { completeResponse, startResponse } from "@/domains/responses";
 import { buildResponsesTable } from "@/domains/responses/dashboard";
+import { saveResponseAnswers } from "@/domains/responses/queries";
 import {
+  anthropicChatModel,
   answerChatQuestion,
   chatAvailability,
+  forgetIdleChats,
   readChat,
   resumeChat,
   sendChatMessage,
@@ -20,6 +23,24 @@ import { DEFAULT_CHAT_AGENT } from "@/domains/chat-forms/settings";
 import { chatForm, chatFormRaw } from "../fixtures/chat-form";
 
 vi.mock("server-only", () => ({}));
+
+// The Anthropic SDK, faked: the real charging path (ai_begin, ai_refund)
+// runs against the database, the model call itself never leaves.
+const sdk = vi.hoisted(() => ({ create: vi.fn() }));
+vi.mock("@anthropic-ai/sdk", () => {
+  class APIError extends Error {
+    status?: number;
+  }
+  class RateLimitError extends APIError {}
+  class AuthenticationError extends APIError {}
+  class Anthropic {
+    static APIError = APIError;
+    static RateLimitError = RateLimitError;
+    static AuthenticationError = AuthenticationError;
+    beta = { messages: { create: sdk.create } };
+  }
+  return { default: Anthropic, APIError, RateLimitError, AuthenticationError };
+});
 
 /**
  * AI chat-agent forms (P3 spec 51) against the real database (migration
@@ -92,6 +113,41 @@ async function answersOf(responseId: string) {
     .select("question_id, value")
     .eq("response_id", responseId);
   return Object.fromEntries((data ?? []).map((a) => [a.question_id, a.value]));
+}
+
+/** The workspace's AI credits used this month (usage_counters). */
+async function creditsSpent() {
+  const { data } = await admin
+    .from("usage_counters")
+    .select("value")
+    .eq("workspace_id", workspaceId)
+    .eq("metric", "ai_credits");
+  return (data ?? []).reduce((n, row) => n + Number(row.value), 0);
+}
+
+/** A model reply as the API sends it. */
+function apiReply(reply: Partial<ModelOutput>) {
+  return {
+    id: "msg_test",
+    type: "message",
+    role: "assistant",
+    model: "claude-haiku-5-5",
+    stop_reason: "end_turn",
+    content: [
+      {
+        type: "text",
+        text: JSON.stringify({
+          ack: "",
+          question: "",
+          asks: "",
+          values: [],
+          status: "answered",
+          ...reply,
+        }),
+      },
+    ],
+    usage: { input_tokens: 100, output_tokens: 20 },
+  };
 }
 
 async function session(sessionId: string) {
@@ -497,5 +553,168 @@ describe("AI chat-agent forms", () => {
       p_token_hash: "0".repeat(64),
     });
     expect(error).not.toBeNull();
+  });
+
+  it("switching to the classic form while the agent replies drops that reply", async () => {
+    const { responseId, s } = await newChat();
+    let release!: () => void;
+    const slow: ModelCall = () =>
+      new Promise((resolve) => {
+        release = () =>
+          resolve({
+            ok: true,
+            output: {
+              ack: "",
+              question: "",
+              asks: "",
+              values: [v("q_name", "Priya Shah")],
+              status: "answered",
+            },
+          });
+      });
+    const turn = sendChatMessage(admin, { ...s, text: "Priya Shah", model: slow });
+    await new Promise((r) => setTimeout(r, 300));
+    const switched = await switchChatToClassic(admin, s);
+    expect(switched.ok && switched.view.status).toBe("classic");
+    release();
+    const late = await turn;
+    expect(late.ok === false && late.code).toBe("classic");
+    // The classic form owns the response: the late reply saved nothing
+    // but the credit it cost.
+    expect(await session(s.sessionId)).toMatchObject({
+      status: "classic",
+      replies: 1,
+      credits_used: 1,
+    });
+    expect((await answersOf(responseId)).q_name).toBeUndefined();
+    const chat = await readChat(admin, s);
+    expect(chat.ok && chat.view.answers.q_name).toBeUndefined();
+    // And the chat can still be resumed.
+    const back = await resumeChat(admin, { ...s, answers: {} });
+    expect(back.ok && back.view.status).toBe("open");
+  });
+
+  it("charges 1 workspace credit a reply, and nothing for a failed call", async () => {
+    const { s } = await newChat();
+    const before = await creditsSpent();
+    sdk.create.mockResolvedValueOnce(
+      apiReply({ values: [v("q_name", "Priya Shah")], status: "answered" }),
+    );
+    const ok = await sendChatMessage(admin, { ...s, text: "I'm Priya Shah" });
+    expect(ok.ok && ok.view.answers.q_name).toBe("Priya Shah");
+    expect(await creditsSpent()).toBe(before + 1);
+    expect(await session(s.sessionId)).toMatchObject({ credits_used: 1, replies: 1 });
+
+    // A timeout (or any failed call) is refunded.
+    sdk.create.mockRejectedValueOnce(new Error("Request timed out."));
+    const failed = await sendChatMessage(admin, { ...s, text: "priya@mail.com" });
+    expect(failed.ok && failed.view.status).toBe("open");
+    expect(await creditsSpent()).toBe(before + 1);
+    // A reply that doesn't fit the schema is refunded too.
+    sdk.create.mockResolvedValueOnce({
+      ...apiReply({}),
+      content: [{ type: "text", text: "not json" }],
+    });
+    const invalid = await sendChatMessage(admin, { ...s, text: "priya@mail.com!" });
+    expect(invalid.ok && invalid.view.status).toBe("classic");
+    expect(invalid.ok && invalid.view.classicReason).toBe("model");
+    expect(await creditsSpent()).toBe(before + 1);
+    expect(await session(s.sessionId)).toMatchObject({ credits_used: 1, replies: 1 });
+  });
+
+  it("a workspace out of credits mid-chat opens the classic form", async () => {
+    const { s } = await newChat();
+    const month = new Date().toISOString().slice(0, 7) + "-01";
+    await admin.from("usage_counters").upsert({
+      workspace_id: workspaceId,
+      metric: "ai_credits",
+      period_start: month,
+      value: 1000,
+    });
+    sdk.create.mockClear();
+    const r = await sendChatMessage(admin, { ...s, text: "Priya Shah" });
+    expect(r.ok && r.view.status).toBe("classic");
+    expect(r.ok && r.view.classicReason).toBe("workspace_credits");
+    expect(sdk.create).not.toHaveBeenCalled();
+    expect(await session(s.sessionId)).toMatchObject({ credits_used: 0 });
+    await admin.from("usage_counters").delete().eq("workspace_id", workspaceId);
+    // The model call itself, refused the same way.
+    await admin.from("usage_counters").upsert({
+      workspace_id: workspaceId,
+      metric: "ai_credits",
+      period_start: month,
+      value: 1000,
+    });
+    const { entitlements } = await import("@/domains/billing/entitlements").then((m) =>
+      m.getWorkspacePlan(admin, workspaceId),
+    );
+    const direct = await anthropicChatModel({
+      admin,
+      workspaceId,
+      entitlements,
+      prompt: {} as never,
+    });
+    expect(direct).toEqual({ ok: false, code: "credits" });
+    await admin.from("usage_counters").delete().eq("workspace_id", workspaceId);
+  });
+
+  it("the server keeps test and email-tap responses on the classic form", async () => {
+    for (const marker of [{ started_in_email: true }]) {
+      const { responseId } = await startResponse(admin, formId);
+      const { error } = await admin.from("responses").update(marker).eq("id", responseId);
+      expect(error).toBeNull();
+      const refused = await startChat(admin, { responseId });
+      expect(refused.ok === false && refused.code).toBe("unavailable");
+    }
+  });
+
+  it("a classic response of a chat-style form has the chat columns too", async () => {
+    // Only a classic response in the export: the columns stay.
+    const { responseId } = await startResponse(admin, formId);
+    await saveResponseAnswers(admin, responseId, 1, "q_name", { q_name: "Asha" });
+    const table = await buildResponsesTable(admin, formId, "incomplete", {
+      ids: [responseId],
+    });
+    expect(table.columns).toEqual(
+      expect.arrayContaining(["form_style", "chat_credits", "chat_switched_to_classic"]),
+    );
+    expect(table.rows).toHaveLength(1);
+    expect(table.rows[0]).toMatchObject({
+      form_style: "classic",
+      chat_credits: 0,
+      chat_switched_to_classic: "no",
+    });
+  });
+
+  it("an idle chat on a form that keeps nothing unfinished forgets what was said", async () => {
+    await admin.from("forms").update({ save_partial_responses: false }).eq("id", formId);
+    try {
+      const { s } = await newChat();
+      await sendChatMessage(admin, {
+        ...s,
+        text: "Priya Shah",
+        model: script([{ values: [v("q_name", "Priya Shah")] }]),
+      });
+      await admin
+        .from("chat_sessions")
+        .update({ updated_at: new Date(Date.now() - 2 * 86_400_000).toISOString() })
+        .eq("id", s.sessionId);
+      const { cleared } = await forgetIdleChats(admin);
+      expect(cleared).toBeGreaterThanOrEqual(1);
+      const { count } = await admin
+        .from("chat_messages")
+        .select("seq", { count: "exact", head: true })
+        .eq("session_id", s.sessionId);
+      expect(count).toBe(0);
+      const { data } = await admin
+        .from("chat_sessions")
+        .select("status, state")
+        .eq("id", s.sessionId)
+        .single();
+      expect(data?.status).toBe("ended");
+      expect((data?.state as { answers: unknown }).answers).toEqual({});
+    } finally {
+      await admin.from("forms").update({ save_partial_responses: true }).eq("id", formId);
+    }
   });
 });

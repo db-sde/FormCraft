@@ -1,4 +1,8 @@
-import { chatColumnsFor } from "@/domains/chat-forms/records";
+import {
+  CLASSIC_COLUMNS,
+  chatColumnsFor,
+  formUsesChat,
+} from "@/domains/chat-forms/records";
 import {
   computeResponseResults,
   labelsForResponse,
@@ -270,8 +274,11 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
     .select("id")
     .eq("response_id", responseId)
     .maybeSingle();
-  // AI chat-agent forms (P3 spec 51).
-  const chat = (await chatColumnsFor(admin, [responseId])).get(responseId) ?? null;
+  // AI chat-agent forms (P3 spec 51): on every response of a form that
+  // uses the chat, "classic" ones included.
+  const chat =
+    (await chatColumnsFor(admin, [responseId])).get(responseId) ??
+    ((await formUsesChat(admin, response.form_id)) ? CLASSIC_COLUMNS : null);
 
   const answers = Object.fromEntries(
     (answerRows ?? []).map((a) => [a.question_id, a.value]),

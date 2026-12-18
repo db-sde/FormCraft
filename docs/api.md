@@ -1324,3 +1324,11 @@ already_complete` once they've submitted, `410 form_closed` (closed,
 - Exports add `form_style`, `chat_credits` and
   `chat_switched_to_classic`; `response.completed` webhooks add the
   same keys on responses that began as a chat.
+- Review fixes: `start` also answers `409 unavailable` for a preview,
+  test-link, email-tap, personal survey link or timed-quiz response
+  (decided on the server, whatever the page did). A `message` whose
+  chat was switched to the classic form while the agent replied answers
+  `409 classic` and saves nothing. On a form set to chat style (or with
+  any chat), exports always have the three columns and every webhook
+  carries `form_style` (`chat` or `classic`), `chat_credits` (0 for
+  classic) and `chat_switched_to_classic`.
