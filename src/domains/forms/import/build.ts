@@ -57,7 +57,21 @@ export type ImportedForm = {
   logicNotes: string[];
   notes: string[];
   welcome?: { title: string; description?: string; buttonLabel?: string };
+  /** Hidden fields the source passes in the link (P3 spec 60). */
+  hiddenFields?: string[];
 };
+
+/** A hidden field's name as Haikuform allows it (lowercase, _), or null. */
+export function hiddenFieldName(raw: string): string | null {
+  const name = raw
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9_]+/g, "_")
+    .replace(/^[^a-z]+/, "")
+    .replace(/_+$/, "")
+    .slice(0, 40);
+  return /^[a-z][a-z0-9_]{0,39}$/.test(name) ? name : null;
+}
 
 export const MAX_IMPORTED_QUESTIONS = 200;
 
@@ -103,7 +117,14 @@ export function buildImportedSchema(
   form: ImportedForm,
   source: { kind: ImportSource; url: string },
   now: Date = new Date(),
-): { schema: FormSchemaV1; report: ImportReport } {
+): {
+  schema: FormSchemaV1;
+  report: ImportReport;
+  /** Source question id → the question it became (P3 spec 60). */
+  questionIds: Record<string, string>;
+  /** Source hidden field name → Haikuform's name for it. */
+  hiddenNames: Record<string, string>;
+} {
   const report: ImportReport = {
     source: source.kind,
     sourceUrl: source.url,
@@ -178,6 +199,7 @@ export function buildImportedSchema(
       label: item.label || "Untitled",
       status: item.status,
       ...(item.note ? { note: item.note } : {}),
+      questionId: check.id,
     });
   }
 
@@ -218,6 +240,21 @@ export function buildImportedSchema(
     form.endings.map((e, i) => [e.sourceId, `ending_${i + 1}`]),
   );
 
+  // Hidden fields (P3 spec 60): names made safe, duplicates and any
+  // past 20 left out.
+  const hiddenNames: Record<string, string> = {};
+  const hiddenFields: { name: string }[] = [];
+  for (const raw of form.hiddenFields ?? []) {
+    const name = hiddenFieldName(raw);
+    if (!name || hiddenFields.some((h) => h.name === name)) continue;
+    if (hiddenFields.length >= 20) {
+      report.notes.push(`Only 20 hidden fields fit; “${clip(raw, 40)}” was left out.`);
+      continue;
+    }
+    hiddenFields.push({ name });
+    hiddenNames[raw] = name;
+  }
+
   let schema = parseFormSchema({
     schemaVersion: 1,
     meta: { title, layout: form.layout },
@@ -226,6 +263,7 @@ export function buildImportedSchema(
     questions,
     logic: [],
     variables: [],
+    ...(hiddenFields.length > 0 ? { hiddenFields } : {}),
   });
 
   // Jumps, one rule at a time, each checked as a hand-made rule is.
@@ -325,5 +363,5 @@ export function buildImportedSchema(
     schema = { ...schema, rules: undefined };
     validateSemantics(schema);
   }
-  return { schema, report };
+  return { schema, report, questionIds: Object.fromEntries(idBySource), hiddenNames };
 }

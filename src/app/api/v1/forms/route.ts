@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { apiError, withApiKey, methodNotAllowed } from "../shared";
 import { availabilityOf } from "@/domains/forms/availability";
-import { publishStateFrom } from "@/domains/forms/queries";
+import { everLive, publishStateFrom } from "@/domains/forms/queries";
 import { customDomainOf } from "@/domains/domains/custom-domains";
 
 /**
@@ -86,14 +86,14 @@ export async function GET(request: NextRequest) {
     if (listed.length > 0) {
       const { data, error } = await admin
         .from("form_versions")
-        .select("form_id, status")
+        .select("form_id, status, published_at")
         .in("status", ["published", "archived"])
         .in(
           "form_id",
           listed.map((f) => f.id),
         );
       if (error) throw error;
-      for (const v of data ?? []) {
+      for (const v of (data ?? []).filter(everLive)) {
         versions.set(v.form_id, [...(versions.get(v.form_id) ?? []), v.status]);
       }
     }

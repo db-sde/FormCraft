@@ -387,6 +387,9 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Export CSV of a reward game's plays (P3 spec 58): after the member's own client proves export_responses, reads plays and the email answers with the service role",
   "src/app/f/[slug]/prize-terms/page.tsx":
     "the public terms page of a form's reward game (P3 spec 58): anonymous visitors read the prizes, chances, stock, end date and promoter of a published form",
+  "src/app/(dashboard)/imports/actions.ts":
+    "Importers (P3 spec 60): imports and import_items have no member write policies; writes them (and creates the imported form in one database function) after checking the member may edit the workspace, and counts the hourly import limit.",
+  "src/app/api/cron/imports/route.ts": "scheduled worker: no user, CRON_SECRET",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
 };

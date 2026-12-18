@@ -160,7 +160,9 @@ export async function publishAction(formId: string): Promise<PublishResult> {
       .from("form_versions")
       .select("id, forms!inner(workspace_id)", { count: "exact", head: true })
       .eq("forms.workspace_id", workspace.id)
-      .in("status", ["published", "archived"]);
+      .in("status", ["published", "archived"])
+      // An import's never-published snapshot (P3 spec 60) doesn't count.
+      .not("published_at", "is", null);
     if (everPublished === 1) {
       // Their first form live: they now count for the creator whose form
       // brought them (growth flywheel v1, "first_form_published").

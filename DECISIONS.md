@@ -8067,3 +8067,124 @@ definer` function (service role only) that locks the attempt row
 - **Not done here:** the e2e spec still isn't run on this machine
   (Playwright isn't allowed during the pack build), so "Try again" has
   integration and unit coverage but no browser test yet.
+
+## 2026-12-18 — P3 pack, spec 60: importers for more tools (migration 159)
+
+- **Tools:** Typeform, Jotform, SurveyMonkey, Tally, Wufoo and Formstack
+  by API token; Google Forms and Microsoft Forms by public link. The
+  existing F-05 Typeform and Google parsers are reused; the others map
+  onto the same `ImportedForm` shape, so the review list, the
+  "Imported as …" rules and the 7-day undo work the same for every tool.
+- **Token:** sealed with `encryptJson` (context `import:<id>`) into
+  `imports.token_ciphertext`, stored as `jsonb` (the shape the rest of
+  the app's encrypted columns use) rather than the spec's `bytea`.
+  Members can't read the column (column-level grant). It is wiped when
+  the import finishes, fails, pauses at a daily limit or after 6 hours;
+  with "Keep bringing in new responses" it stays for the 30 days, then
+  is wiped. One import row per chosen form, each with its own sealed
+  copy, joined by `batch_id`.
+- **Extra columns** beyond the spec: `batch_id`, `phase`,
+  `form_version_id`, `token_expires_at`, `token_deleted_at`,
+  `last_synced_at`, `locked_until`, `undone_at`; `import_items.label`
+  and `question_id` (for "Show in builder"). `created_by` is nullable
+  (on delete set null) so removing a member keeps the history.
+- **Where past responses point:** an archived snapshot version
+  (version 0) of the imported schema, so every response keeps the
+  exact version it belongs to while the new form stays an unpublished
+  draft (version 1). They're written through
+  `import_write_responses(p_past => true)` with the restore switch: no
+  monthly count, no emails, webhooks, Sheets, CRM or automations, and
+  they keep their original dates (zone-less times read as UTC, never
+  later than now). `responses.import_id` marks them; the owner-email
+  recovery skips them.
+- **New responses while syncing** come in as ordinary responses
+  (`import_id` null, `source_response_id` set) through the same
+  function with `p_past => false`: they count toward the month and run
+  the usual submit effects (integrations, emails). The unique
+  `(form_id, source_response_id)` index stops duplicates for both
+  kinds, so a resumed or re-run step never writes one twice.
+- **What doesn't map** (unknown fields, payments, file uploads) goes
+  into a hidden field `imported_extras` as "Label: value" lines, and
+  the review lists it. Files are not copied; their links are kept in
+  that text.
+- **Logic:** jumps ("Go to") are rebuilt where the tool exposes them
+  (Typeform, Google sections, Microsoft branching). Show/hide and
+  require rules (Jotform conditions, Formstack logic, Tally conditional
+  blocks) and SurveyMonkey/Wufoo rules (their APIs don't return them)
+  are listed as not imported, once per form, never half-built.
+  Typeform scores are not turned into quiz points. Full name becomes
+  one short-text question; addresses become an Address question.
+- **Caps:** past responses are Starter and up (`import_responses`,
+  `import_responses_per_import` 10,000 / 50,000 / 250,000, applied per
+  source form); keep syncing is Pro and up (`import_sync`). Above the
+  cap the import stops at the cap in the order the tool pages them
+  (Typeform newest first, Jotform oldest first) and the review says
+  how many were left.
+- **Limits:** 20 forms an import, 10 imports an hour per workspace, 2
+  running at once per workspace, 250 s per step, pages of 500 rows.
+  429s wait as Retry-After says, up to 5 times; Jotform's 429 (and a
+  sixth 429 anywhere) pauses the import as `paused_limit` with "Paste
+  your key again tomorrow to continue." Resume asks for the key again
+  and goes on from the saved cursor.
+- **Public links** only on `docs.google.com`, `forms.gle` (which may
+  only redirect to `docs.google.com`), `forms.office.com`,
+  `forms.microsoft.com` and `forms.cloud.microsoft`; at most 3
+  redirects, 5 MB, no credentials in the address. A redirect to a
+  sign-in host shows "This form asks people to sign in, so we can't
+  read it."
+- **Not verified against the live APIs:** the Jotform, SurveyMonkey,
+  Tally, Wufoo, Formstack and Microsoft Forms shapes are pinned by
+  small synthetic payloads written from their public docs; a changed
+  shape fails with "We couldn't read this … form" rather than importing
+  something wrong.
+
+## 2026-12-18 — P3 pack, spec 60: importers, review fixes
+
+- **Plan seeds** for `import_responses`, `import_sync` and
+  `import_responses_per_import` are not in migration 159: per the pack's
+  rules the main session writes one plan update for every spec at merge
+  (Starter: true / false / 10,000; Pro: true / true / 50,000; Business,
+  Agency, Enterprise: true / true / 250,000; Free: false / false / 0).
+- **Undo** is for whoever ran the import, or an owner or admin (like
+  deleting from Trash for good), and only while the form is still this
+  workspace's. A form moved to another workspace (move_form keeps its
+  id) is never deleted from the old one: undo says it moved, and its
+  sync stops and the token is wiped. Sync and a running import's
+  response phase check the same thing on every pass.
+- **Sync follows the plan:** each sync pass reloads the plan; below Pro
+  it ends for good (token wiped, the review says why). Resuming a
+  paused import checks again: past responses need Starter, and sync is
+  dropped if the plan no longer has it.
+- **Recovery sweeps** for webhooks/HubSpot, Sheets and connectors skip
+  imported past responses (`import_id is null`), since those keep their
+  source submit time and could land inside a sweep's 24-hour window
+  after a connection was added. There is no automations recovery sweep
+  in this branch to change.
+- **Zone-less "since" (Jotform, Wufoo, Formstack):** their filters read
+  the time in the account's (or US Eastern) zone, which the APIs don't
+  report. Sync sends the time 14 hours early (the widest UTC offset), so
+  no zone can hide a new response; the overlap is dropped by source id.
+  The cost is re-reading up to ~14 hours of responses per pass.
+- **Long 429 waits:** a Retry-After that would run past the step's
+  deadline isn't slept. The import (or sync) is held until the wait is
+  over (`locked_until`) and goes on from its saved cursor, so a
+  function is never killed mid-sleep and no second worker can claim it.
+- **Public links** are inserted with a 10-minute lock and `import_claim`
+  never claims Google or Microsoft imports; a build that throws marks
+  the import failed with the "We couldn't read this … form" message,
+  and a finished one clears any error.
+- **Snapshot version 0** is archived with `published_at` null. The
+  publish state, Version history, version numbering, the closed-form
+  page and the first-publish activation count ignore archived versions
+  never published, so an imported form stays a "Draft".
+- **Still not built (deviations from the spec, need the owner's
+  sign-off):** show/hide and require rules (Jotform conditions, Tally
+  conditional blocks, Formstack field logic) are listed as not imported
+  rather than rebuilt; Typeform `score` add/subtract is not turned into
+  quiz points; question images are not copied into storage (they keep
+  the source tool's address); unmapped answers go to the hidden field
+  `imported_extras`, not a long-text question (a question would show to
+  respondents on the live form); the Typeform form list shows no counts
+  (the builder found none in the `/forms` list, and one call per form
+  would spend the account's 2-a-second limit on up to 200 forms; not
+  checked against the live API).

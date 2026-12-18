@@ -87,6 +87,7 @@ const STARTER_FEATURES: Feature[] = [
   "automations",
   "survey_sends",
   "game_points",
+  "import_responses",
 ];
 
 const PRO_FEATURES: Feature[] = [
@@ -122,6 +123,7 @@ const PRO_FEATURES: Feature[] = [
   "recovery_emails",
   "co_editing",
   "lead_enrichment",
+  "import_sync",
   "multiple_workspaces",
   "granular_permissions",
   "reward_games",
@@ -174,6 +176,7 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
     survey_emails_per_day: 200,
     contacts_per_list: 2_000,
     contact_lists: 5,
+    import_responses_per_import: 10_000,
   }),
   pro: plan(PRO_FEATURES, {
     responses_per_month: 25_000,
@@ -204,6 +207,7 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
     api_burst: 10_000,
     api_requests_per_day: 250_000,
     api_keys: 25,
+    import_responses_per_import: 50_000,
   }),
   business: plan(BUSINESS_FEATURES, {
     responses_per_month: 50_000,
@@ -236,6 +240,7 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
     api_burst: 50_000,
     api_requests_per_day: null,
     api_keys: null,
+    import_responses_per_import: 250_000,
   }),
   // P1 spec 1: the agency's own workspace and 10 client workspaces, with
   // these limits shared across all of them (domains/billing pooling).
@@ -270,6 +275,7 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
     api_burst: 50_000,
     api_requests_per_day: null,
     api_keys: null,
+    import_responses_per_import: 250_000,
     client_workspace_slots: 10,
   }),
   // Custom contracts: Business, with limits set per deal by overrides.
@@ -304,6 +310,7 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
     api_burst: 50_000,
     api_requests_per_day: null,
     api_keys: null,
+    import_responses_per_import: 250_000,
   }),
 };
 
@@ -359,6 +366,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "automations",
       "survey_sends",
       "game_points",
+      "import_responses",
     ],
   },
   {
@@ -392,6 +400,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "recovery_emails",
       "co_editing",
       "lead_enrichment",
+      "import_sync",
       "crm",
       "advanced_pixels",
       "team_hosts",

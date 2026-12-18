@@ -1410,3 +1410,41 @@ email_hash, browser_hash)` draws and records a play, `reward_add_codes
   reload shows it after the game is stopped.
 - Trigger `reward_rows_follow_form`: a form moved to another workspace
   takes its game, prizes, codes and plays (their `workspace_id`).
+
+## Importers (migration 159, P3 spec 60)
+
+- `imports`: one row per source form imported: `tool` (8 tools),
+  `source_form_id`, `source_name`, `batch_id` (forms imported
+  together), `form_id` / `form_version_id` (the new form and the
+  archived version 0 its past responses point at),
+  `include_responses`, `status` (`queued`, `running`, `paused_limit`,
+  `done`, `failed`, `undone`), `phase` (`form`, `responses`,
+  `finished`), `cursor`, `counts`, `error`, `token_ciphertext`
+  (encrypted, wiped when done; `token_expires_at`, `token_deleted_at`),
+  `sync_until` / `last_synced_at`, `locked_until`, `created_by`,
+  `finished_at`, `undone_at`. Members read every column except
+  `token_ciphertext`, `cursor` and `locked_until`; the server writes.
+- `import_items`: the review list: `kind` (`question`, `logic`,
+  `setting`, `response`), `source_ref`, `result` (`imported`,
+  `changed`, `skipped`), `label`, `note`, `question_id`. Members read.
+- `responses.import_id` (past responses an import wrote; on delete set
+  null) and `responses.source_response_id`, unique per form when set.
+- Functions (service role only): `import_claim(p_id, p_limit, p_sync)`
+  leases due imports (2 running per workspace) or due syncs;
+  `import_create_form(...)` makes the form, its draft, the archived
+  snapshot version and the review rows in one go (idempotent);
+  `import_write_responses(p_import_id, p_rows, p_past)` writes up to
+  500 responses with their answers, skipping source ids already
+  written (past ones with the restore switch, so no monthly count);
+  `import_wipe_expired_tokens()`.
+- Cron `haikuform-imports` calls `/api/cron/imports` every minute.
+- Both tables have RLS (members read, plus the restrictive MFA
+  policy).
+- `import_claim` never claims Google or Microsoft link imports (the
+  request that pasted the link builds them). The integrations' recovery
+  sweeps (`responses_missing_webhook_delivery`,
+  `responses_missing_sheets_sync`, `responses_missing_connector_sync`)
+  are redefined in migration 159 to skip responses with an `import_id`.
+- The archived snapshot version an import makes has `published_at`
+  null; the publish state, Version history and the closed-form page
+  ignore archived versions that were never published.

@@ -66,6 +66,9 @@ export const PAGE_ROUTES = [
   "/blocks/[id]",
   "/lists",
   "/contacts",
+  // P3 spec 60: importers for more tools.
+  "/imports",
+  "/imports/[id]",
   "/bookings",
   "/booking/[token]",
   "/settings",
@@ -179,6 +182,8 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/cron/payments": "api-contract.spec.ts",
   "/api/cron/ops": "api-contract.spec.ts",
   "/api/cron/quiz": "api-contract.spec.ts",
+  "/api/cron/imports": "api-contract.spec.ts",
+  "/api/imports/[id]/review.csv": "importers.spec.ts",
   "/api/cron/places": "api-contract.spec.ts",
   "/api/f/[formId]/choices/[questionId]": "dependent-dropdowns.spec.ts",
   "/api/lists/save": "dependent-dropdowns.spec.ts",

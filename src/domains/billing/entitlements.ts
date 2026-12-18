@@ -45,6 +45,8 @@ export const ENTITLEMENT_DEFAULTS = {
   survey_emails_per_day: 0 as number | null,
   contacts_per_list: 0 as number | null,
   contact_lists: 0 as number | null,
+  /** Past responses brought in by one import (P3 spec 60). */
+  import_responses_per_import: 0 as number | null,
   recording_seconds: 60 as number | null,
   booking_types: 1 as number | null,
   api_requests_per_minute: 60 as number | null,
@@ -134,6 +136,10 @@ export const ENTITLEMENT_DEFAULTS = {
   automation_waits: false,
   custom_smtp: false,
   respondent_portal: false,
+  /** Past responses from another tool's API (P3 spec 60). */
+  import_responses: false,
+  /** "Keep bringing in new responses" after an import (P3 spec 60). */
+  import_sync: false,
   consent_certificates: false,
   custom_code: false,
   multiple_workspaces: false,
@@ -297,6 +303,8 @@ const FEATURE_NAMES: Record<Feature, string> = {
   automation_waits: "Scheduled automations and Wait steps",
   custom_smtp: "Your own SMTP server",
   respondent_portal: "Respondent portal",
+  import_responses: "Importing past responses",
+  import_sync: "Bringing in new responses after an import",
   consent_certificates: "Consent certificates",
   custom_code: "Custom code and HTML blocks",
   multiple_workspaces: "More than one workspace",
@@ -423,6 +431,8 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   automation_waits: "Available on Pro and up.",
   custom_smtp: "Available on Pro and up.",
   respondent_portal: "Available on Business and up.",
+  import_responses: "Available on Starter and up.",
+  import_sync: "Available on Pro and up.",
   consent_certificates: "Available on Business and up.",
   custom_code: "Available on Business and up.",
   multiple_workspaces: "Available on Pro and up.",
