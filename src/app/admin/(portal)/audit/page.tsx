@@ -280,11 +280,12 @@ export default async function AuditPage({
                                 </Link>
                               ),
                             )}
-                            {e.outcome !== "succeeded" && (
-                              <Pill tone="bad" className="ml-2">
-                                {e.outcome === "denied" ? "Refused" : "Failed"}
-                              </Pill>
-                            )}
+                            {e.outcome !== "succeeded" &&
+                              e.action !== "staff.session_expired" && (
+                                <Pill tone="bad" className="ml-2">
+                                  {e.outcome === "denied" ? "Refused" : "Failed"}
+                                </Pill>
+                              )}
                           </p>
                           {(d.rows.length > 0 || e.reason) && (
                             <Diff

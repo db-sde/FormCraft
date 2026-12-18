@@ -36,7 +36,7 @@ export default function TwoFactorPage() {
       title="Two-factor authentication"
       subtitle={
         recovery
-          ? "Enter one of the recovery codes you saved. It turns off your authenticator so you can set it up again."
+          ? "Enter one of the recovery codes you saved. Each code works once; your authenticator app stays set up."
           : "Enter the 6-digit code from your authenticator app."
       }
       icon={{ node: <ShieldCheck aria-hidden /> }}

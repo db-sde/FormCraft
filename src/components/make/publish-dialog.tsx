@@ -14,12 +14,13 @@ import { Label } from "@/components/ui/label";
 import { LogoMark } from "@/components/app-shell/brand";
 import { GoogleSignIn } from "@/components/auth/auth-providers";
 import { sendMakeCodeAction, verifyMakeCodeAction } from "@/app/make/actions";
+import { HeardFromField } from "@/components/auth/heard-from-field";
 import { claimDraft } from "./claim-draft";
 import { DRAFT_DAYS, readDraft } from "./make-draft";
 
 /**
  * "Save and publish your form" (growth flywheel v1, screen 06b): sign-up
- * happens here, at Publish, in one step: Google, or a 6-digit code by
+ * happens here, at Publish, in one step: Google, or a code by
  * email typed on this page (so the draft in this browser is still here).
  * Then the draft is saved to the new account and published.
  */
@@ -41,6 +42,7 @@ export function PublishDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
+  const [heardFrom, setHeardFrom] = useState("");
 
   const askForCode = async () => {
     setBusy(true);
@@ -58,7 +60,7 @@ export function PublishDialog({
   const verify = async () => {
     setBusy(true);
     setError(null);
-    const result = await verifyMakeCodeAction(email, code);
+    const result = await verifyMakeCodeAction(email, code, heardFrom || null);
     if (!result.ok) {
       setBusy(false);
       setError(result.message);
@@ -104,7 +106,7 @@ export function PublishDialog({
               ? `Create a free account to put “${title}” live. Your ${questionCount} ${
                   questionCount === 1 ? "question stays" : "questions stay"
                 } exactly as you wrote them.`
-              : `We sent a 6-digit code to ${email}. Enter it to create your account and publish.`}
+              : `We sent a code to ${email}. Enter it to create your account and publish. It works for 10 minutes.`}
           </DialogDescription>
         </div>
 
@@ -133,6 +135,11 @@ export function PublishDialog({
                 aria-describedby={error ? "make-error" : undefined}
                 className="h-12 text-base"
               />
+              <HeardFromField
+                id="make-heard-from"
+                value={heardFrom}
+                onChange={setHeardFrom}
+              />
               {error && (
                 <p id="make-error" role="alert" className="text-destructive text-[13px]">
                   {error}
@@ -160,7 +167,7 @@ export function PublishDialog({
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9 ]*"
-              maxLength={7}
+              maxLength={12}
               required
               autoFocus
               value={code}

@@ -158,7 +158,6 @@ export default async function SettingsPage({
   const {
     tab: rawTab,
     before,
-    notice,
     connect_error: connectError,
     checkout: checkoutReturn,
     session_id: checkoutSession,
@@ -545,15 +544,6 @@ export default async function SettingsPage({
         <SettingsPhoneBack title={PHONE_TITLES[tab]} />
       )}
       <div className={cn("contents", phoneList && "max-md:hidden")}>
-        {tab === "account" && notice === "two_factor_reset" && (
-          <p
-            role="status"
-            className="border-ink rounded-lg border bg-[var(--chip-draft-bg)] p-3 text-sm text-[var(--chip-draft-fg)]"
-          >
-            You used a recovery code, so two-factor authentication is now off. Set it up
-            again below to keep your account protected.
-          </p>
-        )}
         {tab === "account" && (
           <AccountSettings name={name} email={user.email ?? ""} twoFactor={twoFactor} />
         )}

@@ -1,13 +1,16 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { safeNextPath } from "@/lib/http/safe-next-path";
+import { RECOVERY_NOTICE_COOKIE } from "@/lib/auth/recovery-notice";
 import { hitRateLimit } from "@/domains/abuse";
 import { auditUser } from "@/domains/audit";
 import {
+  needsSecondFactor,
   redeemRecoveryCode,
   removeSecondFactor,
   replaceRecoveryCodes,
@@ -57,8 +60,9 @@ export async function verifyTwoFactorAction(
   redirect(safeNextPath(formData.get("next")), RedirectType.replace);
 }
 
-/** Sign-in with a recovery code: removes the authenticator so it can be
- * set up again. */
+/** Sign-in with a recovery code (bug list HF-01): the code passes the
+ * second factor for this sign-in only. The authenticator stays on and
+ * the next sign-in asks for it again. */
 export async function redeemRecoveryCodeAction(
   _prev: TwoFactorResult,
   formData: FormData,
@@ -66,13 +70,28 @@ export async function redeemRecoveryCodeAction(
   const code = String(formData.get("recoveryCode") ?? "");
   const { supabase, user } = await signedIn();
   if (!(await allowAttempt(user.id))) return { error: TOO_MANY };
+  const { data: claims } = await supabase.auth.getClaims();
+  const sessionId = claims?.claims.session_id;
+  if (typeof sessionId !== "string" || !sessionId)
+    return { error: "Your sign-in expired. Log in again." };
   const admin = createAdminClient();
-  if (!(await redeemRecoveryCode(admin, user.id, code)))
+  const left = await redeemRecoveryCode(admin, user.id, code, sessionId);
+  if (left === null)
     return { error: "That recovery code isn't valid or was already used." };
   await auditUser(admin, user.id, "security.recovery_code_used");
-  // Pick up that the account no longer has a second factor.
-  await supabase.auth.refreshSession();
-  redirect("/settings?tab=account&notice=two_factor_reset");
+  (await cookies()).set(RECOVERY_NOTICE_COOKIE, String(left), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24,
+  });
+  redirect(safeNextPath(formData.get("next")), RedirectType.replace);
+}
+
+/** Closes the recovery-code banner. */
+export async function dismissRecoveryNoticeAction(): Promise<void> {
+  (await cookies()).delete(RECOVERY_NOTICE_COOKIE);
 }
 
 const Code = z.string().regex(/^\d{6}$/);
@@ -126,13 +145,11 @@ export async function regenerateRecoveryCodesAction(): Promise<
   { ok: true; recoveryCodes: string[] } | { ok: false; message: string }
 > {
   const { supabase, user } = await signedIn();
-  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (data?.currentLevel !== "aal2" || !(await verifiedTotpFactor(supabase)))
+  if ((await needsSecondFactor(supabase)) || !(await verifiedTotpFactor(supabase)))
     return { ok: false, message: "Two-factor authentication isn't on." };
-  return {
-    ok: true,
-    recoveryCodes: await replaceRecoveryCodes(createAdminClient(), user.id),
-  };
+  const recoveryCodes = await replaceRecoveryCodes(createAdminClient(), user.id);
+  (await cookies()).delete(RECOVERY_NOTICE_COOKIE);
+  return { ok: true, recoveryCodes };
 }
 
 /** Settings: turn 2FA off. Needs a session that passed 2FA and a current

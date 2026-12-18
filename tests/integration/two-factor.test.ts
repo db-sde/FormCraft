@@ -89,7 +89,7 @@ describe("two-factor authentication", () => {
     ]);
   });
 
-  it("accepts a recovery code once, which removes the authenticator", async () => {
+  it("lets a recovery code pass one sign-in, once, and keeps the authenticator (HF-01)", async () => {
     const codes = await replaceRecoveryCodes(admin, userId);
     expect(codes).toHaveLength(10);
     const { data: stored } = await admin
@@ -98,19 +98,53 @@ describe("two-factor authentication", () => {
       .eq("user_id", userId);
     expect(JSON.stringify(stored)).not.toContain(codes[0].replace("-", ""));
 
-    expect(await redeemRecoveryCode(admin, userId, "aaaaa-bbbbb")).toBe(false);
-    expect(await redeemRecoveryCode(admin, userId, ` ${codes[3].toUpperCase()} `)).toBe(
-      true,
-    );
-    // Factors and the other codes are gone; the same code can't come back.
-    expect(await remainingRecoveryCodes(admin, userId)).toBe(0);
-    expect(await redeemRecoveryCode(admin, userId, codes[3])).toBe(false);
-    const { data: factors } = await admin.auth.admin.mfa.listFactors({ userId });
-    expect(factors?.factors).toEqual([]);
-
+    // A password-only sign-in: no workspace data yet.
     const client = await passwordSession();
+    const { data: claims } = await client.auth.getClaims();
+    const sessionId = claims!.claims.session_id as string;
+    expect((await client.from("workspaces").select("id")).data).toEqual([]);
+    expect((await client.rpc("mfa_session_recovered")).data).toBe(false);
+
+    // Wrong, then right (case and spaces don't matter): one fewer left.
+    expect(await redeemRecoveryCode(admin, userId, "aaaaa-bbbbb", sessionId)).toBeNull();
+    expect(
+      await redeemRecoveryCode(admin, userId, ` ${codes[3].toUpperCase()} `, sessionId),
+    ).toBe(9);
+    expect(await remainingRecoveryCodes(admin, userId)).toBe(9);
+    // The same code is refused the second time.
+    expect(await redeemRecoveryCode(admin, userId, codes[3], sessionId)).toBeNull();
+
+    // This sign-in now gets the workspace; the authenticator is still on.
+    expect((await client.rpc("mfa_session_recovered")).data).toBe(true);
     expect((await client.from("workspaces").select("id")).data).toEqual([
       { id: workspaceId },
     ]);
+    const { data: factors } = await admin.auth.admin.mfa.listFactors({ userId });
+    expect(factors?.factors.filter((f) => f.status === "verified")).toHaveLength(1);
+
+    // The next sign-in owes the authenticator code again.
+    const next = await passwordSession();
+    const { data: aal } = await next.auth.mfa.getAuthenticatorAssuranceLevel();
+    expect(aal).toMatchObject({ currentLevel: "aal1", nextLevel: "aal2" });
+    expect((await next.rpc("mfa_session_recovered")).data).toBe(false);
+    expect((await next.from("workspaces").select("id")).data).toEqual([]);
+
+    // Another person's session can't be marked with these codes' hashes.
+    const { error } = await next.rpc("redeem_recovery_code", {
+      p_user_id: userId,
+      p_code_hash: "x",
+      p_session_id: sessionId,
+    });
+    expect(error).not.toBeNull();
+  });
+
+  it("counts down to the last code", async () => {
+    const codes = await replaceRecoveryCodes(admin, userId);
+    const client = await passwordSession();
+    const sessionId = (await client.auth.getClaims()).data!.claims.session_id as string;
+    for (let i = 0; i < 9; i++)
+      expect(await redeemRecoveryCode(admin, userId, codes[i], sessionId)).toBe(9 - i);
+    expect(await redeemRecoveryCode(admin, userId, codes[9], sessionId)).toBe(0);
+    expect(await redeemRecoveryCode(admin, userId, codes[9], sessionId)).toBeNull();
   });
 });

@@ -190,6 +190,25 @@ describe("audit entries in words", () => {
     ).toBe("Swanand M. recorded an email outage drill (passed)");
   });
 
+  it("calls a timed-out sign-in a sign-out, not a refusal (HF-05)", () => {
+    const idle = entry({
+      action: "staff.session_expired",
+      outcome: "denied",
+      details: { why: "session_idle", permission: "ops.read" },
+    });
+    expect(sentence(idle)).toBe(
+      "Swanand M. was signed out (session ended: idle for 30 minutes)",
+    );
+    expect(describeEntry(idle).type).toBe(
+      describeEntry(entry({ action: "staff.sign_out" })).type,
+    );
+    expect(
+      sentence(
+        entry({ action: "staff.session_expired", details: { why: "session_expired" } }),
+      ),
+    ).toBe("Swanand M. was signed out (session ended)");
+  });
+
   it("falls back to the code in words", () => {
     expect(sentence(entry({ action: "something.brand_new" }))).toMatch(/^Swanand M\. /);
   });

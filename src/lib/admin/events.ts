@@ -207,8 +207,14 @@ export function describe(e: AuditEntry): Described {
       parts = ["signed in from a new address"];
       if (d.ip) rows = [{ label: "Address", after: text(d.ip) }];
       break;
+    // A sign-in that timed out or ran its 12 hours: not a refusal (bug
+    // list HF-05), whatever the row's outcome says.
     case "staff.session_expired":
-      parts = [`was signed out (${WHY[text(d.why)] ?? "session ended"})`];
+      parts = [
+        d.why === "session_idle"
+          ? "was signed out (session ended: idle for 30 minutes)"
+          : "was signed out (session ended)",
+      ];
       break;
     case "staff.bootstrap":
       parts = ["became the first owner"];

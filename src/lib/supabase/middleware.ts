@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./database.types";
 import { sessionCookieOptions, supabaseEnv } from "./env";
 import { safeNextPath } from "@/lib/http/safe-next-path";
+import { needsSecondFactor } from "@/lib/auth/second-factor";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -124,9 +125,9 @@ export async function updateSession(
   }
 
   // Signed in with a password but not yet the second factor (P3.13).
+  // A recovery code counts too (bug list HF-01).
   if (isProtected && data.user) {
-    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+    if (await needsSecondFactor(supabase)) {
       const redirectUrl = new URL("/two-factor", request.url);
       redirectUrl.searchParams.set("next", back);
       return NextResponse.redirect(redirectUrl);

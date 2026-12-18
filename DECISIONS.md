@@ -8512,3 +8512,39 @@ causes, fixed in the website's source, not per page:
 - The homepage's "Data residency" link inside a sentence is underlined.
 - Wide tables (`.table-wrap`) can take keyboard focus, so they scroll
   without a mouse.
+
+## 2026-12-19 — P2 bug list, group 1: sign-in, 2FA and sign-up (migration 163)
+
+From the combined P2 bug list (17 Dec 2026; HF ids).
+
+- **HF-01: a recovery code no longer turns 2FA off.** It passes the
+  second factor for that one sign-in: the code is spent, the
+  authenticator stays, and the next sign-in asks for it again. Supabase
+  only raises a session to aal2 through the authenticator, so a session
+  that passed with a recovery code is recorded in
+  `private.mfa_recovered_sessions` (by its token's `session_id`) and
+  `mfa_satisfied()` and the app's `needsSecondFactor` accept it. This
+  replaces the 22 Nov rule that a recovery code removed the
+  authenticator. After using one, a banner says how many are left, more
+  strongly at 1 or 0, with a link to make new ones; making new codes
+  works from such a session. Production has 2 accounts that lost 2FA
+  this way before the fix: nothing is sent to them without the owner's
+  OK.
+- **HF-02: /make codes.** Production's Supabase project sends 8-digit
+  email codes (local: 6); the server accepted exactly 6, so every code
+  failed with no log. Any 6 to 10 digits are accepted, failures are
+  logged on the server, each code works for 10 minutes and 5 wrong
+  tries, and asking for a new code starts a fresh 5 (the per-address
+  budget is per code). Code requests: 3 per address per 10 minutes and
+  20 per network per hour (was 6), each with its own message.
+- **HF-03** needed no change: Publish on /make already asks a signed-out
+  visitor to sign up and saves the draft to the new account; it looked
+  broken only because HF-02 stopped every code.
+- **HF-04:** the "How did you hear about Haikuform?" question is one
+  component on /signup and in /make's sign-up box, saved to the same
+  column. "Continue with Google" shows wherever Google sign-in is on in
+  Supabase; it's off on production (the live /signup has none either),
+  which is the owner's setting.
+- **HF-05:** a staff sign-in that timed out or ran its 12 hours reads
+  "was signed out (session ended)" in the staff audit, with no Refused
+  badge.

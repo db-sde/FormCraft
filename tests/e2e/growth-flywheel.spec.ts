@@ -230,19 +230,35 @@ test.describe("growth flywheel v1", () => {
       await dialog.getByRole("button", { name: "Email me a code" }).click();
       await expect(dialog.getByLabel("Code from the email")).toBeVisible();
 
-      const sent = (await (
-        await fetch(`${process.env.RESEND_BASE_URL}/sent`)
-      ).json()) as {
-        to: string[];
-        subject: string;
-      }[];
-      const mail = sent.reverse().find((m) => m.to.includes(visitorEmail))!;
-      const code = /^(\d{6}) is your Haikuform code$/.exec(mail.subject)![1];
-      await dialog
-        .getByLabel("Code from the email")
-        .fill(code === "000000" ? "111111" : "000000");
+      const latestCode = async () => {
+        const sent = (await (
+          await fetch(`${process.env.RESEND_BASE_URL}/sent`)
+        ).json()) as {
+          to: string[];
+          subject: string;
+        }[];
+        const mail = sent.reverse().find((m) => m.to.includes(visitorEmail))!;
+        // 6 to 10 digits: the length is the Supabase project's (HF-02).
+        return /^(\d{6,10}) is your Haikuform code$/.exec(mail.subject)![1];
+      };
+      const first = await latestCode();
+      const wrong = first.startsWith("0")
+        ? "1".repeat(first.length)
+        : "0".repeat(first.length);
+      // Five wrong tries lock that code (HF-02); a new code works at once.
+      for (let i = 0; i < 5; i++) {
+        await dialog.getByLabel("Code from the email").fill(wrong);
+        await dialog.getByRole("button", { name: "Publish my form" }).click();
+        await expect(dialog.getByRole("alert")).toContainText("That code didn't work.");
+      }
+      await dialog.getByLabel("Code from the email").fill(first);
       await dialog.getByRole("button", { name: "Publish my form" }).click();
-      await expect(dialog.getByRole("alert")).toContainText("That code didn't work.");
+      await expect(dialog.getByRole("alert")).toContainText(
+        "Too many wrong codes. Ask for a new code to try again.",
+      );
+      await dialog.getByRole("button", { name: "Send a new code" }).click();
+      await expect(dialog.getByRole("button", { name: "New code sent" })).toBeVisible();
+      const code = await latestCode();
       await dialog.getByLabel("Code from the email").fill(code);
       await dialog.getByRole("button", { name: "Publish my form" }).click();
 

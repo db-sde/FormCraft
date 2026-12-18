@@ -83,7 +83,7 @@ const LABEL: Record<string, string> = {
   "permissions.changed": "Changed permissions",
   "security.mfa_enabled": "Turned on two-step sign-in",
   "security.mfa_disabled": "Turned off two-step sign-in",
-  "security.recovery_code_used": "Used a recovery code",
+  "security.recovery_code_used": "Signed in with a recovery code",
   "support.status_changed": "Changed the workspace's status",
   "support.plan_changed": "Changed the plan",
   "support.form_paused": "Paused a form",

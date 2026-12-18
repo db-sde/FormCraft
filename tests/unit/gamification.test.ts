@@ -35,7 +35,7 @@ import {
   type OddsPrize,
 } from "@/domains/gamification/prizes";
 import { emailQuestion, readyProblems } from "@/domains/gamification/game";
-import { emailHash } from "@/domains/gamification/play";
+import { drawNumber, emailHash } from "@/domains/gamification/play";
 import { gameFields } from "@/domains/gamification/output";
 import { renderRecall, unknownRecallTokens } from "@/domains/logic/recall";
 import { mergePlain } from "@/domains/email-templates/render";
@@ -219,14 +219,17 @@ describe("the draw", () => {
     { id: "none", chanceBp: 6450, isNoPrize: true, out: false },
   ];
 
-  it("lands each prize within 1 percentage point over 10,000 plays", () => {
+  // 100,000 plays of the real draw: 1 point is about 6 standard
+  // deviations even for the 25% prize, so chance alone never fails it
+  // (at 10,000 it was 2, and it did).
+  it("lands each prize within 1 percentage point over 100,000 plays", () => {
     const counts = new Map<string, number>();
-    for (let i = 0; i < 10_000; i += 1) {
-      const id = pickPrize(prizes, Math.floor(Math.random() * 10_000));
+    for (let i = 0; i < 100_000; i += 1) {
+      const id = pickPrize(prizes, drawNumber());
       counts.set(id, (counts.get(id) ?? 0) + 1);
     }
     for (const p of prizes) {
-      const share = ((counts.get(p.id) ?? 0) / 10_000) * 100;
+      const share = ((counts.get(p.id) ?? 0) / 100_000) * 100;
       expect(Math.abs(share - p.chanceBp / 100)).toBeLessThan(1);
     }
   });

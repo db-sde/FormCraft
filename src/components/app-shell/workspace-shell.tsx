@@ -8,6 +8,9 @@ import { agencySlots, pooledUsageNumbers } from "@/domains/agencies";
 import { AppShell } from "./app-shell";
 import type { AgencyChoice } from "./workspace-switcher";
 import { trashCount } from "@/domains/trash";
+import { cookies } from "next/headers";
+import { RECOVERY_NOTICE_COOKIE } from "@/lib/auth/recovery-notice";
+import { RecoveryNotice } from "./recovery-notice";
 
 /** The signed-in app frame (sidebar + content) with the current
  * workspace's data — shared by the dashboard pages and a form's
@@ -33,6 +36,8 @@ export async function WorkspaceShell({
     workspace.agencyId ? pooledUsageNumbers(createAdminClient(), workspace.id) : null,
     canEdit(workspace.role) ? trashCount(supabase, workspace.id) : 0,
   ]);
+  // Signed in with a recovery code: how many are left (bug list HF-01).
+  const recoveryLeft = (await cookies()).get(RECOVERY_NOTICE_COOKIE)?.value;
   // Client users see who manages their plan, not the plan (P1 spec 1).
   const clientUser = workspace.kind === "client" && !workspace.viaAgency;
 
@@ -81,6 +86,9 @@ export async function WorkspaceShell({
         >
           {statusNotice(workspace)}
         </div>
+      )}
+      {recoveryLeft !== undefined && /^\d+$/.test(recoveryLeft) && (
+        <RecoveryNotice left={Number(recoveryLeft)} />
       )}
       {children}
     </AppShell>

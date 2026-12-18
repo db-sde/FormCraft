@@ -9,8 +9,9 @@ type Client = SupabaseClient<Database>;
  * authenticator-app (TOTP) codes; the database refuses workspace data to
  * a session that hasn't passed the second factor (mfa_satisfied, see
  * migration 37). Recovery codes are ours: ten one-time codes, stored
- * hashed, shown once. Using one removes the authenticator so the person
- * can sign in and set it up again — it never grants a permanent bypass.
+ * hashed, shown once. Using one passes the second factor for that one
+ * sign-in (migration 163): the code is spent, the authenticator stays,
+ * and the next sign-in asks for it again (bug list HF-01).
  */
 
 export const RECOVERY_CODE_COUNT = 10;
@@ -31,11 +32,7 @@ function hashCode(code: string): string {
   return createHash("sha256").update(normalizeRecoveryCode(code)).digest("hex");
 }
 
-/** Whether this session still owes its second factor. */
-export async function needsSecondFactor(supabase: Client): Promise<boolean> {
-  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  return data?.nextLevel === "aal2" && data.currentLevel !== "aal2";
-}
+export { needsSecondFactor } from "@/lib/auth/second-factor";
 
 /** A verified authenticator on this session's user, read from Supabase. */
 export async function verifiedTotpFactor(
@@ -77,8 +74,7 @@ export async function remainingRecoveryCodes(
   return count ?? 0;
 }
 
-/** Removes every authenticator and recovery code (turning 2FA off, or
- * after a recovery code is used). */
+/** Removes every authenticator and recovery code (turning 2FA off). */
 export async function removeSecondFactor(admin: Client, userId: string): Promise<void> {
   const { data, error } = await admin.auth.admin.mfa.listFactors({ userId });
   if (error) throw error;
@@ -92,23 +88,23 @@ export async function removeSecondFactor(admin: Client, userId: string): Promise
   await admin.from("mfa_recovery_codes").delete().eq("user_id", userId);
 }
 
-/** Spends a recovery code: true when it was valid and unused, in which
- * case the authenticator is removed. A code works once, even when two
- * requests race. */
+/** Spends a recovery code and marks this sign-in (its token's
+ * `session_id`) as having passed the second factor. Returns how many
+ * codes are left, or null when the code was wrong or already used. A code
+ * works once, even when two requests race; the authenticator is never
+ * touched. */
 export async function redeemRecoveryCode(
   admin: Client,
   userId: string,
   code: string,
-): Promise<boolean> {
-  if (normalizeRecoveryCode(code).length !== 10) return false;
-  const { data } = await admin
-    .from("mfa_recovery_codes")
-    .update({ used_at: new Date().toISOString() })
-    .eq("user_id", userId)
-    .eq("code_hash", hashCode(code))
-    .is("used_at", null)
-    .select("id");
-  if (!data?.length) return false;
-  await removeSecondFactor(admin, userId);
-  return true;
+  sessionId: string,
+): Promise<number | null> {
+  if (normalizeRecoveryCode(code).length !== 10) return null;
+  const { data, error } = await admin.rpc("redeem_recovery_code", {
+    p_user_id: userId,
+    p_code_hash: hashCode(code),
+    p_session_id: sessionId,
+  });
+  if (error) throw error;
+  return typeof data === "number" && data >= 0 ? data : null;
 }

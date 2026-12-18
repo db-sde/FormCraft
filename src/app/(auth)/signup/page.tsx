@@ -1,5 +1,6 @@
 "use client";
 
+import { HeardFromField } from "@/components/auth/heard-from-field";
 import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -16,7 +17,6 @@ import {
 import { GoogleSignIn } from "@/components/auth/auth-providers";
 import { useProductBrand } from "@/components/app-shell/product-brand";
 import { PasswordField } from "@/components/auth/password-field";
-import { Label } from "@/components/ui/label";
 
 const initialState: ActionResult = {};
 
@@ -127,28 +127,7 @@ export default function SignupPage() {
         />
         {/* Where they heard of it (growth flywheel v1), catching people who
             come back later by typing the name. Optional. */}
-        {!brand.whiteLabel && (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="heardFrom" className="text-sm sm:text-[13.5px]">
-              How did you hear about Haikuform?{" "}
-              <span className="text-muted-foreground font-normal">(optional)</span>
-            </Label>
-            <select
-              id="heardFrom"
-              name="heardFrom"
-              defaultValue={state.values?.heardFrom ?? ""}
-              className="fc-focus border-input bg-card h-12 w-full rounded-[10px] border px-3 text-base sm:h-11 sm:text-[15px]"
-            >
-              <option value="">Choose one</option>
-              <option value="form">I filled in a Haikuform form</option>
-              <option value="search">Search engine</option>
-              <option value="ai">An AI assistant</option>
-              <option value="social">Social media</option>
-              <option value="friend">A friend or colleague</option>
-              <option value="other">Somewhere else</option>
-            </select>
-          </div>
-        )}
+        {!brand.whiteLabel && <HeardFromField defaultValue={state.values?.heardFrom} />}
         <AuthActions>
           <Button
             type="submit"

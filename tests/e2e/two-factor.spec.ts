@@ -9,7 +9,7 @@ import {
 
 /** Two-factor authentication (P3.13) in the browser: set it up in
  * Settings, save recovery codes, then log in with a code; a recovery
- * code gets back in and turns it off. */
+ * code gets in once and leaves 2FA on (bug list HF-01). */
 test("set up 2FA, log in with a code, and recover with a recovery code", async ({
   page,
 }) => {
@@ -49,19 +49,50 @@ test("set up 2FA, log in with a code, and recover with a recovery code", async (
     // Back where they were headed before the dashboard bounce.
     await page.waitForURL("**/dashboard");
 
-    // A recovery code gets in once, and switches 2FA off.
-    await page.context().clearCookies();
-    await page.goto("/login");
-    await page.getByLabel("Email").fill(user.email);
-    await page.getByLabel("Password", { exact: true }).fill(user.password);
-    await page.getByRole("button", { name: "Log in" }).click();
-    await page.waitForURL("**/two-factor**");
+    // A recovery code gets in once and leaves 2FA on (HF-01), even with
+    // the workspace's "Require 2FA" on.
+    await page.goto("/settings?tab=security");
+    const require2fa = page.getByRole("switch", { name: /Require two-factor/ });
+    if (await require2fa.count()) {
+      if ((await require2fa.getAttribute("aria-checked")) !== "true")
+        await require2fa.click();
+    }
+    const signIn = async () => {
+      await page.context().clearCookies();
+      await skipWelcomeDialog(page);
+      await page.goto("/login");
+      await page.getByLabel("Email").fill(user.email);
+      await page.getByLabel("Password", { exact: true }).fill(user.password);
+      await page.getByRole("button", { name: "Log in" }).click();
+      await page.waitForURL("**/two-factor**");
+    };
+    await signIn();
     await page.getByRole("button", { name: "Use a recovery code" }).click();
     await page.getByLabel("Recovery code").fill(recovery);
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/settings?tab=account&notice=two_factor_reset");
-    await expect(page.getByText("You used a recovery code")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Set up" })).toBeVisible();
+    await page.waitForURL("**/dashboard");
+    await expect(
+      page
+        .getByRole("status")
+        .filter({ hasText: "You used a recovery code. You have 9 left." }),
+    ).toBeVisible();
+    await page.goto("/settings?tab=account");
+    await expect(page.getByText("9 recovery codes left.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Set up" })).toHaveCount(0);
+
+    // The next sign-in asks for the authenticator again, and the spent
+    // code is refused.
+    await signIn();
+    await page.getByRole("button", { name: "Use a recovery code" }).click();
+    await page.getByLabel("Recovery code").fill(recovery);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      page.getByText("That recovery code isn't valid or was already used."),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Use my authenticator app" }).click();
+    await page.getByLabel("Code").fill(totp(secret));
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.waitForURL("**/dashboard");
   } finally {
     await deleteUser(user.userId);
   }

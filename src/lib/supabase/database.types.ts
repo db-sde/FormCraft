@@ -11609,6 +11609,7 @@ export type Database = {
         Returns: undefined;
       };
       mfa_satisfied: { Args: Record<PropertyKey, never>; Returns: boolean };
+      mfa_session_recovered: { Args: Record<PropertyKey, never>; Returns: boolean };
       move_form: {
         Args: {
           p_actor: string;
@@ -11966,6 +11967,10 @@ export type Database = {
       };
       recovery_schedule: { Args: { p_now?: string }; Returns: number };
       recovery_stop_reason: { Args: { p_email_id: string }; Returns: string };
+      redeem_recovery_code: {
+        Args: { p_code_hash: string; p_session_id: string; p_user_id: string };
+        Returns: number;
+      };
       release_option_places: {
         Args: { p_forget: boolean; p_response: string };
         Returns: number;
