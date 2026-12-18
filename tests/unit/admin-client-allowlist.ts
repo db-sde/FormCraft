@@ -377,6 +377,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Shared results reports (P2 spec 9): writes reports (no write policies) after checking the member may see the form's responses and the plan includes reports.",
   "src/app/api/forms/[id]/coedit/context.ts":
     "Co-editing in the builder (P3 spec 50): after an editor check (can_edit_workspace, second factor), takes seats and part locks and commits draft commands through service-role-only functions (coedit_seat, coedit_lock, coedit_commit); locks and ops have no write policies",
+  "src/app/api/mentions/route.ts":
+    "Co-editing's mentions bell (P3 spec 50): after a session and second-factor check, lists the signed-in member's own mentions through their own client (RLS) in their current workspace; the service-role client only reads the comment authors' display names",
   "src/app/(form)/forms/[id]/coedit-actions.ts":
     "Co-editing in the builder (P3 spec 50): version history and comments (server-written tables) after the form is checked as the workspace's and edit or comment_forms rights are checked; members' names for mentions",
   "src/app/(form)/forms/[id]/comments/page.tsx":

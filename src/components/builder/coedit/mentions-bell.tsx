@@ -4,10 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  markMentionsReadAction,
-  myMentionsAction,
-} from "@/app/(form)/forms/[id]/coedit-actions";
+import { markMentionsReadAction } from "@/app/(form)/forms/[id]/coedit-actions";
 import type { MentionItem } from "@/domains/coedit/server";
 import { cn } from "cn";
 
@@ -20,10 +17,13 @@ export function MentionsBell({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     let alive = true;
+    // A plain GET, not a server action: those queue ahead of the
+    // person's own clicks and refresh the page when they finish.
     const load = () =>
-      void myMentionsAction()
+      void fetch("/api/mentions", { cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<{ mentions: MentionItem[] }>) : null))
         .then((r) => {
-          if (alive) setItems(r.mentions);
+          if (alive && r) setItems(r.mentions);
         })
         .catch(() => undefined);
     load();

@@ -131,6 +131,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/bookings/manage": "phase5.spec.ts",
   "/api/forms/[id]/crosstab.csv": "phase4.spec.ts",
   "/api/forms/[id]/coedit": "coedit.spec.ts",
+  "/api/mentions": "coedit.spec.ts",
   "/api/forms/[id]/draft/commands": "coedit.spec.ts",
   "/api/forms/[id]/steps.csv": "step-analytics.spec.ts",
   "/api/forms/[id]/country-blocks.csv": "country-rules.spec.ts",

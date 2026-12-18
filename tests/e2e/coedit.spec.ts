@@ -183,6 +183,13 @@ test.describe("co-editing in the builder", () => {
     }
   });
 
+  test("the bell's list needs a session", async ({ playwright, baseURL }) => {
+    const anonymous = await playwright.request.newContext({ baseURL });
+    const res = await anonymous.get("/api/mentions", { maxRedirects: 0 });
+    expect(res.status()).toBe(401);
+    await anonymous.dispose();
+  });
+
   test("comments on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const owner = await createConfirmedUser("e2e-coedit-phone");
