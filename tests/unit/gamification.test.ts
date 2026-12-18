@@ -441,3 +441,64 @@ describe("where the reward goes", () => {
     expect(resolveSource(ctx, "meta:game_points")).toBe(180);
   });
 });
+
+describe("review fixes", () => {
+  it("adds the prize and code to a confirmation email that doesn't show it", async () => {
+    const { withReward } = await import("@/domains/notifications/confirmation");
+    const email = {
+      subject: "Thanks",
+      html: "<html><body>Thanks</body></html>",
+      text: "Thanks",
+    };
+    const out = withReward(email, { prize: "15% off <now>", code: "BREW15" });
+    expect(out.text).toBe("Thanks\n\nYou won 15% off <now>. Your code: BREW15");
+    expect(out.html).toContain("BREW15");
+    expect(out.html).toContain("15% off &#60;now&#62;");
+    expect(out.html.indexOf("BREW15")).toBeLessThan(out.html.indexOf("</body>"));
+    // Already there through {{reward.code}}: not twice.
+    const shown = { ...email, text: "Your code: BREW15" };
+    expect(withReward(shown, { prize: "15% off", code: "BREW15" })).toBe(shown);
+    expect(withReward(email, { prize: "Hug", code: null })).toBe(email);
+  });
+
+  it("turns points and games off on the public form when the plan drops", async () => {
+    const { publicRewards } = await import("@/domains/gamification/game");
+    const row = {
+      kind: "wheel",
+      live_at: "2026-12-01T00:00:00Z",
+      ends_at: null,
+      age_check: true,
+      points: { ...DEFAULT_POINTS, on: true },
+    };
+    const admin = {
+      from: () => ({
+        select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: row }) }) }),
+      }),
+    } as never;
+    const pro = await publicRewards(admin, "f", {
+      game_points: true,
+      reward_games: true,
+    });
+    expect(pro.game).toEqual({ kind: "wheel", ageCheck: true });
+    expect(pro.points).not.toBeNull();
+    const starter = await publicRewards(admin, "f", {
+      game_points: true,
+      reward_games: false,
+    });
+    expect(starter.game).toBeNull();
+    expect(starter.points).not.toBeNull();
+    const free = await publicRewards(admin, "f", {
+      game_points: false,
+      reward_games: false,
+    });
+    expect(free).toEqual({ points: null, game: null });
+  });
+
+  it("draws whole numbers from 0 to 9,999", async () => {
+    const { drawNumber } = await import("@/domains/gamification/play");
+    for (let i = 0; i < 2000; i += 1) {
+      const n = drawNumber();
+      expect(Number.isInteger(n) && n >= 0 && n <= 9999).toBe(true);
+    }
+  });
+});

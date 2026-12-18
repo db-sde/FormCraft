@@ -21,13 +21,16 @@ import { useReducedMotion } from "./question-media";
  * and screen-reader users. With reduced motion the result fades in.
  */
 export function RewardGameView({
-  reward,
+  reward: initial,
   game,
 }: {
   reward: EndingReward;
   game?: EndingGame | null;
 }) {
   const [revealed, setRevealed] = useState(false);
+  // "Too many plays from here": "Try again" plays now, the same play
+  // the submit would have made.
+  const [reward, setReward] = useState(initial);
   if (reward.status !== "played") {
     return (
       <div className="flex w-full max-w-[420px] flex-col items-center gap-3">
@@ -38,6 +41,9 @@ export function RewardGameView({
         >
           {reward.message}
         </p>
+        {reward.status === "try_later" && (
+          <TryAgain retry={reward.retry} onReward={setReward} />
+        )}
         {game && <GameEarned game={game} />}
       </div>
     );
@@ -78,6 +84,63 @@ export function RewardGameView({
 }
 
 type Played = Extract<EndingReward, { status: "played" }>;
+type Retry = Extract<EndingReward, { status: "try_later" }>["retry"];
+
+function TryAgain({
+  retry,
+  onReward,
+}: {
+  retry: Retry;
+  onReward: (reward: EndingReward) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  async function again() {
+    setBusy(true);
+    setNote(null);
+    try {
+      const res = await fetch(`/api/responses/${retry.responseId}/reward`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ageOk: retry.ageOk }),
+      });
+      const data = res.ok
+        ? ((await res.json()) as { reward: EndingReward | null })
+        : null;
+      if (data?.reward && typeof data.reward.status === "string") {
+        onReward(data.reward);
+        // Still too many: say so again below the button.
+        if (data.reward.status === "try_later") setNote(data.reward.message);
+      } else {
+        setNote(
+          res.ok ? "The game has ended." : "Something went wrong. Please try again.",
+        );
+      }
+    } catch {
+      setNote("Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <button
+        type="button"
+        data-testid="reward-retry"
+        disabled={busy}
+        onClick={again}
+        className="h-11 rounded-[10px] bg-(--st-primary) px-6 text-[15px] font-semibold text-(--st-primary-ink) disabled:opacity-60"
+      >
+        {busy ? "Trying…" : "Try again"}
+      </button>
+      {note && (
+        <p aria-live="polite" className="text-[13px] text-(--st-muted)">
+          {note}
+        </p>
+      )}
+    </>
+  );
+}
 
 function Wheel({
   reward,

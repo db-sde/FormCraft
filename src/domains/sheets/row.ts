@@ -17,6 +17,7 @@ import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import { shownSchema } from "@/domains/responses/results";
 import { hasPipes } from "@/domains/logic/pipes";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
+import { gameFields, gameOutput } from "@/domains/gamification/output";
 
 type Client = SupabaseClient<Database>;
 
@@ -104,6 +105,17 @@ export async function buildResponseRowForSheet(
   const outcomes = !!schema?.outcomes?.on && schema.outcomes.list.length > 0;
   const outcome = response ? outcomeOutput(response as OutcomeRow, schema) : null;
   const pointColumns = outcomes ? outcomePointColumns(schema) : [];
+  // Points, badges and the reward game (P3 spec 58): the same four
+  // fields as the CSV, last, on any form with Rewards set up (so the
+  // columns don't come and go as a game starts and stops).
+  const { data: rewardGame } = await supabase
+    .from("reward_games")
+    .select("id")
+    .eq("form_id", formId)
+    .maybeSingle();
+  const gameCells = rewardGame
+    ? gameFields(await gameOutput(supabase, formId, responseId))
+    : null;
   return {
     header: [
       // The time in UTC, as Sheets reads a date (QA FC15-53).
@@ -120,6 +132,7 @@ export async function buildResponseRowForSheet(
       ...(timed
         ? ["time_taken_seconds", "timed_out", "timed_out_questions", "extra_time"]
         : []),
+      ...(gameCells ? Object.keys(gameCells) : []),
     ],
     values: [
       sheetDateTime(response?.completed_at ?? new Date().toISOString()),
@@ -152,6 +165,9 @@ export async function buildResponseRowForSheet(
               .join("; "),
             quizCells?.extra_time ?? "",
           ]
+        : []),
+      ...(gameCells
+        ? Object.values(gameCells).map((v) => (v === null ? "" : String(v)))
         : []),
     ],
   };

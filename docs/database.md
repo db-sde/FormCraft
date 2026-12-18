@@ -1058,4 +1058,10 @@ scored_with}`) and saves it in the submit transaction.
 - Functions (service role only): `reward_play(response, drawn,
 email_hash, browser_hash)` draws and records a play, `reward_add_codes
 (prize, codes)` adds to a pool (10,000 cap), `reward_prize_stats
-(game)` counts plays and codes.
+(game)` counts plays and codes, `reward_save_prizes(game, prizes)`
+  replaces a game's prizes in one transaction under the game's lock
+  (a live game must still make 100% with one "No prize").
+- `reward_plays.kind` keeps the wheel or card the play used, so a
+  reload shows it after the game is stopped.
+- Trigger `reward_rows_follow_form`: a form moved to another workspace
+  takes its game, prizes, codes and plays (their `workspace_id`).

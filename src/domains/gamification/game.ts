@@ -292,63 +292,35 @@ export async function saveRewardSettings(
   if (error || !row) return { ok: false, message: "Couldn't save. Please try again." };
 
   // Prizes are only kept when a game is set up; with "None" the last
-  // set stays for when it's switched back on.
+  // set stays for when it's switched back on. They're replaced in one
+  // transaction under the game's lock (reward_save_prizes), so a play
+  // never sees half a change and a failure leaves the old set.
   let oddsChanged = false;
-  const prizeIds: string[] = [];
+  let prizeIds: string[] = [];
   if (g.kind) {
     const before = new Map(currentPrizes.map((p) => [p.id, p]));
     const keep = new Set(g.prizes.filter((p) => p.id).map((p) => p.id!));
-    const removed = currentPrizes.filter((p) => !keep.has(p.id));
-    if (removed.length) {
-      oddsChanged = true;
-      const { error: delError } = await admin
-        .from("reward_prizes")
-        .delete()
-        .in(
-          "id",
-          removed.map((p) => p.id),
-        );
-      if (delError) return { ok: false, message: "Couldn't save the prizes." };
+    if (currentPrizes.some((p) => !keep.has(p.id))) oddsChanged = true;
+    for (const p of g.prizes) {
+      const old = p.id ? before.get(p.id) : undefined;
+      if (!old || old.chance_bp !== p.chanceBp || old.stock !== p.stock) {
+        oddsChanged = true;
+      }
     }
-    // Positions move out of the way first (each must stay 0 to 7).
-    for (const [i, p] of g.prizes.entries()) {
-      const values = {
+    const { data: ids, error: prizeError } = await admin.rpc("reward_save_prizes", {
+      p_game_id: row.id,
+      p_prizes: g.prizes.map((p) => ({
+        id: p.id ?? null,
         label: p.label,
         chance_bp: p.chanceBp,
         is_no_prize: p.isNoPrize,
         stock: p.stock,
         code_mode: p.codeMode,
         fixed_code: p.codeMode === "fixed" ? p.fixedCode : null,
-        position: i,
-      };
-      if (p.id) {
-        const old = before.get(p.id)!;
-        if (old.chance_bp !== p.chanceBp || old.stock !== p.stock) oddsChanged = true;
-        const { error: upError } = await admin
-          .from("reward_prizes")
-          .update({
-            ...values,
-            // More stock puts a prize that ran out back on the wheel.
-            ...(p.stock === null || p.stock > old.given
-              ? { out_at: null, out_notified_at: null }
-              : {}),
-          })
-          .eq("id", p.id)
-          .eq("game_id", row.id);
-        if (upError) return { ok: false, message: "Couldn't save the prizes." };
-        prizeIds.push(p.id);
-      } else {
-        oddsChanged = true;
-        const { data: added, error: insError } = await admin
-          .from("reward_prizes")
-          .insert({ ...values, workspace_id: ctx.workspaceId, game_id: row.id })
-          .select("id")
-          .single();
-        if (insError || !added)
-          return { ok: false, message: "Couldn't save the prizes." };
-        prizeIds.push(added.id);
-      }
-    }
+      })) as unknown as Json,
+    });
+    if (prizeError || !ids) return { ok: false, message: "Couldn't save the prizes." };
+    prizeIds = ids;
   }
   return {
     ok: true,
@@ -758,10 +730,12 @@ export async function termsView(
 }
 
 /** What the public form needs before submit: whether a game waits at
- * the end (for the age tick) and the points settings. */
+ * the end (for the age tick) and the points settings. Each only while
+ * the workspace's plan has it (a downgrade turns them off). */
 export async function publicRewards(
   admin: Client,
   formId: string,
+  entitlements: Pick<Entitlements, "game_points" | "reward_games">,
 ): Promise<{
   points: PointsConfig | null;
   game: { kind: GameKind; ageCheck: boolean } | null;
@@ -774,11 +748,12 @@ export async function publicRewards(
   if (!data) return { points: null, game: null };
   const points = readPointsConfig(data.points);
   const gameOn =
+    entitlements.reward_games &&
     !!data.kind &&
     !!data.live_at &&
     (!data.ends_at || Date.parse(data.ends_at) > Date.now());
   return {
-    points: pointsActive(points) ? points : null,
+    points: entitlements.game_points && pointsActive(points) ? points : null,
     game: gameOn ? { kind: data.kind as GameKind, ageCheck: data.age_check } : null,
   };
 }

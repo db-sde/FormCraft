@@ -1157,7 +1157,10 @@ responseId?}`: the filled PDF, nothing stored; 20 a minute per
 badges}` when the form has points or badges, and `reward` when it
   has a live game: `{status: "played", playId, kind, slices, index,
 label, noPrize, code, test, emailed, termsHref}`, `{status:
-"already_played", message}` or `{status: "try_later"}`.
+"already_played", message}` or `{status: "try_later", message,
+retry: {responseId, ageOk}}` (the ending's "Try again" sends `retry`
+  to `/reward`). Points and games only while the workspace's plan
+  has them; a play already made always comes back.
 - `POST /api/responses/{id}/reward` `{ageOk?}`: the response's play
   (the same one on every call), or a play now after "try later". Only
   the browser that started the response.

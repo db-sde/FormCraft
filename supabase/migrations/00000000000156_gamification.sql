@@ -99,6 +99,9 @@ create table public.reward_plays (
   form_id uuid not null references public.forms (id) on delete cascade,
   game_id uuid not null references public.reward_games (id) on delete cascade,
   response_id uuid not null unique references public.responses (id) on delete cascade,
+  -- The game as it was played: a reload shows the same wheel or card
+  -- even after the game is stopped (its kind goes back to null).
+  kind text not null check (kind in ('wheel', 'scratch')),
   prize_id uuid references public.reward_prizes (id) on delete set null,
   -- The prize's name when it was won (prizes can be renamed later).
   prize_label text not null,
@@ -204,6 +207,7 @@ begin
   select * into v_play from public.reward_plays where response_id = p_response_id;
   if found then
     return jsonb_build_object('status', 'played', 'repeat', true, 'play_id', v_play.id,
+      'kind', v_play.kind,
       'prize_id', v_play.prize_id, 'label', v_play.prize_label,
       'no_prize', v_play.is_no_prize, 'code', v_play.code,
       'test', v_play.is_test, 'ran_out', false);
@@ -317,9 +321,9 @@ begin
 
   -- The unique indexes are the last word on "once per email" and "once
   -- per browser": a clash raises 23505 and nothing of this play is kept.
-  insert into public.reward_plays (workspace_id, form_id, game_id, response_id, prize_id,
+  insert into public.reward_plays (workspace_id, form_id, game_id, response_id, kind, prize_id,
       prize_label, is_no_prize, code, email_hash, browser_hash, drawn, odds, is_test)
-  values (r.workspace_id, r.form_id, g.id, p_response_id, v_chosen, v_label, v_no_prize,
+  values (r.workspace_id, r.form_id, g.id, p_response_id, g.kind, v_chosen, v_label, v_no_prize,
       v_code, case when v_test then null else p_email_hash end,
       case when v_test then null else p_browser_hash end, p_drawn, v_odds, v_test)
   returning * into v_play;
@@ -343,7 +347,7 @@ begin
   end if;
 
   return jsonb_build_object('status', 'played', 'repeat', false, 'play_id', v_play.id,
-    'prize_id', v_chosen, 'label', v_label, 'no_prize', v_no_prize, 'code', v_code,
+    'kind', g.kind, 'prize_id', v_chosen, 'label', v_label, 'no_prize', v_no_prize, 'code', v_code,
     'test', v_test, 'ran_out', v_ran_out);
 end;
 $$;
@@ -420,3 +424,130 @@ as $$
 $$;
 revoke all on function public.reward_prize_stats(uuid) from public, anon, authenticated;
 grant execute on function public.reward_prize_stats(uuid) to service_role;
+
+-- ---------------------------------------------------------------------
+-- 7. Saving a game's prizes, in one transaction.
+--
+-- The Setup tab's prizes replace the game's: removed ones deleted, kept
+-- ones updated, new ones added, under the same game-row lock reward_play
+-- takes, so no play sees half the change. A live game must still add up
+-- to exactly 100% with one "No prize": otherwise nothing is kept.
+-- p_prizes: [{id?, label, chance_bp, is_no_prize, stock, code_mode,
+-- fixed_code}] in wheel order. Returns the prize ids in that order.
+-- ---------------------------------------------------------------------
+create function public.reward_save_prizes(p_game_id uuid, p_prizes jsonb)
+returns uuid[]
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  g public.reward_games;
+  v_item jsonb;
+  v_pos int := 0;
+  v_id uuid;
+  v_ids uuid[] := '{}';
+  v_keep uuid[];
+  v_total int;
+  v_no_prize int;
+begin
+  if jsonb_typeof(p_prizes) <> 'array' or jsonb_array_length(p_prizes) > 8 then
+    raise exception 'prizes must be an array of at most 8';
+  end if;
+  select * into g from public.reward_games where id = p_game_id for update;
+  if not found then
+    raise exception 'game not found';
+  end if;
+  perform 1 from public.reward_prizes where game_id = g.id for update;
+
+  select coalesce(array_agg((e ->> 'id')::uuid), '{}') into v_keep
+    from jsonb_array_elements(p_prizes) e
+   where nullif(e ->> 'id', '') is not null;
+  if exists (
+    select 1 from unnest(v_keep) k
+     where not exists (select 1 from public.reward_prizes pr
+                        where pr.id = k and pr.game_id = g.id)) then
+    raise exception 'prize not on this game';
+  end if;
+  delete from public.reward_prizes where game_id = g.id and not (id = any (v_keep));
+  -- "No prize" may move to another row: clear it first (unique index).
+  update public.reward_prizes set is_no_prize = false
+   where game_id = g.id and is_no_prize;
+
+  for v_item in select * from jsonb_array_elements(p_prizes)
+  loop
+    v_id := nullif(v_item ->> 'id', '')::uuid;
+    if v_id is not null then
+      update public.reward_prizes pr set
+        label = v_item ->> 'label',
+        chance_bp = (v_item ->> 'chance_bp')::int,
+        is_no_prize = coalesce((v_item ->> 'is_no_prize')::boolean, false),
+        stock = (v_item ->> 'stock')::int,
+        code_mode = coalesce(v_item ->> 'code_mode', 'none'),
+        fixed_code = case when v_item ->> 'code_mode' = 'fixed'
+                          then v_item ->> 'fixed_code' end,
+        position = v_pos,
+        -- More stock puts a prize that ran out back on the wheel.
+        out_at = case when (v_item ->> 'stock') is null
+                        or (v_item ->> 'stock')::int > pr.given
+                      then null else pr.out_at end,
+        out_notified_at = case when (v_item ->> 'stock') is null
+                                 or (v_item ->> 'stock')::int > pr.given
+                               then null else pr.out_notified_at end
+       where pr.id = v_id;
+    else
+      insert into public.reward_prizes (workspace_id, game_id, label, chance_bp,
+          is_no_prize, stock, code_mode, fixed_code, position)
+      values (g.workspace_id, g.id, v_item ->> 'label', (v_item ->> 'chance_bp')::int,
+          coalesce((v_item ->> 'is_no_prize')::boolean, false), (v_item ->> 'stock')::int,
+          coalesce(v_item ->> 'code_mode', 'none'),
+          case when v_item ->> 'code_mode' = 'fixed' then v_item ->> 'fixed_code' end,
+          v_pos)
+      returning id into v_id;
+    end if;
+    v_ids := v_ids || v_id;
+    v_pos := v_pos + 1;
+  end loop;
+
+  if g.kind is not null and g.live_at is not null then
+    select coalesce(sum(chance_bp), 0), count(*) filter (where is_no_prize)
+      into v_total, v_no_prize
+      from public.reward_prizes where game_id = g.id;
+    if v_total <> 10000 or v_no_prize <> 1 then
+      raise exception 'a live game must add up to 100%% with one No prize';
+    end if;
+  end if;
+  return v_ids;
+end;
+$$;
+revoke all on function public.reward_save_prizes(uuid, jsonb) from public, anon, authenticated;
+grant execute on function public.reward_save_prizes(uuid, jsonb) to service_role;
+
+-- ---------------------------------------------------------------------
+-- 8. A form moved to another workspace takes its game, prizes, codes
+--    and plays with it (RLS reads go by workspace_id).
+-- ---------------------------------------------------------------------
+create function public.reward_rows_follow_form()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.reward_games set workspace_id = new.workspace_id where form_id = new.id;
+  update public.reward_prizes pr set workspace_id = new.workspace_id
+    from public.reward_games g
+   where g.form_id = new.id and pr.game_id = g.id;
+  update public.reward_codes c set workspace_id = new.workspace_id
+    from public.reward_prizes pr
+    join public.reward_games g on g.id = pr.game_id
+   where g.form_id = new.id and c.prize_id = pr.id;
+  update public.reward_plays set workspace_id = new.workspace_id where form_id = new.id;
+  return new;
+end;
+$$;
+revoke all on function public.reward_rows_follow_form() from public, anon, authenticated;
+create trigger reward_rows_follow_form
+  after update of workspace_id on public.forms
+  for each row when (old.workspace_id is distinct from new.workspace_id)
+  execute function public.reward_rows_follow_form();

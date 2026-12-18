@@ -441,7 +441,9 @@ export async function renderPublicForm(
       // A form made from a PDF says so at the top (P3 spec 30).
       pdfNoteFor(createAdminClient(), publicForm.formId).catch(() => null),
       // Points, badges and a reward game at the end (P3 spec 58).
-      publicRewards(createAdminClient(), publicForm.formId).catch(() => null),
+      publicRewards(createAdminClient(), publicForm.formId, entitlements).catch(
+        () => null,
+      ),
     ]);
 
   // Views are counted by the page itself once it loads (see

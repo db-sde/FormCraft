@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
+import type { Entitlements } from "@/domains/billing/entitlements";
 import {
   endingGame,
   pointsActive,
@@ -30,7 +31,8 @@ export async function formPointsConfig(
 /**
  * At submit (P3 spec 58): points and badges from the saved answers on
  * the path taken, kept on the response. The browser's counter is only
- * for show. Null when the form doesn't use points or badges.
+ * for show. Null when the form doesn't use points or badges, or the
+ * workspace's plan no longer has them (Starter and up).
  */
 export async function saveGameScore(
   admin: Client,
@@ -38,7 +40,9 @@ export async function saveGameScore(
   formId: string,
   schema: Pick<FormSchemaV1, "questions">,
   input: { answers: Record<string, unknown>; path: readonly string[] },
+  entitlements: Pick<Entitlements, "game_points">,
 ): Promise<EndingGame | null> {
+  if (!entitlements.game_points) return null;
   const config = await formPointsConfig(admin, formId);
   if (!config) return null;
   const score = scoreGame(schema, config, input.answers, {

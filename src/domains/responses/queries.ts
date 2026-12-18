@@ -1290,10 +1290,19 @@ export async function completeResponse(
   // taken, never the browser's counter.
   const game =
     result.outcome !== "already"
-      ? await saveGameScore(admin, responseId, response.form_id, compiled.schema, {
-          answers: pathAnswers,
-          path: walk.visitedQuestionIds,
-        })
+      ? await saveGameScore(
+          admin,
+          responseId,
+          response.form_id,
+          compiled.schema,
+          { answers: pathAnswers, path: walk.visitedQuestionIds },
+          resolveEntitlements(
+            (versionRow.forms.workspaces as unknown as CertificateWorkspace).plans
+              ?.entitlements,
+            (versionRow.forms.workspaces as unknown as CertificateWorkspace)
+              .entitlement_overrides as never,
+          ),
+        )
       : null;
   return {
     ok: true,

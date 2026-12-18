@@ -7311,3 +7311,37 @@ definer` function (service role only) that locks the attempt row
   `reward.game_stopped`, `reward.legal_ticked`, `reward.codes_added`.
 - **Later (not built):** leaderboards, streaks, prize fulfilment,
   instant-win SMS.
+
+## 2026-12-18 — P3 pack, spec 58: gamification review fixes
+
+- **Plan at play time:** the public form, the submit's points and
+  badges and every new play check the workspace's current plan
+  (`game_points`, `reward_games`), so a downgrade stops them. A play
+  already made still shows on reload, whatever the plan or the game.
+- **Stopped games:** `reward_plays.kind` keeps the wheel or card the
+  play used, so "Reloading the ending shows the same result" holds
+  after "Stop the game" sets the game's kind back to null.
+- **Saving a live game's prizes:** one SQL function
+  (`reward_save_prizes`) under the same game-row lock as the draw; a
+  live game that wouldn't make 100% with one "No prize" is rolled back.
+- **Moving a form:** a trigger moves its game, prizes, codes and plays
+  to the new workspace, like spec 39's country blocks.
+- **The code in the confirmation email:** when the message doesn't
+  already show the code through `{{reward.code}}`, a "You won … Your
+  code: …" block is added under it (like the edit link). "We've also
+  emailed it to you" shows when the confirmation is on and its own
+  recipient question has an address; for a play made after the
+  submit ("Try again") only if an email went after the play.
+- **Too many plays from here:** the message comes with a "Try again"
+  button that asks `POST /api/responses/{id}/reward`. The runtime
+  doesn't restore a finished form's ending on a page reload (it starts
+  again), so there's no reload fetch; the endpoint returns the same
+  play every time for anything that asks.
+- **Google Sheets:** forms with Rewards set up get Game points, Badges,
+  Prize and Coupon code as the last four columns (after any timed-quiz
+  columns, so existing columns don't move). Email-marketing apps can
+  already map the four fields through app mappings; tags are unchanged
+  (the spec asks for mappable fields, not tags).
+- **Not done here:** the e2e spec still isn't run on this machine
+  (Playwright isn't allowed during the pack build), so "Try again" has
+  integration and unit coverage but no browser test yet.

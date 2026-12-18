@@ -203,6 +203,26 @@ export function withEditLink<T extends { html: string; text: string }>(
   };
 }
 
+/** Adds the prize and its code to an email (P3 spec 58) when the
+ * message doesn't already show the code through {{reward.code}}. */
+export function withReward<T extends { html: string; text: string }>(
+  email: T,
+  reward: { prize: string; code: string | null },
+): T {
+  if (!reward.code || email.text.includes(reward.code)) return email;
+  const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const block = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:16px 24px;font-family:Arial, Helvetica, sans-serif;font-size:14px;line-height:1.6;color:#17181c;text-align:center;">You won ${esc(reward.prize)}. Your code:<br><span style="display:inline-block;margin-top:6px;padding:8px 14px;border:1px dashed #c93a23;border-radius:8px;font-family:monospace;font-size:18px;font-weight:bold;letter-spacing:1px;">${esc(reward.code)}</span></td></tr></table>`;
+  const at = email.html.lastIndexOf("</body>");
+  return {
+    ...email,
+    html:
+      at >= 0
+        ? email.html.slice(0, at) + block + email.html.slice(at)
+        : email.html + block,
+    text: `${email.text}\n\nYou won ${reward.prize}. Your code: ${reward.code}`,
+  };
+}
+
 export type ConfirmationResult =
   | { sent: true }
   | {
@@ -415,6 +435,8 @@ export async function sendConfirmationEmail(
       entitlements,
     );
     const responseCtx = stored ? await loadResponseContext(admin, responseId) : null;
+    // The prize and code drawn at submit (P3 spec 58).
+    const game = await gameOutput(admin, response.form_id, responseId).catch(() => null);
     const email =
       stored && responseCtx
         ? await renderForSend(admin, {
@@ -442,15 +464,10 @@ export async function sendConfirmationEmail(
               to,
               // The same scoring as at submit (this response's version).
               outcome: walk.outcome ? savedOutcome(walk.outcome) : null,
-              // The prize and code drawn at submit (P3 spec 58).
-              ...(await gameOutput(admin, response.form_id, responseId)
-                .then((g) => ({
-                  reward: g.reward
-                    ? { prize: g.reward.prize, code: g.reward.code }
-                    : null,
-                  gamePoints: g.points,
-                }))
-                .catch(() => ({}))),
+              reward: game?.reward
+                ? { prize: game.reward.prize, code: game.reward.code }
+                : null,
+              gamePoints: game?.points ?? null,
             }),
             fromName,
             from,
@@ -460,7 +477,11 @@ export async function sendConfirmationEmail(
     const documents = await documentsForEmail(admin, responseId, "confirmation").catch(
       () => ({ attachments: [], links: [] }) as DocumentDelivery,
     );
-    const withLink = options.editLink ? withEditLink(email, options.editLink) : email;
+    // A code won always reaches the email, {{reward.code}} or not.
+    const withCode = game?.reward?.code ? withReward(email, game.reward) : email;
+    const withLink = options.editLink
+      ? withEditLink(withCode, options.editLink)
+      : withCode;
     const ok = await send({
       to,
       ...withDocumentLinks(withLink, documents.links),

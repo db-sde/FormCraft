@@ -31,6 +31,7 @@ import {
   NO_PRIZE_LABEL,
   PAYMENT_REFUSAL,
   TEST_CODE,
+  pickPrize,
 } from "@/domains/gamification/prizes";
 import { SUGGESTED_BADGES } from "@/domains/gamification/points";
 import { createTestLink, DEFAULT_TEST_SETTINGS } from "@/domains/testing/links";
@@ -506,5 +507,228 @@ describe("playing", () => {
       await playForResponse(admin, second.responseId, { ip: nextIp(), ageOk: true }),
     ).toBeNull();
     expect((await startGame(admin, formId, pro)).ok).toBe(false);
+  });
+});
+
+describe("review fixes", () => {
+  it("shows a stopped game's play again on reload", async () => {
+    const formId = await makeForm("stopped");
+    await setUp(
+      formId,
+      [prize("Mug", 10_000, { codeMode: "fixed", fixedCode: "MUG1" }), noPrize(0)],
+      { kind: "scratch", limitBy: "response" },
+    );
+    await publishForm(admin, formId, admin);
+    const { responseId } = await submit(formId, "stop@example.com");
+    const first = await playForResponse(admin, responseId, { ip: nextIp(), drawn: 0 });
+    await stopGame(admin, formId);
+    const again = await playForResponse(admin, responseId, { ip: nextIp() });
+    expect(again).toMatchObject({
+      status: "played",
+      kind: "scratch",
+      label: "Mug",
+      code: "MUG1",
+      playId: first?.status === "played" ? first.playId : "none",
+    });
+  });
+
+  it("stops new plays and points when the plan no longer has them", async () => {
+    const formId = await makeForm("downgrade");
+    await setUp(formId, [prize("Mug", 5000), noPrize(5000)], { limitBy: "response" });
+    await publishForm(admin, formId, admin);
+    const before = await submit(formId, "down1@example.com");
+    const played = await playForResponse(admin, before.responseId, { ip: nextIp() });
+    expect(played?.status).toBe("played");
+    await admin
+      .from("workspaces")
+      .update({
+        entitlement_overrides: { reward_games: false, game_points: false } as Json,
+      })
+      .eq("id", workspaceId);
+    try {
+      const after = await submit(formId, "down2@example.com");
+      expect(after.result.ok && after.result.game).toBeFalsy();
+      const { data: row } = await admin
+        .from("responses")
+        .select("game_points, badges")
+        .eq("id", after.responseId)
+        .single();
+      expect(row).toEqual({ game_points: null, badges: null });
+      expect(await playForResponse(admin, after.responseId, { ip: nextIp() })).toBeNull();
+      // A play made before the downgrade still shows.
+      expect(
+        (await playForResponse(admin, before.responseId, { ip: nextIp() }))?.status,
+      ).toBe("played");
+    } finally {
+      await admin
+        .from("workspaces")
+        .update({ entitlement_overrides: {} as Json })
+        .eq("id", workspaceId);
+    }
+  });
+
+  it("walks the chances in SQL the same way as pickPrize", async () => {
+    const formId = await makeForm("sweep");
+    // No prize in the middle, and a pool prize with no codes (out of
+    // stock): its 20% goes to No prize.
+    const saved = await setUp(
+      formId,
+      [
+        prize("A", 1000),
+        noPrize(3000),
+        prize("Pool", 2000, { codeMode: "pool" }),
+        prize("C", 4000),
+      ],
+      { limitBy: "response" },
+    );
+    if (!saved.ok) throw new Error("not saved");
+    await publishForm(admin, formId, admin);
+    const [a, none, pool, c] = saved.prizeIds;
+    const odds = [
+      { id: a, chanceBp: 1000, isNoPrize: false, out: false },
+      { id: none, chanceBp: 3000, isNoPrize: true, out: false },
+      { id: pool, chanceBp: 2000, isNoPrize: false, out: true },
+      { id: c, chanceBp: 4000, isNoPrize: false, out: false },
+    ];
+    const { responseId } = await submit(formId, "sweep@example.com");
+    const draws = [0, 999, 1000, 5999, 6000, 9999];
+    for (let d = 0; d < 10_000; d += 500) draws.push(d);
+    for (const drawn of draws) {
+      await admin.from("reward_plays").delete().eq("response_id", responseId);
+      const { data, error } = await admin.rpc("reward_play", {
+        p_response_id: responseId,
+        p_drawn: drawn,
+        p_email_hash: null as unknown as string,
+        p_browser_hash: null as unknown as string,
+      });
+      expect(error).toBeNull();
+      expect({ drawn, prize: (data as { prize_id: string }).prize_id }).toEqual({
+        drawn,
+        prize: pickPrize(odds, drawn),
+      });
+    }
+  });
+
+  it("saves a live game's prizes all at once, or not at all", async () => {
+    const formId = await makeForm("atomic");
+    const saved = await setUp(
+      formId,
+      [prize("A", 1000), prize("C", 2000), noPrize(7000)],
+      { limitBy: "response" },
+    );
+    if (!saved.ok) throw new Error("not saved");
+    await publishForm(admin, formId, admin);
+    const [a, , none] = saved.prizeIds;
+    const { data: game } = await admin
+      .from("reward_games")
+      .select("id")
+      .eq("form_id", formId)
+      .single();
+    // Short of 100% on a live game: refused, nothing changed.
+    const bad = await admin.rpc("reward_save_prizes", {
+      p_game_id: game!.id,
+      p_prizes: [
+        { id: a, label: "A", chance_bp: 3000, is_no_prize: false, code_mode: "none" },
+        { id: none, label: NO_PRIZE_LABEL, chance_bp: 6000, is_no_prize: true },
+      ] as Json,
+    });
+    expect(bad.error).not.toBeNull();
+    const { count } = await admin
+      .from("reward_prizes")
+      .select("id", { count: "exact", head: true })
+      .eq("game_id", game!.id);
+    expect(count).toBe(3);
+    // Removing C and raising A in one save.
+    const good = await saveRewardSettings(admin, ctxFor(formId), {
+      points: POINTS,
+      game: {
+        kind: "wheel",
+        limitBy: "response",
+        endsAt: null,
+        ageCheck: false,
+        termsUrl: null,
+        prizes: [
+          { ...prize("A", 3000), id: a },
+          { ...noPrize(7000), id: none },
+        ],
+      },
+    });
+    expect(good).toMatchObject({ ok: true, oddsChanged: true, prizeIds: [a, none] });
+    const { data: left } = await admin
+      .from("reward_prizes")
+      .select("label, chance_bp")
+      .eq("game_id", game!.id)
+      .order("position");
+    expect(left).toEqual([
+      { label: "A", chance_bp: 3000 },
+      { label: NO_PRIZE_LABEL, chance_bp: 7000 },
+    ]);
+  });
+
+  it("says the code was emailed only when the confirmation carries it", async () => {
+    const formId = await makeForm("emailed");
+    await setUp(formId, [
+      prize("10% off", 10_000, { codeMode: "fixed", fixedCode: "TEN" }),
+      noPrize(0),
+    ]);
+    await admin
+      .from("confirmation_emails")
+      .insert({ form_id: formId, enabled: true, recipient_question_id: "q3" });
+    await publishForm(admin, formId, admin);
+    const atSubmit = await submit(formId, "mail1@example.com");
+    expect(
+      await playForResponse(admin, atSubmit.responseId, {
+        ip: nextIp(),
+        atSubmit: true,
+      }),
+    ).toMatchObject({ status: "played", code: "TEN", emailed: true });
+    // Played later (after "Try again"): the email went without it.
+    const later = await submit(formId, "mail2@example.com");
+    await admin
+      .from("confirmation_email_log")
+      .insert({ response_id: later.responseId, form_id: formId, status: "sent" });
+    expect(
+      await playForResponse(admin, later.responseId, { ip: nextIp() }),
+    ).toMatchObject({ status: "played", emailed: false });
+  });
+
+  it("moves the game, prizes, codes and plays with the form", async () => {
+    const formId = await makeForm("move");
+    const saved = await setUp(
+      formId,
+      [prize("Code", 10_000, { codeMode: "pool" }), noPrize(0)],
+      { limitBy: "response" },
+    );
+    if (!saved.ok) throw new Error("not saved");
+    await addCodes(admin, formId, saved.prizeIds[0], "M-1\nM-2");
+    await publishForm(admin, formId, admin);
+    const { responseId } = await submit(formId, "move@example.com");
+    await playForResponse(admin, responseId, { ip: nextIp(), drawn: 0 });
+    const { data: other } = await admin
+      .from("workspaces")
+      .insert({ name: "Other", slug: `game-other-${runId}`, owner_id: userId })
+      .select("id")
+      .single();
+    try {
+      await admin.from("forms").update({ workspace_id: other!.id }).eq("id", formId);
+      const { data: game } = await admin
+        .from("reward_games")
+        .select("id, workspace_id")
+        .eq("form_id", formId)
+        .single();
+      const tables = await Promise.all([
+        admin.from("reward_prizes").select("workspace_id").eq("game_id", game!.id),
+        admin.from("reward_codes").select("workspace_id").in("prize_id", saved.prizeIds),
+        admin.from("reward_plays").select("workspace_id").eq("form_id", formId),
+      ]);
+      expect(game!.workspace_id).toBe(other!.id);
+      for (const { data } of tables) {
+        expect(data!.length).toBeGreaterThan(0);
+        expect(new Set(data!.map((r) => r.workspace_id))).toEqual(new Set([other!.id]));
+      }
+    } finally {
+      await admin.from("forms").delete().eq("id", formId);
+      await admin.from("workspaces").delete().eq("id", other!.id);
+    }
   });
 });

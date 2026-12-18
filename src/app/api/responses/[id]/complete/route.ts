@@ -356,6 +356,7 @@ async function complete(
       : await playForResponse(admin, id, {
           ip: getClientIp(request),
           ageOk: parsed.data.rewardAgeOk,
+          atSubmit: true,
           later: (task) => after(task),
         }).catch((error) => {
           reportError(error, { operation: "submit.reward", responseId: id });
