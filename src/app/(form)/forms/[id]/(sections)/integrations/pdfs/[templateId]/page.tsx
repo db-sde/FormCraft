@@ -14,6 +14,10 @@ import {
 import { PdfMapper, type MapperQuestion } from "@/components/fillable-pdfs/pdf-mapper";
 import { FormSectionHeader } from "@/components/forms/form-top-bar";
 import { FormPageActions } from "@/components/forms/form-page-actions";
+import {
+  EncryptedFieldsNotice,
+  encryptedLabels,
+} from "@/components/encryption/encrypted-fields-notice";
 import { PhoneSectionBack } from "@/components/forms/phone-section-list";
 
 export const metadata: Metadata = { title: "Fillable PDF" };
@@ -59,7 +63,11 @@ export default async function FillablePdfPage({
       .eq("form_id", formId)
       .eq("status", "draft")
       .maybeSingle(),
-    supabase.from("forms").select("document_tag_keys").eq("id", formId).single(),
+    supabase
+      .from("forms")
+      .select("document_tag_keys, encryption")
+      .eq("id", formId)
+      .single(),
     supabase
       .from("pdf_templates")
       .select("*")
@@ -108,6 +116,7 @@ export default async function FillablePdfPage({
           />
         }
       />
+      <EncryptedFieldsNotice labels={encryptedLabels(schema, form.encryption)} />
       <PdfMapper
         key={`${template.id}:${template.version}:${template.updated_at}`}
         formId={formId}

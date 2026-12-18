@@ -142,6 +142,7 @@ export const ENTITLEMENT_DEFAULTS = {
   import_responses: false,
   /** "Keep bringing in new responses" after an import (P3 spec 60). */
   import_sync: false,
+  encrypted_forms: false,
   consent_certificates: false,
   custom_code: false,
   multiple_workspaces: false,
@@ -308,6 +309,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   respondent_portal: "Respondent portal",
   import_responses: "Importing past responses",
   import_sync: "Bringing in new responses after an import",
+  encrypted_forms: "Encrypted forms",
   consent_certificates: "Consent certificates",
   custom_code: "Custom code and HTML blocks",
   multiple_workspaces: "More than one workspace",
@@ -437,6 +439,7 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   respondent_portal: "Available on Business and up.",
   import_responses: "Available on Starter and up.",
   import_sync: "Available on Pro and up.",
+  encrypted_forms: "Available on Business and up.",
   consent_certificates: "Available on Business and up.",
   custom_code: "Available on Business and up.",
   multiple_workspaces: "Available on Pro and up.",

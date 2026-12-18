@@ -140,6 +140,7 @@ const BUSINESS_FEATURES: Feature[] = [
   "consent_certificates",
   "custom_code",
   "respondent_portal",
+  "encrypted_forms",
 ];
 
 const AGENCY_FEATURES: Feature[] = [
@@ -421,6 +422,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "consent_certificates",
       "custom_code",
       "respondent_portal",
+      "encrypted_forms",
     ],
   },
   { title: "Agency", features: ["client_workspaces", "white_label"] },

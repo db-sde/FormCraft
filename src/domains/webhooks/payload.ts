@@ -1,6 +1,7 @@
 import type { AnswerMap } from "@/domains/logic";
 import { outgoingAnswer } from "@/domains/choice-lists/model";
 import type { EnrichmentPayload } from "@/domains/enrichment/settings";
+import { isEncryptedMarker } from "@/domains/encryption/marker";
 
 /** What an endpoint can be sent (F-53). Without its own list an endpoint
  * gets completed responses only. */
@@ -91,6 +92,10 @@ export type WebhookPayload = {
   form_style?: "chat" | "classic";
   chat_credits?: number;
   chat_switched_to_classic?: boolean;
+  /** Encrypted forms (P3 spec 38): `{ v, kid, epk, iv, ct }`, for owners
+   * who decrypt it themselves. Each encrypted answer is
+   * `{ "encrypted": true }` in `answers`. */
+  encrypted_payload?: unknown;
 };
 
 export type SignaturePayload = {
@@ -163,6 +168,8 @@ export function buildWebhookPayload(input: {
     chat_credits: number;
     chat_switched_to_classic: boolean;
   } | null;
+  /** Encrypted forms (P3 spec 38): the ciphertext envelope. */
+  encryptedPayload?: unknown;
 }): WebhookPayload {
   return {
     eventId: input.eventId,
@@ -173,7 +180,11 @@ export function buildWebhookPayload(input: {
     endingId: input.endingId,
     // Dependent dropdowns (P3 spec 57): `{value, label}` (+ not_listed).
     answers: Object.fromEntries(
-      Object.entries(input.answers).map(([id, v]) => [id, outgoingAnswer(v)]),
+      Object.entries(input.answers).map(([id, v]) => [
+        id,
+        // Encrypted forms (P3 spec 38): never the answer, only that it is.
+        isEncryptedMarker(v) ? { encrypted: true } : outgoingAnswer(v),
+      ]),
     ) as AnswerMap,
     variables: input.variables ?? {},
     hidden: input.hidden ?? {},
@@ -195,6 +206,7 @@ export function buildWebhookPayload(input: {
           chat_switched_to_classic: input.chat.chat_switched_to_classic,
         }
       : {}),
+    ...(input.encryptedPayload ? { encrypted_payload: input.encryptedPayload } : {}),
   };
 }
 

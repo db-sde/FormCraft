@@ -1,3 +1,4 @@
+import { markEncrypted } from "@/domains/encryption/marker";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import type { AnswerMap } from "@/domains/logic";
@@ -351,15 +352,18 @@ async function attemptSync(
 
   const { data: response } = await admin
     .from("responses")
-    .select("ending_id")
+    .select("ending_id, encrypted_question_ids")
     .eq("id", responseId)
     .maybeSingle();
   const { data: answerRows } = await admin
     .from("answers")
     .select("question_id, value")
     .eq("response_id", responseId);
-  const answers: AnswerMap = Object.fromEntries(
-    (answerRows ?? []).map((a) => [a.question_id, a.value]),
+  // Encrypted forms (P3 spec 38): "Encrypted" in place of each encrypted
+  // answer; the rest as normal.
+  const answers: AnswerMap = markEncrypted(
+    Object.fromEntries((answerRows ?? []).map((a) => [a.question_id, a.value])),
+    response?.encrypted_question_ids,
   );
 
   const row = await buildResponseRowForSheet(

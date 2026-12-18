@@ -1480,3 +1480,26 @@ email_hash, browser_hash)` draws and records a play, `reward_add_codes
   "Save partial responses" off lose their messages and answers, and on
   forms with "Keep chat transcripts" off their messages; either way the
   chat ends.
+
+## Encrypted forms (migration 161, P3 spec 38)
+
+- `forms.encryption` (jsonb): `{ enabled, scope: chosen|whole,
+questionIds, relockMinutes, acknowledged, changedAt }`.
+- `member_keys` (workspace, member): public JWK, fingerprint, the
+  private key locked with the passphrase (salt, iv, iterations ≥
+  600,000). Members read the public columns; the locked key is only
+  served to its owner by the server.
+- `form_keys`: a form's public keys by `version`, one `active` (unique
+  index), others `retired` with `retired_at`.
+- `form_key_grants` (form key, member): the form private key wrapped
+  for a member's public key. Members read their own.
+- `responses.encrypted_payload` (envelope, frozen once completed by
+  `private.encrypted_payload_frozen`) and `encrypted_question_ids`.
+- Functions (service role only): `encryption_save_member_key` (setup,
+  rewrap, reset), `encryption_new_form_key` (turn on or rotate),
+  `encryption_add_grants`, `encryption_remove_access` (raises
+  `last_reader`), `encryption_keyring`. A trigger on
+  `workspace_members` delete removes the member's key and grants.
+- RLS on all three tables plus the restrictive MFA policy.
+- `encryption_add_grants` never replaces a copy a member already holds
+  (`on conflict do nothing`) and returns how many it added.

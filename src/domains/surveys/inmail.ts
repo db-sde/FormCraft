@@ -15,6 +15,9 @@ import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 export const INMAIL_UNSUPPORTED =
   "Your first question must be a star rating, an opinion scale of up to 11 points, or yes or no.";
 
+export const INMAIL_ENCRYPTED =
+  "Your first question is encrypted, so it's answered on the form, not in the email.";
+
 export const DEFAULT_ABOVE = "Hi {{first_name|there}}, one quick question:";
 export const DEFAULT_BELOW = "Tap an answer. It takes 30 seconds to finish.";
 
@@ -68,9 +71,13 @@ export function firstQuestion(schema: FormSchemaV1): QuestionV1 | null {
 /** The first question as the email shows it, or why it can't. */
 export function inmailQuestion(
   schema: FormSchemaV1,
+  encryptedIds?: readonly string[],
 ): InmailQuestion | { reason: string } {
   const q = firstQuestion(schema);
   if (!q) return { reason: INMAIL_UNSUPPORTED };
+  // Encrypted (P3 spec 38): only the respondent's browser may see it, so
+  // it's answered on the form, never from an email link.
+  if (encryptedIds?.includes(q.id)) return { reason: INMAIL_ENCRYPTED };
   const base = {
     questionId: q.id,
     label: q.label,
@@ -131,11 +138,12 @@ export type InmailArrival =
 export function inmailArrival(
   schema: FormSchemaV1,
   raw: string | null | undefined,
+  encryptedIds?: readonly string[],
 ): InmailArrival | null {
   if (raw === undefined || raw === null || raw === "") return null;
   const q = firstQuestion(schema);
   if (!q) return null;
-  const shown = inmailQuestion(schema);
+  const shown = inmailQuestion(schema, encryptedIds);
   if ("reason" in shown) return { questionId: q.id, invalid: true };
   const index = /^\d{1,2}$/.test(raw) ? Number(raw) : -1;
   const choice = shown.choices[index];

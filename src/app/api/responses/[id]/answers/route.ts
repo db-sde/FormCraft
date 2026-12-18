@@ -1,4 +1,6 @@
 import { countryRefusal } from "@/domains/geo/server";
+import { partialSaveEncryptedIds } from "@/domains/encryption/state";
+import { withoutEncrypted } from "@/domains/encryption/rules";
 import { enqueuePartialSaveEvents } from "@/domains/webhooks";
 import { z } from "zod";
 import type { NextRequest } from "next/server";
@@ -70,12 +72,15 @@ export async function PATCH(
     // Restrict by country (P3 spec 54).
     const refused = await countryRefusal(request, admin, { responseId: id });
     if (refused) return refused;
+    // Encrypted forms (P3 spec 38): encrypted answers are never saved
+    // before submit (the form doesn't send them; this makes sure).
+    const encryptedIds = await partialSaveEncryptedIds(admin, id);
     const result = await saveResponseAnswers(
       admin,
       id,
       parsed.data.clientRevision,
       parsed.data.lastQuestionId,
-      parsed.data.answers,
+      withoutEncrypted(parsed.data.answers, encryptedIds),
       { tab: quizTab(request) },
     );
     // Partial-response webhooks (F-53): queued after the reply, never

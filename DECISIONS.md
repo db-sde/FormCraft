@@ -8304,3 +8304,111 @@ definer` function (service role only) that locks the attempt row
   Enterprise, Agency) and its place in `private.entitlement_kinds()` are
   written by the merge's one plan update, as the pack's rules say, so
   `entitlement-kinds-sync` passes only after it.
+
+## 2026-12-18 — P3 pack, spec 38: encrypted forms (migration 161)
+
+- **Recovery file has its own recovery code** (owner decision). The
+  `.hkkey` file holds the personal private key locked with PBKDF2 of a
+  24-character recovery code (shown once, groups of 4); neither the
+  passphrase nor the code is ever sent. A new key is saved only after
+  the file has been downloaded, so nobody ends up with a key and no
+  way back.
+- **Crypto**: P-256 ECDH personal and form keys; PBKDF2-SHA-256 at
+  600,000 rounds (the server refuses fewer) with a 16-byte salt locks
+  the personal private key with AES-256-GCM; answers are sealed with an
+  ephemeral ECDH key + HKDF-SHA-256 + AES-256-GCM into one envelope
+  `{v, kid, epk, iv, ct}` per response. Files get their own random key
+  and IV; that key travels inside the envelope. Fingerprints are the
+  first 16 hex of SHA-256 of the canonical public JWK.
+- **`encrypted_question_ids`** stores the encrypted questions the
+  respondent answered (`[]` = an encrypting response with nothing
+  answered; `null` = a plain response). It also turns off edit links
+  for that response.
+- **Server checks**: a plain value for an encrypted question is a 422
+  "This answer must be encrypted."; the envelope's key version must be
+  the active one, or the previous one within 10 minutes of a rotation
+  (else 409, reload). Required encrypted questions are checked through
+  the `answered` list. When logic reads an encrypted answer, the
+  server's path check is lenient (it can't see the value), so an ending
+  chosen from an encrypted answer may fall back to the default.
+- **Calculations that read encrypted answers** are computed in the
+  browser and sealed in the envelope; they are left out of the stored
+  calculations.
+- **Partial saves** strip encrypted answers on the server; the
+  respondent's own browser resume cache still holds them until submit
+  (their device).
+- **Integrations** get the text "Encrypted" (Sheets, CSV, emails say
+  "Encrypted answer. Open Haikuform to read it."), webhooks get
+  `{ "encrypted": true }` plus `encrypted_payload`; documents leave the
+  field blank. No warning on document templates yet.
+- **Plan downgrade**: encryption keeps working and stays readable;
+  turning it on and sharing need Business or Agency. Turning off,
+  removing access and rotating don't.
+- **Who changes what**: only readers change settings, share and rotate
+  (so a publisher can't quietly add a key only they hold). Workspace
+  admins can remove a reader. Rotation's grant set must equal the
+  current readers. The last reader can't be removed.
+- **Encrypted uploads** are uploaded as ciphertext (`encrypted.bin`,
+  octet-stream), not sniffed or virus-scanned, name hidden until
+  decrypted. If the respondent reloads the page before submitting, the
+  file's key is lost and they upload it again.
+- **Restore** is limited to 5 an hour and Reset to 3 a day per member.
+  Reset needs typing RESET, and the new key can't read anything the
+  old one could until teammates share again.
+- **Members leaving** a workspace lose their key and grants there
+  (trigger), so a returning member sets up a new key.
+- Custom code and tracking pixels are off on encrypted forms; edit
+  after submitting can't be turned on.
+
+## 2026-12-18 — P3 pack, spec 38: review fixes
+
+- **Fail closed, never a quiet downgrade.** A question the form encrypts
+  can't be taken back to plain text by another setting. Saving
+  duplicate blocking, the confirmation email's recipient, the portal's
+  sign-in email or a payment amount that would use an encrypted
+  question is refused ("Stop encrypting it in Settings → Encryption
+  first"), and so is publishing a version in which an encrypted question
+  can no longer be encrypted (made hidden, verified, limited, a booking,
+  and so on). Questions deleted from the form don't count. The check is
+  `encryptionConflict` in `domains/encryption/manage.ts`. Brand-kit
+  re-publishing (theme only) isn't checked.
+- **Reading encryption settings fails closed.** A database error while
+  reading a form's encryption or keys is tried once more and then shows
+  the error page; it never renders the form as unencrypted (with pixels
+  and custom code back on).
+- **Lenient path checks are narrower.** The server's walk is trusted up
+  to and including the first question on it whose encrypted answer the
+  logic or a show condition reads. Before that point every required
+  question (encrypted ones too: they must be in the envelope) is checked
+  as usual; only after it are blanks left to the browser, and answers to
+  questions the server knows were skipped before it are dropped.
+- **Permissions.** The decrypted export needs "See responses" and
+  "Export responses" (like the CSV export). Without "See responses" the
+  keyring returns the member's own key (to change or restore it) but no
+  form keys. Rotating the form key needs a publisher who is a reader
+  (the wrapped copies for others come from their browser).
+- **Sharing never replaces a copy someone holds** (`on conflict do
+nothing`): the server can't tell a good wrap from a bad one. A key
+  reset deletes the member's copies first, so sharing again after one
+  still works. Sharing with someone who already has every version says
+  so.
+- **Survey emails (spec 41)**: an encrypted first question is never put
+  in the email; the email has the usual button, the survey editor shows
+  why, and an older email's tap is refused ("Please choose again" on
+  the form) instead of saving the answer in plain text.
+- **Google Drive** doesn't copy encrypted files (they're ciphertext).
+  Confirmation emails show "Encrypted" for encrypted answers they quote.
+- **Document and fillable PDF templates** show a notice naming the
+  encrypted questions whose fields are left blank.
+- **Cloudflare Turnstile is the one third-party script** an encrypted
+  form may load, when bot protection is on: turning it off would leave
+  encrypted forms with only server rate limits, and its check runs in
+  Cloudflare's own frame. The settings page says so. Everything else
+  third-party (pixels, Meta, custom code) stays off.
+- **Deferred**: charts and shareable reports don't show an explicit
+  "counts only" message for encrypted questions (they have no plain
+  answers to chart, so they show none); spec 51 chat-agent forms
+  aren't in this codebase yet, so there's nothing to block.
+- **Plans**: `encrypted_forms` is registered in catalog.ts,
+  entitlements.ts and the admin list; `private.entitlement_kinds()` and
+  the plan seed are regenerated once for the whole pack at merge.

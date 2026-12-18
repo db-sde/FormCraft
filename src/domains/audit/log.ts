@@ -222,6 +222,18 @@ export type AuditAction =
   | "import.sync_stopped"
   // P3 spec 51: a form's chat agent.
   | "form.chat_style_changed"
+  // P3 spec 38: encrypted forms (never keys, passphrases or answers).
+  | "encryption.key_set_up"
+  | "encryption.passphrase_changed"
+  | "encryption.key_restored"
+  | "encryption.key_reset"
+  | "encryption.turned_on"
+  | "encryption.turned_off"
+  | "encryption.settings_changed"
+  | "encryption.access_shared"
+  | "encryption.access_removed"
+  | "encryption.key_rotated"
+  | "encryption.exported"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

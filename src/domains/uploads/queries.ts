@@ -1,3 +1,9 @@
+import {
+  ENCRYPTED_FILE_MAX_BYTES,
+  encryptedQuestionIds,
+  readEncryptionSettings,
+} from "@/domains/encryption/rules";
+import { encryptionContext } from "@/domains/encryption/state";
 import { scanBytes } from "./scan";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
@@ -83,6 +89,9 @@ export type PreparedUpload = {
   /** For the storage warnings after the file is stored. */
   workspaceId?: string;
   entitlements?: Entitlements;
+  /** Encrypted forms (P3 spec 38): the browser encrypted the file with
+   * its own key, so the bytes can't be sniffed or scanned. */
+  encrypted?: boolean;
 };
 
 /**
@@ -111,7 +120,7 @@ export async function prepareUpload(
 ): Promise<PreparedUpload> {
   const { data: response, error: responseError } = await admin
     .from("responses")
-    .select("form_version_id, status, forms(workspace_id)")
+    .select("form_id, form_version_id, status, forms(workspace_id, encryption)")
     .eq("id", responseId)
     .maybeSingle();
   if (responseError) throw responseError;
@@ -184,6 +193,31 @@ export async function prepareUpload(
 
   // The plan's per-file ceiling applies on top of the question's own.
   const planMb = entitlements?.upload_mb ?? null;
+  // Encrypted forms (P3 spec 38): an encrypted question's file arrives
+  // as ciphertext (up to 25 MB, plus its 16-byte tag).
+  const encryption = readEncryptionSettings(
+    (response.forms as { encryption?: unknown } | null)?.encryption,
+  );
+  if (encryption?.enabled) {
+    const ids = encryptedQuestionIds(
+      compiled.schema,
+      encryption,
+      await encryptionContext(admin, response.form_id, compiled.schema),
+    );
+    if (ids.includes(questionId)) {
+      return {
+        ...base,
+        maxBytes: Math.min(
+          ENCRYPTED_FILE_MAX_BYTES + 16,
+          question.settings.maxSizeMb * 1024 * 1024 + 16,
+          planMb === null ? HARD_MAX_BYTES : planMb * 1024 * 1024 + 16,
+          storageLeft,
+        ),
+        acceptedMimeTypes: question.settings.acceptedMimeTypes,
+        encrypted: true,
+      };
+    }
+  }
   return {
     ...base,
     maxBytes: Math.min(
@@ -278,16 +312,27 @@ export async function recordUpload(
     throw new FileTooLargeError(Math.floor(context.maxBytes / (1024 * 1024)));
   }
 
-  const sniffed = context.mediaKind
-    ? mediaMimeType(sniffContentType(file.bytes), context.mediaKind)
-    : sniffContentType(file.bytes);
-  if (!sniffed || !matchesAcceptedTypes(sniffed.mimeType, context.acceptedMimeTypes)) {
+  // Encrypted (P3 spec 38): ciphertext has no type to sniff and nothing
+  // to scan; the browser checked the type before encrypting. Its name
+  // stays inside the encrypted answer.
+  const sniffed = context.encrypted
+    ? { mimeType: "application/octet-stream", extension: "enc" }
+    : context.mediaKind
+      ? mediaMimeType(sniffContentType(file.bytes), context.mediaKind)
+      : sniffContentType(file.bytes);
+  if (
+    !sniffed ||
+    (!context.encrypted &&
+      !matchesAcceptedTypes(sniffed.mimeType, context.acceptedMimeTypes))
+  ) {
     throw new UnsupportedFileTypeError();
   }
 
-  const scan = await scanBytes(file.bytes);
-  if (scan.status === "infected") throw new InfectedFileError(scan.signature);
-  if (scan.status === "unavailable") throw new ScanUnavailableError(scan.reason);
+  if (!context.encrypted) {
+    const scan = await scanBytes(file.bytes);
+    if (scan.status === "infected") throw new InfectedFileError(scan.signature);
+    if (scan.status === "unavailable") throw new ScanUnavailableError(scan.reason);
+  }
 
   const storagePath = `${responseId}/${questionId}/${crypto.randomUUID()}.${sniffed.extension}`;
 
@@ -302,7 +347,9 @@ export async function recordUpload(
       response_id: responseId,
       question_id: questionId,
       storage_path: storagePath,
-      original_filename: file.originalFilename.slice(0, 255),
+      original_filename: context.encrypted
+        ? "Encrypted file"
+        : file.originalFilename.slice(0, 255),
       mime_type: sniffed.mimeType,
       size_bytes: file.bytes.byteLength,
       status: "clean",

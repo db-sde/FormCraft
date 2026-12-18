@@ -35,6 +35,7 @@ import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { SEED_PATTERN } from "@/domains/logic/random";
 import { storedCalculations } from "@/domains/logic/calculations";
+import { withoutEncrypted } from "@/domains/encryption/rules";
 import { answerUsesAvailableOptions } from "@/domains/forms/options";
 import { withSavedDefaults } from "@/domains/forms/defaults";
 import {
@@ -825,6 +826,16 @@ async function leadCheckErrors(
  * were confirmed. Also used by edits (P2 spec 6), which `skip` the
  * questions they keep unchanged.
  */
+/** Encrypted forms (P3 spec 38): the questions this response encrypts,
+ * those the envelope holds an answer for, and those whose answer the
+ * form's logic reads (past the first of them on the path the server
+ * can't tell the path, so it leaves blanks there to the browser). */
+export type EncryptedCheck = {
+  ids: ReadonlySet<string>;
+  answered: ReadonlySet<string>;
+  branchers: ReadonlySet<string>;
+};
+
 export async function checkAnswers(
   admin: Client,
   responseId: string,
@@ -839,6 +850,8 @@ export async function checkAnswers(
     /** A timed quiz (P3 spec 49): questions that may be left blank
      * because their time (or the quiz's) ran out. */
     timedOut?: (questionId: string) => boolean;
+    /** Encrypted forms (P3 spec 38): see EncryptedCheck. */
+    encrypted?: EncryptedCheck;
   },
 ): Promise<CheckedAnswers> {
   const walk = walkForm(compiled, knownAnswers, {
@@ -858,8 +871,29 @@ export async function checkAnswers(
     .map((q) => withDependentRequired(compiled.schema, q, knownAnswers));
   const ranOut = (q: QuestionV1) =>
     !!context.timedOut?.(q.id) && !hasAnswer(q, knownAnswers[q.id]);
+  const encrypted = context.encrypted;
+  // Encrypted forms (P3 spec 38): the server's walk is sure of the path
+  // up to the first question on it whose encrypted answer the logic
+  // reads. After that it can't follow the respondent, so only there are
+  // blanks left to the browser.
+  const branchAt = encrypted
+    ? walk.visitedQuestionIds.findIndex((id) => encrypted.branchers.has(id))
+    : -1;
+  const surePath =
+    branchAt >= 0 ? new Set(walk.visitedQuestionIds.slice(0, branchAt + 1)) : null;
+  const unsure = (questionId: string) => surePath !== null && !surePath.has(questionId);
   const errors: AnswerError[] = pathQuestions.flatMap((q) => {
     if (ranOut(q)) return [];
+    // Encrypted (P3 spec 38): the browser checked the answer; the server
+    // checks there is one where it's required.
+    if (encrypted?.ids.has(q.id)) {
+      if (encrypted.answered.has(q.id) || unsure(q.id)) return [];
+      const missing = validateAnswer(q, undefined);
+      return missing.ok ? [] : [{ questionId: q.id, message: missing.message }];
+    }
+    // Past logic that reads an encrypted answer, a blank answer is left to
+    // the browser.
+    if (unsure(q.id) && !hasAnswer(q, knownAnswers[q.id])) return [];
     const result = validateAnswer(q, knownAnswers[q.id]);
     if (!result.ok) return [{ questionId: q.id, message: result.message }];
     // Carried-forward options: only the ones this respondent was offered.
@@ -872,6 +906,11 @@ export async function checkAnswers(
   for (const failure of walk.validationErrors) {
     const q = pathQuestions.find((x) => x.id === failure.questionId);
     if (q && ranOut(q)) continue;
+    if (
+      encrypted &&
+      (encrypted.ids.has(failure.questionId) || unsure(failure.questionId))
+    )
+      continue;
     if (!errors.some((e) => e.questionId === failure.questionId)) errors.push(failure);
   }
 
@@ -968,9 +1007,19 @@ export async function checkAnswers(
     };
   }
 
+  // Past that point the server can't tell which questions were reached,
+  // so answers to later questions are kept; earlier ones it skipped stay
+  // out.
+  const order = compiled.orderedQuestionIds;
+  const branchOrder =
+    branchAt >= 0 ? order.indexOf(walk.visitedQuestionIds[branchAt]) : -1;
+  const pastBranch = (questionId: string) =>
+    branchOrder >= 0 && order.indexOf(questionId) > branchOrder;
   const pathAnswers = {
     ...Object.fromEntries(
-      Object.entries(knownAnswers).filter(([questionId]) => reached.has(questionId)),
+      Object.entries(knownAnswers).filter(
+        ([questionId]) => reached.has(questionId) || pastBranch(questionId),
+      ),
     ),
     // A hidden question is never on the path, but a link value for it is
     // still saved: owners pass data through that way (P1 spec 10).
@@ -1008,6 +1057,17 @@ export async function completeResponse(
      * out (believed only when it has), or the server's job does. */
     auto?: boolean;
     finalizedBy?: FinalizedBy;
+    /** Encrypted forms (P3 spec 38), checked by the route already: the
+     * questions this form encrypts, those answered inside the envelope,
+     * the envelope itself, and the stored calculations it carries. */
+    encryption?: {
+      ids: string[];
+      answered: string[];
+      envelope: unknown;
+      /** Encrypted questions whose answer the logic reads. */
+      branchers: string[];
+      calculations: string[];
+    };
   } = {},
 ): Promise<CompleteResult> {
   const { data: response, error } = await admin
@@ -1096,9 +1156,14 @@ export async function completeResponse(
   // A "save" default (P1 spec 15) with nothing sent is their answer: an
   // older page or the API may not send it. "Today" is the server's date
   // here; the form itself sends the respondent's.
-  const knownAnswers = withSavedDefaults(
-    compiled.schema.questions,
-    filterAnswersToKnownQuestions(compiled.schema, answers, language),
+  const encryption = options.encryption?.ids.length ? options.encryption : null;
+  const knownAnswers = withoutEncrypted(
+    withSavedDefaults(
+      compiled.schema.questions,
+      filterAnswersToKnownQuestions(compiled.schema, answers, language),
+    ),
+    // Never a plain value (or a "save" default) for an encrypted question.
+    encryption?.ids ?? [],
   );
 
   // Said before any answer is checked: fixing answers can't help once
@@ -1152,6 +1217,15 @@ export async function completeResponse(
     hidden: storedHidden(response.hidden_fields),
     seed: response.random_seed ?? undefined,
     ...(quiz ? { timedOut: (id: string) => timeUp || ranOut.has(id) } : {}),
+    ...(encryption
+      ? {
+          encrypted: {
+            ids: new Set(encryption.ids),
+            answered: new Set(encryption.answered),
+            branchers: new Set(encryption.branchers),
+          },
+        }
+      : {}),
   });
   if (!checked.ok) return checked;
   const { walk, fileQuestions } = checked;
@@ -1205,6 +1279,22 @@ export async function completeResponse(
       ...options.consent,
     },
   );
+  // Encrypted forms (P3 spec 38): the ciphertext and which questions it
+  // holds, written before completing (a completed response's envelope
+  // never changes). [] marks a response to an encrypting form with no
+  // encrypted answer.
+  if (encryption) {
+    const { error: envelopeError } = await admin
+      .from("responses")
+      .update({
+        encrypted_payload:
+          encryption.answered.length > 0 ? (encryption.envelope as Json) : null,
+        encrypted_question_ids: encryption.answered,
+      })
+      .eq("id", responseId)
+      .neq("status", "completed");
+    if (envelopeError) throw envelopeError;
+  }
   const { data, error: completeError } = await admin.rpc("complete_response_atomic", {
     p_response_id: responseId,
     p_revision: expectedRevision,
@@ -1291,7 +1381,12 @@ export async function completeResponse(
   }
   // Calculations (Formflow features): the server's values, from the
   // answers on the path taken, are the ones kept and charged.
-  const calculations = storedCalculations(compiled.schema, walk.calculations);
+  // One that reads an encrypted answer travels inside the envelope.
+  const calculations = Object.fromEntries(
+    Object.entries(storedCalculations(compiled.schema, walk.calculations)).filter(
+      ([name]) => !encryption?.calculations.includes(name),
+    ),
+  );
   if (result.outcome !== "already" && Object.keys(calculations).length > 0) {
     const { error: calcError } = await admin
       .from("responses")

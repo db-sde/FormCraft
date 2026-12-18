@@ -40,6 +40,13 @@ import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
 import { enforceLocked } from "@/domains/sources/prefill";
 import { countryRefusal, logPhoneBlock } from "@/domains/geo/server";
 import { playForResponse } from "@/domains/gamification/play";
+import { submitEncryption } from "@/domains/encryption/state";
+import {
+  SubmittedEncryption,
+  calculationsReadingEncrypted,
+  checkEncryptedSubmission,
+  encryptedBranchers,
+} from "@/domains/encryption/rules";
 
 // Background work (emails, PDFs, deliveries) runs after the reply;
 // this bounds it explicitly (seconds) instead of the platform default.
@@ -85,6 +92,9 @@ const CompleteBody = z.object({
   timeUp: z.boolean().optional().catch(undefined),
   /** A reward game that asks "I'm 18 or over" (P3 spec 58): ticked. */
   rewardAgeOk: z.boolean().optional().catch(undefined),
+  /** Encrypted forms (P3 spec 38): the ciphertext envelope made in the
+   * browser and the encrypted questions answered inside it. */
+  encryption: SubmittedEncryption.optional(),
 });
 
 /** How long the server took, in the reply's Server-Timing header, so a
@@ -137,6 +147,7 @@ async function complete(
     return apiError("rate_limited", "Too many attempts. Please try again shortly.", 429);
   }
 
+  let encryptionInput: NonNullable<Parameters<typeof completeResponse>[6]>["encryption"];
   try {
     if (denied) return denied;
     if (!guards) return apiError("not_found", "Response not found.", 404);
@@ -167,6 +178,43 @@ async function complete(
         .eq("id", guards.formVersionId)
         .single(),
     ]);
+    // Encrypted forms (P3 spec 38): no plain value for an encrypted
+    // question (422) and an envelope for the form's current key. The
+    // server never looks inside it.
+    const versionSchema = parseFormSchema(version.data?.schema);
+    const encryption = guards.completed
+      ? null
+      : await submitEncryption(admin, guards.formId, versionSchema);
+    if (encryption) {
+      const check = checkEncryptedSubmission({
+        encryptedIds: encryption.encryptedIds,
+        answers: parsed.data.answers,
+        submitted: parsed.data.encryption,
+        key: encryption.key,
+      });
+      if (!check.ok) {
+        return NextResponse.json(
+          {
+            error: { code: check.code, message: check.message },
+            ...(check.questionId ? { question_id: check.questionId } : {}),
+          },
+          { status: check.status },
+        );
+      }
+      encryptionInput =
+        encryption.encryptedIds.length > 0
+          ? {
+              ids: encryption.encryptedIds,
+              answered: check.answered,
+              envelope: parsed.data.encryption?.envelope ?? null,
+              branchers: encryptedBranchers(versionSchema, encryption.encryptedIds),
+              calculations: calculationsReadingEncrypted(
+                versionSchema,
+                encryption.encryptedIds,
+              ),
+            }
+          : undefined;
+    }
     const questionTypes = new Set(
       (
         (version.data?.schema as { questions?: { type: string }[] } | null)?.questions ??
@@ -281,6 +329,7 @@ async function complete(
           },
           language: parsed.data.language,
           auto: parsed.data.timeUp,
+          encryption: encryptionInput,
         },
       );
     } catch (error) {
@@ -450,12 +499,9 @@ async function complete(
     // A poll's results and a quiz's answer review (template library
     // stage 3), from the stored form. Never fails the submission.
     const extras = await (async () =>
-      endingExtras(
-        admin,
-        result.formId,
-        parseFormSchema(version.data?.schema),
-        parsed.data.answers,
-      ))().catch(() => ({}));
+      endingExtras(admin, result.formId, versionSchema, parsed.data.answers))().catch(
+      () => ({}),
+    );
 
     // Documents from the owner's templates (P3 spec 29): queued now and
     // made after the reply; the ending page asks after the ones the

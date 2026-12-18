@@ -23,7 +23,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import { compileFormSchema } from "@/domains/forms/schema/compile";
 import { applyVariant, ORIGINAL } from "@/domains/forms/variants";
-import { withoutHiddenPageAnswers, type AnswerMap } from "@/domains/logic";
+import { walkForm, withoutHiddenPageAnswers, type AnswerMap } from "@/domains/logic";
+import { storedCalculations } from "@/domains/logic/calculations";
+import type { RuntimeEncryption } from "@/domains/encryption/state";
+import { sealSubmission } from "@/domains/encryption/crypto";
+import {
+  EncryptedQuestionsContext,
+  type EncryptedFileMeta,
+  type EncryptedQuestions,
+} from "@/components/runtime/encrypted-questions";
 import { Stage } from "@/components/runtime/stage";
 import { PaymentStep } from "@/components/runtime/payment-step";
 import { OrdersChargedProvider } from "@/components/order-payment";
@@ -387,6 +395,10 @@ const START_RETRY_COOLDOWN_MS = 5000;
 /** How long a submit may take before the respondent is asked to try
  * again (QA FC15-58). */
 const SUBMIT_TIMEOUT_MS = 20_000;
+/** Encrypted forms (P3 spec 38): what the respondent is told. */
+const ENCRYPTION_NOTICE =
+  "Your answers to marked questions are encrypted on this device before they're sent.";
+const ENCRYPTED_NOTE = "Encrypted. Only the form's team can read this answer.";
 export function PublicFormRuntime({
   formId,
   formVersionId,
@@ -426,6 +438,7 @@ export function PublicFormRuntime({
   quizTimer = null,
   rewards = null,
   chat = null,
+  encryption = null,
 }: {
   /** Points, badges and a reward game at the end (P3 spec 58). */
   rewards?: {
@@ -436,6 +449,9 @@ export function PublicFormRuntime({
    * this agent; null for the classic form. Decided on the server (plan,
    * credits, the form's settings) for this visit. */
   chat?: { agentName: string; initials: string } | null;
+  /** Encrypted forms (P3 spec 38): the form's public key and the
+   * questions this browser encrypts before sending. */
+  encryption?: RuntimeEncryption | null;
   /** A timed quiz (P3 spec 49), when the plan includes the timer. The
    * schema the browser gets has no right answers, so the server says. */
   quizTimer?: QuizTimer | null;
@@ -537,6 +553,21 @@ export function PublicFormRuntime({
     }),
     [unavailableKey],
   );
+  // Encrypted forms (P3 spec 38): the questions encrypted here, and the
+  // keys of files encrypted before upload (this tab's memory only).
+  const [encryptedFiles] = useState(() => new Map<string, EncryptedFileMeta>());
+  const encryptedQuestions = useMemo<EncryptedQuestions | null>(
+    () =>
+      encryption ? { ids: new Set(encryption.questionIds), files: encryptedFiles } : null,
+    [encryption, encryptedFiles],
+  );
+  /** Encrypted answers are never saved before submit. */
+  function savable(answers: AnswerMap): AnswerMap {
+    if (!encryption) return answers;
+    const out = { ...answers };
+    for (const id of encryption.questionIds) delete out[id];
+    return out;
+  }
   // HTML blocks (P2 spec 7): each is sent only the answers it lists.
   const answersStore = useMemo(createAnswersStore, []);
   const blockFrames = useMemo(
@@ -741,6 +772,15 @@ export function PublicFormRuntime({
       ? { [first.id]: "We filled in what we know. Please check it." }
       : undefined;
   }, [compiled, sheet]);
+
+  // Encrypted forms (P3 spec 38): each encrypted question says so.
+  const encryptedNotes = useMemo(
+    () =>
+      encryption
+        ? Object.fromEntries(encryption.questionIds.map((id) => [id, ENCRYPTED_NOTE]))
+        : undefined,
+    [encryption],
+  );
 
   // A filled-in answer is shown, not skipped as a remembered one would be.
   const knownForRuntime = useMemo(() => {
@@ -964,7 +1004,7 @@ export function PublicFormRuntime({
         body: JSON.stringify({
           clientRevision: claimed.revision,
           lastQuestionId: claimed.lastQuestionId,
-          answers: claimed.answers,
+          answers: savable(claimed.answers),
         }),
       }).catch(() => undefined);
     }
@@ -1400,7 +1440,7 @@ export function PublicFormRuntime({
         body: JSON.stringify({
           clientRevision: claimed.revision,
           lastQuestionId: claimed.lastQuestionId,
-          answers: claimed.answers,
+          answers: savable(claimed.answers),
         }),
       });
 
@@ -1502,6 +1542,26 @@ export function PublicFormRuntime({
     onCompleted?.();
   }
 
+  /** Stored calculations that read an encrypted answer, worked out here
+   * (the server can't), to travel inside the envelope. */
+  function sealedCalculations(answers: AnswerMap): Record<string, number> {
+    if (!encryption?.calculations.length) return {};
+    try {
+      const walk = walkForm(compiled, answers, {
+        hidden: urlHidden,
+        seed: resumed?.seed ?? freshSeed,
+        now: new Date(),
+      });
+      return Object.fromEntries(
+        Object.entries(storedCalculations(compiled.schema, walk.calculations)).filter(
+          ([name]) => encryption.calculations.includes(name),
+        ),
+      );
+    } catch {
+      return {};
+    }
+  }
+
   async function handleComplete(answers: AnswerMap): Promise<CompleteOutcome> {
     progressRef.current = { ...progressRef.current, answers };
     let session: StoredResponse;
@@ -1533,6 +1593,30 @@ export function PublicFormRuntime({
       return { ok: false, message: "Your session expired. Please refresh the page." };
     }
 
+    // Not the answers on a page a rule hides now (P1 spec 9).
+    const toSend = withoutHiddenPageAnswers(compiled, answers, {
+      hidden: urlHidden,
+      seed: resumed?.seed ?? freshSeed,
+    });
+    // Encrypted forms (P3 spec 38): encrypted answers (and stored
+    // calculations that used them) leave this device only as ciphertext.
+    let sealed: Awaited<ReturnType<typeof sealSubmission>> | null = null;
+    if (encryption) {
+      try {
+        sealed = await sealSubmission(
+          encryption,
+          toSend,
+          encryptedFiles,
+          sealedCalculations(toSend),
+        );
+      } catch {
+        return {
+          ok: false,
+          message: "This browser couldn't encrypt your answers. Try another browser.",
+        };
+      }
+    }
+
     try {
       const res = await fetch(`/api/responses/${current.responseId}/complete`, {
         method: "POST",
@@ -1540,11 +1624,8 @@ export function PublicFormRuntime({
         body: JSON.stringify({
           clientRevision: current.revision,
           lastQuestionId: current.lastQuestionId,
-          // Not the answers on a page a rule hides now (P1 spec 9).
-          answers: withoutHiddenPageAnswers(compiled, answers, {
-            hidden: urlHidden,
-            seed: resumed?.seed ?? freshSeed,
-          }),
+          answers: sealed ? sealed.plain : toSend,
+          ...(sealed?.encryption ? { encryption: sealed.encryption } : {}),
           // Same key on every retry: a submit whose response was lost
           // in transit is recognised server-side, never duplicated.
           idempotencyKey: current.idempotencyKey,
@@ -2046,137 +2127,146 @@ export function PublicFormRuntime({
                     onRedirect={(url) => paying.resolve({ redirect: url })}
                   />
                 )}
-                <LeadChecksContext.Provider value={leadChecker}>
-                  <AddressLookupContext.Provider value={{ formId, language }}>
-                    {chat && !chatOn && !chatGone && (
-                      <button
-                        type="button"
-                        data-testid="back-to-chat"
-                        onClick={backToChat}
-                        className="fc-focus absolute top-3 right-4 z-[2] rounded-full border border-neutral-300 bg-white/90 px-3 py-1.5 text-[13px] font-semibold text-neutral-900 shadow-sm"
-                      >
-                        Switch back to the chat
-                      </button>
-                    )}
-                    {chatOn ? (
-                      <ChatRuntime
-                        key={`chat-${classicKey}`}
-                        compiled={shown}
-                        agentName={chat.agentName}
-                        initials={chat.initials}
-                        transport={chatTransport}
-                        session={chatStored}
-                        resumeAnswers={chatResume}
-                        onView={keepChatProgress}
-                        onSwitchToClassic={openClassic}
-                        onSubmit={completeAndRunCode}
-                        getResponseId={() => ensureSession().then((s) => s.responseId)}
-                        className={embedded ? "h-[620px]" : "h-dvh"}
-                      />
-                    ) : (
-                      <FormRenderer
-                        key={`classic-${classicKey}`}
-                        compiled={shown}
-                        choices={{ formId, version: formVersionId }}
-                        language={language}
-                        // A value from the link wins over a saved partial answer, which
-                        // wins over a default (P1 spec 15).
-                        initialAnswers={
-                          sheet
-                            ? {
-                                // From the sheet (P2 spec 11): editable ones
-                                // give way to what they already changed;
-                                // locked ones never do.
-                                ...sheet.answers,
-                                ...resumed?.answers,
-                                ...prefilled,
-                                ...lockedValues(sheet),
-                              }
-                            : resumed
-                              ? { ...resumed.answers, ...prefilled }
-                              : opening
-                                ? { ...prefilled, ...opening.answers }
-                                : Object.keys(prefilled).length
-                                  ? prefilled
-                                  : undefined
-                        }
-                        locked={sheetLocked.size ? sheetLocked : undefined}
-                        lockedNote="From your records"
-                        answerNotes={sheetNotes}
-                        answerAddons={recoveryAddons}
-                        initialQuestionId={
-                          resumed?.lastQuestionId ?? opening?.lastQuestionId
-                        }
-                        initialHistory={resumed?.history ?? opening?.history}
-                        welcomeBack={!arrived && !!resumed && !!resumed.lastQuestionId}
-                        // Not for a resume link: that reopens the same answers anyway.
-                        onStartOver={
-                          resume
-                            ? undefined
-                            : () => {
-                                store.clear(formId);
-                                window.location.reload();
-                              }
-                        }
-                        hidden={shownHidden}
-                        seed={resumed?.seed ?? freshSeed}
-                        madeWith={lookOnly ? null : madeWith}
-                        schedulingAllowed={schedulingAllowed}
-                        redirectOnEnding
-                        onAnswerChange={handleAnswerChange}
-                        onComplete={completeAndRunCode}
-                        getResponseId={() => ensureSession().then((s) => s.responseId)}
-                        savesProgress={savesProgress}
-                        timer={quiz.runtime}
-                        onStepEvent={sendStepEvent}
-                        followUps={followUps}
-                        known={resumed ? known : knownForRuntime}
-                        lookups={lookups}
-                        scores={scores}
-                        onFinishLater={
-                          resumeLinks && savesProgress && !kiosk ? finishLater : undefined
-                        }
-                        notice={
-                          resume && !resume.ok
-                            ? RESUME_NOTICE[resume.reason]
-                            : inmail && (arrived || "invalid" in inmail.arrival)
-                              ? inmail.notice
-                              : pdfNote
-                        }
-                        noticeOnArrival={arrived}
-                        submitNote={
-                          meta?.askConsent || privacyLine || rewards?.game?.ageCheck ? (
-                            <>
-                              {meta?.askConsent && (
-                                <MetaConsentLine
-                                  text={meta.consentText}
-                                  privacyUrl={meta.privacyUrl}
-                                  checked={metaConsent}
-                                  onChange={setMetaConsent}
-                                />
-                              )}
-                              {privacyLine && (
-                                <p
-                                  className="fc-enrichment-note max-w-[560px] text-[13px] leading-[1.45] text-(--st-muted)"
-                                  data-testid="enrichment-privacy-line"
-                                >
-                                  {privacyLine}
-                                </p>
-                              )}
-                              {rewards?.game?.ageCheck && (
-                                <RewardAgeLine checked={ageOk} onChange={setAgeOk} />
-                              )}
-                            </>
-                          ) : undefined
-                        }
-                        // Embedded: natural height, reported to the host page so its
-                        // iframe grows/shrinks to fit (full-viewport height would pin the
-                        // iframe at whatever size it started with).
-                        className={embedded ? "min-h-[480px]" : "min-h-dvh"}
-                      />
-                    )}
-                  </AddressLookupContext.Provider>
-                </LeadChecksContext.Provider>
+                <EncryptedQuestionsContext.Provider value={encryptedQuestions}>
+                  <LeadChecksContext.Provider value={leadChecker}>
+                    <AddressLookupContext.Provider value={{ formId, language }}>
+                      {chat && !chatOn && !chatGone && (
+                        <button
+                          type="button"
+                          data-testid="back-to-chat"
+                          onClick={backToChat}
+                          className="fc-focus absolute top-3 right-4 z-[2] rounded-full border border-neutral-300 bg-white/90 px-3 py-1.5 text-[13px] font-semibold text-neutral-900 shadow-sm"
+                        >
+                          Switch back to the chat
+                        </button>
+                      )}
+                      {chatOn ? (
+                        <ChatRuntime
+                          key={`chat-${classicKey}`}
+                          compiled={shown}
+                          agentName={chat.agentName}
+                          initials={chat.initials}
+                          transport={chatTransport}
+                          session={chatStored}
+                          resumeAnswers={chatResume}
+                          onView={keepChatProgress}
+                          onSwitchToClassic={openClassic}
+                          onSubmit={completeAndRunCode}
+                          getResponseId={() => ensureSession().then((s) => s.responseId)}
+                          className={embedded ? "h-[620px]" : "h-dvh"}
+                        />
+                      ) : (
+                        <FormRenderer
+                          key={`classic-${classicKey}`}
+                          compiled={shown}
+                          choices={{ formId, version: formVersionId }}
+                          language={language}
+                          // A value from the link wins over a saved partial answer, which
+                          // wins over a default (P1 spec 15).
+                          initialAnswers={
+                            sheet
+                              ? {
+                                  // From the sheet (P2 spec 11): editable ones
+                                  // give way to what they already changed;
+                                  // locked ones never do.
+                                  ...sheet.answers,
+                                  ...resumed?.answers,
+                                  ...prefilled,
+                                  ...lockedValues(sheet),
+                                }
+                              : resumed
+                                ? { ...resumed.answers, ...prefilled }
+                                : opening
+                                  ? { ...prefilled, ...opening.answers }
+                                  : Object.keys(prefilled).length
+                                    ? prefilled
+                                    : undefined
+                          }
+                          locked={sheetLocked.size ? sheetLocked : undefined}
+                          lockedNote="From your records"
+                          answerNotes={
+                            encryptedNotes
+                              ? { ...encryptedNotes, ...sheetNotes }
+                              : sheetNotes
+                          }
+                          answerAddons={recoveryAddons}
+                          initialQuestionId={
+                            resumed?.lastQuestionId ?? opening?.lastQuestionId
+                          }
+                          initialHistory={resumed?.history ?? opening?.history}
+                          welcomeBack={!arrived && !!resumed && !!resumed.lastQuestionId}
+                          // Not for a resume link: that reopens the same answers anyway.
+                          onStartOver={
+                            resume
+                              ? undefined
+                              : () => {
+                                  store.clear(formId);
+                                  window.location.reload();
+                                }
+                          }
+                          hidden={shownHidden}
+                          seed={resumed?.seed ?? freshSeed}
+                          madeWith={lookOnly ? null : madeWith}
+                          schedulingAllowed={schedulingAllowed}
+                          redirectOnEnding
+                          onAnswerChange={handleAnswerChange}
+                          onComplete={completeAndRunCode}
+                          getResponseId={() => ensureSession().then((s) => s.responseId)}
+                          savesProgress={savesProgress}
+                          timer={quiz.runtime}
+                          onStepEvent={sendStepEvent}
+                          followUps={followUps}
+                          known={resumed ? known : knownForRuntime}
+                          lookups={lookups}
+                          scores={scores}
+                          onFinishLater={
+                            resumeLinks && savesProgress && !kiosk
+                              ? finishLater
+                              : undefined
+                          }
+                          notice={
+                            resume && !resume.ok
+                              ? RESUME_NOTICE[resume.reason]
+                              : inmail && (arrived || "invalid" in inmail.arrival)
+                                ? inmail.notice
+                                : (pdfNote ??
+                                  (encryption ? ENCRYPTION_NOTICE : undefined))
+                          }
+                          noticeOnArrival={arrived}
+                          submitNote={
+                            meta?.askConsent || privacyLine || rewards?.game?.ageCheck ? (
+                              <>
+                                {meta?.askConsent && (
+                                  <MetaConsentLine
+                                    text={meta.consentText}
+                                    privacyUrl={meta.privacyUrl}
+                                    checked={metaConsent}
+                                    onChange={setMetaConsent}
+                                  />
+                                )}
+                                {privacyLine && (
+                                  <p
+                                    className="fc-enrichment-note max-w-[560px] text-[13px] leading-[1.45] text-(--st-muted)"
+                                    data-testid="enrichment-privacy-line"
+                                  >
+                                    {privacyLine}
+                                  </p>
+                                )}
+                                {rewards?.game?.ageCheck && (
+                                  <RewardAgeLine checked={ageOk} onChange={setAgeOk} />
+                                )}
+                              </>
+                            ) : undefined
+                          }
+                          // Embedded: natural height, reported to the host page so its
+                          // iframe grows/shrinks to fit (full-viewport height would pin the
+                          // iframe at whatever size it started with).
+                          className={embedded ? "min-h-[480px]" : "min-h-dvh"}
+                        />
+                      )}
+                    </AddressLookupContext.Provider>
+                  </LeadChecksContext.Provider>
+                </EncryptedQuestionsContext.Provider>
               </div>
             </Direction.Provider>
           </HtmlBlockContext.Provider>

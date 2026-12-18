@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { inmailQuestion } from "@/domains/surveys/inmail";
+import { submitEncryption } from "@/domains/encryption/state";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -107,7 +108,11 @@ export default async function SendPage({
           stopped={ctx.stopped ? STOPPED_MESSAGE : null}
           firstQuestion={
             schema
-              ? inmailQuestion(schema)
+              ? inmailQuestion(
+                  schema,
+                  // An encrypted first question stays on the form (P3 spec 38).
+                  (await submitEncryption(admin, formId, schema)).encryptedIds,
+                )
               : { reason: "Publish the form to put its first question in the email." }
           }
           formUrl={`${base}/f/${form.slug}`}

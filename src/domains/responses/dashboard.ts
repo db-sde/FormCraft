@@ -5,6 +5,7 @@ import {
   type CompanyData,
 } from "@/domains/enrichment/settings";
 import { chatColumnsFor, formUsesChat } from "@/domains/chat-forms/records";
+import { ENCRYPTED_MARKER } from "@/domains/encryption/marker";
 import { localParts } from "@/domains/surveys/model";
 import {
   APPROVAL_STATUSES,
@@ -1295,6 +1296,7 @@ export async function buildResponsesTable(
     recovered_by_email: boolean;
     approval_status: string;
     approval_decided_at: string | null;
+    encrypted_question_ids: string[] | null;
   } & QuizResponseRow &
     OutcomeRow)[] = [];
   for (let from = 0; ; from += FETCH_PAGE) {
@@ -1303,7 +1305,7 @@ export async function buildResponsesTable(
       formId,
       view,
       filters,
-      `id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language, is_test, recovered_by_email, approval_status, approval_decided_at, ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
+      `id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language, is_test, recovered_by_email, approval_status, approval_decided_at, encrypted_question_ids, ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
       undefined,
     )
       .order(view === "completed" ? "completed_at" : "last_active_at", {
@@ -1582,10 +1584,14 @@ export async function buildResponsesTable(
       const ownQuestion =
         schema?.questions.find((q) => q.id === refQuestion.id) ?? refQuestion;
       const labels = exportColumnLabels(refQuestion);
+      // Encrypted forms (P3 spec 38): "Encrypted" here; the decrypted
+      // export is made in the reader's browser.
       const cells = exportAnswerCells(
         refQuestion,
         ownQuestion,
-        answersByQuestion?.get(refQuestion.id),
+        response.encrypted_question_ids?.includes(refQuestion.id)
+          ? ENCRYPTED_MARKER
+          : answersByQuestion?.get(refQuestion.id),
         { uploadNames, appUrl },
       );
       labels.forEach((label, i) => (row[label] = cells[i]));

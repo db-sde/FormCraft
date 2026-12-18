@@ -20,6 +20,7 @@ import { todayIn } from "@/domains/logic/expressions";
 import { evaluateCondition } from "@/domains/logic/conditions";
 import type { Condition } from "@/domains/forms/schema/logic-model";
 import { formatAnswerValue } from "./format";
+import { markEncrypted } from "@/domains/encryption/marker";
 import { getOrder, type SavedOrder } from "./orders";
 import { pipeSchema } from "@/domains/logic/pipes";
 import {
@@ -60,6 +61,9 @@ export type ResponseContext = {
   payment: ResponsePayment | null;
   /** A test response (P3 spec 55). */
   isTest: boolean;
+  /** Encrypted forms (P3 spec 38): the questions whose answers are only
+   * in the response's ciphertext (marked in `answers`). */
+  encryptedIds?: string[];
   /** A timed quiz (P3 spec 49). */
   quiz?: QuizOutput | null;
   /** An outcome quiz's outcome (P3 spec 56), as saved at submit. */
@@ -105,7 +109,7 @@ export async function loadResponseContext(
   const { data: response } = await admin
     .from("responses")
     .select(
-      `id, status, completed_at, ending_id, form_version_id, hidden_fields, random_seed, is_test, forms!inner(id, title, workspace_id), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
+      `id, status, completed_at, ending_id, form_version_id, hidden_fields, random_seed, is_test, encrypted_question_ids, forms!inner(id, title, workspace_id), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -187,7 +191,10 @@ export async function loadResponseContext(
     completedAt: response.completed_at,
     form: { id: form.id, title: form.title, workspaceId: form.workspace_id },
     schema,
-    answers,
+    // Encrypted forms (P3 spec 38): senders get the marker ("Encrypted")
+    // for each encrypted answer, never the answer.
+    answers: markEncrypted(answers, response.encrypted_question_ids),
+    encryptedIds: response.encrypted_question_ids ?? [],
     hidden,
     path: [...schema.questions]
       .sort((a, b) => a.order - b.order)

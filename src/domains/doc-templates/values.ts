@@ -3,6 +3,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import type { ResponseContext } from "@/domains/responses/context";
 import { formatAnswerValue } from "@/domains/responses/format";
+import { isEncryptedMarker } from "@/domains/encryption/marker";
 import { currencyDigits } from "@/domains/forms/products";
 import { sniffContentType } from "@/domains/uploads/sniff";
 import { answerQuestions, tagKeys, type SavedKeys } from "./keys";
@@ -114,8 +115,10 @@ export async function buildScope(
   for (const question of answerQuestions(ctx.schema)) {
     const key = keys.get(question.id);
     if (!key) continue;
-    // Skipped by logic: as if unanswered.
-    const value = shown.has(question.id) ? ctx.answers[question.id] : undefined;
+    // Skipped by logic: as if unanswered. Encrypted (P3 spec 38): left
+    // blank, the server can't read it.
+    const raw = shown.has(question.id) ? ctx.answers[question.id] : undefined;
+    const value = isEncryptedMarker(raw) ? undefined : raw;
     const text =
       value === undefined ? "" : formatAnswerValue(question, value, { uploadNames });
     const tag: TagValue = {

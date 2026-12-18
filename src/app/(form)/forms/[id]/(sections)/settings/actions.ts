@@ -59,6 +59,8 @@ import { planBlocks } from "@/domains/billing/entitlements";
 import { GeoRule } from "@/domains/geo/rule";
 import { forgetCountryRule } from "@/domains/geo/server";
 import { FormSeo, isOwnUpload } from "@/domains/forms/seo";
+import { encryptionConflict, encryptionOn } from "@/domains/encryption/manage";
+import { ENCRYPTED_EDITS_REASON } from "@/domains/encryption/rules";
 
 export type SettingsResult = { ok: true } | { ok: false; message: string };
 
@@ -919,6 +921,11 @@ export async function setDuplicateBlockingAction(
     const problem = question ? matchProblem(question) : "That question isn't on the form";
     if (problem)
       return { ok: false, message: `Choose another question: ${problem.toLowerCase()}.` };
+    // An encrypted answer can't be matched (P3 spec 38).
+    const conflict = await encryptionConflict(createAdminClient(), formId, {
+      context: { duplicateQuestionId: settings.questionId },
+    });
+    if (conflict) return { ok: false, message: conflict };
   }
 
   const { error } = await ctx.supabase
@@ -984,6 +991,9 @@ export async function setResponseEditsAction(
       const reason = editsUnavailableReason(parseFormSchema(v.schema));
       if (reason) return { ok: false, message: reason };
     }
+    // Encrypted forms (P3 spec 38): the server can't show answers back.
+    if (await encryptionOn(createAdminClient(), formId))
+      return { ok: false, message: ENCRYPTED_EDITS_REASON };
   }
   const { error } = await ctx.supabase
     .from("forms")

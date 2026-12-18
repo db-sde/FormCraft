@@ -28,6 +28,7 @@ import { canEdit } from "@/domains/workspaces";
 import { audit } from "@/domains/audit";
 import { PaymentConfig } from "@/domains/payments/config";
 import { PAYMENT_REFUSAL } from "@/domains/gamification/prizes";
+import { encryptionConflict } from "@/domains/encryption/manage";
 import { mappingProblems, verifyHubspotToken } from "@/domains/integrations/hubspot";
 import { loadCredential } from "@/domains/integrations/credentials";
 import { parseFormSchema } from "@/domains/forms/schema";
@@ -418,6 +419,11 @@ export async function saveConfirmationAction(
   }
   const ctx = await editableFormWithFeature(formId, "confirmation_emails");
   if ("error" in ctx) return { ok: false, message: ctx.error ?? "Not allowed." };
+  // An encrypted email can't receive messages (P3 spec 38).
+  const conflict = await encryptionConflict(createAdminClient(), formId, {
+    context: { confirmationRecipientId: parsed.data.recipientQuestionId },
+  });
+  if (conflict) return { ok: false, message: conflict };
   try {
     await saveConfirmationSettings(ctx.supabase, formId, parsed.data);
     revalidatePath(`/forms/${formId}/integrations`);
@@ -571,6 +577,14 @@ export async function savePaymentConfigAction(
           message: `This form has amount-off coupons in ${before.data.currency.toUpperCase()}. Delete them before changing the currency (percentage coupons are fine).`,
         };
       }
+    }
+    // The amount can't come from an encrypted answer (P3 spec 38).
+    const amountVariableId = PaymentConfig.parse(config).amountVariableId;
+    if (amountVariableId) {
+      const conflict = await encryptionConflict(createAdminClient(), formId, {
+        context: { paymentVariableId: amountVariableId },
+      });
+      if (conflict) return { ok: false, message: conflict };
     }
     // Only a provider this workspace has connected.
     const { data: connected } = await ctx.supabase.rpc("integration_status", {

@@ -92,6 +92,13 @@ import { pointsActive } from "@/domains/gamification/points";
 import type { Entitlements } from "@/domains/billing/entitlements";
 import { ChatAgentPanel } from "@/components/forms/chat-agent-panel";
 import { chatSettingsData } from "@/domains/chat-forms/page-data";
+import { EncryptionPanel } from "@/components/encryption/encryption-panel";
+import { encryptionMembers, plainResponseCount } from "@/domains/encryption/server";
+import { encryptionContext, formEncryption } from "@/domains/encryption/state";
+import { encryptionOn, latestSchema } from "@/domains/encryption/manage";
+import { ENCRYPTED_EDITS_REASON, encryptableQuestions } from "@/domains/encryption/rules";
+import { canAdmin } from "@/domains/workspaces/team";
+import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 
 export async function generateMetadata({
   params,
@@ -115,7 +122,12 @@ export default async function FormSettingsPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ section?: string; tab?: string; prize?: string }>;
+  searchParams: Promise<{
+    section?: string;
+    tab?: string;
+    prize?: string;
+    recover?: string;
+  }>;
 }) {
   const { id: formId } = await params;
   const query = await searchParams;
@@ -298,6 +310,12 @@ export default async function FormSettingsPage({
         })
       : null;
 
+  // Encrypted forms (P3 spec 38): settings, your key and who can read.
+  const encryptionSection =
+    section === "encryption"
+      ? await encryptionSectionData(admin, formId, workspace.id)
+      : null;
+
   // Restrict by country (P3 spec 54): the log beside the settings.
   const countryLog =
     section === "country"
@@ -367,6 +385,7 @@ export default async function FormSettingsPage({
     consent: access?.keep_consent_certificates ? "On" : undefined,
     enrichment: enrichment.on ? "On" : undefined,
     code: codeSection && hasCode(codeSection.code) ? "On" : undefined,
+    encryption: encryptionSection?.settings?.enabled ? "On" : undefined,
     ab: tests.some((t) => t.status === "running") || openTest ? "Running" : undefined,
     rewards: rewardsMeta,
   };
@@ -595,6 +614,25 @@ export default async function FormSettingsPage({
               canManage={canPublish}
             />
           )}
+          {section === "encryption" && encryptionSection && (
+            <EncryptionPanel
+              formId={formId}
+              me={encryptionSection.me}
+              initial={encryptionSection.settings}
+              activeKey={encryptionSection.activeKey}
+              members={encryptionSection.members}
+              questions={encryptionSection.questions}
+              plainCount={encryptionSection.plainCount}
+              upgrade={
+                plan.entitlements.encrypted_forms
+                  ? null
+                  : notOnPlanMessage("encrypted_forms")
+              }
+              canManage={canPublish}
+              isAdmin={canAdmin(workspace.role)}
+              recover={query.recover === "1"}
+            />
+          )}
           {section === "prefill" && draftForm && (
             <PrefillPanel
               formId={formId}
@@ -805,7 +843,9 @@ async function editsSectionData(
       ? (draft.questions.find((q) => q.id === recipientId)?.label.trim() ?? "Email")
       : null,
     unavailable:
-      editsUnavailableReason(draft) ?? (live ? editsUnavailableReason(live) : null),
+      editsUnavailableReason(draft) ??
+      (live ? editsUnavailableReason(live) : null) ??
+      ((await encryptionOn(admin, formId)) ? ENCRYPTED_EDITS_REASON : null),
     stats: { edited: edited ?? 0, total: total ?? 0 },
   };
 }
@@ -854,5 +894,53 @@ async function rewardsSectionData(
     canExport,
     problems,
     termsHref: game?.kind ? termsHref(input.slug, game.terms_url) : null,
+  };
+}
+
+/** What Settings → Encryption needs (P3 spec 38). The page already
+ * checked this person may see the form; keys here are public halves. */
+async function encryptionSectionData(
+  admin: ReturnType<typeof createAdminClient>,
+  formId: string,
+  workspaceId: string,
+) {
+  const { user } = await getCurrentWorkspace();
+  const [state, schema] = await Promise.all([
+    formEncryption(admin, formId),
+    latestSchema(admin, formId),
+  ]);
+  const [members, plainCount, context] = await Promise.all([
+    encryptionMembers(admin, workspaceId, state.active?.id ?? null),
+    plainResponseCount(admin, formId),
+    schema ? encryptionContext(admin, formId, schema) : Promise.resolve({}),
+  ]);
+  const mine = members.find((m) => m.id === user.id);
+  return {
+    settings: state.settings,
+    activeKey: state.active
+      ? {
+          id: state.active.id,
+          version: state.active.version,
+          fingerprint: state.active.fingerprint,
+        }
+      : null,
+    members: members.map((m) => ({
+      id: m.id,
+      name: m.name,
+      role: m.role,
+      fingerprint: m.fingerprint,
+      publicKey: m.publicKey,
+      canRead: m.canRead,
+    })),
+    me: {
+      id: user.id,
+      name: mine?.name ?? user.email ?? "member",
+      key:
+        mine?.fingerprint && mine.keyCreatedAt
+          ? { fingerprint: mine.fingerprint, createdAt: mine.keyCreatedAt }
+          : null,
+    },
+    questions: schema ? encryptableQuestions(schema, context) : [],
+    plainCount,
   };
 }
