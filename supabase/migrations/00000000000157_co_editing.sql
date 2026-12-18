@@ -390,6 +390,8 @@ declare
   v_last public.form_snapshots;
   v_new_rev bigint;
   v_parts text[] := coalesce(p_targets, '{}') || coalesce(p_deleted, '{}');
+  v_prev_session text;
+  v_prev_expires timestamptz;
   v_changed text[];
   v_by uuid;
 begin
@@ -445,6 +447,11 @@ begin
     end if;
   end if;
   foreach v_t in array coalesce(p_targets, '{}') loop
+    v_prev_session := null;
+    v_prev_expires := null;
+    select l.session_id, l.expires_at into v_prev_session, v_prev_expires
+      from public.form_edit_locks l
+     where l.form_id = p_form and l.target = v_t;
     insert into public.form_edit_locks as l (form_id, target, workspace_id, user_id, session_id, expires_at)
     values (p_form, v_t, v_ws, p_user, p_session, now() + interval '30 seconds')
     on conflict (form_id, target) do update
@@ -453,6 +460,16 @@ begin
            asked_by = case when l.session_id = excluded.session_id then l.asked_by end,
            asked_session = case when l.session_id = excluded.session_id then l.asked_session end,
            asked_at = case when l.session_id = excluded.session_id then l.asked_at end;
+    -- Tell the others: when this tab takes the part, and again before
+    -- their copy of the lock would lapse (about every 10 seconds while
+    -- it keeps editing), not on every save.
+    if v_prev_session is distinct from p_session
+       or v_prev_expires is null
+       or v_prev_expires < now() + interval '20 seconds' then
+      perform private.coedit_send(p_form, 'locks', jsonb_build_object(
+        'target', v_t, 'user', p_user, 'session', p_session,
+        'expires_at', now() + interval '30 seconds'));
+    end if;
   end loop;
   delete from public.form_edit_locks
    where form_id = p_form and target = any(coalesce(p_deleted, '{}'));

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createClient,
@@ -21,6 +22,20 @@ import {
 import { mintChannelToken } from "@/domains/coedit/token";
 
 vi.mock("server-only", () => ({}));
+
+const DB_URL = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const sql = (q: string) =>
+  execFileSync("psql", [DB_URL, "-tAq", "-v", "ON_ERROR_STOP=1", "-c", q], {
+    encoding: "utf8",
+  }).trim();
+let psqlAvailable = /127\.0\.0\.1|localhost/.test(
+  process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+);
+try {
+  execFileSync("psql", ["--version"]);
+} catch {
+  psqlAvailable = false;
+}
 
 /**
  * Co-editing in the builder (P3 spec 50) against the real database
@@ -366,6 +381,21 @@ describe("part locks and merged commands (P3 spec 50)", () => {
       .order("rev");
     expect(ops?.slice(-2).map((o) => o.user_id)).toEqual([ana, ravi]);
     expect(ops?.at(-1)?.targets).toEqual(["q:q_course"]);
+    // The commit took Ravi's lock and told the other tabs (the builder
+    // shows "Ravi Kumar is editing this question" from this event).
+    if (psqlAvailable) {
+      const event = sql(
+        `select payload::text from realtime.messages
+          where topic = 'form-server:${formId}' and event = 'locks'
+            and payload ->> 'session' = '${sid("ravi-2")}'
+            and payload ->> 'target' = 'q:q_course'
+          order by inserted_at desc limit 1`,
+      );
+      expect(JSON.parse(event)).toMatchObject({
+        user: ravi,
+        expires_at: expect.any(String),
+      });
+    }
   });
 
   it("someone else's part keeps their version; deleting it is refused", async () => {

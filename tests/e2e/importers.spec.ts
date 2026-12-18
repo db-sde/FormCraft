@@ -134,7 +134,9 @@ test.describe("importers", () => {
         .getByPlaceholder("https://forms.gle/…")
         .fill("https://example.com/forms/d/e/x/viewform");
       await page.getByRole("button", { name: "Import form" }).click();
-      await expect(page.getByRole("alert")).toContainText("isn't on Google Forms");
+      await expect(
+        page.getByRole("alert").filter({ hasText: "isn't on Google Forms" }),
+      ).toBeVisible();
 
       // The review.
       await page.goto(`/imports/${imported!.id}`);
@@ -142,7 +144,7 @@ test.describe("importers", () => {
         page.getByRole("heading", { name: "Product feedback 2026" }),
       ).toBeVisible();
       await expect(page.getByText("11 of 12")).toBeVisible();
-      await expect(page.getByText("3 of 4")).toBeVisible();
+      await expect(page.getByText("3 of 4", { exact: true })).toBeVisible();
       await expect(page.getByRole("tab", { name: "Needs a look 2" })).toHaveAttribute(
         "aria-selected",
         "true",

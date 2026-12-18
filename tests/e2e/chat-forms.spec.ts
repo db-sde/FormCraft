@@ -107,7 +107,7 @@ test("a respondent fills the form by chatting; the owner sees the transcript", a
     await expect(page.getByTestId("chat-estimate")).toContainText(
       "About 14 credits per response",
     );
-    await expect(page.getByText("Test chat · uses credits")).toBeVisible();
+    await expect(page.getByText("Test chat · uses credits").first()).toBeVisible();
     await page.getByTestId("save-chat-style").click();
     await expect(
       page.getByText("Saved. New visitors get the chat straight away."),

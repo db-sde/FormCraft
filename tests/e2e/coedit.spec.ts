@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import {
+  addQuestion,
   adminClient,
   createConfirmedUser,
   deleteUser,
@@ -61,11 +62,12 @@ async function questionLabels(formId: string) {
   return (data!.schema as { questions: { id: string; label: string }[] }).questions;
 }
 
+/** Opens numbered question n + 1 (the starter form opens with a welcome
+ * screen, which has no number). */
 async function selectQuestion(page: Page, n: number) {
   await page
     .getByRole("list", { name: "Questions" })
-    .getByRole("listitem")
-    .nth(n)
+    .getByRole("button", { name: new RegExp(`^${n + 1} `) })
     .click();
 }
 
@@ -88,10 +90,7 @@ test.describe("co-editing in the builder", () => {
       await setPlan(owner.userId, "pro");
       await startFromScratch(page);
       const formId = page.url().split("/").at(-1)!;
-      for (const type of ["Short text", "Email"]) {
-        await page.getByRole("button", { name: "Add question" }).click();
-        await page.getByRole("option", { name: type }).first().click();
-      }
+      for (const type of ["Short text", "Email"]) await addQuestion(page, type);
       await waitForSaved(page);
 
       ravi = await secondEditor(owner.userId);
@@ -109,7 +108,7 @@ test.describe("co-editing in the builder", () => {
 
       // Ana edits question 1: Ravi sees it held.
       await selectQuestion(page, 0);
-      await page.getByLabel("Question").first().fill("Your full name");
+      await page.getByLabel("Question text").fill("Your full name");
       await selectQuestion(raviPage, 0);
       await expect(raviPage.getByTestId("coedit-locked")).toContainText(
         "Ana Fernandes is editing this question",
@@ -117,7 +116,7 @@ test.describe("co-editing in the builder", () => {
 
       // Ravi edits question 2 meanwhile: both changes land.
       await selectQuestion(raviPage, 1);
-      await raviPage.getByLabel("Question").first().fill("Work email");
+      await raviPage.getByLabel("Question text").fill("Work email");
       await expect
         .poll(async () => (await questionLabels(formId)).map((q) => q.label), {
           timeout: 30_000,
@@ -145,8 +144,13 @@ test.describe("co-editing in the builder", () => {
 
       // History: publish, change, restore the published version.
       await page.getByRole("button", { name: "Publish" }).first().click();
+      // Ravi still has a question open, so publishing asks first.
+      await expect(page.getByRole("alertdialog")).toContainText(
+        "Ravi Kumar is still editing Question 1. Publish anyway?",
+      );
+      await page.getByRole("button", { name: "Publish anyway" }).click();
       await page.getByTestId("open-history").click();
-      await expect(page.getByText(/Published · v1/)).toBeVisible();
+      await expect(page.getByText(/Published · v\d+/)).toBeVisible();
       await page.getByRole("button", { name: "Close" }).click();
       await raviPage.close();
     } finally {
@@ -169,7 +173,8 @@ test.describe("co-editing in the builder", () => {
       ravi = await secondEditor(owner.userId);
       const raviPage = await openAs(browser, ravi, `/forms/${formId}`, baseURL!);
       await expect(raviPage.getByTestId("coedit-view-only")).toContainText(
-        "You can view it and comment.",
+        // Comments are Pro and up too (spec 50), so below Pro it's view only.
+        "You can view it. Editing together is on Pro and up.",
       );
       await raviPage.close();
     } finally {

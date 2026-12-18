@@ -52,7 +52,7 @@ const schema = {
   ],
 } as unknown as FormSchemaV1;
 
-type Sent = { to: string | string[]; html?: string; subject?: string };
+type Sent = { to: string | string[]; text?: string; subject?: string };
 const inbox = async () =>
   (await (await fetch(`${process.env.RESEND_BASE_URL}/sent`)).json()) as Sent[];
 const to = (e: Sent) => (Array.isArray(e.to) ? e.to[0] : e.to);
@@ -171,13 +171,14 @@ test("a recovery email brings back someone who left their email", async ({
     expect(mails).toHaveLength(1);
     const mail = mails[0]!;
     expect(mail.subject).toBe("You didn't finish New connection request");
-    expect(mail.html).toContain("Hi Meera, you started New connection request on");
-    expect(mail.html).toContain("You're 3 of 3 questions in");
-    expect(mail.html).toContain("Pick up where you left off");
-    const link = /href="([^"]+\/f\/[^"?]+\?resume=[A-Za-z0-9_-]{43})"/.exec(
-      mail.html ?? "",
+    expect(mail.text).toContain("Hi Meera, you started New connection request on");
+    expect(mail.text).toContain("You're 3 of 3 questions in");
+    expect(mail.text).toContain("Pick up where you left off");
+    // The plain-text part (what the fake server keeps for single sends).
+    const link = /left off: (\S+\/f\/[^\s?]+\?resume=[A-Za-z0-9_-]{43})/.exec(
+      mail.text ?? "",
     )![1]!;
-    const optOut = /href="([^"]+\/u\/f\/[^"]+)"/.exec(mail.html ?? "")![1]!;
+    const optOut = /form again: (\S+\/u\/f\/\S+)/.exec(mail.text ?? "")![1]!;
     // A second run sends nothing more (no second reminder set).
     const again = await request.post("/api/cron/surveys", {
       headers: { Authorization: `Bearer ${secret}` },

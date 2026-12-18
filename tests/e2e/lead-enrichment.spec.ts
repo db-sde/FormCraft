@@ -210,7 +210,8 @@ test.describe("lead enrichment", () => {
       await loginViaUI(page, user.email, user.password);
       await page.goto(`/forms/${formId}/responses/${id}`);
       const card = page.getByTestId("company-card");
-      await expect(card.getByText("Software")).toBeVisible();
+      // On a phone the details show as chips.
+      await expect(card.locator("span").filter({ hasText: /^Software$/ })).toBeVisible();
       await expect(
         card.getByRole("link", { name: "Open LinkedIn page" }),
       ).toHaveAttribute("href", BRIGHTLOOM.linkedin);

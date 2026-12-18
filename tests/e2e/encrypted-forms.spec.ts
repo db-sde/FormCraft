@@ -124,7 +124,7 @@ test("answers to an encrypted question are stored as ciphertext and read after u
 
     // Locked until unlocked; a wrong passphrase is refused.
     await page.goto(`/forms/${formId}/responses`);
-    await expect(page.getByText("Meera Iyer")).toBeVisible();
+    await expect(page.locator("tbody").getByText("Meera Iyer")).toBeVisible();
     await expect(page.getByText("Asthma since childhood")).toHaveCount(0);
     await page.getByRole("button", { name: "Unlock", exact: true }).first().click();
     const dialog = page.getByTestId("unlock-dialog");
@@ -135,6 +135,9 @@ test("answers to an encrypted question are stored as ciphertext and read after u
     ).toBeVisible();
     await dialog.getByLabel("Passphrase").fill(PASSPHRASE);
     await dialog.getByRole("button", { name: "Unlock" }).click();
+    await expect(page.getByText("Unlocked on this device.")).toBeVisible();
+    // Long answers start as a hidden column; the response shows it.
+    await page.locator("tbody").getByRole("link", { name: "Meera Iyer" }).click();
     await expect(page.getByText("Asthma since childhood")).toBeVisible();
   } finally {
     await deleteUser(owner.userId);
