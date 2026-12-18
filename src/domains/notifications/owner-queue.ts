@@ -1,3 +1,4 @@
+import { ENCRYPTED_EMAIL_TEXT } from "@/domains/encryption/marker";
 import {
   documentsForEmail,
   withDocumentLinks,
@@ -420,8 +421,12 @@ async function composeOwnerEmailBody(admin: Client, row: LogRow) {
         .slice(0, EMAIL_ANSWERS)
         .map((l) => ({
           label: l.label.slice(0, 200),
-          value:
-            l.value.length > MAX_VALUE ? `${l.value.slice(0, MAX_VALUE - 1)}…` : l.value,
+          value: ctx.encryptedIds?.includes(l.question.id)
+            ? // Encrypted forms (P3 spec 38).
+              ENCRYPTED_EMAIL_TEXT
+            : l.value.length > MAX_VALUE
+              ? `${l.value.slice(0, MAX_VALUE - 1)}…`
+              : l.value,
           // Files are links to the response, never attachments (§6).
           href: l.question.type === "file_upload" ? responseUrl : undefined,
         }));

@@ -128,12 +128,15 @@ export async function issueEditLink(
   const { data: response } = await admin
     .from("responses")
     .select(
-      "form_id, status, is_preview, spam_suspected, completed_at, form_versions!inner(schema)",
+      "form_id, status, is_preview, spam_suspected, completed_at, encrypted_question_ids, form_versions!inner(schema)",
     )
     .eq("id", responseId)
     .maybeSingle();
   if (!response || response.status !== "completed") return null;
   if (response.is_preview || response.spam_suspected) return null;
+  // Encrypted forms (P3 spec 38): the server can't show a respondent
+  // their own encrypted answers, so there's no editing after sending.
+  if (response.encrypted_question_ids) return null;
   const edits = await formEdits(admin, response.form_id);
   if (!edits) return null;
   const schema = parseFormSchema(

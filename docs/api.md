@@ -1301,3 +1301,20 @@ already_complete` once they've submitted, `410 form_closed` (closed,
   per address. Allowed on custom domains.
 - A copied-HTML tap (no token) starts a normal response through
   `POST /api/responses/start` and saves the answer like any other.
+
+## Encrypted forms (P3 spec 38)
+
+- `POST /api/responses/{id}/complete` takes `encryption: { envelope,
+  answered }`. A plain value for an encrypted question is `422`
+  `{ error: "This answer must be encrypted.", question_id }`; an old
+  key version is `409` (reload the form).
+- `PATCH /api/responses/{id}/answers` drops answers to encrypted
+  questions.
+- Uploads for encrypted questions are ciphertext up to 25 MB, stored
+  as `application/octet-stream` and not scanned.
+- Webhooks: encrypted answers are `{ "encrypted": true }` and the
+  payload carries `encrypted_payload` (the envelope).
+- Server actions in `forms/[id]/(sections)/encryption-actions.ts`: key
+  set up, change passphrase or restore, reset, turn on, settings,
+  share, remove, rotate, keyring, decrypted-export rows (10,000 max)
+  and asking a teammate to set up a key. Each is audited.

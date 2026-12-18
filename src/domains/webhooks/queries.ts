@@ -16,6 +16,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { readTestSettings } from "@/domains/testing/settings";
 import type { AnswerMap } from "@/domains/logic";
+import { markEncrypted } from "@/domains/encryption/marker";
 import {
   buildWebhookPayload,
   serializeWebhookPayload,
@@ -243,7 +244,7 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
   const { data: response, error } = await admin
     .from("responses")
     .select(
-      `form_id, form_version_id, status, spam_suspected, ending_id, completed_at, hidden_fields, random_seed, is_test, form_test_links(settings), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
+      `form_id, form_version_id, status, spam_suspected, ending_id, completed_at, hidden_fields, random_seed, is_test, encrypted_question_ids, encrypted_payload, form_test_links(settings), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -301,7 +302,10 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
     })(),
     endingId: response.ending_id,
     submittedAt: response.completed_at ?? new Date().toISOString(),
-    answers,
+    // Encrypted forms (P3 spec 38): `{ encrypted: true }` for each
+    // encrypted answer, and the ciphertext envelope as it was stored.
+    answers: markEncrypted(answers, response.encrypted_question_ids),
+    encryptedPayload: response.encrypted_payload ?? null,
     results: computeResponseResults({
       schema: version.schema,
       answers,
@@ -404,6 +408,7 @@ export async function enqueueWebhookDeliveries(
       test: !!response.test,
       quiz: response.quiz,
       outcome: response.outcome,
+      encryptedPayload: response.encryptedPayload,
     });
     const timing = chatTiming.get(endpoint.id);
     const testSkip = response.test ? testSkipReason(endpoint.kind, response.test) : null;
@@ -475,6 +480,7 @@ export async function enqueueResponseUpdated(
           test: !!response.test,
           quiz: response.quiz,
           outcome: response.outcome,
+          encryptedPayload: response.encryptedPayload,
         }),
         eventType: "response.updated",
         version: edit.version,
@@ -541,6 +547,7 @@ export async function enqueueApprovalDecided(
           test: !!response.test,
           quiz: response.quiz,
           outcome: response.outcome,
+          encryptedPayload: response.encryptedPayload,
         }),
         eventType: "approval.decided",
         approval,
@@ -601,6 +608,7 @@ export async function enqueueSignatureUpdated(
           test: !!response.test,
           quiz: response.quiz,
           outcome: response.outcome,
+          encryptedPayload: response.encryptedPayload,
         }),
         eventType: "signature.updated",
         signature,

@@ -1,4 +1,5 @@
 import { isChoicePick } from "@/domains/choice-lists/model";
+import { ENCRYPTED_TEXT, isEncryptedMarker } from "@/domains/encryption/marker";
 import { formatSliderValue } from "@/domains/forms/slider";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -99,6 +100,8 @@ export function formatAnswerValue(
   } = {},
 ): string {
   if (value === undefined || value === null) return "";
+  // Encrypted forms (P3 spec 38): only that there is an answer.
+  if (isEncryptedMarker(value)) return ENCRYPTED_TEXT;
 
   switch (question.type) {
     case "welcome_screen":
@@ -336,6 +339,10 @@ export function answerCells(
   value: unknown,
   context: { uploadNames?: ReadonlyMap<string, string> } = {},
 ): string[] {
+  // Encrypted forms (P3 spec 38): "Encrypted" in each of its columns.
+  if (isEncryptedMarker(value)) {
+    return questionColumnLabels(columnsFrom).map(() => ENCRYPTED_TEXT);
+  }
   // A slider's cell is its raw number (2500000), not "₹25,00,000", so
   // CSV, Excel and Sheets can sum it (P1 spec 4).
   if (columnsFrom.type === "slider") {
@@ -473,6 +480,7 @@ export function previewAnswerValue(
   value: unknown,
   context: { uploadNames?: ReadonlyMap<string, string> } = {},
 ): string {
+  if (isEncryptedMarker(value)) return ENCRYPTED_TEXT;
   if (question.type === "repeat_group") {
     const entries = groupEntries(value);
     if (entries.length === 0) return "";
@@ -544,6 +552,7 @@ export function answerDetailValue(
   value: unknown,
   context: { uploadNames?: ReadonlyMap<string, string> } = {},
 ): string {
+  if (isEncryptedMarker(value)) return ENCRYPTED_TEXT;
   if (question.type === "address") {
     const record = contactRecord(value);
     return question.settings.fields

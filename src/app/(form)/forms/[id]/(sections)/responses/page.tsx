@@ -53,6 +53,14 @@ import { getFunnelSummaryForForm } from "@/domains/analytics";
 import type { Insight } from "@/domains/analytics/insights";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { ResponsesTable, type TableRow } from "@/components/responses/responses-table";
+import {
+  DecryptedExportButton,
+  EncryptedCell,
+  VaultBar,
+  VaultEnvelopes,
+} from "@/components/encryption/encrypted-answers";
+import { encryptedOnPage } from "@/domains/encryption/page";
+import { NON_ANSWERABLE_TYPES as NON_ANSWERABLE } from "@/domains/forms/schema/question-types";
 import { ColumnsMenu, type TableColumn } from "@/components/responses/table-columns";
 import type { ResponseListPage } from "@/domains/responses";
 import { getNotificationsEnabled } from "@/domains/notifications";
@@ -738,8 +746,17 @@ export default async function ResponsesPage({
   // The table (other screens §1): columns, server-rendered cells, and
   // what its bulk bar and row menu may do.
   const questionTypes = new Map((latest?.questions ?? []).map((q) => [q.id, q.type]));
+  // Encrypted forms (P3 spec 38): which answers on this page are only
+  // ciphertext, and the envelopes the reader's browser decrypts.
+  const encrypted = await encryptedOnPage(
+    supabase,
+    formId,
+    responses?.items.map((i) => i.id) ?? [],
+  );
   const table = responses
     ? buildTable(responses, {
+        encrypted: encrypted.byResponse,
+        questions: new Map((latest?.questions ?? []).map((q) => [q.id, q])),
         completed,
         workflow,
         approvals,
@@ -1316,6 +1333,14 @@ export default async function ResponsesPage({
               <div className="ml-auto hidden items-center gap-2 md:flex">
                 <ColumnsMenu formId={formId} view={view} columns={table.columns} />
                 <ExportMenu href={exportHref} size="sm" />
+                {encrypted.count > 0 && completed && (
+                  <DecryptedExportButton
+                    questions={(latest?.questions ?? []).filter(
+                      (q) => !NON_ANSWERABLE.has(q.type),
+                    )}
+                    fileName={`${form.title.replace(/[^\w -]+/g, "").trim() || "responses"} (decrypted).csv`}
+                  />
+                )}
               </div>
             )}
           </div>
@@ -1528,6 +1553,12 @@ export default async function ResponsesPage({
                   />
                 </div>
 
+                {encrypted.count > 0 && (
+                  <div className="mb-3 hidden md:block">
+                    <VaultEnvelopes envelopes={encrypted.envelopes} />
+                    <VaultBar count={encrypted.count} />
+                  </div>
+                )}
                 {table && (
                   <div className="hidden md:block">
                     <ResponsesTable
@@ -1645,6 +1676,9 @@ function buildTable(
     memberName: Map<string, string>;
     /** Outcome quizzes (P3 spec 56): each outcome's key and label. */
     outcomePoints: [key: string, label: string][];
+    /** Encrypted forms (P3 spec 38): each response's encrypted questions. */
+    encrypted: Map<string, string[]>;
+    questions: Map<string, QuestionV1>;
   },
 ): { columns: TableColumn[]; rows: TableRow[] } {
   const { completed, workflow, approvals, questionTypes, memberName, outcomePoints } =
@@ -1708,8 +1742,16 @@ function buildTable(
   const rows: TableRow[] = responses.items.map((item) => {
     const cells: Record<string, React.ReactNode> = {};
     const titles: Record<string, string | undefined> = {};
+    const encryptedHere = options.encrypted.get(item.id);
     for (const col of responses.previewColumns) {
       const key = `q:${col.questionId}`;
+      const encryptedQuestion = encryptedHere?.includes(col.questionId)
+        ? options.questions.get(col.questionId)
+        : undefined;
+      if (encryptedQuestion) {
+        cells[key] = <EncryptedCell responseId={item.id} question={encryptedQuestion} />;
+        continue;
+      }
       const text = item.preview[col.questionId];
       titles[key] = text || undefined;
       const link = item.previewLinks[col.questionId];

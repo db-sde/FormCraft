@@ -1,5 +1,6 @@
 import type { AnswerMap } from "@/domains/logic";
 import { outgoingAnswer } from "@/domains/choice-lists/model";
+import { isEncryptedMarker } from "@/domains/encryption/marker";
 
 /** What an endpoint can be sent (F-53). Without its own list an endpoint
  * gets completed responses only. */
@@ -70,6 +71,10 @@ export type WebhookPayload = {
   /** An outcome quiz (P3 spec 56): `{key, label, points: {explorer: 11,
    * foodie: 7}, tie}`. A null key: no clear outcome. */
   outcome?: OutcomePayload;
+  /** Encrypted forms (P3 spec 38): `{ v, kid, epk, iv, ct }`, for owners
+   * who decrypt it themselves. Each encrypted answer is
+   * `{ "encrypted": true }` in `answers`. */
+  encrypted_payload?: unknown;
 };
 
 export type SignaturePayload = {
@@ -132,6 +137,8 @@ export function buildWebhookPayload(input: {
   test?: boolean;
   quiz?: QuizPayload | null;
   outcome?: OutcomePayload | null;
+  /** Encrypted forms (P3 spec 38): the ciphertext envelope. */
+  encryptedPayload?: unknown;
 }): WebhookPayload {
   return {
     eventId: input.eventId,
@@ -142,7 +149,11 @@ export function buildWebhookPayload(input: {
     endingId: input.endingId,
     // Dependent dropdowns (P3 spec 57): `{value, label}` (+ not_listed).
     answers: Object.fromEntries(
-      Object.entries(input.answers).map(([id, v]) => [id, outgoingAnswer(v)]),
+      Object.entries(input.answers).map(([id, v]) => [
+        id,
+        // Encrypted forms (P3 spec 38): never the answer, only that it is.
+        isEncryptedMarker(v) ? { encrypted: true } : outgoingAnswer(v),
+      ]),
     ) as AnswerMap,
     variables: input.variables ?? {},
     hidden: input.hidden ?? {},
@@ -154,6 +165,7 @@ export function buildWebhookPayload(input: {
     ...(input.test ? { test: true as const } : {}),
     ...(input.quiz ? { quiz: input.quiz } : {}),
     ...(input.outcome ? { outcome: input.outcome } : {}),
+    ...(input.encryptedPayload ? { encrypted_payload: input.encryptedPayload } : {}),
   };
 }
 

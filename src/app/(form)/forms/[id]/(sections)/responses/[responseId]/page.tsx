@@ -1,3 +1,5 @@
+import { EncryptedAnswers } from "@/components/encryption/encrypted-answers";
+import type { Envelope } from "@/domains/encryption/crypto";
 import { ResponseApproval } from "@/components/approvals/response-approval";
 import { responseApprovalPanel } from "@/domains/approvals/pages";
 import { ResponseSignatures } from "@/components/signatures/response-signatures";
@@ -170,6 +172,13 @@ export default async function ResponseDetailPage({
 
   const detail = await getResponseDetail(supabase, responseId);
   if (!detail || detail.formId !== formId) notFound();
+  // Encrypted forms (P3 spec 38): answers only the reader's browser opens.
+  const { data: sealed } = await supabase
+    .from("responses")
+    .select("encrypted_question_ids, encrypted_payload")
+    .eq("id", responseId)
+    .maybeSingle();
+  const encryptedIds = new Set(sealed?.encrypted_question_ids ?? []);
 
   const completed = detail.status === "completed";
   const activity = responseActivity(detail);
@@ -833,8 +842,20 @@ export default async function ResponseDetailPage({
         </section>
       )}
 
+      {encryptedIds.size > 0 && (
+        <div className="max-md:-order-1">
+          <EncryptedAnswers
+            responseId={responseId}
+            envelope={(sealed?.encrypted_payload as Envelope | null) ?? null}
+            questions={detail.answers
+              .filter((a) => encryptedIds.has(a.questionId))
+              .map((a) => a.question)}
+          />
+        </div>
+      )}
       <div className="grid gap-3.5 max-md:-order-1 md:grid-cols-2">
         {detail.answers.map((answer, index) => {
+          if (encryptedIds.has(answer.questionId)) return null;
           const upload = uploads.get(answer.questionId);
           const signature = signatures.get(answer.questionId);
           const recording = recordings.get(answer.questionId);

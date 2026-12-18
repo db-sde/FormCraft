@@ -7701,3 +7701,58 @@ definer` function (service role only) that locks the attempt row
 - **Downgrade, closed or trashed form, or a stopped workspace** pause
   the schedule when its next wave is due, with the reason on the page
   and an email to the workspace's admins.
+
+## 2026-12-18 — P3 pack, spec 38: encrypted forms (migration 161)
+
+- **Recovery file has its own recovery code** (owner decision). The
+  `.hkkey` file holds the personal private key locked with PBKDF2 of a
+  24-character recovery code (shown once, groups of 4); neither the
+  passphrase nor the code is ever sent. A new key is saved only after
+  the file has been downloaded, so nobody ends up with a key and no
+  way back.
+- **Crypto**: P-256 ECDH personal and form keys; PBKDF2-SHA-256 at
+  600,000 rounds (the server refuses fewer) with a 16-byte salt locks
+  the personal private key with AES-256-GCM; answers are sealed with an
+  ephemeral ECDH key + HKDF-SHA-256 + AES-256-GCM into one envelope
+  `{v, kid, epk, iv, ct}` per response. Files get their own random key
+  and IV; that key travels inside the envelope. Fingerprints are the
+  first 16 hex of SHA-256 of the canonical public JWK.
+- **`encrypted_question_ids`** stores the encrypted questions the
+  respondent answered (`[]` = an encrypting response with nothing
+  answered; `null` = a plain response). It also turns off edit links
+  for that response.
+- **Server checks**: a plain value for an encrypted question is a 422
+  "This answer must be encrypted."; the envelope's key version must be
+  the active one, or the previous one within 10 minutes of a rotation
+  (else 409, reload). Required encrypted questions are checked through
+  the `answered` list. When logic reads an encrypted answer, the
+  server's path check is lenient (it can't see the value), so an ending
+  chosen from an encrypted answer may fall back to the default.
+- **Calculations that read encrypted answers** are computed in the
+  browser and sealed in the envelope; they are left out of the stored
+  calculations.
+- **Partial saves** strip encrypted answers on the server; the
+  respondent's own browser resume cache still holds them until submit
+  (their device).
+- **Integrations** get the text "Encrypted" (Sheets, CSV, emails say
+  "Encrypted answer. Open Haikuform to read it."), webhooks get
+  `{ "encrypted": true }` plus `encrypted_payload`; documents leave the
+  field blank. No warning on document templates yet.
+- **Plan downgrade**: encryption keeps working and stays readable;
+  turning it on and sharing need Business or Agency. Turning off,
+  removing access and rotating don't.
+- **Who changes what**: only readers change settings, share and rotate
+  (so a publisher can't quietly add a key only they hold). Workspace
+  admins can remove a reader. Rotation's grant set must equal the
+  current readers. The last reader can't be removed.
+- **Encrypted uploads** are uploaded as ciphertext (`encrypted.bin`,
+  octet-stream), not sniffed or virus-scanned, name hidden until
+  decrypted. If the respondent reloads the page before submitting, the
+  file's key is lost and they upload it again.
+- **Restore** is limited to 5 an hour and Reset to 3 a day per member.
+  Reset needs typing RESET, and the new key can't read anything the
+  old one could until teammates share again.
+- **Members leaving** a workspace lose their key and grants there
+  (trigger), so a returning member sets up a new key.
+- Custom code and tracking pixels are off on encrypted forms; edit
+  after submitting can't be turned on.

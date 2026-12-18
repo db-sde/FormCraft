@@ -34,6 +34,7 @@ import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { SEED_PATTERN } from "@/domains/logic/random";
 import { storedCalculations } from "@/domains/logic/calculations";
+import { withoutEncrypted } from "@/domains/encryption/rules";
 import { answerUsesAvailableOptions } from "@/domains/forms/options";
 import { withSavedDefaults } from "@/domains/forms/defaults";
 import {
@@ -813,6 +814,16 @@ async function leadCheckErrors(
  * were confirmed. Also used by edits (P2 spec 6), which `skip` the
  * questions they keep unchanged.
  */
+/** Encrypted forms (P3 spec 38): the questions this response encrypts,
+ * those the envelope holds an answer for, and whether the form's logic
+ * reads an encrypted answer (then the server can't tell the path, and
+ * leaves blanks to the browser). */
+export type EncryptedCheck = {
+  ids: ReadonlySet<string>;
+  answered: ReadonlySet<string>;
+  lenient: boolean;
+};
+
 export async function checkAnswers(
   admin: Client,
   responseId: string,
@@ -827,6 +838,8 @@ export async function checkAnswers(
     /** A timed quiz (P3 spec 49): questions that may be left blank
      * because their time (or the quiz's) ran out. */
     timedOut?: (questionId: string) => boolean;
+    /** Encrypted forms (P3 spec 38): see EncryptedCheck. */
+    encrypted?: EncryptedCheck;
   },
 ): Promise<CheckedAnswers> {
   const walk = walkForm(compiled, knownAnswers, {
@@ -846,8 +859,19 @@ export async function checkAnswers(
     .map((q) => withDependentRequired(compiled.schema, q, knownAnswers));
   const ranOut = (q: QuestionV1) =>
     !!context.timedOut?.(q.id) && !hasAnswer(q, knownAnswers[q.id]);
+  const encrypted = context.encrypted;
   const errors: AnswerError[] = pathQuestions.flatMap((q) => {
     if (ranOut(q)) return [];
+    // Encrypted (P3 spec 38): the browser checked the answer; the server
+    // only knows whether there is one.
+    if (encrypted?.ids.has(q.id)) {
+      if (encrypted.answered.has(q.id) || encrypted.lenient) return [];
+      const missing = validateAnswer(q, undefined);
+      return missing.ok ? [] : [{ questionId: q.id, message: missing.message }];
+    }
+    // Logic that reads an encrypted answer: the server can't follow the
+    // respondent's path, so a blank answer is left to the browser.
+    if (encrypted?.lenient && !hasAnswer(q, knownAnswers[q.id])) return [];
     const result = validateAnswer(q, knownAnswers[q.id]);
     if (!result.ok) return [{ questionId: q.id, message: result.message }];
     // Carried-forward options: only the ones this respondent was offered.
@@ -860,6 +884,8 @@ export async function checkAnswers(
   for (const failure of walk.validationErrors) {
     const q = pathQuestions.find((x) => x.id === failure.questionId);
     if (q && ranOut(q)) continue;
+    if (encrypted && (encrypted.lenient || encrypted.ids.has(failure.questionId)))
+      continue;
     if (!errors.some((e) => e.questionId === failure.questionId)) errors.push(failure);
   }
 
@@ -958,7 +984,9 @@ export async function checkAnswers(
 
   const pathAnswers = {
     ...Object.fromEntries(
-      Object.entries(knownAnswers).filter(([questionId]) => reached.has(questionId)),
+      Object.entries(knownAnswers).filter(
+        ([questionId]) => reached.has(questionId) || !!encrypted?.lenient,
+      ),
     ),
     // A hidden question is never on the path, but a link value for it is
     // still saved: owners pass data through that way (P1 spec 10).
@@ -996,6 +1024,16 @@ export async function completeResponse(
      * out (believed only when it has), or the server's job does. */
     auto?: boolean;
     finalizedBy?: FinalizedBy;
+    /** Encrypted forms (P3 spec 38), checked by the route already: the
+     * questions this form encrypts, those answered inside the envelope,
+     * the envelope itself, and the stored calculations it carries. */
+    encryption?: {
+      ids: string[];
+      answered: string[];
+      envelope: unknown;
+      lenient: boolean;
+      calculations: string[];
+    };
   } = {},
 ): Promise<CompleteResult> {
   const { data: response, error } = await admin
@@ -1084,9 +1122,14 @@ export async function completeResponse(
   // A "save" default (P1 spec 15) with nothing sent is their answer: an
   // older page or the API may not send it. "Today" is the server's date
   // here; the form itself sends the respondent's.
-  const knownAnswers = withSavedDefaults(
-    compiled.schema.questions,
-    filterAnswersToKnownQuestions(compiled.schema, answers, language),
+  const encryption = options.encryption?.ids.length ? options.encryption : null;
+  const knownAnswers = withoutEncrypted(
+    withSavedDefaults(
+      compiled.schema.questions,
+      filterAnswersToKnownQuestions(compiled.schema, answers, language),
+    ),
+    // Never a plain value (or a "save" default) for an encrypted question.
+    encryption?.ids ?? [],
   );
 
   // Said before any answer is checked: fixing answers can't help once
@@ -1140,6 +1183,15 @@ export async function completeResponse(
     hidden: storedHidden(response.hidden_fields),
     seed: response.random_seed ?? undefined,
     ...(quiz ? { timedOut: (id: string) => timeUp || ranOut.has(id) } : {}),
+    ...(encryption
+      ? {
+          encrypted: {
+            ids: new Set(encryption.ids),
+            answered: new Set(encryption.answered),
+            lenient: encryption.lenient,
+          },
+        }
+      : {}),
   });
   if (!checked.ok) return checked;
   const { walk, fileQuestions } = checked;
@@ -1193,6 +1245,22 @@ export async function completeResponse(
       ...options.consent,
     },
   );
+  // Encrypted forms (P3 spec 38): the ciphertext and which questions it
+  // holds, written before completing (a completed response's envelope
+  // never changes). [] marks a response to an encrypting form with no
+  // encrypted answer.
+  if (encryption) {
+    const { error: envelopeError } = await admin
+      .from("responses")
+      .update({
+        encrypted_payload:
+          encryption.answered.length > 0 ? (encryption.envelope as Json) : null,
+        encrypted_question_ids: encryption.answered,
+      })
+      .eq("id", responseId)
+      .neq("status", "completed");
+    if (envelopeError) throw envelopeError;
+  }
   const { data, error: completeError } = await admin.rpc("complete_response_atomic", {
     p_response_id: responseId,
     p_revision: expectedRevision,
@@ -1279,7 +1347,12 @@ export async function completeResponse(
   }
   // Calculations (Formflow features): the server's values, from the
   // answers on the path taken, are the ones kept and charged.
-  const calculations = storedCalculations(compiled.schema, walk.calculations);
+  // One that reads an encrypted answer travels inside the envelope.
+  const calculations = Object.fromEntries(
+    Object.entries(storedCalculations(compiled.schema, walk.calculations)).filter(
+      ([name]) => !encryption?.calculations.includes(name),
+    ),
+  );
   if (result.outcome !== "already" && Object.keys(calculations).length > 0) {
     const { error: calcError } = await admin
       .from("responses")

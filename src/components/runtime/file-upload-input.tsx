@@ -13,6 +13,9 @@ import { cn } from "cn";
 import { StageError } from "./stage";
 import { beginPendingSave } from "./pending-saves";
 import { useUploadNames } from "./upload-names";
+import { useEncryptedQuestions } from "./encrypted-questions";
+import { encryptFile } from "@/domains/encryption/crypto";
+import { ENCRYPTED_FILE_MAX_BYTES } from "@/domains/encryption/limits";
 
 const UPLOAD_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -92,6 +95,7 @@ export function FileUploadInput({
   const [dragging, setDragging] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const uploadNames = useUploadNames();
+  const encrypted = useEncryptedQuestions();
   const xhr = useRef<XMLHttpRequest | null>(null);
   const quarter = useRef(0);
   const accepted = describeAcceptedTypes(settings.acceptedMimeTypes);
@@ -143,6 +147,12 @@ export function FileUploadInput({
       refuse(picked.name, refused);
       return;
     }
+    // Encrypted forms (P3 spec 38): at most 25 MB, encrypted here.
+    const encrypting = !!getResponseId && !!encrypted?.ids.has(question.id);
+    if (encrypting && file.size > ENCRYPTED_FILE_MAX_BYTES) {
+      refuse(picked.name, "Encrypted files can be up to 25 MB.");
+      return;
+    }
     const before = chosen;
     const next: Chosen = {
       name: file.name,
@@ -169,7 +179,19 @@ export function FileUploadInput({
     try {
       const responseId = await getResponseId();
       const body = new FormData();
-      body.set("file", file);
+      // Encrypted forms (P3 spec 38): only ciphertext leaves this device;
+      // its key goes inside the encrypted answers at submit.
+      const sealed = encrypting ? await encryptFile(await file.arrayBuffer()) : null;
+      if (sealed) {
+        body.set(
+          "file",
+          new File([sealed.ciphertext], "encrypted.bin", {
+            type: "application/octet-stream",
+          }),
+        );
+      } else {
+        body.set("file", file);
+      }
       const sent = await sendWithProgress(
         `/api/responses/${responseId}/uploads/${question.id}`,
         body,
@@ -198,6 +220,15 @@ export function FileUploadInput({
         return;
       }
       uploadNames?.set(result.uploadId, file.name);
+      if (sealed) {
+        encrypted?.files.set(result.uploadId, {
+          key: sealed.key,
+          iv: sealed.iv,
+          name: file.name,
+          type: file.type || "application/octet-stream",
+          size: file.size,
+        });
+      }
       setStatus("idle");
       setAnnouncement("Upload complete");
       // The answer value is the upload reference id, never the raw file

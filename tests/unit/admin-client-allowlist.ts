@@ -70,6 +70,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Respondent portals (P3 spec 31): respondents have no Haikuform account; every portal page and route finds the portal by slug or verified domain, then reads only rows whose identity email matches the session's, with the session token checked against its hash.",
   "src/app/api/cron/portal/route.ts":
     "Respondent portals (P3 spec 31): prunes old codes and sessions and sends the plan-drop warning, behind CRON_SECRET.",
+  "src/app/(form)/forms/[id]/(sections)/encryption-actions.ts":
+    "Encrypted forms (P3 spec 38): after checking the signed-in member belongs to the form's workspace (and may publish, where it changes the form), saves keys made in their browser through service-only functions (member keys, form keys and grants are server-written), reads their own locked key and wrapped copies, and the ciphertext for a decrypted export by a reader; never decrypts.",
   "src/app/(dashboard)/settings/portal-actions.ts":
     "Respondent portals (P3 spec 31): saving portal settings and signing everyone out after an admin check (portal rows and sessions are server-written).",
   "src/app/(dashboard)/settings/smtp-actions.ts":
