@@ -163,7 +163,17 @@ test.describe("growth flywheel v1", () => {
         { maxRedirects: 0 },
       );
       expect(landing.status()).toBe(303);
-      expect(new URL(landing.headers().location).pathname).toBe("/");
+      // The "Made with Haikuform" page, with the link's values (HF-81).
+      const to = new URL(landing.headers().location, "http://x");
+      expect(to.pathname).toBe("/made-with/welcome");
+      expect(Object.fromEntries(to.searchParams)).toEqual({
+        form: formId,
+        t: "events",
+        src: "badge",
+        utm_source: "haikuform",
+        utm_medium: "badge",
+        utm_campaign: "made-with",
+      });
       const cookie = landing.headers()["set-cookie"] ?? "";
       expect(cookie).toContain("hk_from=");
       expect(cookie).toContain(`form%3D${formId}`);

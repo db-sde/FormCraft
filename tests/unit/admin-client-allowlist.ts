@@ -150,6 +150,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "a draft HTML block for the builder's canvas (P2 spec 7): loaded inside a sandboxed frame with no session, so the signed query (made for an editor by htmlBlockPreviewAction) stands in for sign-in and the draft is read with the service role",
   "src/app/(auth)/actions.ts":
     "sign-up: copies where a new account came from (a form's badge or card) and its answer to how they heard of Haikuform into signup_sources (growth flywheel v1, service-role-only table)",
+  "src/app/made-with/welcome/page.tsx":
+    "the badge's landing (bug list HF-81): reads only which library template a form started from, to offer one like it; the same lookup the live form page makes for its card",
   "src/app/make/actions.ts":
     "/make (growth flywheel v1): asks Auth for a one-time sign-in code to email (admin generateLink, sends nothing) and records a new account's source (service-role-only table); the form itself is saved with the person's own client",
   "src/app/api/flywheel/event/route.ts":

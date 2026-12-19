@@ -2128,8 +2128,9 @@ export function EndingScreen({
               </StageButton>
             </div>
           )}
-          {/* Free forms: skipped when the creator sends people elsewhere. */}
-          {madeWith?.card && !target && mode !== "canvas" && (
+          {/* Free forms: under the creator's own button, if it has one
+              (D-1). Only forms whose plan can't remove the badge get a card. */}
+          {madeWith?.card && mode !== "canvas" && (
             <MakeOneCard madeWith={madeWith} place="endcard" />
           )}
         </MediaShell>

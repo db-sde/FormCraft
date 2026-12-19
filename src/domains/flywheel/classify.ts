@@ -11,7 +11,7 @@
 const KEYWORDS: readonly [category: string, words: RegExp][] = [
   [
     "events",
-    /\b(event|race|run|marathon|5k|10k|tickets?|rsvp|attend(ing|ance)?|registration|register|sign[- ]?up|workshop|conference|webinar|meetup)\b/,
+    /\b(event|race|fun run|marathon|5k|10k|tickets?|rsvp|attend(ing|ance)?|registration|register|sign[- ]?up|workshop|conference|webinar|meetup)\b/,
   ],
   ["trivia-quizzes", /\b(quiz|trivia|score|correct answer|test your knowledge)\b/],
   [
@@ -69,10 +69,44 @@ const KEYWORDS: readonly [category: string, words: RegExp][] = [
   ["contact-website", /\b(contact|message us|reach (out|us)|get in touch|website)\b/],
 ];
 
-export function classifyForm(schema: {
+type ClassifiedSchema = {
   meta: { title: string; description?: string };
-  questions: readonly { label?: string; type: string }[];
-}): string | null {
+  questions: readonly { label?: string; type: string; settings?: unknown }[];
+  variables?: readonly unknown[];
+  outcomes?: { on?: boolean } | null;
+};
+
+/** Quiz kinds, given only to forms that are quizzes (bug list HF-81: a
+ * form asking "Which plan are you on?" got a personality quiz card). */
+const QUIZ_KINDS = new Set(["trivia-quizzes", "personality-quizzes"]);
+
+function quizKinds(schema: ClassifiedSchema): Set<string> {
+  const kinds = new Set<string>();
+  if (schema.outcomes?.on) kinds.add("personality-quizzes");
+  const marked = schema.questions.some((q) => {
+    const options = (q.settings as { options?: unknown } | undefined)?.options;
+    return (
+      Array.isArray(options) &&
+      options.some((o) => (o as { correct?: unknown } | null)?.correct === true)
+    );
+  });
+  if (marked) kinds.add("trivia-quizzes");
+  // A score could be either kind.
+  if ((schema.variables?.length ?? 0) > 0) {
+    kinds.add("trivia-quizzes");
+    kinds.add("personality-quizzes");
+  }
+  return kinds;
+}
+
+/** Whether a kind suits the form: a quiz kind only for a quiz. Used by
+ * the badge link, the end card and the closed page alike. */
+export function categoryFits(category: string | null, schema: ClassifiedSchema): boolean {
+  if (!category) return false;
+  return !QUIZ_KINDS.has(category) || quizKinds(schema).has(category);
+}
+
+export function classifyForm(schema: ClassifiedSchema): string | null {
   const title = schema.meta.title.toLowerCase();
   const rest = [
     schema.meta.description ?? "",
@@ -81,7 +115,9 @@ export function classifyForm(schema: {
     .join(" \n ")
     .toLowerCase();
   let best: { category: string; score: number } | null = null;
+  const quiz = quizKinds(schema);
   for (const [category, words] of KEYWORDS) {
+    if (QUIZ_KINDS.has(category) && !quiz.has(category)) continue;
     // The title says the most about what a form is for.
     const score =
       (words.test(title) ? 3 : 0) +

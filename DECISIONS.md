@@ -8890,3 +8890,33 @@ entitlements.ts` + `catalog.ts`, seeded into `plans` by migration)
   changes as soon as a form is archived or restored, like deletes.
   Getting-started links go to the first form made that isn't archived,
   not the last one edited (often a copy).
+
+## 2026-12-19 — P2 bug list, group 9: flywheel, badge and /make
+
+- **HF-81:** the badge's `/made-with` link now lands on a small "Made
+  with Haikuform" page (`/made-with/welcome`) instead of the home page.
+  It keeps the form, `src` and `t`, and the link's own UTM values (or
+  adds `utm_source=haikuform`, `utm_medium=<src>`,
+  `utm_campaign=made-with`). It offers a template of the form's kind,
+  sign-up and the template gallery. The 30-day source cookie is set as
+  before.
+- **HF-81, the wrong template:** kinds for forms started blank come from
+  a keyword guess, which called "Which plan are you on?" a personality
+  quiz and "Do you run a business?" an event. Quiz kinds now go only to
+  forms that are quizzes (answers marked right, a score or outcomes), and
+  "run" alone no longer means an event. A blank-started form's kind is
+  guessed again at each publish, so existing forms correct themselves
+  the next time they're published; a template's kind is never replaced.
+  Until then, the live page drops a stored quiz kind on a form that isn't
+  a quiz (`categoryFits`), for the badge link, end card and closed page
+  alike. No production data was changed.
+- **HF-82:** "Show “Make a form like this”" now sits under the badge
+  switch in the Ending panel. It's informational and locked, because the
+  card follows the plan (growth flywheel v1): always on Free, never on
+  paid plans. No new setting was added.
+- **D-1:** the card shows under the creator's own ending button on Free
+  (it was hidden when the ending had a button). Plans that can remove
+  the badge never get the card.
+- **D-2:** "Hide this" hides the card for that form only, stored as
+  `haikuform:make-card-hidden:<formId>`; the old browser-wide key is
+  ignored.

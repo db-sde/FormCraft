@@ -115,6 +115,7 @@ export const PAGE_ROUTES = [
   "/handover/complete",
   "/make/[slug]",
   "/make/finish",
+  "/made-with/welcome",
   "/forms/[id]/live",
 ] as const;
 

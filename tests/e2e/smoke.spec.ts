@@ -179,6 +179,7 @@ test.describe("smoke: every page renders cleanly", () => {
         "/forms/[id]/comments": `/forms/${formId}/comments`,
         // No draft in this browser: on to the dashboard.
         "/make/finish": "/make/finish",
+        "/made-with/welcome": "/made-with/welcome",
       };
       // A shared question block, so the library and block pages have one.
       const { data: workspace } = await adminClient()

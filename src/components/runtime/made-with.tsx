@@ -27,7 +27,9 @@ export type MadeWith = {
 };
 
 const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
-const DISMISSED_KEY = "haikuform:make-card-hidden";
+/** Hidden for one form only (D-2): `haikuform:make-card-hidden:<formId>`.
+ * The old browser-wide key is ignored. */
+const dismissedKey = (formId: string) => `haikuform:make-card-hidden:${formId}`;
 
 type ClientEvent = "badge_view" | "endcard_view" | "endcard_click" | "endcard_dismiss";
 
@@ -116,9 +118,9 @@ function subscribeStorage(onChange: () => void) {
   return () => window.removeEventListener("storage", onChange);
 }
 
-function readDismissed(): boolean {
+function readDismissed(formId: string): boolean {
   try {
-    return localStorage.getItem(DISMISSED_KEY) === "1";
+    return localStorage.getItem(dismissedKey(formId)) === "1";
   } catch {
     return false;
   }
@@ -128,7 +130,7 @@ function readDismissed(): boolean {
  * "Make one like this" (screens 02, 03 and 05): a template of the same
  * kind as the form, opened in a new tab with no account. On the thank-you
  * page it fades in 600 ms after the creator's message and has a × that
- * hides it for this person; on closed and full pages it shows straight
+ * hides it for this person on this form (D-2); on closed and full pages it shows straight
  * away, with no ×.
  */
 export function MakeOneCard({
@@ -139,7 +141,11 @@ export function MakeOneCard({
   place: "endcard" | "closed";
 }) {
   const card = madeWith.card;
-  const dismissed = useSyncExternalStore(subscribeStorage, readDismissed, () => true);
+  const dismissed = useSyncExternalStore(
+    subscribeStorage,
+    () => readDismissed(madeWith.formId),
+    () => true,
+  );
   const [hidden, setHidden] = useState(false);
   const [shown, setShown] = useState(place === "closed");
   useEffect(() => {
@@ -200,7 +206,7 @@ export function MakeOneCard({
           onClick={() => {
             setHidden(true);
             try {
-              localStorage.setItem(DISMISSED_KEY, "1");
+              localStorage.setItem(dismissedKey(madeWith.formId), "1");
             } catch {
               // Private mode: hidden for this page only.
             }

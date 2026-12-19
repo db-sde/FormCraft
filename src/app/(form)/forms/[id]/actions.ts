@@ -188,14 +188,15 @@ export async function publishAction(formId: string): Promise<PublishResult> {
       });
     }
     // A form started blank gets its kind, for the "Make one like this"
-    // card (growth flywheel v1). Never replaces one it already has.
+    // card (growth flywheel v1), again at each publish so it follows the
+    // questions (bug list HF-81). A template's kind is never replaced.
     after(async () => {
       const { data: form } = await admin
         .from("forms")
-        .select("category")
+        .select("category, source_template_slug")
         .eq("id", formId)
         .maybeSingle();
-      if (!form || form.category) return;
+      if (!form || form.source_template_slug) return;
       const { data: live } = await admin
         .from("form_versions")
         .select("schema")
@@ -203,12 +204,12 @@ export async function publishAction(formId: string): Promise<PublishResult> {
         .eq("status", "published")
         .maybeSingle();
       const category = live ? classifyForm(parseFormSchema(live.schema)) : null;
-      if (category) {
+      if (category !== form.category) {
         await admin
           .from("forms")
           .update({ category })
           .eq("id", formId)
-          .is("category", null);
+          .is("source_template_slug", null);
       }
     });
     return { ok: true, publishedVersionNumber: result.versionNumber };

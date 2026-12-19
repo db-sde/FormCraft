@@ -231,14 +231,15 @@ describe("Make one like this (parts 2 and 4)", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Hide this" }));
     expect(screen.queryByTestId("make-one-card")).toBeNull();
-    expect(localStorage.getItem("haikuform:make-card-hidden")).toBe("1");
+    // For this form only (D-2).
+    expect(localStorage.getItem(`haikuform:make-card-hidden:${FORM}`)).toBe("1");
     cleanup();
     render(<MakeOneCard madeWith={madeWith()} place="endcard" />);
     expect(screen.queryByTestId("make-one-card")).toBeNull();
   });
 
   it("shows straight away on a closed page, with its own words and no ×", () => {
-    localStorage.setItem("haikuform:make-card-hidden", "1");
+    localStorage.setItem(`haikuform:make-card-hidden:${FORM}`, "1");
     render(<MakeOneCard madeWith={madeWith()} place="closed" />);
     expect(screen.getByText("Running your own event?")).toBeTruthy();
     expect(

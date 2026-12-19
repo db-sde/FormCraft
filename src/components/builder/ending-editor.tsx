@@ -144,6 +144,22 @@ export function EndingSettingsPanel({
           onCheckedChange={(on) => onMetaChange({ ...meta, showBadge: on })}
         />
       )}
+      {meta && onMetaChange && (
+        // The card under the thank-you message and on closed pages (bug
+        // list HF-82: people looked for it here). It follows the plan, like
+        // the badge: always on Free, never on paid plans.
+        <SwitchRow
+          label="Show “Make a form like this”"
+          hint={
+            brandingRemovable
+              ? "Shown on Free forms only, under the thank-you message and on closed pages."
+              : "Under the thank-you message and on closed pages of Free forms. Removing it starts on the Starter plan."
+          }
+          checked={!brandingRemovable}
+          disabled
+          onCheckedChange={() => {}}
+        />
+      )}
 
       {meta && onMetaChange && (
         <>

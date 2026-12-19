@@ -94,6 +94,7 @@ import {
   type BrandedForm,
 } from "@/domains/flywheel/branding";
 import { formOrigin, makeCardFor } from "@/domains/flywheel/server";
+import { categoryFits } from "@/domains/flywheel/classify";
 import { isDarkBackground } from "@/components/runtime/stage-theme";
 import type { MadeWith } from "@/components/runtime/made-with";
 import { UNAVAILABLE_MESSAGE } from "@/domains/forms/availability";
@@ -867,16 +868,25 @@ async function shareMetadata(
 /** The badge and card for a live form, or null when it shows none. */
 async function madeWithFor(
   formId: string,
-  form: BrandedForm,
+  form: BrandedForm & { schema: FormSchemaV1 },
   theme: { backgroundColor: string },
   embedded: boolean,
 ): Promise<MadeWith | null> {
   if (!showHaikuformBranding(form)) return null;
   const admin = createAdminClient();
-  const origin = await formOrigin(admin, formId).catch(() => ({
+  const stored = await formOrigin(admin, formId).catch(() => ({
     category: null,
     sourceTemplateSlug: null,
   }));
+  // One rule for the badge link, end card and closed page (bug list
+  // HF-81): a quiz kind only on a quiz, else the general wording.
+  const origin = {
+    ...stored,
+    category:
+      stored.sourceTemplateSlug || categoryFits(stored.category, form.schema)
+        ? stored.category
+        : null,
+  };
   const card = showMakeCard(form)
     ? await makeCardFor(admin, origin).catch(() => null)
     : null;
