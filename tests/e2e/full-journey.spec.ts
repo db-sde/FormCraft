@@ -49,7 +49,9 @@ async function respond(
   // after them (QA FC18-06: added at the end, not after the welcome).
   await page.getByRole("button", { name: /Start/ }).click();
   await page.getByRole("textbox").fill(`${name} needs onboarding for 12 people.`);
-  await page.keyboard.press("Enter");
+  // Enter moves on from long text on a computer; on a phone it makes a new
+  // line and OK moves on (bug list HF-62).
+  await page.getByRole("button", { name: "OK" }).click();
   await page.getByLabel("Name").fill(name);
   await page.getByRole("button", { name: "OK" }).click();
   await page.getByLabel("Email").fill(email);

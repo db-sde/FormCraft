@@ -8841,3 +8841,52 @@ entitlements.ts` + `catalog.ts`, seeded into `plans` by migration)
   the form's). Products already had to match each other. The "₹0
   preview total" could not be reproduced: the canvas summary and the
   preview both work the total out from answers.
+
+## 2026-12-19 — P2 bug list, group 8: builder, sharing and dashboard
+
+- **HF-71:** "Add question" sits under the list, so what it adds (a
+  question, a saved block, a chain of dropdowns) now goes at the end
+  whatever is selected. It went after the selected question, which put
+  it above the last one; this replaces the FC18-06 "after the selected
+  one" behaviour. There's no per-question "+" today; a question can be
+  moved after adding.
+- **HF-72:** the @ menu lists earlier answers first, then scores, URL
+  fields and calculations (a calculation was first, so highlighted on
+  opening). The highlight goes back to the top when the search changes,
+  and Enter always picks the row that's highlighted.
+- **HF-73:** one check (`checkLogic`) feeds the header's count, Logic's
+  Check tab and the map: rule problems and path problems (a question
+  nobody reaches, a jump to nowhere, an ending never used) together. The
+  header button opens the Check tab when there are only rule problems.
+  A new score takes the first free name (`score_2`), and a name used
+  twice has a Fix that renames the others (URL fields keep theirs, since
+  links use them).
+- **HF-74:** the live page takes the form's name from the form record,
+  so a rename shows at once without publishing. A rename from the
+  dashboard also renames the draft, so the builder and its theme preview
+  agree.
+- **HF-75 (Major):** share settings were saved to the draft only and
+  went live with the next publish, but the builder said "Published", so
+  there was no prompt to publish. On a live form, saving them now puts
+  them on the live page (title, description, image, icon) and remakes the
+  share card. The panel's wording says so. No caching was involved.
+- **HF-76:** the builder opens a panel from `?panel=` as well as
+  `?pane=`, with "theme" for Design. The QR code's SVG is made when
+  asked, like the PNG, so its button is never greyed out (every plan).
+- **HF-77:** an HTML block's fixed height keeps what's typed and saves
+  only a value in range, saying why otherwise (each keystroke was
+  clamped: typing 30 went 3, 40, 400). Heights from 20px are allowed
+  (was 40). A block passed answers stays hidden until they arrive (600ms
+  at most), so it never shows first without them.
+- **HF-78:** Select on the Forms list can also move forms to a folder and
+  delete them (to Trash for 30 days). The folder row follows the plan on
+  the Archived page too; it showed there on plans without folders, and
+  only there.
+- **HF-79:** the page view uses the builder's type names (NPS, not
+  Opinion scale). The slider gets its "New" tag (from its release on 11
+  Dec). The font licence box explains on the page, and an unticked box
+  gets an inline message instead of the browser's bubble.
+- **HF-80:** one `<h1>` on the Archived page. The sidebar's Forms count
+  changes as soon as a form is archived or restored, like deletes.
+  Getting-started links go to the first form made that isn't archived,
+  not the last one edited (often a copy).

@@ -14,7 +14,7 @@ import {
   putBeside,
   type RowProblem,
 } from "@/domains/forms/rows";
-import { QUESTION_TYPE_META, TypeTile, addKindOf } from "./question-meta";
+import { TypeTile, addKindOf, questionTypeLabel } from "./question-meta";
 
 /**
  * The page view of the Build tab for the classic layout (P1 spec 7,
@@ -300,7 +300,9 @@ function BoardCard({
   onCardOver: () => void;
   onDrop: () => void;
 }) {
-  const meta = QUESTION_TYPE_META[question.type];
+  // The builder's one name for each type: "NPS", not "Opinion scale"
+  // (bug list HF-79).
+  const meta = { label: questionTypeLabel(question) };
   const screen =
     question.type === "welcome_screen" ||
     question.type === "statement" ||

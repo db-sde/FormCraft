@@ -38,7 +38,7 @@ export async function getWorkspaceOverview(
       .from("forms")
       // Only the theme of each version: whole schemas are large, and
       // this runs for the sidebar on every page.
-      .select("id, form_versions(status, theme:schema->theme)")
+      .select("id, created_at, archived_at, form_versions(status, theme:schema->theme)")
       .eq("workspace_id", workspaceId)
       .is("deleted_at", null)
       .in("form_versions.status", ["draft", "published"])
@@ -73,7 +73,15 @@ export async function getWorkspaceOverview(
   const rows = forms.data ?? [];
   const totalForms = total.count;
 
-  const first = rows[0]?.id;
+  // The links go to the form the checklist was started with: the first
+  // one made that's still in the list (bug list HF-80: they went to the
+  // last one edited, often a copy).
+  const first = rows
+    .filter((f) => f.archived_at === null)
+    .reduce<(typeof rows)[number] | undefined>(
+      (oldest, f) => (!oldest || f.created_at < oldest.created_at ? f : oldest),
+      undefined,
+    )?.id;
   const themed = rows.some((f) =>
     (f.form_versions ?? []).some((v) => {
       const theme = v.theme as Record<string, unknown> | null;

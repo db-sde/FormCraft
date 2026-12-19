@@ -17,6 +17,13 @@ import { BLOCK_MAX_HEIGHT } from "./rules";
  * that loaded (`hk:log`).
  */
 
+/**
+ * In a block's address when it's passed answers (bug list HF-77): its
+ * page stays hidden until they come (600ms at most), so it never shows
+ * first without them. A fragment, so it never reaches the server.
+ */
+export const WAIT_FOR_ANSWERS = "#hk-answers";
+
 const HELPER = `(function(){
 var p=window.parent;if(!p||p===window)return;
 function send(m){try{p.postMessage(m,"*")}catch(e){}}
@@ -30,8 +37,11 @@ r.observe(document.documentElement);if(document.body)r.observe(document.body)}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);else watch();
 window.addEventListener("load",measure);
 window.haikuform={answers:{}};
+var root=document.documentElement,wait=location.hash==="${WAIT_FOR_ANSWERS}";
+function show(){wait=false;root.style.visibility=""}
+if(wait){root.style.visibility="hidden";setTimeout(show,600)}
 window.addEventListener("message",function(e){if(e.source!==p)return;var d=e.data;
-if(d&&d.type==="hk:answers"&&d.values&&typeof d.values==="object"){window.haikuform.answers=d.values;
+if(d&&d.type==="hk:answers"&&d.values&&typeof d.values==="object"){window.haikuform.answers=d.values;if(wait)setTimeout(show,0);
 try{window.dispatchEvent(new CustomEvent("haikuform:answers",{detail:d.values}))}catch(x){}}});
 function text(a){return Array.prototype.map.call(a,function(v){try{return typeof v==="string"?v:JSON.stringify(v)}catch(x){return String(v)}}).join(" ").slice(0,500)}
 ["error","warn"].forEach(function(l){var o=console[l];console[l]=function(){send({type:"hk:log",level:l,text:text(arguments)});return o.apply(console,arguments)}});

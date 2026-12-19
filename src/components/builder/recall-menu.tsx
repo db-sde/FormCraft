@@ -37,6 +37,14 @@ export function useRecallMenu({
       : choices
           .filter((c) => c.label.toLowerCase().includes(query.toLowerCase()))
           .slice(0, 8);
+  // One highlighted row, for the keys, the mouse and what's drawn (bug
+  // list HF-72): back to the top whenever the search changes.
+  const [searched, setSearched] = useState(query);
+  if (searched !== query) {
+    setSearched(query);
+    setActive(0);
+  }
+  const current = Math.min(active, Math.max(shown.length - 1, 0));
 
   function pick(choice: RecallChoice) {
     if (at === null) return;
@@ -72,12 +80,12 @@ export function useRecallMenu({
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       const step = e.key === "ArrowDown" ? 1 : -1;
-      setActive((i) => (i + step + shown.length) % shown.length);
+      setActive((current + step + shown.length) % shown.length);
       return true;
     }
     if (e.key === "Enter" || e.key === "Tab") {
       e.preventDefault();
-      pick(shown[Math.min(active, shown.length - 1)]);
+      pick(shown[current]);
       return true;
     }
     if (e.key === "Escape") {
@@ -99,9 +107,9 @@ export function useRecallMenu({
           <li
             key={choice.token}
             role="option"
-            aria-selected={i === active}
+            aria-selected={i === current}
             className={`cursor-pointer truncate rounded-sm px-2 py-1.5 ${
-              i === active ? "bg-accent" : ""
+              i === current ? "bg-accent" : ""
             }`}
             onMouseDown={(e) => {
               e.preventDefault();

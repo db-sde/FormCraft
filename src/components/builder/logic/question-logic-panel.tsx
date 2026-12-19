@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, CornerDownRight, Eye, Plus, ShieldCheck, Trophy } from "lucide-react";
 import { answerJumps, describeTarget, optionLabel } from "@/domains/forms/answer-jumps";
 import { nanoid } from "nanoid";
+import { freeName } from "./check-logic";
 import type { Condition, QuestionValidationV1 } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { Button } from "@/components/ui/button";
@@ -507,7 +508,12 @@ function ScoringEditor({
             onSchemaChange({
               variables: [
                 ...(schema.variables ?? []),
-                { id: `var_${nanoid(8)}`, name: "score", type: "number" },
+                {
+                  id: `var_${nanoid(8)}`,
+                  // The first free name: "score" may be taken (HF-73).
+                  name: freeName(schema, "score"),
+                  type: "number",
+                },
               ],
             })
           }

@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { ContentBlockV1 } from "@/domains/forms/schema/v1";
-import { BLOCK_SANDBOX } from "@/domains/custom-code/block-page";
+import { BLOCK_SANDBOX, WAIT_FOR_ANSWERS } from "@/domains/custom-code/block-page";
 import {
   BLOCK_ANSWERS_MESSAGE,
   BLOCK_HEIGHT_MESSAGE,
@@ -157,8 +157,9 @@ export function HtmlBlock({ block }: { block: HtmlBlockV1 }) {
     );
   }, [ready, passed, block.answersIn.length]);
 
-  const src = context.src(block.id);
-  if (!src) return null;
+  const base = context.src(block.id);
+  if (!base) return null;
+  const src = block.answersIn.length > 0 ? `${base}${WAIT_FOR_ANSWERS}` : base;
   return (
     <iframe
       key={loaded.key}

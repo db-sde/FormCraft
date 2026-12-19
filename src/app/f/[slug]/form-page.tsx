@@ -304,6 +304,8 @@ export async function renderPublicForm(
     }
   }
   const schema = publicForm.compiled.schema;
+  // The name from the form record, so a rename shows at once (HF-74).
+  const formName = publicForm.name.trim() || schema.meta.title;
   const theme = themeForPlan(
     themeForLink(schema, query.theme),
     entitlements.custom_fonts,
@@ -340,7 +342,7 @@ export async function renderPublicForm(
     return (
       <PasswordGate
         formId={publicForm.formId}
-        title={schema.meta.title}
+        title={formName}
         theme={theme}
         embedded={embedded}
         madeWith={madeWith}
@@ -376,7 +378,7 @@ export async function renderPublicForm(
     return (
       <FormClosedScreen
         theme={theme}
-        title={availability.title || schema.meta.title}
+        title={availability.title || formName}
         message={availability.message}
         button={availability.button}
         embedded={embedded}
@@ -417,7 +419,7 @@ export async function renderPublicForm(
     return (
       <FormClosedScreen
         theme={theme}
-        title={schema.meta.title}
+        title={formName}
         done
         message={
           schema.meta.liveResults === "after_close"
@@ -525,7 +527,7 @@ export async function renderPublicForm(
     return (
       <FormClosedScreen
         theme={theme}
-        title={schema.meta.title}
+        title={formName}
         message={ALL_FULL_MESSAGE}
         embedded={embedded}
         madeWith={madeWith}
@@ -546,7 +548,7 @@ export async function renderPublicForm(
     return (
       <FormClosedScreen
         theme={theme}
-        title={schema.meta.title}
+        title={formName}
         message={
           resume.reason === "submitted"
             ? `You've already sent this form. Thank you.${from ? ` —${from}` : ""}`
@@ -790,6 +792,8 @@ async function shareMetadata(
 ): Promise<Metadata> {
   const admin = createAdminClient();
   const schema = publicForm.compiled.schema;
+  // The name from the form record, so a rename shows at once (HF-74).
+  const formName = publicForm.name.trim() || schema.meta.title;
   const [{ entitlements }, passwordHash, { data: domains }, seoOn, whiteLabel] =
     await Promise.all([
       getWorkspacePlan(admin, publicForm.workspaceId),
@@ -812,8 +816,7 @@ async function shareMetadata(
     !(await checkAvailability(createAdminClient(), publicForm.formId)).open;
   const restricted = Boolean(passwordHash) || closed;
 
-  const shareTitle =
-    custom.title || withoutRecall(schema.meta.title) || schema.meta.title;
+  const shareTitle = custom.title || withoutRecall(formName) || formName;
   const shareDescription =
     custom.description ||
     (restricted ? undefined : defaultShareDescription(schema)) ||
@@ -837,7 +840,7 @@ async function shareMetadata(
   const index = !restricted && custom.indexing === true;
 
   return {
-    title: { absolute: withoutRecall(schema.meta.title) || schema.meta.title },
+    title: { absolute: withoutRecall(formName) || formName },
     description: shareDescription,
     alternates: { canonical },
     openGraph: {

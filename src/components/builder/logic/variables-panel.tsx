@@ -146,7 +146,13 @@ export function VariablesPanel({
 }) {
   const variables = schema.variables ?? [];
   const hidden = schema.hiddenFields ?? [];
-  const names = [...variables.map((v) => v.name), ...hidden.map((h) => h.name)];
+  // Calculations share these names (recall reads {{name}}), so a new
+  // name is free of them too (bug list HF-73).
+  const names = [
+    ...variables.map((v) => v.name),
+    ...hidden.map((h) => h.name),
+    ...(schema.calculations ?? []).map((c) => c.name),
+  ];
 
   const setVariables = (next: VariableV1[]) => onChange({ variables: next });
   const setHidden = (next: HiddenFieldV1[]) => onChange({ hiddenFields: next });

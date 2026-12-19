@@ -493,6 +493,74 @@ export async function archiveFormsAction(
   return { ok: true, changed, withBookings };
 }
 
+/** Moves several forms to Trash at once (bug list HF-78), as the form's
+ * own Delete does: each kept 30 days, one audit entry each. */
+export async function deleteFormsAction(
+  formIds: string[],
+): Promise<{ ok: true; changed: number } | { ok: false; message: string }> {
+  const ids = z.array(FormId).max(200).safeParse(formIds);
+  if (!ids.success || ids.data.length === 0)
+    return { ok: false, message: "Choose forms first." };
+  const { workspace, user } = await getCurrentWorkspace();
+  if (!canEdit(workspace.role)) {
+    return { ok: false, message: "You have view-only access to this workspace." };
+  }
+  if (workspace.status === "suspended") {
+    return { ok: false, message: "This workspace is read-only." };
+  }
+  const admin = createAdminClient();
+  let changed = 0;
+  for (const formId of new Set(ids.data)) {
+    try {
+      const result = await trashForm(admin, {
+        workspaceId: workspace.id,
+        formId,
+        actor: { userId: user.id, name: actorName(user) },
+      });
+      if (!result.ok) continue;
+      changed += 1;
+      await recordAudit({
+        workspaceId: workspace.id,
+        actorId: user.id,
+        action: "form.deleted",
+        target: { type: "form", id: formId },
+        metadata: { trashItemId: result.itemId, bulk: true },
+      });
+    } catch (error) {
+      reportError(error, { operation: "forms.trash", formId, workspaceId: workspace.id });
+    }
+  }
+  revalidatePath("/dashboard");
+  revalidatePath("/trash");
+  return { ok: true, changed };
+}
+
+/** Moves several forms into a folder, or out of one (null), at once (bug
+ * list HF-78). */
+export async function moveFormsToFolderAction(
+  formIds: string[],
+  folderId: string | null,
+): Promise<{ ok: true; changed: number } | { ok: false; message: string }> {
+  const ids = z.array(FormId).max(200).safeParse(formIds);
+  if (!ids.success || ids.data.length === 0)
+    return { ok: false, message: "Choose forms first." };
+  if (folderId !== null && !FormId.safeParse(folderId).success)
+    return { ok: false, message: "Folder not found." };
+  const ctx = await editableWorkspace();
+  if (!ctx) return { ok: false, message: "You have view-only access to this workspace." };
+  let changed = 0;
+  for (const formId of new Set(ids.data)) {
+    try {
+      await moveFormToFolder(ctx.supabase, ctx.workspace.id, formId, folderId);
+      changed += 1;
+    } catch {
+      // Left where it was; the count says how many moved.
+    }
+  }
+  revalidatePath("/dashboard");
+  return { ok: true, changed };
+}
+
 /** Leads a form has, for the delete dialog's warning. */
 export async function formLeadCountAction(formId: string): Promise<number | null> {
   if (!FormId.safeParse(formId).success) return null;

@@ -91,6 +91,9 @@ export default async function DashboardPage({
             canEdit={canEdit(workspace.role)}
             folders={folders}
             currentUserId={user.id}
+            // The same plan rule as the main list (bug list HF-78: folders
+            // showed here on plans without them, and nowhere else).
+            folderLock={plan.entitlements.folders ? null : notOnPlanMessage("folders")}
             archivedView
           />
         )}

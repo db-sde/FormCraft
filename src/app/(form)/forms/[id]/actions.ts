@@ -75,6 +75,7 @@ export async function renameFormAction(
       );
     }
     revalidatePath("/dashboard");
+    revalidatePath(`/f/${slug}`);
     return { ok: true, title: trimmed, slug };
   } catch {
     return { ok: false, message: "Couldn't rename the form. Please try again." };

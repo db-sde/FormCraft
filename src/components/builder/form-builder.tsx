@@ -1,4 +1,6 @@
 "use client";
+
+import { checkLogic } from "./logic/check-logic";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 
 import { OutcomesEditor } from "./outcomes-editor";
@@ -678,10 +680,16 @@ export function FormBuilder({
     lossy: boolean;
     brokenRuleIds: string[];
   } | null>(null);
+  // A link can open a panel (bug list HF-76): ?pane= or ?panel=, with
+  // "design" or "theme" for Design, "logic", "languages".
   const [selection, setSelection] = useState<Selection>(
     initialPane === "design"
       ? { kind: "theme" }
-      : { kind: "question", id: opening.selectedId },
+      : initialPane === "logic"
+        ? { kind: "logic" }
+        : initialPane === "languages"
+          ? { kind: "languages" }
+          : { kind: "question", id: opening.selectedId },
   );
   // On a phone (below 1024px, phone fixes P1-3) the builder is one list:
   // a question opens in place there. "More settings", an ending, Logic
@@ -706,7 +714,7 @@ export function FormBuilder({
   const [mapFocus, setMapFocus] = useState<{ id: string; tick: number } | null>(null);
   const [mapSheetNode, setMapSheetNode] = useState<string | null>(null);
   const [logicRequest, setLogicRequest] = useState<{
-    kind: "focus" | "add";
+    kind: "focus" | "add" | "check";
     id: string;
     tick: number;
   } | null>(null);
@@ -841,14 +849,9 @@ export function FormBuilder({
     );
     track("question_added", "block");
     setSchema((s) => {
-      const selectedIndex =
-        selection.kind === "question"
-          ? s.questions.findIndex(
-              (q) => q.id === selection.id && q.type !== "welcome_screen",
-            )
-          : -1;
+      // At the end, like every add from the menu under the list (HF-71).
       let questions = s.questions;
-      let at = selectedIndex === -1 ? questions.length : selectedIndex + 1;
+      let at = questions.length;
       for (const copy of copies) questions = insertQuestion(questions, copy, at++);
       return { ...s, questions };
     });
@@ -1285,13 +1288,8 @@ export function FormBuilder({
       (order) => createQuestion("dropdown", order),
       schema.questions.length,
     );
-    const selectedIndex =
-      selection.kind === "question"
-        ? schema.questions.findIndex(
-            (q) => q.id === selection.id && q.type !== "welcome_screen",
-          )
-        : -1;
-    let at = selectedIndex === -1 ? schema.questions.length : selectedIndex + 1;
+    // At the end, like every add from the menu under the list (HF-71).
+    let at = schema.questions.length;
     setSchema((s) => {
       let questions = s.questions;
       for (const q of made) questions = insertQuestion(questions, q, at++);
@@ -1330,19 +1328,13 @@ export function FormBuilder({
         checks: { ...question.settings.checks, mx: true },
       };
     }
-    // New questions go after the selected one, or at the end when nothing
-    // is selected or it's the welcome screen, which isn't a question (QA
-    // FC18-06, the product owner's call on 30 Nov 2026).
-    const selectedIndex =
-      selection.kind === "question"
-        ? schema.questions.findIndex(
-            (q) => q.id === selection.id && q.type !== "welcome_screen",
-          )
-        : -1;
-    const at = selectedIndex === -1 ? schema.questions.length : selectedIndex + 1;
+    // "Add question" sits under the list, so what it adds goes at the
+    // end of the list whatever is selected (bug list HF-71; it went after
+    // the selected question, so above the last one). Endings are kept
+    // apart from questions, so they never shift this.
     setSchema((s) => ({
       ...s,
-      questions: insertQuestion(s.questions, question, at),
+      questions: insertQuestion(s.questions, question, s.questions.length),
     }));
     setSelection({ kind: "question", id: question.id });
     setFocusLabelId(question.id);
@@ -1941,6 +1933,8 @@ export function FormBuilder({
   // in the header in both views; none of them blocks publishing.
   const flowGraph = useMemo(() => buildFlowGraph(schema), [schema]);
   const mapIssues = flowGraph.issues;
+  // Rule and path problems together, as the Check tab lists them (HF-73).
+  const logicCheck = useMemo(() => checkLogic(schema, mapIssues), [schema, mapIssues]);
   const canvasShown =
     !starter &&
     (selection.kind === "question" ||
@@ -1996,13 +1990,18 @@ export function FormBuilder({
     handleReorder(from, from < after ? after : after + 1);
   }
   function goToMapIssue() {
-    if (buildView === "map" && !narrow) {
+    if (buildView === "map" && !narrow && mapIssues.length > 0) {
       if (!canvasShown) setSelection({ kind: "theme" });
       setMapIssuesOpen(true);
       return;
     }
     const first = mapIssues[0];
-    if (!first) return;
+    if (!first) {
+      // Only rule problems: they're listed in Logic's Check tab (HF-73).
+      setSelection({ kind: "logic" });
+      setLogicRequest({ kind: "check", id: "", tick: Date.now() });
+      return;
+    }
     if (first.kind === "unused_ending")
       setSelection({ kind: "ending", id: first.endingId });
     else if (first.questionId) setSelection({ kind: "question", id: first.questionId });
@@ -2362,14 +2361,14 @@ export function FormBuilder({
                             <Sparkles /> Edit with AI
                           </DropdownMenuItem>
                         )}
-                        {mapIssues.length > 0 && (
+                        {logicCheck.count > 0 && (
                           <DropdownMenuItem
                             variant="destructive"
                             className="min-h-11"
                             onSelect={goToMapIssue}
                           >
-                            <AlertTriangle /> {mapIssues.length} logic issue
-                            {mapIssues.length === 1 ? "" : "s"} to fix
+                            <AlertTriangle /> {logicCheck.count} logic issue
+                            {logicCheck.count === 1 ? "" : "s"} to fix
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem
@@ -2592,14 +2591,14 @@ export function FormBuilder({
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                  {mapIssues.length > 0 && (
+                  {logicCheck.count > 0 && (
                     <Button
                       variant="outline"
                       className="border-destructive text-destructive hover:bg-destructive/8 h-9 px-3 whitespace-nowrap"
                       onClick={goToMapIssue}
                     >
                       <AlertTriangle />
-                      {mapIssues.length} logic issue{mapIssues.length === 1 ? "" : "s"}
+                      {logicCheck.count} logic issue{logicCheck.count === 1 ? "" : "s"}
                     </Button>
                   )}
                   {calcIssues.length > 0 && (
@@ -3437,6 +3436,7 @@ export function FormBuilder({
                   ) : selection.kind === "logic" ? (
                     <LogicEditor
                       schema={schema}
+                      pathIssues={mapIssues}
                       onChange={updateLogic}
                       request={logicRequest}
                       onSelectQuestion={(id) => setSelection({ kind: "question", id })}

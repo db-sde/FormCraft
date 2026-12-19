@@ -340,9 +340,14 @@ export function recallChoices(
   const earlier = new Set(
     (at === -1 ? ordered : ordered.slice(0, at)).map((q) => `{{answer:${q.id}}}`),
   );
-  return recallTokens(schema).filter(
+  const offered = recallTokens(schema).filter(
     (t) =>
       (!t.token.startsWith("{{answer:") || earlier.has(t.token)) &&
       (at === -1 || !t.token.startsWith("{{outcome")),
   );
+  // Earlier answers first, in form order: what "@" is mostly for.
+  // Scores, URL fields and calculations follow (bug list HF-72: a
+  // calculation was highlighted when the menu opened).
+  const answers = offered.filter((t) => t.token.startsWith("{{answer:"));
+  return [...answers, ...offered.filter((t) => !t.token.startsWith("{{answer:"))];
 }

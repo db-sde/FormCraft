@@ -552,6 +552,10 @@ function FontUpload({
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
+        if (data.get("licensed") !== "yes") {
+          setError("Tick the box to say you're licensed to use this font on the web.");
+          return;
+        }
         setError(null);
         start(async () => {
           const result = await uploadThemeFontAction(formId, data);
@@ -586,9 +590,22 @@ function FontUpload({
         />
       </label>
       <label className="flex items-start gap-2 text-[12.5px]">
-        <input name="licensed" type="checkbox" value="yes" required className="mt-0.5" />
+        <input
+          name="licensed"
+          type="checkbox"
+          value="yes"
+          aria-describedby="font-licence-note"
+          className="mt-0.5"
+        />
         I&apos;m licensed to use this font on the web.
       </label>
+      {/* Said on the page, not in a browser bubble that touch screens
+          don't show (bug list HF-79). */}
+      <p id="font-licence-note" className="text-muted-foreground -mt-1 text-[12px]">
+        Needed to upload. Most fonts you buy allow it; check the licence for
+        &ldquo;web&rdquo; or &ldquo;@font-face&rdquo; use. Free library fonts above need
+        nothing.
+      </p>
       {error && (
         <p role="alert" className="text-destructive text-[12.5px]">
           {error}

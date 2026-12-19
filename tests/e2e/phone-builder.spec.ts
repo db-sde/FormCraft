@@ -189,7 +189,7 @@ for (const width of [360, 390, 430]) {
         .first()
         .click();
       await expect(sheet).toBeHidden();
-      // The new one (after the open one) opens with its text ready to type.
+      // The new one goes at the end (HF-71) and opens with its text ready to type.
       const added = page.getByRole("region", { name: /^Editing question/ });
       await expect(added.getByLabel("Question text")).toBeFocused();
       await added.getByLabel("Question text").fill("Your phone number");
@@ -199,11 +199,11 @@ for (const width of [360, 390, 430]) {
       // More settings opens full screen, with a way back.
       await added.getByRole("button", { name: "More settings" }).click();
       await expect(
-        page.getByRole("heading", { name: "Question 3 settings" }),
+        page.getByRole("heading", { name: "Question 4 settings" }),
       ).toBeVisible();
       await page.getByRole("button", { name: "Back to questions" }).click();
       await expect(
-        page.getByRole("region", { name: "Editing question 3" }),
+        page.getByRole("region", { name: "Editing question 4" }),
       ).toBeVisible();
 
       // Design is a tab of its own: a live preview over the settings (P1-5).

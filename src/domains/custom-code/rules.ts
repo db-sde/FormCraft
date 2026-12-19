@@ -19,7 +19,9 @@ export const HTML_BLOCK_MAX_BYTES = 50 * 1024;
 export const MAX_ALLOWED_HOSTS = 30;
 /** Answers one HTML block may be sent. */
 export const MAX_ANSWERS_IN = 20;
-export const BLOCK_MIN_HEIGHT = 40;
+/** Any fixed height from 20px (bug list HF-77: it was 40, and a lower
+ * value typed in turned into 400). */
+export const BLOCK_MIN_HEIGHT = 20;
 export const BLOCK_MAX_HEIGHT = 2000;
 
 /** Pre-filled for a new form or workspace: the common tracking hosts. */

@@ -55,7 +55,8 @@ import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/domains/forms/access
 import { isTurnstileConfigured } from "@/domains/abuse/turnstile";
 import { KioskConfig, KIOSK_PIN_PATTERN, setKioskPin } from "@/domains/forms/kiosk";
 import { notSetUpMessage } from "@/lib/not-set-up";
-import { planBlocks } from "@/domains/billing/entitlements";
+import { getWorkspacePlan, planBlocks } from "@/domains/billing/entitlements";
+import { getPublishedSchema } from "@/domains/forms/queries";
 import { GeoRule } from "@/domains/geo/rule";
 import { forgetCountryRule } from "@/domains/geo/server";
 import { FormSeo, isOwnUpload } from "@/domains/forms/seo";
@@ -835,7 +836,7 @@ export async function setConfidentialAction(
 export async function saveSeoAction(
   formId: string,
   input: FormSeo | null,
-): Promise<SettingsResult> {
+): Promise<{ ok: true; live: boolean } | { ok: false; message: string }> {
   const parsed =
     input === null ? { success: true as const, data: {} } : FormSeo.safeParse(input);
   if (!parsed.success) {
@@ -878,8 +879,44 @@ export async function saveSeoAction(
     target: { type: "form", id: formId },
     metadata: { indexing: seo.indexing === true, image: Boolean(seo.imageUrl) },
   });
+  // A live form's link preview changes as soon as it's saved (bug list
+  // HF-75): it isn't part of the questions, so the builder never asks to
+  // publish again, and the live page kept the old title. The share card
+  // is remade from the version respondents get.
+  const live = await putSeoLive(formId, ctx.workspace.id);
   revalidatePath(`/forms/${formId}/settings`);
-  return { ok: true };
+  return { ok: true, live };
+}
+
+/** True when the form is live and its page now has these settings. */
+async function putSeoLive(formId: string, workspaceId: string): Promise<boolean> {
+  const admin = createAdminClient();
+  try {
+    const live = await getPublishedSchema(admin, formId);
+    if (!live) return false;
+    const [{ entitlements }, { publishSeo }] = await Promise.all([
+      getWorkspacePlan(admin, workspaceId),
+      import("@/domains/forms/seo-publish"),
+    ]);
+    await publishSeo(admin, { formId, workspaceId, schema: live, entitlements });
+    const { data: form } = await admin
+      .from("forms")
+      .select("slug")
+      .eq("id", formId)
+      .maybeSingle();
+    if (form?.slug) revalidatePath(`/f/${form.slug}`);
+    return true;
+  } catch (error) {
+    // Saved; it goes live with the next publish instead.
+    console.error(
+      JSON.stringify({
+        event: "seo_live_failed",
+        formId,
+        message: error instanceof Error ? error.message : String(error),
+      }),
+    );
+    return false;
+  }
 }
 
 /**

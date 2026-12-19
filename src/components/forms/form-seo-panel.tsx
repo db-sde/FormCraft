@@ -97,7 +97,8 @@ function PreviewCards({
 /**
  * Settings → Sharing & SEO (developer spec item 1; Starter and up): what
  * a shared link shows, the tab icon, and search indexing (off unless
- * turned on). Saved with the form; live when it's published. On Free the
+ * turned on). Live as soon as it's saved on a published form (bug list
+ * HF-75), else when the form is published. On Free the
  * automatic preview is used: the form's title and a card with the
  * Haikuform badge.
  */
@@ -140,7 +141,9 @@ export function FormSeoPanel({
       });
       if (result.ok)
         toast.success("Saved.", {
-          description: "It goes live the next time you publish.",
+          description: result.live
+            ? "It's on the live page now."
+            : "It goes live when you publish the form.",
         });
       else toast.error("Couldn't save that.", { description: result.message });
     });
@@ -172,7 +175,7 @@ export function FormSeoPanel({
   return (
     <SettingsSection
       title="Sharing & SEO"
-      description="What people see when the form's link is shared on WhatsApp, LinkedIn, X, Slack or iMessage, and whether search engines list it. Changes go live when you publish."
+      description="What people see when the form's link is shared on WhatsApp, LinkedIn, X, Slack or iMessage, and whether search engines list it. On a live form, changes show as soon as they're saved."
     >
       {!allowed && (
         <p className="text-muted-foreground text-sm">
@@ -272,7 +275,7 @@ export function FormSeoPanel({
         />
       </fieldset>
       <p className="text-muted-foreground text-xs">
-        Apps keep previews for a while. After publishing a change, refresh them with the{" "}
+        Apps keep previews for a while. After a change, refresh them with the{" "}
         <a
           className="underline"
           href="https://developers.facebook.com/tools/debug/"

@@ -63,10 +63,14 @@ export default async function FormBuilderPage({
     preview?: string;
     question?: string;
     pane?: string;
+    panel?: string;
   }>;
 }) {
   const { id } = await params;
-  const { leadCapture, preview, question, pane } = await searchParams;
+  const { leadCapture, preview, question, pane: paneParam, panel } = await searchParams;
+  // ?panel= works too, and "theme" is Design (bug list HF-76).
+  const asked = (paneParam ?? panel)?.toLowerCase();
+  const pane = asked === "theme" ? "design" : asked;
   const { supabase, workspace } = await getCurrentWorkspace();
   // Here too, not only in generateMetadata: metadata can stream after the
   // page, and the builder would mount (and try to join co-editing) first.

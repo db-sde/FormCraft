@@ -760,8 +760,10 @@ export async function renameForm(
   throw new Error("failed to allocate a unique form slug after 5 attempts");
 }
 
-/** A copy renamed from the dashboard: its welcome title, if it's still
- * the original form's name, takes the new one (QA FC5-11). */
+/** A form renamed from the dashboard: the draft takes the new name (bug
+ * list HF-74: the builder and its theme preview showed the old one), and
+ * a copy's welcome title, if it's still the original form's name, takes
+ * it too (QA FC5-11). */
 export async function renameCopiedWelcome(
   supabase: Client,
   formId: string,
@@ -777,12 +779,16 @@ export async function renameCopiedWelcome(
   if (!draft) return;
   const schema = parseFormSchema(draft.schema);
   const welcome = schema.questions.find((q) => q.type === "welcome_screen");
-  if (!welcome || !welcomeTakesNewName(welcome.label, previousTitle)) return;
+  const welcomeFollows = !!welcome && welcomeTakesNewName(welcome.label, previousTitle);
+  if (!welcomeFollows && schema.meta.title === title) return;
   await saveDraftSchema(supabase, draft.id, draft.revision, {
     ...schema,
-    questions: schema.questions.map((q) =>
-      q.id === welcome.id ? { ...q, label: title.slice(0, 1000) } : q,
-    ),
+    meta: { ...schema.meta, title },
+    questions: welcomeFollows
+      ? schema.questions.map((q) =>
+          q.id === welcome.id ? { ...q, label: title.slice(0, 1000) } : q,
+        )
+      : schema.questions,
   });
 }
 
@@ -867,6 +873,9 @@ export type PublicForm = {
    * with them), with the share card made at publish. */
   seo: FormSeoLive;
   slug: string;
+  /** The form's name as it is now (bug list HF-74): a rename shows on
+   * the live page at once, without publishing again. */
+  name: string;
   closesAt: string | null;
   archived: boolean;
 };
@@ -956,7 +965,7 @@ export async function getPublicFormBySlug(
   const { data: form, error: formError } = await supabase
     .from("forms")
     .select(
-      "id, workspace_id, save_partial_responses, resume_links_enabled, ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, captcha_required, kiosk_config, seo_live, slug, closes_at, archived_at, duplicate_blocking",
+      "id, workspace_id, save_partial_responses, resume_links_enabled, ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, captcha_required, kiosk_config, seo_live, slug, title, closes_at, archived_at, duplicate_blocking",
     )
     .eq("slug", slug)
     .is("deleted_at", null)
@@ -1005,6 +1014,7 @@ export async function getPublicFormBySlug(
     kiosk: readKioskConfig(form.kiosk_config),
     seo: readSeoLive(form.seo_live),
     slug: form.slug,
+    name: form.title,
     closesAt: form.closes_at,
     archived: form.archived_at !== null,
     duplicateBlocking: readDuplicateBlocking(form.duplicate_blocking),

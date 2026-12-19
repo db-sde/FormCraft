@@ -247,16 +247,23 @@ export function ShareQr({ slug }: { slug: string }) {
         >
           Download PNG
         </Button>
+        {/* Made when asked, like the PNG, so it's never greyed out with
+            no reason (bug list HF-76). Every plan. */}
         <button
           type="button"
-          disabled={!svg}
-          onClick={() =>
-            svg &&
+          onClick={async () => {
+            const code =
+              svg ??
+              (await QRCode.toString(url, {
+                type: "svg",
+                margin: 1,
+                color: { dark: "#17181c", light: "#ffffff" },
+              }));
             download(
-              URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })),
+              URL.createObjectURL(new Blob([code], { type: "image/svg+xml" })),
               "svg",
-            )
-          }
+            );
+          }}
           className="text-foreground self-start underline underline-offset-2"
         >
           Download SVG

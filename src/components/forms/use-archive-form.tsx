@@ -5,6 +5,7 @@ import { confirmDialog } from "@/components/ui/confirm";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { archiveFormAction } from "@/app/(dashboard)/actions";
+import { pendingFormCount } from "@/components/dashboard/pending-form-count";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import {
   Dialog,
@@ -48,7 +49,10 @@ export function useArchiveForm(onDone: () => void) {
     )
       return;
     start(async () => {
+      // The sidebar's Forms count changes now, not on the next refresh.
+      pendingFormCount.archiving(formId, archived);
       const result = await archiveFormAction(formId, archived, keepBookings);
+      if (!result.ok) pendingFormCount.notArchived(formId);
       if (result.ok) {
         setConflict(null);
         toast.success(

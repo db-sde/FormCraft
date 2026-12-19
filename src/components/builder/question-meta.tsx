@@ -479,11 +479,13 @@ export function questionTypeLabel(question: QuestionV1): string {
 }
 
 /** Types added on a date, tagged "New" in the Add question menu for 30
- * days (P1 spec 16). */
+ * days (P1 specs 4 and 16). */
 const ADDED_ON: Partial<Record<AddKind, string>> = {
   switch: "2026-12-12",
   checkbox: "2026-12-12",
   multi_dropdown: "2026-12-12",
+  // P1 spec 4, the day before; it had no tag (bug list HF-79).
+  slider: "2026-12-11",
 };
 
 export function isNewKind(kind: AddKind, now: Date = new Date()): boolean {

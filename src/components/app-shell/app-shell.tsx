@@ -3,7 +3,10 @@
 import { PlanBadge } from "@/components/shared/plan-badge";
 import { Suspense, useRef, useState, useSyncExternalStore } from "react";
 import { BlockedCreateNotice } from "@/components/dashboard/blocked-create-notice";
-import { usePendingFormDeletes } from "@/components/dashboard/pending-form-count";
+import {
+  usePendingFormDeletes,
+  usePendingArchives,
+} from "@/components/dashboard/pending-form-count";
 import { useStoredValue } from "@/lib/hooks/use-stored-value";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -453,6 +456,7 @@ export function AppShell({
   // Deletes still in their Undo window, or not yet in these numbers
   // (QA NF26-28): the counts match the list straight away.
   const pendingDeletes = usePendingFormDeletes(formCount);
+  const pendingArchives = usePendingArchives();
 
   const nav: NavItem[] = [
     {
@@ -461,7 +465,7 @@ export function AppShell({
       icon: LayoutGrid,
       // A form's own pages live under /forms/*.
       match: ["/dashboard", "/forms"],
-      count: Math.max(0, formCount - pendingDeletes),
+      count: Math.max(0, formCount - pendingDeletes + pendingArchives),
     },
     ...(agencyUpsell && !isAgencyHome && !product.whiteLabel
       ? [

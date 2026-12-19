@@ -151,30 +151,11 @@ export function HtmlBlockFields({
         }
       />
       {block.height.mode === "fixed" && (
-        <PanelField
-          label="Height in pixels"
-          hint={`${BLOCK_MIN_HEIGHT} to ${BLOCK_MAX_HEIGHT}`}
-        >
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={BLOCK_MIN_HEIGHT}
-            max={BLOCK_MAX_HEIGHT}
-            className={PANEL_INPUT}
-            value={block.height.px}
-            onChange={(e) => {
-              const px = Math.round(Number(e.target.value));
-              if (!Number.isFinite(px)) return;
-              onChange({
-                ...block,
-                height: {
-                  mode: "fixed",
-                  px: Math.min(BLOCK_MAX_HEIGHT, Math.max(BLOCK_MIN_HEIGHT, px)),
-                },
-              });
-            }}
-          />
-        </PanelField>
+        <FixedHeightField
+          key={block.id}
+          px={block.height.px}
+          onCommit={(px) => onChange({ ...block, height: { mode: "fixed", px } })}
+        />
       )}
       <SwitchRow
         label="Show on phones"
@@ -309,5 +290,61 @@ export function HtmlBlocksBuilderProvider({
     <HtmlBlockBuilderContext.Provider value={panel}>
       <HtmlBlockContext.Provider value={frames}>{children}</HtmlBlockContext.Provider>
     </HtmlBlockBuilderContext.Provider>
+  );
+}
+
+/**
+ * The fixed height (bug list HF-77): what's typed stays as typed, a
+ * height in range is saved as it's typed, and one out of range says so
+ * instead of changing. (Each keystroke used to be clamped, so typing 30
+ * went 3 → 40 → 400.)
+ */
+function FixedHeightField({
+  px,
+  onCommit,
+}: {
+  px: number;
+  onCommit: (px: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(px));
+  const value = Number(draft);
+  const valid =
+    draft.trim() !== "" &&
+    Number.isInteger(value) &&
+    value >= BLOCK_MIN_HEIGHT &&
+    value <= BLOCK_MAX_HEIGHT;
+  return (
+    <PanelField
+      label="Height in pixels"
+      hint={
+        valid || draft.trim() === ""
+          ? `${BLOCK_MIN_HEIGHT} to ${BLOCK_MAX_HEIGHT}`
+          : `Use a whole number from ${BLOCK_MIN_HEIGHT} to ${BLOCK_MAX_HEIGHT}. Still saved: ${px}.`
+      }
+    >
+      <Input
+        type="number"
+        inputMode="numeric"
+        min={BLOCK_MIN_HEIGHT}
+        max={BLOCK_MAX_HEIGHT}
+        className={PANEL_INPUT}
+        value={draft}
+        aria-invalid={!valid || undefined}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          const next = Number(e.target.value);
+          if (
+            e.target.value.trim() !== "" &&
+            Number.isInteger(next) &&
+            next >= BLOCK_MIN_HEIGHT &&
+            next <= BLOCK_MAX_HEIGHT
+          )
+            onCommit(next);
+        }}
+        onBlur={() => {
+          if (!valid) setDraft(String(px));
+        }}
+      />
+    </PanelField>
   );
 }

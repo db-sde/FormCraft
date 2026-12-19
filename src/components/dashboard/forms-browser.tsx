@@ -27,8 +27,13 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Switch } from "@/components/ui/switch";
 import { NewFormButton } from "./new-form-dialog";
 import { leavingDeletes } from "./pending-form-delete";
+import { pendingFormCount } from "./pending-form-count";
 import type { FormListItem, PublishState } from "@/domains/forms";
-import { archiveFormsAction } from "@/app/(dashboard)/actions";
+import {
+  archiveFormsAction,
+  deleteFormsAction,
+  moveFormsToFolderAction,
+} from "@/app/(dashboard)/actions";
 import { toast } from "@/lib/toast";
 import { ScrollStrip } from "@/components/shared/scroll-strip";
 import { cn } from "cn";
@@ -465,11 +470,17 @@ export function FormsBrowser({
     )
       return;
     startBulk(async () => {
-      const result = await archiveFormsAction([...selected], !archivedView);
+      const ids = [...selected];
+      for (const id of ids) pendingFormCount.archiving(id, !archivedView);
+      const result = await archiveFormsAction(ids, !archivedView);
       if (!result.ok) {
+        for (const id of ids) pendingFormCount.notArchived(id);
         toast.error(result.message);
         return;
       }
+      // Nothing changed means no new count is coming to clear the marks.
+      for (const id of result.changed === 0 ? ids : result.withBookings)
+        pendingFormCount.notArchived(id);
       const verb = archivedView ? "Restored" : "Archived";
       toast.success(`${verb} ${result.changed} form${result.changed === 1 ? "" : "s"}.`, {
         description: result.withBookings.length
@@ -479,6 +490,59 @@ export function FormsBrowser({
       // Forms left alone (upcoming bookings) stay in the list.
       for (const id of selected)
         if (!result.withBookings.includes(id)) listEdits.hide(id);
+      stopSelecting();
+      router.refresh();
+    });
+  }
+
+  /** Bulk delete (bug list HF-78): to Trash for 30 days, like one form's. */
+  async function bulkDelete() {
+    const n = selected.size;
+    if (
+      !(await confirmDialog({
+        title: `Delete ${n} form${n === 1 ? "" : "s"}?`,
+        description:
+          "They go to Trash for 30 days with their responses, and their links stop working. You can restore them from Trash.",
+        confirmLabel: "Delete",
+        cancelLabel: "Keep them",
+        destructive: true,
+      }))
+    )
+      return;
+    startBulk(async () => {
+      const ids = [...selected];
+      const result = await deleteFormsAction(ids);
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success(
+        `Moved ${result.changed} form${result.changed === 1 ? "" : "s"} to Trash.`,
+        result.changed < ids.length
+          ? { description: `${ids.length - result.changed} couldn't be deleted.` }
+          : undefined,
+      );
+      for (const id of ids) listEdits.hide(id);
+      stopSelecting();
+      router.refresh();
+    });
+  }
+
+  /** Bulk move to a folder, or out of folders (bug list HF-78). */
+  function bulkMove(folderId: string | null) {
+    startBulk(async () => {
+      const ids = [...selected];
+      const result = await moveFormsToFolderAction(ids, folderId);
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      const where = folderId
+        ? `to ${folders.find((f) => f.id === folderId)?.name ?? "the folder"}`
+        : "out of their folders";
+      toast.success(
+        `Moved ${result.changed} form${result.changed === 1 ? "" : "s"} ${where}.`,
+      );
       stopSelecting();
       router.refresh();
     });
@@ -751,9 +815,17 @@ export function FormsBrowser({
                           : `in ${folders.find((f) => f.id === folder)?.name ?? "this folder"}`}
                     </span>
                   </div>
-                  <h1 className="font-heading mt-1 text-[38px] leading-none font-bold tracking-[-0.015em] sm:mt-2 sm:text-[56px] sm:tracking-[-0.015em]">
-                    Forms
-                  </h1>
+                  {/* One h1 a page (bug list HF-80): the Archived page has
+                      its own, so this list's title is a smaller h2 there. */}
+                  {archivedView ? (
+                    <h2 className="font-heading mt-1 text-[24px] leading-none font-bold">
+                      Forms
+                    </h2>
+                  ) : (
+                    <h1 className="font-heading mt-1 text-[38px] leading-none font-bold tracking-[-0.015em] sm:mt-2 sm:text-[56px] sm:tracking-[-0.015em]">
+                      Forms
+                    </h1>
+                  )}
                 </div>
                 <div className="hidden items-center gap-3 sm:flex">
                   <label className="group border-border bg-card text-muted-foreground focus-within:border-ink focus-within:bg-field focus-within:text-foreground flex h-11 w-[260px] items-center gap-2 rounded-sm border px-3 text-sm focus-within:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--ring)]">
@@ -863,6 +935,43 @@ export function FormsBrowser({
                       >
                         Select all
                       </button>
+                      {!archivedView && folders.length > 0 && !folderLock && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={selected.size === 0 || bulkPending}
+                            >
+                              Move to folder
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {folders.map((f) => (
+                              <DropdownMenuItem
+                                key={f.id}
+                                onSelect={() => bulkMove(f.id)}
+                              >
+                                {f.name}
+                              </DropdownMenuItem>
+                            ))}
+                            <DropdownMenuItem onSelect={() => bulkMove(null)}>
+                              Not in a folder
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                      {!archivedView && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-destructive"
+                          disabled={selected.size === 0 || bulkPending}
+                          onClick={bulkDelete}
+                        >
+                          Delete
+                        </Button>
+                      )}
                       <Button
                         size="sm"
                         disabled={selected.size === 0 || bulkPending}

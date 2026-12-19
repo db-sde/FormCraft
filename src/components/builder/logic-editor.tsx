@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  checkLogic,
+  freeName,
+  pathIssueText,
+  renameDuplicateNames,
+} from "./logic/check-logic";
+import type { MapIssue } from "./flow/graph";
+
 import { OutcomeOperandContext } from "./logic/operand";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -21,7 +29,6 @@ import {
 import { nanoid } from "nanoid";
 import type { ActionV1, Condition, RuleV1 } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
-import { analyzeLogic } from "@/domains/forms/schema/analyze";
 import { allRules } from "@/domains/forms/references";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -107,19 +114,24 @@ export function LogicEditor({
   onSelectQuestion,
   ai,
   request,
+  pathIssues,
 }: {
+  /** The flow map's path problems, when the builder has them already. */
+  pathIssues?: MapIssue[];
   schema: FormSchemaV1;
   onChange: (patch: Partial<FormSchemaV1>) => void;
   onSelectQuestion?: (questionId: string) => void;
   /** From the phone's flow map: open this rule, or add one after this
    * question. `tick` repeats a request. */
-  request?: { kind: "focus" | "add"; id: string; tick: number } | null;
+  request?: { kind: "focus" | "add" | "check"; id: string; tick: number } | null;
   /** "Describe a rule": whether AI is set up, and the server call. */
   ai?: { enabled: boolean; propose: ProposeRule; review?: ReviewForm };
 }) {
   const [view, setView] = useState<View>("rules");
   const rules = useMemo(() => allRules(schema), [schema]);
-  const issues = useMemo(() => analyzeLogic(schema), [schema]);
+  // The same check the builder's header counts (bug list HF-73).
+  const check = useMemo(() => checkLogic(schema, pathIssues), [schema, pathIssues]);
+  const issues = check.rules;
   const errors = issues.filter((i) => i.severity === "error").length;
 
   // Editing writes every rule into `rules` (legacy ones keep their ids
@@ -173,6 +185,7 @@ export function LogicEditor({
     const t = setTimeout(() => {
       handledRequest.current = request.tick;
       if (request.kind === "focus") editRule(request.id);
+      else if (request.kind === "check") setView("check");
       else addRuleAfter(request.id);
     }, 0);
     return () => clearTimeout(t);
@@ -337,7 +350,7 @@ export function LogicEditor({
     const variables = schema.variables ?? [];
     const score = variables.find((v) => v.type === "number") ?? {
       id: `var_${nanoid(8)}`,
-      name: variables.some((v) => v.name === "score") ? "points" : "score",
+      name: freeName(schema, "score"),
       type: "number" as const,
     };
     onChange({
@@ -455,8 +468,8 @@ export function LogicEditor({
                 )}
               />
               {text}
-              {id === "check" && issues.length > 0 && (
-                <span className="text-xs tabular-nums opacity-70">{issues.length}</span>
+              {id === "check" && check.count > 0 && (
+                <span className="text-xs tabular-nums opacity-70">{check.count}</span>
               )}
             </button>
           ))}
@@ -571,7 +584,7 @@ export function LogicEditor({
 
       {view === "check" && (
         <div className="flex flex-col gap-2">
-          {issues.length === 0 ? (
+          {check.count === 0 ? (
             <div className="border-ink bg-card flex items-center gap-2.5 rounded-lg border p-4 text-sm">
               <CircleCheck className="size-5 text-[var(--chip-live-dot)]" />
               Nothing to fix. Every rule points at something that exists, jumps only go
@@ -582,8 +595,16 @@ export function LogicEditor({
               <button
                 key={i}
                 type="button"
-                disabled={!issue.questionId || !onSelectQuestion}
-                onClick={() => issue.questionId && onSelectQuestion?.(issue.questionId)}
+                disabled={
+                  issue.code !== "duplicate_name" &&
+                  (!issue.questionId || !onSelectQuestion)
+                }
+                onClick={() => {
+                  // A name used twice: Fix gives the others free names.
+                  if (issue.code === "duplicate_name")
+                    return onChange(renameDuplicateNames(schema));
+                  if (issue.questionId) onSelectQuestion?.(issue.questionId);
+                }}
                 className={cn(
                   "fc-focus flex items-start gap-2.5 rounded-sm border px-3 py-2.5 text-left text-[13.5px] leading-[1.45]",
                   issue.severity === "error"
@@ -599,10 +620,32 @@ export function LogicEditor({
                 <span>
                   <b>{issue.severity === "error" ? "Fix this: " : "Check this: "}</b>
                   {issue.message}
+                  {issue.code === "duplicate_name" && (
+                    <span className="mt-1 block font-semibold underline">
+                      Rename the others
+                    </span>
+                  )}
                 </span>
               </button>
             ))
           )}
+          {check.paths.map((issue, i) => (
+            <button
+              key={`path-${i}`}
+              type="button"
+              disabled={issue.kind !== "unreachable" || !onSelectQuestion}
+              onClick={() =>
+                issue.kind === "unreachable" && onSelectQuestion?.(issue.questionId)
+              }
+              className="fc-focus border-warning flex items-start gap-2.5 rounded-sm border bg-[var(--chip-draft-bg)] px-3 py-2.5 text-left text-[13.5px] leading-[1.45] text-[var(--chip-draft-fg)]"
+            >
+              <TriangleAlert className="mt-px size-4 shrink-0" />
+              <span>
+                <b>Check this: </b>
+                {pathIssueText(issue)}
+              </span>
+            </button>
+          ))}
           <p className="text-muted-foreground text-[12.5px]">
             Problems marked “Fix this” stop the form saving until they&apos;re fixed.
             “Check this” items are allowed but probably not what you meant.
