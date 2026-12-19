@@ -173,7 +173,6 @@ describeLocal("Staff portal fixes (bug list group 12, migration 169)", () => {
     const agencies = (await call(owner, "admin_list_agencies")) as Result & {
       agencies: { name: string; status: string }[];
     };
-    console.log("DEBUG agencies", JSON.stringify(agencies).slice(0, 400));
     const mine = agencies.agencies.filter((a) => a.name.endsWith(runId));
     expect(mine.map((a) => [a.name, a.status]).sort()).toEqual(
       [
@@ -181,6 +180,14 @@ describeLocal("Staff portal fixes (bug list group 12, migration 169)", () => {
         [`Studio ${runId}`, "active"],
       ].sort(),
     );
+
+    // The customer page's agency box (was STABLE, so its staff check failed).
+    const box = (await call(owner, "admin_workspace_agency", {
+      p_workspace_id: home,
+    })) as Result & { kind: string; agency: { name: string } | null };
+    expect(box.ok).toBe(true);
+    expect(box.kind).toBe("agency_home");
+    expect(box.agency?.name).toBe(`Studio ${runId}`);
   });
 
   it("every staff invite waits for a second person's approval (HF-93)", async () => {
