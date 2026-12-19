@@ -1,4 +1,5 @@
 "use client";
+import { mediaWordingProblems } from "@/domains/forms/media-wording";
 
 import { useState } from "react";
 import { nanoid } from "nanoid";
@@ -112,6 +113,15 @@ export function MediaSettingsPanel({
           onChange={(e) => set({ consentText: e.target.value || undefined })}
         />
       </PanelField>
+      {mediaWordingProblems(question).map((problem) => (
+        <p
+          key={problem}
+          role="status"
+          className="col-span-full rounded-[8px] bg-[#fff4e5] px-3 py-2 text-[13px] text-[#7a4b00]"
+        >
+          {problem}
+        </p>
+      ))}
       <PanelNote>
         Recordings are kept with the response, seen only by teammates who can see
         responses, and deleted with it (and by your retention setting). They aren&apos;t

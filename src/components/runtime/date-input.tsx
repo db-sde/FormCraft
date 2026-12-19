@@ -23,6 +23,7 @@ import {
   type DatePart,
 } from "@/domains/forms/date-question";
 import { cn } from "cn";
+import { touchScreen } from "./autofocus";
 
 type Parts = Record<DatePart, string>;
 const EMPTY: Parts = { d: "", m: "", y: "" };
@@ -107,6 +108,7 @@ export function DateInput({
   const boxes = useRef<Partial<Record<DatePart, HTMLInputElement | null>>>({});
   const button = useRef<HTMLButtonElement>(null);
   const groupId = useId();
+  const touch = useSyncExternalStore(noSubscribe, touchScreen, () => false);
 
   // An answer set from outside (going back, a prefill) shows in the boxes.
   const [seen, setSeen] = useState(value);
@@ -159,6 +161,40 @@ export function DateInput({
 
   const complete = join(parts);
   const whole = complete && isRealDate(complete) ? complete : null;
+
+  // Phones and tablets (bug list HF-66): the device's own date picker,
+  // which writes the date the way the phone is set to (not always
+  // MM/DD/YYYY) and needs no typing. The answer is still ISO.
+  if (touch) {
+    const bounds = dateBounds(settings, todayIso());
+    return (
+      <div className="flex max-w-(--st-tile-max) flex-col">
+        <label className="flex flex-col gap-1.5">
+          <span className="sr-only">{question.label}</span>
+          <input
+            type="date"
+            autoFocus={autoFocus}
+            aria-invalid={invalid || undefined}
+            value={whole ?? ""}
+            min={bounds.min}
+            max={bounds.max}
+            onChange={(e) => {
+              const iso = e.target.value;
+              commit(iso && isRealDate(iso) ? split(iso) : EMPTY);
+            }}
+            className={cn(
+              "h-14 w-full max-w-[260px] rounded-(--st-tile-br) border border-(--st-text) bg-(--st-field) px-3 text-[18px] font-semibold text-(--st-text) [color-scheme:light_dark] outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--st-text)",
+              invalid &&
+                "border-[#b42318] bg-[color-mix(in_oklab,#b42318_6%,var(--st-field))]",
+            )}
+          />
+        </label>
+        <p aria-live="polite" className="mt-3 min-h-5 text-sm text-(--st-muted)">
+          {whole ? readBack(whole, format) : ""}
+        </p>
+      </div>
+    );
+  }
 
   function pick(iso: string | null) {
     commit(iso ? split(iso) : EMPTY);
@@ -657,5 +693,51 @@ function CalendarDialog({
       {body}
     </>,
     stage,
+  );
+}
+
+/**
+ * The same date field for a date inside another question (a date range's
+ * ends, a date and time's date), so every date in a form looks and works
+ * alike (HF-66). `value` and `onChange` are a whole ISO date or "".
+ */
+export function DatePartInput({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  allowedDays,
+  invalid,
+  autoFocus,
+}: {
+  label: string;
+  value: string;
+  onChange: (iso: string) => void;
+  min?: string;
+  max?: string;
+  allowedDays?: number[];
+  invalid?: boolean;
+  autoFocus?: boolean;
+}) {
+  const question = {
+    id: "date-part",
+    type: "date",
+    order: 0,
+    label,
+    settings: {
+      ...(min ? { minDate: min } : {}),
+      ...(max ? { maxDate: max } : {}),
+      ...(allowedDays ? { allowedDays } : {}),
+    },
+  } as unknown as Extract<QuestionV1, { type: "date" }>;
+  return (
+    <DateInput
+      question={question}
+      value={value}
+      onChange={(v) => onChange(typeof v === "string" && isRealDate(v) ? v : "")}
+      invalid={invalid}
+      autoFocus={autoFocus}
+    />
   );
 }

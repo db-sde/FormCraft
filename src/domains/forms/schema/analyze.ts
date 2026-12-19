@@ -708,6 +708,39 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
     }
   }
 
+  // One currency across the form (bug list HF-69): products, sliders
+  // shown as money and calculations shown as money. A form mixing $ and ₹
+  // reads as a mistake; the first one found is the form's.
+  const moneyUses: { currency: string; label: string; questionId?: string }[] = [];
+  for (const q of ordered) {
+    if (q.type === "products" && isKnownCurrency(q.settings.currency))
+      moneyUses.push({ currency: q.settings.currency, label: q.label, questionId: q.id });
+    if (
+      q.type === "slider" &&
+      q.settings.format?.kind === "currency" &&
+      q.settings.format.currency
+    )
+      moneyUses.push({
+        currency: q.settings.format.currency,
+        label: q.label,
+        questionId: q.id,
+      });
+  }
+  for (const c of schema.calculations ?? []) {
+    if (c.format.kind === "currency" && c.format.currency)
+      moneyUses.push({ currency: c.format.currency, label: `The calculation ${c.name}` });
+  }
+  const formCurrency = moneyUses[0]?.currency;
+  for (const use of moneyUses) {
+    if (use.currency === formCurrency) continue;
+    push({
+      severity: "warning",
+      code: "mixed_form_currency",
+      message: `${use.label.trim() || "A question"} is in ${use.currency}, but this form's money is in ${formCurrency}. Use one currency throughout.`,
+      ...(use.questionId ? { questionId: use.questionId } : {}),
+    });
+  }
+
   // The classic layout shows several questions at once: features that
   // talk to the respondent one question at a time don't run there.
   if (schema.meta.layout === "classic") {

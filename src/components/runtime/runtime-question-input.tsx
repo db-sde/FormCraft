@@ -3,6 +3,7 @@
 import { DependentDropdown } from "./dependent-dropdown";
 import { SliderInput } from "./slider-input";
 import { suggestedAnswer } from "@/domains/forms/defaults";
+import { mayAutoFocus } from "./autofocus";
 import { EmailVerifyInput } from "./email-verify-input";
 import { EmailLeadInput, PhoneLeadInput } from "./lead-inputs";
 import { MediaInput } from "./media-input";
@@ -174,7 +175,8 @@ export function RuntimeQuestionInput({
   contactField?: ContactField;
 }) {
   const strings = useRuntimeStrings();
-  const focus = autoFocus ?? !preview;
+  // Not on phones, and never for a picker (HF-61).
+  const focus = (autoFocus ?? !preview) && mayAutoFocus(question);
   const ids = idPrefix ?? `fc-${question.id}`;
   // A suggested default (P1 spec 15) shows as the answer, in the normal
   // text colour, with a "Default" tag, until it's touched. A slider shows
@@ -392,9 +394,10 @@ export function RuntimeQuestionInput({
         );
 
       case "phone":
-        // With lead checks (P2 spec 5): a country picker and checks on
-        // leaving the field. Questions made before them stay as they were.
-        if (question.settings.checks && !preview) {
+        // One phone field everywhere (bug list HF-68): a country picker,
+        // starting on the question's country or the respondent's own,
+        // with lead checks (P2 spec 5) when they're on.
+        if (!preview) {
           return (
             <PhoneLeadInput
               question={question}
@@ -402,16 +405,8 @@ export function RuntimeQuestionInput({
               onChange={onChange}
               autoFocus={focus}
               invalid={invalid}
-              placeholder={
-                question.settings.placeholder ||
-                // The picker shows the country code: the example without it.
-                (question.settings.defaultCountry
-                  ? phonePlaceholder(question.settings.defaultCountry).replace(
-                      /^\+\d+\s/,
-                      "",
-                    )
-                  : phonePlaceholder(undefined))
-              }
+              placeholder={question.settings.placeholder || undefined}
+              placeholderFor={nationalExample}
               className={UNDERLINE}
               selectClassName="border-b-2 border-(--st-line) py-2 text-(length:--st-input) text-(--st-text) focus-within:border-(--st-primary)"
             />
@@ -1286,12 +1281,13 @@ function OpinionScale({
         role="radiogroup"
         aria-label={question.label}
         onKeyDown={moveFocusInGroup}
+        // One row, always (bug list HF-64): a long scale (0–10) on a phone
+        // is 11 equal columns with tight gaps, never 6 and then 5.
+        style={{ gridTemplateColumns: `repeat(${nums.length}, minmax(0, 1fr))` }}
         className={cn(
           "flex gap-(--st-cell-gap)",
-          // A long scale (0–10) wraps to two rows on a phone, 0–5 and
-          // 6–10 on one 6-column grid, so every cell is big enough to tap.
           nums.length > 7 &&
-            "in-data-[mode=phone]:grid in-data-[mode=phone]:grid-cols-6 max-[559px]:in-data-[mode=auto]:grid max-[559px]:in-data-[mode=auto]:grid-cols-6",
+            "in-data-[mode=phone]:grid in-data-[mode=phone]:gap-[3px] max-[559px]:in-data-[mode=auto]:grid max-[559px]:in-data-[mode=auto]:gap-[3px]",
         )}
       >
         {nums.map((n) => {
@@ -1312,7 +1308,7 @@ function OpinionScale({
               className={cn(
                 "relative grid h-(--st-cell-h) min-w-0 flex-1 place-items-center rounded-(--st-cell-br) border text-(length:--st-cell-font) font-semibold transition-[background-color,box-shadow,translate] focus-visible:shadow-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-(--st-text) data-[beat=true]:[animation:fc-beat_450ms_cubic-bezier(0.2,0.8,0.2,1)] data-[waiting=true]:bg-(--st-hover) data-[waiting=true]:outline-2 data-[waiting=true]:outline-offset-[3px] data-[waiting=true]:outline-(--st-text) data-[waiting=true]:outline-dashed motion-reduce:data-[beat=true]:animate-none",
                 nums.length > 7 &&
-                  "in-data-[mode=phone]:h-[52px] max-[559px]:in-data-[mode=auto]:h-[52px]",
+                  "in-data-[mode=phone]:h-12 in-data-[mode=phone]:min-w-[28px] in-data-[mode=phone]:text-[14px] max-[559px]:in-data-[mode=auto]:h-12 max-[559px]:in-data-[mode=auto]:min-w-[28px] max-[559px]:in-data-[mode=auto]:text-[14px]",
                 checked
                   ? "border-(--st-primary) bg-(--st-primary) text-(--st-on-primary)"
                   : "border-(--st-line) bg-(--st-field) hover:bg-(--st-hover)",
@@ -1366,8 +1362,14 @@ const PHONE_EXAMPLES: Record<string, string> = {
 };
 
 function phonePlaceholder(country: string | undefined): string {
-  if (!country) return PHONE_EXAMPLES.US;
+  if (!country) return "Phone number";
   return PHONE_EXAMPLES[country.toUpperCase()] ?? "Phone number";
+}
+
+/** An example number for a country without its +code (the picker shows
+ * the code), or "Phone number". */
+function nationalExample(country: string | undefined): string {
+  return phonePlaceholder(country).replace(/^\+\d+\s/, "");
 }
 
 const CONTACT_INPUT: Record<
@@ -1376,7 +1378,7 @@ const CONTACT_INPUT: Record<
 > = {
   name: { type: "text", autoComplete: "name", placeholder: "Jane Smith" },
   email: { type: "email", autoComplete: "email", placeholder: "jane@company.com" },
-  phone: { type: "tel", autoComplete: "tel", placeholder: "+1 555 000 0000" },
+  phone: { type: "tel", autoComplete: "tel", placeholder: "Phone number" },
   company: { type: "text", autoComplete: "organization", placeholder: "Acme Inc." },
 };
 
@@ -1422,25 +1424,51 @@ function ContactInfoInput({
                 <span className="font-normal"> (optional)</span>
               )}
             </label>
-            <input
-              id={id}
-              autoFocus={autoFocus && index === 0}
-              required={required}
-              {...CONTACT_INPUT[field]}
-              value={record[field] ?? ""}
-              onChange={(e) => {
-                const next = { ...record, [field]: e.target.value };
-                if (!e.target.value) delete next[field];
-                onChange(next);
-              }}
-              onKeyDown={(e) => {
-                if (e.key !== "Enter" || index === fields.length - 1) return;
-                e.preventDefault();
-                e.stopPropagation();
-                document.getElementById(`${idPrefix}-${fields[index + 1]}`)?.focus();
-              }}
-              className={cn(UNDERLINE, "py-1.5 text-[calc(var(--st-input)*0.82)]")}
-            />
+            {field === "phone" ? (
+              <PhoneLeadInput
+                id={id}
+                question={
+                  {
+                    id: `${idPrefix}-phone-field`,
+                    type: "phone",
+                    order: 0,
+                    label: CONTACT_FIELD_LABELS.phone,
+                    settings: {},
+                  } as unknown as Extract<QuestionV1, { type: "phone" }>
+                }
+                text={record.phone ?? ""}
+                onChange={(v) => {
+                  const next: Record<string, string> = { ...record };
+                  if (typeof v === "string" && v) next.phone = v;
+                  else delete next.phone;
+                  onChange(next);
+                }}
+                autoFocus={autoFocus && index === 0}
+                placeholderFor={nationalExample}
+                className={cn(UNDERLINE, "py-1.5 text-[calc(var(--st-input)*0.82)]")}
+                selectClassName="border-b-2 border-(--st-line) py-1.5 text-[calc(var(--st-input)*0.82)] text-(--st-text) focus-within:border-(--st-primary)"
+              />
+            ) : (
+              <input
+                id={id}
+                autoFocus={autoFocus && index === 0}
+                required={required}
+                {...CONTACT_INPUT[field]}
+                value={record[field] ?? ""}
+                onChange={(e) => {
+                  const next = { ...record, [field]: e.target.value };
+                  if (!e.target.value) delete next[field];
+                  onChange(next);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" || index === fields.length - 1) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  document.getElementById(`${idPrefix}-${fields[index + 1]}`)?.focus();
+                }}
+                className={cn(UNDERLINE, "py-1.5 text-[calc(var(--st-input)*0.82)]")}
+              />
+            )}
           </div>
         );
       })}

@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { Calendar } from "lucide-react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import {
   dateTimeValue,
@@ -11,6 +10,7 @@ import {
   parseDateTime,
 } from "@/domains/logic/datetime";
 import { cn } from "cn";
+import { DatePartInput } from "./date-input";
 
 /** Underline select / date field, as the other answer fields (Part 6). */
 const FIELD =
@@ -180,6 +180,17 @@ export function DateTimeInput({
     () => false,
   );
   const ownZone = isClient ? Intl.DateTimeFormat().resolvedOptions().timeZone : "";
+  // No zone set by the creator: the respondent's own, which they can
+  // change from the full list (bug list HF-67).
+  const [pickedZone, setPickedZone] = useState<string | null>(null);
+  const answerZone = zone ?? pickedZone ?? (ownZone || undefined);
+  const zones = useMemo(
+    () =>
+      isClient && typeof Intl.supportedValuesOf === "function"
+        ? Intl.supportedValuesOf("timeZone")
+        : [],
+    [isClient],
+  );
 
   function update(next: { date: string; time?: string }) {
     setDraft(next);
@@ -188,7 +199,7 @@ export function DateTimeInput({
       onChange(undefined);
       return;
     }
-    const combined = dateTimeValue(next.date, next.time, zone);
+    const combined = dateTimeValue(next.date, next.time, answerZone);
     setGap(combined === null);
     onChange(combined ?? undefined);
   }
@@ -196,29 +207,15 @@ export function DateTimeInput({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
-        <div className="flex items-end gap-2.5">
-          <input
-            id={`${idPrefix}-date`}
-            type="date"
-            autoFocus={autoFocus}
-            aria-label={`${question.label}: date`}
-            aria-invalid={invalid || undefined}
-            value={draft.date}
-            min={question.settings.minDate}
-            max={question.settings.maxDate}
-            onChange={(e) => update({ ...draft, date: e.target.value })}
-            className={cn(
-              FIELD,
-              "w-auto [&::-webkit-calendar-picker-indicator]:opacity-0",
-            )}
-          />
-          <span
-            aria-hidden
-            className="mb-1.5 grid size-[38px] place-items-center rounded-(--st-tile-br) border border-(--st-line)"
-          >
-            <Calendar className="size-[18px]" />
-          </span>
-        </div>
+        <DatePartInput
+          label={`${question.label}: date`}
+          value={draft.date}
+          min={question.settings.minDate}
+          max={question.settings.maxDate}
+          invalid={invalid}
+          autoFocus={autoFocus}
+          onChange={(date) => update({ ...draft, date })}
+        />
         <TimeSelect
           settings={question.settings}
           value={draft.time}
@@ -228,11 +225,41 @@ export function DateTimeInput({
           invalid={invalid}
         />
       </div>
-      <p className="text-[13px] text-(--st-muted)">
-        {zone
-          ? `Times are in ${zone.replace(/_/g, " ")}.`
-          : ownZone && `Your time zone: ${ownZone.replace(/_/g, " ")}.`}
-      </p>
+      {zone || zones.length === 0 ? (
+        <p className="text-[13px] text-(--st-muted)">
+          {zone
+            ? `Times are in ${zone.replace(/_/g, " ")}.`
+            : ownZone && `Your time zone: ${ownZone.replace(/_/g, " ")}.`}
+        </p>
+      ) : (
+        <label className="flex flex-wrap items-center gap-2 text-[13px] text-(--st-muted)">
+          Your time zone
+          <select
+            aria-label="Your time zone"
+            value={answerZone ?? ""}
+            onChange={(e) => {
+              setPickedZone(e.target.value);
+              if (draft.date && draft.time) {
+                const combined = dateTimeValue(draft.date, draft.time, e.target.value);
+                setGap(combined === null);
+                onChange(combined ?? undefined);
+              }
+            }}
+            className="max-w-[260px] rounded-[6px] border border-(--st-line) bg-(--st-field) px-2 py-1 text-[13px] text-(--st-text)"
+          >
+            {zones.map((z) => (
+              <option key={z} value={z}>
+                {z.replace(/_/g, " ")}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {draft.date && !draft.time && (
+        <p className="text-[13.5px] font-semibold text-(--st-text)">
+          Choose a time as well. A date on its own isn&apos;t saved.
+        </p>
+      )}
       {gap && (
         <p role="alert" className="text-[13.5px] font-semibold text-[#b42318]">
           That time doesn&apos;t exist there (the clocks change). Choose another.

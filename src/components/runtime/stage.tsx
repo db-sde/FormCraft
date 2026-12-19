@@ -121,7 +121,7 @@ export function Stage({
         >
           {children}
         </div>
-        {badge}
+        {badge && <div className="in-data-[keyboard=open]:hidden">{badge}</div>}
       </div>
     </div>
   );
@@ -327,6 +327,9 @@ export function StageActions({
         "in-data-[mode=phone]:order-last in-data-[mode=phone]:mt-auto max-md:in-data-[mode=auto]:order-last max-md:in-data-[mode=auto]:mt-auto",
         "in-data-[mode=phone]:sticky in-data-[mode=phone]:bottom-[var(--st-kb,0px)] in-data-[mode=phone]:z-10 in-data-[mode=phone]:-mx-(--st-pad-x) in-data-[mode=phone]:-mb-7 in-data-[mode=phone]:border-t in-data-[mode=phone]:border-(--st-line) in-data-[mode=phone]:bg-(--st-bg) in-data-[mode=phone]:px-4 in-data-[mode=phone]:pt-3 in-data-[mode=phone]:pb-[calc(12px+env(safe-area-inset-bottom))]",
         "max-md:in-data-[mode=auto]:sticky max-md:in-data-[mode=auto]:bottom-[var(--st-kb,0px)] max-md:in-data-[mode=auto]:z-10 max-md:in-data-[mode=auto]:-mx-(--st-pad-x) max-md:in-data-[mode=auto]:-mb-7 max-md:in-data-[mode=auto]:border-t max-md:in-data-[mode=auto]:border-(--st-line) max-md:in-data-[mode=auto]:bg-(--st-bg) max-md:in-data-[mode=auto]:px-4 max-md:in-data-[mode=auto]:pt-3 max-md:in-data-[mode=auto]:pb-[calc(12px+env(safe-area-inset-bottom))]",
+        // The keyboard is up (HF-60): no bar riding over the field; OK
+        // sits right under the last field instead, in the page's flow.
+        "in-data-[keyboard=open]:static! in-data-[keyboard=open]:order-none! in-data-[keyboard=open]:mx-0! in-data-[keyboard=open]:mt-1! in-data-[keyboard=open]:mb-0! in-data-[keyboard=open]:border-t-0! in-data-[keyboard=open]:p-0!",
       )}
     >
       {showBack && (

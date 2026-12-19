@@ -397,8 +397,9 @@ export function RankingInput({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragging]);
 
+  // At least 44 × 44 on touch screens (HF-65).
   const iconButton =
-    "grid size-8 shrink-0 place-items-center rounded-(--st-key-br) border border-(--st-line) disabled:opacity-30";
+    "grid size-8 shrink-0 place-items-center rounded-(--st-key-br) border border-(--st-line) disabled:opacity-30 pointer-coarse:size-11 in-data-[mode=phone]:size-11";
 
   return (
     <div className="fc-ranking flex max-w-(--st-tile-max) flex-col gap-3">
@@ -477,12 +478,20 @@ export function RankingInput({
               <button
                 type="button"
                 aria-describedby={`${idPrefix}-hint`}
-                onClick={() =>
-                  commit(
-                    [...ranked, option.id],
-                    `${option.label} ranked ${ranked.length + 1}.`,
-                  )
-                }
+                onClick={() => {
+                  const next = [...ranked, option.id];
+                  const left = unranked.filter((o) => o.id !== option.id);
+                  // One left to rank everything: it goes last by itself
+                  // (bug list HF-65), no tap needed for the only choice.
+                  if (needed === options.length && left.length === 1) {
+                    commit(
+                      [...next, left[0]!.id],
+                      `${option.label} ranked ${ranked.length + 1}. ${left[0]!.label} ranked ${ranked.length + 2}.`,
+                    );
+                    return;
+                  }
+                  commit(next, `${option.label} ranked ${ranked.length + 1}.`);
+                }}
                 className="fc-choice flex w-full items-center gap-3 rounded-(--st-tile-br) border border-dashed border-(--st-line) bg-(--st-field) px-3 py-2.5 text-left text-(length:--st-tile) hover:bg-(--st-hover)"
               >
                 <Plus aria-hidden className="size-4 shrink-0 text-(--st-primary-ink)" />

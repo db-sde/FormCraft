@@ -8790,3 +8790,54 @@ entitlements.ts` + `catalog.ts`, seeded into `plans` by migration)
   60 a minute and 120 per 10 minutes per address per form, and 30 per
   browser. Scripts without a visitor cookie still share 20 a minute per
   form, and the whole form takes 60 a minute.
+
+## 2026-12-19 — P2 bug list, group 7: forms on phones
+
+- **HF-60 (Major):** on a phone-sized screen, when the keyboard opens
+  (seen from the visual viewport) the stage is marked keyboard-open:
+  the OK bar stops floating and sits just under the field, the badge
+  hides, and the focused field is scrolled into the space left. Pages
+  keep bottom scroll padding for the safe area. The keyboard hook moved
+  to `components/shared` (the builder uses it too).
+- **HF-61 (Major):** no field focuses itself on a touch screen, and no
+  date, time, dropdown or booking field focuses itself anywhere, so the
+  keyboard or a picker never opens before the question is read.
+  Desktop text fields keep it.
+- **HF-62 (Major):** the keyboard's Enter key says Next while another
+  field follows, Done on the last of several, Send for the only field
+  of the last step. Enter in a field goes to the next one. In a long
+  text box on a phone, Enter makes a new line (OK is the button);
+  Shift+Enter does on a computer.
+- **HF-63 (Major):** recordings use a format this browser can also play
+  back where there's a choice (Safari records mp4). The server's allowed
+  formats are unchanged. The builder now warns when a recording
+  question's words say a different length than its limit, or say video
+  when only audio is recorded. The demo form's text ("in 30 seconds",
+  "audio or video") is the owner's and is left as it is. Turning old
+  webm recordings into mp4 for Safari would need a new package (such as
+  ffmpeg), so it's not done; that's for the owner to decide.
+- **HF-64:** a 0–10 scale is one row of 11 on phones (smaller, still
+  tappable), never 6 then 5.
+- **HF-65:** ranking every option places the last one by itself, and the
+  move buttons are 44px on touch screens. The letter hints were already
+  hidden on touch screens: could not reproduce that part.
+- **HF-66:** one date field for every date: the phone's own date picker
+  on touch screens, typed boxes with a calendar on computers, in the
+  question's format or else the respondent's own (not always
+  MM/DD/YYYY). Date ranges and date-and-time questions use it too.
+  Answers are still ISO dates.
+- **HF-67:** a date-and-time question with no zone set shows the
+  respondent's zone, which they can change from the full list. A date
+  with no time says to choose a time (it was already never saved). The
+  digest's time zone is now searchable from the list. The time step
+  (1–60 minutes) already applied to both clocks: could not reproduce
+  the 15-minute limit.
+- **HF-68:** every phone field (phone questions and the contact block's
+  phone) has the country picker, starting on the question's country,
+  else the respondent's from their browser language, never the US by
+  default. The placeholder follows the country.
+- **HF-69:** the builder warns when product blocks, money sliders and
+  money calculations don't all use one currency (the first one found is
+  the form's). Products already had to match each other. The "₹0
+  preview total" could not be reproduced: the canvas summary and the
+  preview both work the total out from answers.

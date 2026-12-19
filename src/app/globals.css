@@ -540,6 +540,17 @@
       --st-btn-font: 15px;
     }
   }
+  /* Phones (bug list HF-60): a field scrolled to on focus stops clear of
+     the sticky answer bar, not under it. */
+  @media (max-width: 767px) {
+    html:has(.fc-stage[data-mode="auto"]),
+    html:has(.fc-stage[data-mode="auto"]) .fc-stage > div {
+      scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+  }
+  html:has(.fc-stage[data-mode="phone"]) .fc-stage > div {
+    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
   /* Respondent text uses the creator's font, never the app's display face. */
   .fc-stage :is(h1, h2, h3) {
     font-family: inherit;

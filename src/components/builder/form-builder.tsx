@@ -218,7 +218,10 @@ import { cn } from "cn";
 import { createEditHistory } from "./edit-history";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { PhoneQuestionList } from "./phone-question-list";
-import { revealFocusedField, usePhoneKeyboard } from "./use-phone-keyboard";
+import {
+  revealFocusedField,
+  usePhoneKeyboard,
+} from "@/components/shared/use-phone-keyboard";
 import { PhoneQuestionEditor } from "./phone-question-editor";
 import { buildFlowGraph } from "./flow/graph";
 import type { MapSelection } from "./flow/flow-map";

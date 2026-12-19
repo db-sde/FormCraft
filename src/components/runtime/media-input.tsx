@@ -16,15 +16,19 @@ type Phase =
   | { kind: "saved"; url: string | null }
   | { kind: "error"; message: string; url?: string };
 
-/** What MediaRecorder can make here, best first. */
+/** What MediaRecorder can make here and this browser can also play
+ * back, best first (bug list HF-63): an iPhone can record WebM it then
+ * shows as "Error", so there it's MP4. Failing that, whatever it can
+ * make. */
 function recorderType(kind: "audio" | "video"): string | undefined {
+  if (typeof MediaRecorder === "undefined") return undefined;
   const candidates =
     kind === "video"
       ? ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"]
       : ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
-  return candidates.find(
-    (t) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(t),
-  );
+  const makes = candidates.filter((t) => MediaRecorder.isTypeSupported(t));
+  const player = document.createElement(kind);
+  return makes.find((t) => player.canPlayType(t) !== "") ?? makes[0];
 }
 
 function canRecord(): boolean {

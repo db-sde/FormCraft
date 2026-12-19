@@ -3,7 +3,7 @@
 import { PlanBadge } from "@/components/shared/plan-badge";
 import { PlanLockNote } from "@/components/shared/plan-gate";
 import { EmailTemplateButton } from "@/components/integrations/email-template-editor";
-import { useState, useTransition } from "react";
+import { useState, useTransition, useSyncExternalStore } from "react";
 import { Plus } from "lucide-react";
 import {
   deleteNotificationRuleAction,
@@ -418,11 +418,17 @@ export function NotificationRulesPanel({
             </div>
             <div className="flex max-w-xs flex-col gap-1.5">
               <Label htmlFor="digest-zone">Time zone</Label>
+              {/* Type to search the full list (bug list HF-67). */}
               <Input
                 id="digest-zone"
+                list="digest-zones"
                 value={digest.timeZone}
                 onChange={(e) => setDigest((d) => ({ ...d, timeZone: e.target.value }))}
               />
+              <ZoneList id="digest-zones" />
+              <p className="text-muted-foreground text-xs">
+                Start typing a city, like Kolkata or London, and pick it from the list.
+              </p>
             </div>
           </>
         )}
@@ -440,4 +446,27 @@ export function NotificationRulesPanel({
       </form>
     </div>
   );
+}
+
+const noSubscribe = () => () => {};
+const browserZones = () =>
+  typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
+const NO_ZONES: string[] = [];
+
+/** Every time zone this browser knows, for a field to search; drawn in
+ * the browser only, so the server's list can't disagree with it. */
+function ZoneList({ id }: { id: string }) {
+  const zones = useSyncExternalStore(noSubscribe, cachedZones, () => NO_ZONES);
+  return (
+    <datalist id={id}>
+      {zones.map((zone) => (
+        <option key={zone} value={zone} />
+      ))}
+    </datalist>
+  );
+}
+let zoneCache: string[] | null = null;
+function cachedZones(): string[] {
+  zoneCache ??= browserZones();
+  return zoneCache;
 }

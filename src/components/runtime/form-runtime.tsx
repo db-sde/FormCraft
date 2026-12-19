@@ -45,6 +45,11 @@ import { RuntimeQuestionInput } from "./runtime-question-input";
 import { suggestedAnswer, withSavedDefaults } from "@/domains/forms/defaults";
 import { ReviewScreen } from "./review-screen";
 import { DescriptionText } from "./range-consent-inputs";
+import { enterKeyFor, touchScreen } from "./autofocus";
+import {
+  revealFocusedField,
+  usePhoneKeyboard,
+} from "@/components/shared/use-phone-keyboard";
 import {
   Stage,
   StageActions,
@@ -661,6 +666,11 @@ export function FormRuntime({
     question !== undefined &&
     onLastContactField &&
     stepFrom(question.id, answers).type === "ending";
+  // For the keyboard's Return label, read when a field takes focus.
+  const lastStepRef = useRef(isLastStep);
+  useEffect(() => {
+    lastStepRef.current = isLastStep;
+  });
 
   async function finish(finalAnswers: AnswerMap, endingId: string) {
     if (!onComplete) {
@@ -1160,7 +1170,18 @@ export function FormRuntime({
         target.contains(container);
       if (!ours) return;
       const tag = target.tagName;
-      if (tag === "TEXTAREA" && e.shiftKey) return; // newline
+      // A new line: Shift+Enter, or Return on a phone's keyboard, where
+      // there's no Shift to hold and OK is a tap away (HF-62).
+      if (tag === "TEXTAREA" && (e.shiftKey || touchScreen())) return;
+      // A question with several fields (an address, a contact, a repeating
+      // group): Return goes to the next field; only the last one is OK.
+      const fields = typingFields(container);
+      const at = fields.indexOf(target);
+      if (tag === "INPUT" && at >= 0 && at < fields.length - 1) {
+        e.preventDefault();
+        fields[at + 1]!.focus();
+        return;
+      }
       // Enter means OK (bug list HF-50, HF-52): on a focused checkbox,
       // radio, yes/no switch or a closed dropdown it moves on and never
       // ticks, unticks or flips it (that unticked a default and then
@@ -1219,6 +1240,59 @@ export function FormRuntime({
     document.addEventListener("keydown", drop, true);
     return () => document.removeEventListener("keydown", drop, true);
   }, []);
+
+  // Phones with the keyboard up (bug list HF-60, the phone builder's
+  // pattern from 8 Dec): the answer bar stops being sticky and sits
+  // right under the fields, as an inline OK, the badge hides, and a field
+  // that takes focus is brought to the middle of what's visible, so
+  // nothing covers the field, its caret or its error.
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    if (mode !== "auto") return;
+    const query = window.matchMedia("(max-width: 767px)");
+    const update = () => setNarrow(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, [mode]);
+  const phoneSized = mode === "phone" || (mode === "auto" && narrow);
+  const keyboardOpen = usePhoneKeyboard(phoneSized);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("keyboard-open", keyboardOpen);
+    return () => root.classList.remove("keyboard-open");
+  }, [keyboardOpen]);
+  // The keyboard's Return key says what it does (HF-62): "next" between
+  // a question's fields, "done" on the last of several, "send" on the
+  // last question's only field, and a new line in long text on phones.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const onFocus = (e: FocusEvent) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement))
+        return;
+      const fields = typingFields(container);
+      const at = fields.indexOf(target);
+      if (at < 0) return;
+      target.enterKeyHint = enterKeyFor({
+        textarea: target instanceof HTMLTextAreaElement,
+        touch: touchScreen(),
+        index: at,
+        count: fields.length,
+        lastStep: lastStepRef.current,
+      });
+    };
+    container.addEventListener("focusin", onFocus);
+    return () => container.removeEventListener("focusin", onFocus);
+  }, []);
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!phoneSized || !container) return;
+    const onFocus = (e: FocusEvent) => revealFocusedField(e.target);
+    container.addEventListener("focusin", onFocus);
+    return () => container.removeEventListener("focusin", onFocus);
+  }, [phoneSized]);
 
   // Phones: keep the sticky answer bar above the on-screen keyboard. iOS
   // Safari doesn't shrink the layout viewport for the keyboard, so a bar
@@ -1388,6 +1462,7 @@ export function FormRuntime({
               stageBackground ? { ...theme, backgroundImageUrl: stageBackground } : theme
             }
             mode={mode}
+            data-keyboard={keyboardOpen ? "open" : undefined}
             contentClassName={!review && isSideLayout(media) ? "fc-wide" : undefined}
             badge={madeWith ? <MadeWithBadge madeWith={madeWith} /> : undefined}
             progress={compiled.schema.theme.showProgress === false ? undefined : progress}
@@ -2156,4 +2231,19 @@ function focusInvalidField(container: HTMLElement | null) {
   if (!described.includes(STAGE_ERROR_ID))
     field.setAttribute("aria-describedby", [...described, STAGE_ERROR_ID].join(" "));
   field.focus({ preventScroll: true });
+}
+
+/** The fields of the question on screen that take typing, in order
+ * (a long text's box included). */
+export function typingFields(container: HTMLElement): HTMLElement[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(
+      [
+        'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([disabled]):not([readonly])',
+        "textarea:not([disabled]):not([readonly])",
+      ]
+        .map((f) => `[data-slot="question-body"] ${f}`)
+        .join(", "),
+    ),
+  );
 }

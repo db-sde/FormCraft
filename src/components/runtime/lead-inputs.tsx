@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronDown, Sparkles } from "lucide-react";
 import { cn } from "cn";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -173,24 +173,40 @@ export function PhoneLeadInput({
   autoFocus,
   invalid,
   placeholder,
+  placeholderFor,
   className,
   selectClassName,
+  id,
 }: {
+  /** For a visible <label htmlFor>. */
+  id?: string;
   question: PhoneQuestion;
   text: string;
   onChange: (value: unknown) => void;
   autoFocus?: boolean;
   invalid?: boolean;
-  placeholder: string;
+  /** The creator's own; else `placeholderFor` the country shown. */
+  placeholder?: string;
+  placeholderFor?: (country: string | undefined) => string;
   className: string;
   selectClassName: string;
 }) {
   const checker = useLeadChecks();
   const report = useLeadProblem();
   const checks = phoneChecksOf(question);
-  const fallback = question.settings.defaultCountry?.toUpperCase();
-  const countries = useCountries(checks?.allowedCountries ?? [], fallback);
-  const [country, setCountry] = useState<string | undefined>(fallback);
+  // The question's country, else where the respondent's browser says
+  // they are (bug list HF-68), never the US by default.
+  const allowed = checks?.allowedCountries ?? [];
+  const region = useRespondentRegion();
+  const fallback =
+    question.settings.defaultCountry?.toUpperCase() ??
+    (region && (allowed.length === 0 || allowed.includes(region)) ? region : undefined);
+  const countries = useCountries(allowed, fallback);
+  // What they picked; until then, the fallback (known only in the browser).
+  const [picked, setPicked] = useState<string | null | undefined>(undefined);
+  const country = picked === undefined ? fallback : (picked ?? undefined);
+  const setCountry = (next: string | undefined) => setPicked(next ?? null);
+  const shownPlaceholder = placeholder ?? placeholderFor?.(country) ?? "Phone number";
   const dial = countries?.find((c) => c.code === country)?.dial;
 
   // What's in the box: the number without the chosen country's code.
@@ -243,6 +259,7 @@ export function PhoneLeadInput({
         </select>
       </div>
       <input
+        id={id}
         autoFocus={autoFocus}
         type="tel"
         autoComplete="tel"
@@ -251,9 +268,31 @@ export function PhoneLeadInput({
         aria-label={question.label}
         onChange={(e) => store(e.target.value)}
         onBlur={onBlur}
-        placeholder={placeholder}
+        placeholder={shownPlaceholder}
         className={className}
       />
     </div>
+  );
+}
+
+const noSubscribe = () => () => {};
+
+/** The country a browser's language names ("en-IN" is IN), or none. */
+export function regionOfLanguage(language: string | undefined): string | undefined {
+  if (!language) return undefined;
+  try {
+    const region = new Intl.Locale(language).maximize().region;
+    return region && /^[A-Z]{2}$/.test(region) ? region : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The respondent's region from their browser; none on the server. */
+function useRespondentRegion(): string | undefined {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => regionOfLanguage(navigator.language),
+    () => undefined,
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, type ReactNode } from "react";
-import { Calendar } from "lucide-react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import {
   consentParts,
@@ -10,9 +9,7 @@ import {
   rangeParts,
 } from "@/domains/forms/range-consent";
 import { cn } from "cn";
-
-const UNDERLINE =
-  "fc-input w-full min-w-0 rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-1.5 text-[calc(var(--st-input)*0.82)] text-(--st-text) outline-none placeholder:text-(--st-muted) focus:border-(--st-primary) focus-visible:shadow-none aria-invalid:border-[#b42318]";
+import { DatePartInput } from "./date-input";
 
 const WEEKDAYS = [
   "Sundays",
@@ -74,6 +71,9 @@ export function DateRangeInput({
   }
 
   const endMin = start ? (count === "nights" ? nextDay(start) : start) : s.minDate;
+  const allowedDays = s.disabledWeekdays?.length
+    ? [0, 1, 2, 3, 4, 5, 6].filter((d) => !s.disabledWeekdays!.includes(d))
+    : undefined;
   const limits = [
     s.disabledWeekdays?.length
       ? `Not on ${s.disabledWeekdays.map((d) => WEEKDAYS[d]).join(" or ")}.`
@@ -113,37 +113,24 @@ export function DateRangeInput({
           const id = `${idPrefix}-${which}`;
           return (
             <div key={which} className="grid gap-1">
-              <label htmlFor={id} className="text-[13px] font-semibold text-(--st-muted)">
+              <span id={id} className="text-[13px] font-semibold text-(--st-muted)">
                 {label}
-              </label>
-              <div className="flex items-end gap-2">
-                <input
-                  id={id}
-                  type="date"
-                  autoFocus={autoFocus && index === 0}
-                  aria-invalid={invalid || undefined}
-                  value={current}
-                  min={min}
-                  max={max}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    // Moving the start past the end clears the end.
-                    if (which === "start" && end && v && end < v)
-                      set({ start: v, end: "" });
-                    else set({ [which]: v });
-                  }}
-                  className={cn(
-                    UNDERLINE,
-                    "w-auto [color-scheme:light_dark] [&::-webkit-calendar-picker-indicator]:opacity-0",
-                  )}
-                />
-                <span
-                  aria-hidden
-                  className="mb-1 grid size-[34px] place-items-center rounded-(--st-tile-br) border border-(--st-line)"
-                >
-                  <Calendar className="size-4" />
-                </span>
-              </div>
+              </span>
+              <DatePartInput
+                label={label}
+                value={current}
+                min={min}
+                max={max}
+                allowedDays={allowedDays}
+                invalid={invalid}
+                autoFocus={autoFocus && index === 0}
+                onChange={(v) => {
+                  // Moving the start past the end clears the end.
+                  if (which === "start" && end && v && end < v)
+                    set({ start: v, end: "" });
+                  else set({ [which]: v });
+                }}
+              />
             </div>
           );
         })}

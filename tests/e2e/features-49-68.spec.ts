@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import { FAKE_PLACES_PORT } from "../../playwright.config";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
@@ -107,13 +107,15 @@ test.describe("features 49–68", () => {
 
       // F-58: an end before the start is refused; a two-night stay works.
       await expect(page.getByText("Question 2 of 4")).toBeVisible();
-      await page.getByLabel("Check-in").fill("2027-03-10");
-      await page.getByLabel("Check-out").fill("2027-03-11");
+      // Each end is the form's one date field (bug list HF-66): typed
+      // boxes, in the respondent's own order, on a computer.
+      await typeDate(page, "Check-in", "2027-03-10");
+      await typeDate(page, "Check-out", "2027-03-11");
       // OK looks dimmed (aria-disabled) until the answer is good, but a
       // tap still says why (question types §4).
       await page.getByRole("button", { name: "OK" }).click({ force: true });
       await expect(page.getByText("Choose at least 2 nights.")).toBeVisible();
-      await page.getByLabel("Check-out").fill("2027-03-12");
+      await typeDate(page, "Check-out", "2027-03-12");
       await expect(page.getByText("2 nights")).toBeVisible();
       await page.getByRole("button", { name: "OK" }).click();
 
@@ -926,3 +928,12 @@ test.describe("F-52 / F-56 / F-60 on a phone, continued", () => {
     }
   });
 });
+
+/** Types an ISO date into a date question's boxes, whatever their order. */
+async function typeDate(page: Page, name: string, iso: string) {
+  const [year, month, day] = iso.split("-");
+  const group = page.getByRole("group", { name, exact: true });
+  await group.getByPlaceholder("YYYY").fill(year!);
+  await group.getByPlaceholder("MM").fill(month!);
+  await group.getByPlaceholder("DD").fill(day!);
+}
