@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { LocalTime } from "@/components/local-time";
 import { createStaffInviteAction, revokeStaffInviteAction } from "../../actions";
 import { CodeField, codeReady } from "@/components/admin/confirm-dialog";
+import { roleLabel } from "@/lib/admin/requests";
 
 const ROLES = [
   ["admin", "Admin: everything except managing staff"],
@@ -242,7 +243,7 @@ export function InviteList({ invites }: { invites: InviteRow[] }) {
                 {i.email}
               </td>
               <td data-label="Role" className="px-3 py-2">
-                {i.role.replace("_", " ")}
+                {roleLabel(i.role)}
               </td>
               <td data-label="Status" className="px-3 py-2">
                 {STATUS[i.status] ?? i.status}
