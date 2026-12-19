@@ -6,14 +6,7 @@ import type { ResponseApprovalPanel } from "@/domains/approvals/pages";
 import { COMMENT_MESSAGE, MIN_COMMENT, type Decision } from "@/domains/approvals/flow";
 import { Button } from "@/components/ui/button";
 import { ApprovalChip } from "./approval-chip";
-
-const when = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Asia/Kolkata",
-});
+import { LocalTime } from "@/components/local-time";
 
 /**
  * A response's approval on its page (P3 spec 26): where it stands, the
@@ -216,7 +209,7 @@ export function ResponseApproval({
                       <span className="text-muted-foreground">
                         {h.step ? `Step ${h.step} · ` : ""}
                       </span>
-                      {h.text} · {when.format(new Date(h.at))}
+                      {h.text} · <LocalTime iso={h.at} />
                       {h.comment && <p className="text-muted-foreground">{h.comment}</p>}
                     </li>
                   ))}
@@ -225,7 +218,7 @@ export function ResponseApproval({
           ))}
           {panel.waiting.map((w, i) => (
             <li key={`w${i}`} className="text-muted-foreground text-sm">
-              Step {w.step} · {w.name} · waiting since {when.format(new Date(w.since))}
+              Step {w.step} · {w.name} · waiting since <LocalTime iso={w.since} />
             </li>
           ))}
         </ol>

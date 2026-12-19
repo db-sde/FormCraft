@@ -19,6 +19,8 @@ import { FormPageActions } from "@/components/forms/form-page-actions";
 import { PlanBadge } from "@/components/shared/plan-badge";
 import { Button } from "@/components/ui/button";
 import { RecoveryChart, UnfinishedTable } from "@/components/responses/recovery-views";
+import { formatDateTime } from "@/lib/time/format";
+import { reportedViewer } from "@/lib/time/viewer-server";
 
 /** Responses → Recovery (P3 spec 62, screen recover-02): what recovery
  * emails brought back, what was skipped and why, and who left an email
@@ -35,15 +37,8 @@ export async function generateMetadata({
 
 const RANGES = [7, 30, 90] as const;
 
-const when = (iso: string, timeZone: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone,
-  }).format(new Date(iso));
+const when = (iso: string, zone: { timeZone: string; locale: string }) =>
+  `${formatDateTime(iso, { ...zone, style: "dayMonth" })}, ${formatDateTime(iso, { ...zone, style: "time" })}`;
 
 export default async function RecoveryPage({
   params,
@@ -64,7 +59,10 @@ export default async function RecoveryPage({
     readRecoverySettings(admin, formId),
     admin.from("workspaces").select("time_zone").eq("id", workspace.id).single(),
   ]);
+  // The viewer's own zone (bug list HF-38); the workspace's until their
+  // browser has said.
   const timeZone = ws?.time_zone ?? "UTC";
+  const zone = (await reportedViewer()) ?? { timeZone, locale: "en-GB" };
   const now = requestNow();
   const [stats, unfinished] = canView
     ? await Promise.all([
@@ -235,7 +233,7 @@ export default async function RecoveryPage({
                       <td className="px-4 py-2.5 break-all">{r.email}</td>
                       <td className="px-4 py-2.5">{r.after}</td>
                       <td className="px-4 py-2.5 whitespace-nowrap">
-                        {when(r.at, timeZone)}
+                        {when(r.at, zone)}
                       </td>
                     </tr>
                   ))}
@@ -256,7 +254,7 @@ export default async function RecoveryPage({
               canDelete={canEdit(workspace.role)}
               items={unfinished.map((u) => ({
                 ...u,
-                lastActive: when(u.lastActiveAt, timeZone),
+                lastActive: when(u.lastActiveAt, zone),
               }))}
             />
           </section>

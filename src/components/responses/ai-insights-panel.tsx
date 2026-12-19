@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast";
 import { cn } from "cn";
 import { NotSetUpYet } from "@/components/not-set-up-yet";
+import { LocalTime } from "@/components/local-time";
 
 const SENTIMENTS = [
   ["positive", "Positive", "bg-[var(--chip-live-dot)]"],
@@ -140,11 +141,8 @@ export function AiInsightsPanel({
           <p className="text-muted-foreground text-[12.5px]">
             Written by AI from {summary.responseCount} response
             {summary.responseCount === 1 ? "" : "s"} on{" "}
-            {new Date(summary.generatedAt).toLocaleDateString("en", {
-              dateStyle: "medium",
-            })}
-            . Quotes are checked against the responses; the wording around them is the
-            model&apos;s.
+            <LocalTime iso={summary.generatedAt} variant="date" />. Quotes are checked
+            against the responses; the wording around them is the model&apos;s.
           </p>
         </div>
       ) : (

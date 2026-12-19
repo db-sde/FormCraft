@@ -22,6 +22,7 @@ function item(kind: TrashItem["kind"], responses: number, forms = 0): TrashItem 
     folderId: null,
     name: "x",
     responseCount: responses,
+    unfinishedCount: 0,
     formCount: forms,
     deletedBy: null,
     deletedByName: null,

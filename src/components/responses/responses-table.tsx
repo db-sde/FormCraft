@@ -390,7 +390,11 @@ export function ResponsesTable({
                 variant="destructive"
                 size="sm"
                 className="border-card font-semibold shadow-none hover:shadow-none"
-                onClick={() => setConfirm({ rowIds: chosen, all: allMatching })}
+                disabled={count === 0}
+                onClick={() => {
+                  // Never "Delete 0 responses?" (bug list HF-45).
+                  if (count > 0) setConfirm({ rowIds: chosen, all: allMatching });
+                }}
               >
                 <Trash2 />
                 Delete
@@ -534,7 +538,9 @@ export function ResponsesTable({
       </div>
 
       <AlertDialog
-        open={!!confirm}
+        // Closes if what it would delete is gone (a refresh emptied the
+        // selection), rather than offering to delete 0.
+        open={!!confirm && confirmCount > 0}
         onOpenChange={(open) => {
           if (!open) {
             setConfirm(null);

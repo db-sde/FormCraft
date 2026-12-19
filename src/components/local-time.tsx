@@ -2,10 +2,11 @@
 
 import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 import { VIEWER_COOKIE, viewerCookieValue, type Viewer } from "@/lib/time/viewer";
+import { formatDateTime, zonedStamp } from "@/lib/time/format";
 
 const subscribe = () => () => {};
 
-type Variant = "datetime" | "date" | "relative" | "day" | "inbox";
+type Variant = "datetime" | "date" | "time" | "dayMonth" | "relative" | "day" | "inbox";
 
 /**
  * The time zone and locale the viewer's browser last reported (a cookie
@@ -86,7 +87,7 @@ export function LocalTime({
   if (
     labelZone &&
     (isClient || viewer) &&
-    (variant === "datetime" || variant === "day")
+    (variant === "datetime" || variant === "day" || variant === "time")
   ) {
     const zone = zoneName(date, where?.locale, where?.timeZone);
     if (zone) text = `${text} ${zone}`;
@@ -95,7 +96,12 @@ export function LocalTime({
   return (
     <time
       dateTime={iso}
-      title={isClient ? date.toLocaleString() : undefined}
+      // The full moment with its zone on hover (bug list HF-38).
+      title={
+        isClient || viewer
+          ? zonedStamp(date, where ?? browserViewer())
+          : zonedStamp(date, { timeZone: "UTC" })
+      }
       className={className}
     >
       {text}
@@ -126,17 +132,10 @@ export function useZonedStamp(iso: string | null | undefined): string {
   const isClient = useIsClient();
   if (!iso) return "";
   const date = new Date(iso);
-  const where = isClient ? undefined : (viewer ?? { locale: "en-US", timeZone: "UTC" });
-  const options: Intl.DateTimeFormatOptions = {
-    dateStyle: "medium",
-    timeStyle: "short",
-    ...(where ? { timeZone: where.timeZone } : {}),
-  };
-  // dateStyle can't be combined with timeZoneName (Intl throws; QA RT2-01),
-  // so the zone's name is worked out on its own.
-  const stamp = date.toLocaleString(where?.locale, options);
-  const zone = zoneName(date, where?.locale, where?.timeZone);
-  return zone ? `${stamp} ${zone}` : stamp;
+  const where = isClient
+    ? browserViewer()
+    : (viewer ?? { locale: "en-GB", timeZone: "UTC" });
+  return zonedStamp(date, where);
 }
 
 function zoneName(date: Date, locale?: string, timeZone?: string): string | null {
@@ -153,19 +152,23 @@ function format(date: Date, variant: Variant, viewer?: Viewer): string {
   if (variant === "relative") return formatRelative(date, locale, timeZone);
   if (variant === "day") return formatDay(date, locale, timeZone);
   if (variant === "inbox") return formatInbox(date, locale, timeZone);
-  return variant === "date"
-    ? date.toLocaleDateString(locale, { dateStyle: "medium", timeZone })
-    : date.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short", timeZone });
+  // One style app-wide (bug list HF-38): "17 Dec 2026, 14:30".
+  const zone = {
+    locale: locale ?? browserViewer().locale,
+    timeZone: timeZone ?? browserViewer().timeZone,
+  };
+  return formatDateTime(date, { ...zone, style: variant });
 }
 
 function formatUtc(date: Date, variant: Variant): string {
-  const options: Intl.DateTimeFormatOptions =
-    variant === "datetime"
-      ? { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }
-      : { dateStyle: "medium", timeZone: "UTC" };
+  const style =
+    variant === "time" || variant === "dayMonth" || variant === "date"
+      ? variant
+      : "datetime";
   // Labelled, so the moment before the local time appears never passes
   // for local time (QA AR1-22).
-  return date.toLocaleString("en-US", options) + (variant === "datetime" ? " UTC" : "");
+  const text = formatDateTime(date, { timeZone: "UTC", locale: "en-GB", style });
+  return style === "datetime" || style === "time" ? `${text} UTC` : text;
 }
 
 /** The viewer's time zone, for a "times are in …" note. */
@@ -185,31 +188,34 @@ function dayKey(date: Date, timeZone?: string): string {
   return date.toLocaleDateString("en-CA", { timeZone });
 }
 
-/** "Today, 2:32 PM" · "Yesterday, 6:48 PM" · "Sep 28, 9:31 AM" (the
- * year only when it isn't this one). */
-function formatDay(date: Date, locale?: string, timeZone?: string): string {
-  const time = date.toLocaleTimeString(locale, {
-    hour: "numeric",
-    minute: "2-digit",
+const clock = (date: Date, locale?: string, timeZone?: string) =>
+  formatDateTime(date, { locale, timeZone, style: "time" });
+
+/** "17 Dec" this year, "17 Dec 2025" before. */
+function shortDay(date: Date, locale?: string, timeZone?: string): string {
+  const sameYear =
+    dayKey(date, timeZone).slice(0, 4) === dayKey(new Date(), timeZone).slice(0, 4);
+  return formatDateTime(date, {
+    locale,
     timeZone,
+    style: sameYear ? "dayMonth" : "date",
   });
+}
+
+/** "Today, 14:32" · "Yesterday, 18:48" · "28 Sep, 09:31" (the year only
+ * when it isn't this one). */
+function formatDay(date: Date, locale?: string, timeZone?: string): string {
+  const time = clock(date, locale, timeZone);
   const now = new Date();
   const day = dayKey(date, timeZone);
   if (day === dayKey(now, timeZone)) return `Today, ${time}`;
   if (day === dayKey(new Date(now.getTime() - 86_400_000), timeZone))
     return `Yesterday, ${time}`;
-  const sameYear = day.slice(0, 4) === dayKey(now, timeZone).slice(0, 4);
-  const shown = date.toLocaleDateString(locale, {
-    month: "short",
-    day: "numeric",
-    timeZone,
-    ...(sameYear ? {} : { year: "numeric" }),
-  });
-  return `${shown}, ${time}`;
+  return `${shortDay(date, locale, timeZone)}, ${time}`;
 }
 
 /** The responses inbox (phone fixes P1-7): "12 min ago" · "3 hr ago" ·
- * "Today, 9:40 AM" · "Yesterday" · "3 Dec" (the year only when it isn't
+ * "Today, 09:40" · "Yesterday" · "3 Dec" (the year only when it isn't
  * this one). */
 function formatInbox(date: Date, locale?: string, timeZone?: string): string {
   const minutes = Math.floor((Date.now() - date.getTime()) / 60_000);
@@ -218,16 +224,9 @@ function formatInbox(date: Date, locale?: string, timeZone?: string): string {
   if (minutes < 6 * 60) return `${Math.floor(minutes / 60)} hr ago`;
   const now = new Date();
   const day = dayKey(date, timeZone);
-  if (day === dayKey(now, timeZone))
-    return `Today, ${date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone })}`;
+  if (day === dayKey(now, timeZone)) return `Today, ${clock(date, locale, timeZone)}`;
   if (day === dayKey(new Date(now.getTime() - 86_400_000), timeZone)) return "Yesterday";
-  const sameYear = day.slice(0, 4) === dayKey(now, timeZone).slice(0, 4);
-  return date.toLocaleDateString(locale, {
-    month: "short",
-    day: "numeric",
-    timeZone,
-    ...(sameYear ? {} : { year: "numeric" }),
-  });
+  return shortDay(date, locale, timeZone);
 }
 
 function formatRelative(date: Date, locale?: string, timeZone?: string): string {
@@ -241,11 +240,12 @@ function formatRelative(date: Date, locale?: string, timeZone?: string): string 
   // Short enough not to be cut off on a phone card (phone fixes P2-16):
   // "18 Nov" this year, "Nov 2025" before.
   const year = (d: Date) =>
-    new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone }).format(d);
-  return date.toLocaleDateString(
-    locale,
-    year(date) === year(new Date())
-      ? { day: "numeric", month: "short", timeZone }
-      : { month: "short", year: "numeric", timeZone },
-  );
+    new Intl.DateTimeFormat("en-GB", { year: "numeric", timeZone }).format(d);
+  return year(date) === year(new Date())
+    ? formatDateTime(date, { locale, timeZone, style: "dayMonth" })
+    : new Intl.DateTimeFormat("en-GB", {
+        month: "short",
+        year: "numeric",
+        timeZone,
+      }).format(date);
 }

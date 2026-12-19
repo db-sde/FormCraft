@@ -21,6 +21,7 @@ import {
 import type { CommentItem } from "@/domains/coedit/server";
 import { Face } from "./presence";
 import { cn } from "cn";
+import { browserZone, formatDateTime } from "@/lib/time/format";
 
 const REFRESH_MS = 20_000;
 
@@ -35,11 +36,11 @@ export function colourFor(id: string | null): string {
 function timeOf(iso: string, now: number): string {
   if (now - Date.parse(iso) < 60_000) return "now";
   const sameDay = new Date(iso).toDateString() === new Date(now).toDateString();
-  return new Intl.DateTimeFormat(undefined, {
-    ...(sameDay ? {} : { day: "numeric", month: "short" }),
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(Date.parse(iso));
+  const zone = browserZone();
+  const time = formatDateTime(iso, { ...zone, style: "time" });
+  return sameDay
+    ? time
+    : `${formatDateTime(iso, { ...zone, style: "dayMonth" })}, ${time}`;
 }
 
 /** The form's comments, loaded and refreshed every 20 seconds. */

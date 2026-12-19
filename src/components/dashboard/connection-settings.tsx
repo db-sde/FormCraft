@@ -38,6 +38,7 @@ import type {
   ProviderUsage,
 } from "@/domains/payments/stripe-connect";
 import { cn } from "cn";
+import { browserZone, formatDateTime } from "@/lib/time/format";
 
 type Status = { label: string | null; status: string } | null;
 type PaymentProvider = "stripe" | "razorpay";
@@ -78,7 +79,7 @@ const CONNECT_RESULTS: Record<string, { ok: boolean; message: string }> = {
 };
 
 function shortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return formatDateTime(iso, { ...browserZone(), style: "dayMonth" });
 }
 
 /** Settings → Connections: the workspace's Stripe, Razorpay and HubSpot

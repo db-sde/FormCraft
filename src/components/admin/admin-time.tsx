@@ -3,15 +3,7 @@
 import { useEffect, useState } from "react";
 import { useViewerZone } from "@/components/local-time";
 import { expiresIn, relative, zoneLabel, zoneShort } from "@/lib/admin/format";
-
-function stamp(iso: string, timeZone: string, locale: string): string {
-  const date = new Date(iso);
-  const zone =
-    new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: "short" })
-      .formatToParts(date)
-      .find((p) => p.type === "timeZoneName")?.value ?? "";
-  return `${date.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short", timeZone })} ${zone}`.trim();
-}
+import { formatDateTime, zonedStamp } from "@/lib/time/format";
 
 /** A minute-by-minute clock, so "12 min ago" and countdowns stay true. */
 function useNow(): number | null {
@@ -49,24 +41,11 @@ export function AdminTime({
   // (QA RT2-02).
   const zone = zoneShort(timeZone, locale, date);
   if (mode === "time") {
-    text = `${date.toLocaleTimeString(locale, {
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone,
-    })} ${zone}`;
+    text = `${formatDateTime(date, { timeZone, locale, style: "time" })} ${zone}`;
   } else if (mode === "date") {
-    text = date.toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone,
-    });
+    text = formatDateTime(date, { timeZone, style: "date" });
   } else if (mode === "day") {
-    const time = `${date.toLocaleTimeString(locale, {
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone,
-    })} ${zone}`;
+    const time = `${formatDateTime(date, { timeZone, locale, style: "time" })} ${zone}`;
     const key = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone });
     const ref = now ?? date.getTime();
     const day = key(date.getTime());
@@ -75,16 +54,20 @@ export function AdminTime({
         ? `Today, ${time}`
         : now && day === key(ref - 86_400_000)
           ? `Yesterday, ${time}`
-          : `${date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone })}, ${time}`;
+          : `${formatDateTime(date, { timeZone, style: "dayMonth" })}, ${time}`;
   } else {
     // Until the clock starts, a stable date (same on server and client).
     text =
       now === null
-        ? date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone })
+        ? formatDateTime(date, { timeZone, style: "dayMonth" })
         : relative(iso, now, timeZone);
   }
   return (
-    <time dateTime={iso} title={stamp(iso, timeZone, locale)} className={className}>
+    <time
+      dateTime={iso}
+      title={zonedStamp(iso, { timeZone, locale })}
+      className={className}
+    >
       {text}
     </time>
   );

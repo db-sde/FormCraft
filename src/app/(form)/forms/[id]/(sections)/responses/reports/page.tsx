@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PlanBadge } from "@/components/shared/plan-badge";
 import { Button } from "@/components/ui/button";
 import { NewReportButton } from "@/components/reports/new-report-button";
+import { LocalTime } from "@/components/local-time";
 
 /** A form's results reports (P2 spec 9): Responses → Reports. */
 export async function generateMetadata({
@@ -30,12 +31,6 @@ const ACCESS: Record<string, string> = {
   password: "Password",
   emails: "Emails on a list",
 };
-
-const dateFmt = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
 
 export default async function ReportsPage({
   params,
@@ -161,7 +156,7 @@ export default async function ReportsPage({
                     {state}
                   </span>
                   <span className="text-muted-foreground text-[12.5px]">
-                    Made {dateFmt.format(new Date(r.created_at))}
+                    Made <LocalTime iso={r.created_at} variant="date" />
                   </span>
                 </Link>
               </li>

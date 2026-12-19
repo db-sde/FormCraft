@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/lib/toast";
+import { LocalTime } from "@/components/local-time";
 
 // Kept here (not imported from the domain module, which is server-only).
 const ROLE_LABEL: Record<WorkspaceRole, string> = {
@@ -281,10 +282,7 @@ export function TeamSettings({
                 <span className="min-w-0 flex-1 truncate">{i.email}</span>
                 <span className="text-muted-foreground text-[12.5px]">
                   {ROLE_LABEL[i.role]} · until{" "}
-                  {new Date(i.expiresAt).toLocaleDateString("en", {
-                    month: "short",
-                    day: "numeric",
-                  })}
+                  <LocalTime iso={i.expiresAt} variant="dayMonth" />
                 </span>
                 {/* A new link: Resend emails it, Copy puts it on the
                     clipboard; the old one stops working (HF-23). */}

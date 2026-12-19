@@ -1,4 +1,9 @@
-import { formatSliderValue, histogram, sliderStats, snap } from "@/domains/forms/slider";
+import {
+  formatSliderAverage,
+  formatSliderValue,
+  histogram,
+  sliderStats,
+} from "@/domains/forms/slider";
 import { topPicks } from "@/domains/choice-lists/model";
 import { summarizeOutcomeCounts, type OutcomeChart } from "@/domains/quiz/outcomes";
 import {
@@ -420,7 +425,9 @@ function summarizeQuestion(
         ...base,
         kind: "slider",
         average:
-          stats.average === null ? null : show(snap(question.settings, stats.average)),
+          stats.average === null
+            ? null
+            : formatSliderAverage(question.settings, stats.average),
         median: show(stats.median),
         min: show(stats.min),
         max: show(stats.max),

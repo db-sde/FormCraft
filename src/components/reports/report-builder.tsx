@@ -228,7 +228,14 @@ export function ReportBuilder({
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="order-2 lg:order-1">{preview}</div>
+        {/* The last preview stays, dimmed, until the saved one arrives
+            (bug list HF-43). */}
+        <div
+          aria-busy={pending}
+          className={cn("order-2 transition-opacity lg:order-1", pending && "opacity-60")}
+        >
+          {preview}
+        </div>
 
         <aside
           aria-label="Report settings"

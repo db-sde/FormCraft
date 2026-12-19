@@ -28,6 +28,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/lib/toast";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
+import { LocalTime } from "@/components/local-time";
 
 const CODE = "bg-muted rounded px-1.5 py-0.5 font-mono text-[12.5px] wrap-anywhere";
 
@@ -180,11 +181,14 @@ function ScimSection({
           ) : scim ? (
             <p className="text-muted-foreground">
               Token <span className={CODE}>{scim.prefix}…</span> made{" "}
-              {new Date(scim.createdAt).toLocaleDateString("en", { dateStyle: "medium" })}
-              ,{" "}
-              {scim.lastUsedAt
-                ? `last used ${new Date(scim.lastUsedAt).toLocaleDateString("en", { dateStyle: "medium" })}`
-                : "not used yet"}
+              <LocalTime iso={scim.createdAt} variant="date" />,{" "}
+              {scim.lastUsedAt ? (
+                <>
+                  last used <LocalTime iso={scim.lastUsedAt} variant="date" />
+                </>
+              ) : (
+                "not used yet"
+              )}
               .
             </p>
           ) : (
@@ -333,9 +337,7 @@ function PrivacySection() {
                     </a>
                     <span className="text-muted-foreground">
                       {r.status === "completed" ? "Submitted" : "Unfinished"} ·{" "}
-                      {new Date(r.completedAt ?? r.startedAt).toLocaleDateString("en", {
-                        dateStyle: "medium",
-                      })}
+                      <LocalTime iso={r.completedAt ?? r.startedAt} variant="date" />
                     </span>
                   </li>
                 ))}
@@ -595,12 +597,7 @@ function ControlsSection({
                       <b>{auditActor(r)}</b> {auditLabel(r.action).toLowerCase()}
                       {r.ip && <span className="text-muted-foreground"> · {r.ip}</span>}
                     </span>
-                    <time className="text-muted-foreground" dateTime={r.createdAt}>
-                      {new Date(r.createdAt).toLocaleString("en", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })}
-                    </time>
+                    <LocalTime className="text-muted-foreground" iso={r.createdAt} />
                   </li>
                 ))}
               </ul>

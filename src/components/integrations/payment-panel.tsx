@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "@/lib/toast";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
+import { LocalTime } from "@/components/local-time";
 
 type Source = "fixed" | "variable" | "order";
 
@@ -55,9 +56,12 @@ function CouponRow({
       <span>{off}</span>
       <span className="text-muted-foreground">
         {coupon.uses} used{coupon.maxUses ? ` of ${coupon.maxUses}` : ""}
-        {coupon.expiresAt
-          ? ` · ${expired ? "expired" : "until"} ${new Date(coupon.expiresAt).toLocaleDateString()}`
-          : ""}
+        {coupon.expiresAt && (
+          <>
+            {` · ${expired ? "expired" : "until"} `}
+            <LocalTime iso={coupon.expiresAt} variant="date" />
+          </>
+        )}
       </span>
       <label className="ml-auto flex items-center gap-1.5">
         <Switch

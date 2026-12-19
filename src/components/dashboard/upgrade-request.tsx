@@ -15,6 +15,7 @@ import {
   type Currency,
 } from "@/domains/billing/currency";
 import { cn } from "cn";
+import { LocalTime } from "@/components/local-time";
 
 export type PlanOption = {
   id: string;
@@ -98,13 +99,8 @@ export function UpgradeRequest({
     return (
       <div className="flex flex-col gap-3" data-testid="plan-request-pending">
         <p role="status" className="text-[13.5px]">
-          <b>Request sent</b> on{" "}
-          {new Date(pending.createdAt).toLocaleDateString("en", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          })}
-          : move to {pending.planName}. We&apos;ll email you when it&apos;s done.
+          <b>Request sent</b> on <LocalTime iso={pending.createdAt} variant="date" />:
+          move to {pending.planName}. We&apos;ll email you when it&apos;s done.
         </p>
         <Button
           variant="outline"

@@ -135,7 +135,19 @@ function consentText(question: QuestionV1): string[] {
     pieces.push(question.settings.content, question.settings.acknowledgeLabel);
     pieces.push(question.settings.optInLabel);
   }
-  return pieces.filter((p): p is string => !!p && p.trim() !== "");
+  return uniquePieces(pieces.filter((p): p is string => !!p && p.trim() !== ""));
+}
+
+/** Each piece once: a box label that repeats the question's title was
+ * shown, and sealed, twice (bug list HF-44). */
+function uniquePieces(pieces: string[]): string[] {
+  const seen = new Set<string>();
+  return pieces.filter((p) => {
+    const key = p.trim().replace(/\s+/g, " ").toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function isChecked(question: QuestionV1, value: unknown): boolean {
@@ -315,7 +327,12 @@ export function certificateRows(
   const rows: { label: string; value: string }[] = [];
   body.consents.forEach((c, i) => {
     const n = body.consents.length > 1 ? ` ${i + 1}` : "";
-    rows.push({ label: `Consent${n}`, value: c.text });
+    // Certificates sealed before the repeat was fixed show it once too;
+    // the sealed file itself never changes.
+    rows.push({
+      label: `Consent${n}`,
+      value: uniquePieces(c.text.split("\n\n")).join("\n\n"),
+    });
     rows.push({
       label: `Box${n}`,
       value: c.checked ? "Ticked by the respondent" : "Not ticked",
@@ -325,7 +342,9 @@ export function certificateRows(
   rows.push({ label: "Sent at", value: when(body.createdAt) });
   rows.push({
     label: "Form",
-    value: `${options.formTitle} · version ${body.formVersion}`,
+    // The version the respondent saw, which may be older than the
+    // form's latest (bug list HF-44).
+    value: `${options.formTitle} · version ${body.formVersion}, the one they filled in`,
   });
   if (body.pageUrl) rows.push({ label: "Page", value: body.pageUrl });
   rows.push({ label: "IP address", value: maskIp(body.ipAddress) || "Not known" });

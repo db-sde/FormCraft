@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
+import { formatDateTime } from "@/lib/time/format";
 
 /**
  * Workspace settings → Respondent portal (P3 spec 31, screen portal-01):
@@ -89,11 +90,7 @@ export function PortalSettings({
           {data.closesOn && (
             <p className="text-destructive text-sm">
               Your plan no longer includes the portal. It closes on{" "}
-              {new Date(data.closesOn).toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "long",
-              })}
-              .
+              {formatDateTime(data.closesOn, { timeZone: "UTC", style: "date" })}.
             </p>
           )}
           <label className="flex items-center gap-2 text-sm font-medium">

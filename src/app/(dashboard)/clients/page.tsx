@@ -20,6 +20,8 @@ import {
   type ClientCard,
   type TeamPerson,
 } from "@/components/agency/clients-view";
+import { formatDateTime } from "@/lib/time/format";
+import { getViewer } from "@/lib/time/viewer-server";
 
 export const metadata: Metadata = { title: "Clients" };
 
@@ -114,7 +116,7 @@ export default async function ClientsPage() {
     .select("user_id, workspace_id")
     .eq("agency_id", agency.id);
 
-  const cards = toCards(rows, handovers.data ?? []);
+  const cards = toCards(rows, handovers.data ?? [], await getViewer());
 
   const accessBy = new Map((access.data ?? []).map((a) => [a.user_id, a]));
   const people: TeamPerson[] = (team.data ?? []).map((m) => {
@@ -165,6 +167,7 @@ export default async function ClientsPage() {
 function toCards(
   rows: Awaited<ReturnType<typeof agencyClients>>,
   handovers: { workspace_id: string; to_email: string }[],
+  viewer: { timeZone: string; locale: string },
 ): ClientCard[] {
   const now = Date.now();
   const pending = new Map(handovers.map((h) => [h.workspace_id, h]));
@@ -189,10 +192,10 @@ function toCards(
         archivedAt !== null && now - archivedAt >= DELETE_AFTER_ARCHIVED_DAYS * day,
       deletableOn:
         archivedAt !== null
-          ? new Date(archivedAt + DELETE_AFTER_ARCHIVED_DAYS * day).toLocaleDateString(
-              "en-GB",
-              { day: "numeric", month: "short", year: "numeric" },
-            )
+          ? formatDateTime(archivedAt + DELETE_AFTER_ARCHIVED_DAYS * day, {
+              ...viewer,
+              style: "date",
+            })
           : null,
       handoverTo: pending.get(r.workspaceId)?.to_email ?? null,
     };

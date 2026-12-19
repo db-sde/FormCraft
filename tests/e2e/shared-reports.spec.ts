@@ -236,6 +236,11 @@ test("a password report refuses a wrong password; a link turned off says so", as
     v.getByRole("heading", { name: "This report is no longer shared" }),
   ).toBeVisible();
   await viewer.close();
+
+  // The owner's page still opens with the link off (bug list HF-40).
+  await page.reload();
+  await expect(page.getByText("Something went wrong")).toHaveCount(0);
+  await expect(page.getByText("Link off", { exact: true })).toBeVisible();
 });
 
 test("on Starter there are no new reports, and shared links are paused", async ({

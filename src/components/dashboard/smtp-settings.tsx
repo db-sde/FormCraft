@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "cn";
+import { LocalTime } from "@/components/local-time";
 
 /**
  * Settings → Email → Sending (P3 spec 39, screen smtp-01): Haikuform's
@@ -25,19 +26,6 @@ import { cn } from "cn";
 
 const SELECT =
   "border-input bg-background fc-focus h-9 w-full rounded-md border px-2 text-sm disabled:opacity-60";
-
-const when = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "Asia/Kolkata",
-});
-const time = new Intl.DateTimeFormat("en-IN", {
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "Asia/Kolkata",
-});
 
 const KIND: Record<string, { label: string; tone: string }> = {
   sent: { label: "Sent", tone: "bg-[#e3f1dd]" },
@@ -122,8 +110,12 @@ export function SmtpSettings({
           data-testid="smtp-failing"
         >
           <strong>Your mail server isn&apos;t sending.</strong> {data.lastError}
-          {data.failingSince &&
-            ` Failing since ${when.format(new Date(data.failingSince))}.`}
+          {data.failingSince && (
+            <>
+              {" "}
+              Failing since <LocalTime iso={data.failingSince} />.
+            </>
+          )}
           {data.held > 0 &&
             ` ${data.held} email${data.held === 1 ? " is" : "s are"} held.`}
         </div>
@@ -178,7 +170,7 @@ export function SmtpSettings({
           </fieldset>
           {data.lastTestedAt && mode === "smtp" && (
             <p className="text-muted-foreground text-[13px]">
-              Last test {when.format(new Date(data.lastTestedAt))}
+              Last test <LocalTime iso={data.lastTestedAt} />
               {data.lastTestedBy ? ` by ${data.lastTestedBy}` : ""}
             </p>
           )}
@@ -492,7 +484,7 @@ export function SmtpSettings({
               {data.events.map((e) => (
                 <li key={e.id} className="flex items-start gap-3 px-3 py-2 text-sm">
                   <span className="text-muted-foreground w-16 shrink-0">
-                    {time.format(new Date(e.at))}
+                    <LocalTime iso={e.at} variant="time" />
                   </span>
                   <span className="min-w-0 flex-1">
                     {e.label ?? "Email"}

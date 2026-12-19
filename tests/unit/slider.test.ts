@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatSliderAverage,
   formatSliderValue,
   histogram,
   isOnStep,
@@ -129,6 +130,22 @@ describe("slider (P1 spec 4)", () => {
     expect(buckets[0]!.count).toBe(2);
     expect(buckets[1]!.count).toBe(1);
     expect(buckets[9]!.count).toBe(2);
+  });
+
+  it("shows an average rounded the usual way, not snapped to the step (HF-46)", () => {
+    const dollars = sliderQuestion({
+      min: 0,
+      max: 10_000,
+      step: 500,
+      format: { kind: "currency", currency: "USD", decimals: 0 },
+    }).settings;
+    expect(formatSliderAverage(dollars, 2750)).toBe("$2,750");
+    const years = sliderQuestion({ min: 0, max: 40, step: 5, suffix: "years" }).settings;
+    expect(formatSliderAverage(years, 7.5)).toBe("7.5 years");
+    expect(formatSliderAverage(years, 20 / 3)).toBe("6.67 years");
+    expect(formatSliderAverage(years, 10)).toBe("10 years");
+    // Never "or more", even at the top.
+    expect(formatSliderAverage({ ...years, topIsOrMore: true }, 40)).toBe("40 years");
   });
 
   it("works in calculations as a number, untouched counting as 0", () => {

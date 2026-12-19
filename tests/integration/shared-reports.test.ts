@@ -308,6 +308,16 @@ describe("reading a report", () => {
     });
     expect(endedError?.message).toContain("report_ended");
 
+    // Their owner's page still reads them (bug list HF-40).
+    for (const r of [revoked, ended]) {
+      const { data: own, error: ownError } = await admin.rpc("report_source", {
+        p_report_id: r.id,
+        p_owner: true,
+      });
+      expect(ownError).toBeNull();
+      expect(own).toHaveProperty("rows");
+    }
+
     const open = await report();
     expect((await loadPublicReport(admin, open.slug)).state).toBe("open");
     await admin.from("workspaces").update({ plan_id: "starter" }).eq("id", workspaceId);
@@ -372,9 +382,16 @@ describe("access", () => {
     });
     const ip = `198.51.100.${Math.floor(Math.random() * 200)}`;
     expect(await tryPassword(admin, r, "open-sesame", ip)).toEqual({ ok: true });
-    for (let i = 0; i < WRONG_PASSWORDS_PER_HOUR; i += 1) {
+    // Nine wrong ones say so; the 10th locks it (bug list HF-42).
+    for (let i = 1; i <= WRONG_PASSWORDS_PER_HOUR; i += 1) {
       const result = await tryPassword(admin, r, `wrong-${i}`, ip);
-      expect(result.ok).toBe(false);
+      expect(result).toEqual({
+        ok: false,
+        message:
+          i < WRONG_PASSWORDS_PER_HOUR
+            ? "That password isn't right."
+            : "Too many wrong passwords. Try again in an hour.",
+      });
     }
     // Locked now, even with the right one.
     expect(await tryPassword(admin, r, "open-sesame", ip)).toEqual({

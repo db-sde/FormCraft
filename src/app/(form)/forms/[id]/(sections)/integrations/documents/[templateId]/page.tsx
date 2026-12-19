@@ -22,6 +22,8 @@ import {
 import { FormSectionHeader } from "@/components/forms/form-top-bar";
 import { FormPageActions } from "@/components/forms/form-page-actions";
 import { PhoneSectionBack } from "@/components/forms/phone-section-list";
+import { formatDateTime } from "@/lib/time/format";
+import { getViewer } from "@/lib/time/viewer-server";
 
 export const metadata: Metadata = { title: "Document template" };
 
@@ -121,14 +123,11 @@ export default async function DocumentTemplatePage({
   const nameOf = new Map(
     (names ?? []).map((a) => [a.response_id, formatAnswerValue(nameQuestion!, a.value)]),
   );
+  const viewer = await getViewer();
   const responses = (recent ?? []).map((r) => {
     const number = (r.response_numbers as { number: number } | null)?.number;
     const when = r.completed_at
-      ? new Date(r.completed_at).toLocaleDateString("en-GB", {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        })
+      ? formatDateTime(r.completed_at, { ...viewer, style: "date" })
       : "";
     const name = nameOf.get(r.id)?.slice(0, 40);
     return {

@@ -501,7 +501,9 @@ export function StepsView({
       {empty ? (
         <p className="text-muted-foreground px-4 pb-5 text-sm max-md:px-0">
           No visits in this period yet. Numbers show here once people open the form, and
-          are brought up to date when you open this page.
+          are brought up to date when you open this page. Your own team&apos;s visits
+          while signed in aren&apos;t counted, so to try it, open the form in a private
+          window.
         </p>
       ) : (
         <>

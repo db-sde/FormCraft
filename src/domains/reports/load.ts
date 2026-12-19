@@ -238,6 +238,8 @@ export async function reportData(
       p_filters: filters as unknown as Json,
       p_offset: offset,
       p_limit: 1000,
+      // The owner's page opens with the link off or ended (HF-40).
+      p_owner: forOwner,
     });
     if (error) throw new ReportUnavailableError(error.message);
     const page = data as unknown as { rows: SourceRow[]; stats: SourceStats | null };

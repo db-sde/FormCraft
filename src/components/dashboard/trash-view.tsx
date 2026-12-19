@@ -34,6 +34,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { browserZone, formatDateTime } from "@/lib/time/format";
 
 /** The red of "delete forever" (spec 11). */
 const RED = "#B42318";
@@ -56,9 +57,14 @@ const n = (count: number) => count.toLocaleString("en-IN");
 const plural = (count: number, noun: string) =>
   `${n(count)} ${noun}${count === 1 ? "" : "s"}`;
 
+/** " · +1 unfinished": counted apart, as on the forms list (HF-45). */
+const unfinished = (item: TrashItem) =>
+  item.unfinishedCount > 0 ? ` · +${n(item.unfinishedCount)} unfinished` : "";
+
 /** "Form · 1,204 responses", "Folder · 3 forms", "Responses · 14". */
 function what(item: TrashItem): string {
-  if (item.kind === "form") return `Form · ${plural(item.responseCount, "response")}`;
+  if (item.kind === "form")
+    return `Form · ${plural(item.responseCount, "response")}${unfinished(item)}`;
   if (item.kind === "folder") return `Folder · ${plural(item.formCount, "form")}`;
   return `${item.responseCount === 1 ? "Response" : "Responses"} · ${n(item.responseCount)}`;
 }
@@ -76,20 +82,21 @@ function daysLeftText(days: number): string {
 }
 
 function deletedOn(iso: string): string {
+  const zone = browserZone();
   const date = new Date(iso);
   const today = new Date();
   if (date.toDateString() === today.toDateString()) {
-    return `today, ${date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
+    return `today, ${formatDateTime(date, { ...zone, style: "time" })}`;
   }
-  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return formatDateTime(date, { ...zone, style: "dayMonth" });
 }
 
 /** What "Delete forever" removes, in words. */
 function foreverText(item: TrashItem): string {
   if (item.kind === "form")
-    return `Delete forever removes the form, its ${plural(item.responseCount, "response")} and its files. This can't be undone.`;
+    return `Delete forever removes the form, its ${plural(item.responseCount + item.unfinishedCount, "response")} and its files. This can't be undone.`;
   if (item.kind === "folder")
-    return `Delete forever removes the folder, its ${plural(item.formCount, "form")}, their ${plural(item.responseCount, "response")} and files. This can't be undone.`;
+    return `Delete forever removes the folder, its ${plural(item.formCount, "form")}, their ${plural(item.responseCount + item.unfinishedCount, "response")} and files. This can't be undone.`;
   return `Delete forever removes ${item.responseCount === 1 ? "this response" : `these ${n(item.responseCount)} responses`} and their files. This can't be undone.`;
 }
 
@@ -413,9 +420,7 @@ export function TrashView({
         title={sheet ? title(sheet) : ""}
         description={
           sheet
-            ? `Deleted${sheet.deletedByName ? ` by ${sheet.deletedByName}` : ""} on ${new Date(
-                sheet.deletedAt,
-              ).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · ${
+            ? `Deleted${sheet.deletedByName ? ` by ${sheet.deletedByName}` : ""} on ${formatDateTime(sheet.deletedAt, { ...browserZone(), style: "dayMonth" })} · ${
                 sheet.kind === "folder"
                   ? plural(sheet.formCount, "form")
                   : plural(sheet.responseCount, "response")

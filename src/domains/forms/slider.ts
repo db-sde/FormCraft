@@ -104,11 +104,31 @@ export function isOnStep(
 }
 
 /** Indian digit grouping for INR (₹25,00,000), Western otherwise. */
-function grouped(value: number, decimals: number, indian: boolean): string {
+function grouped(
+  value: number,
+  decimals: number,
+  indian: boolean,
+  /** Fewest decimals shown: trailing zeros past it are dropped. */
+  least: number = decimals,
+): string {
   return new Intl.NumberFormat(indian ? "en-IN" : "en-US", {
-    minimumFractionDigits: decimals,
+    minimumFractionDigits: Math.min(least, decimals),
     maximumFractionDigits: decimals,
   }).format(value);
+}
+
+/** "₹" and " years" around a number. */
+function affixes(shape: SliderShape): { prefix: string; suffix: string } {
+  const format = shape.format ?? { kind: "plain", decimals: 0 };
+  const currency = format.kind === "currency" ? (format.currency ?? "INR") : null;
+  const prefix =
+    shape.prefix ?? (currency === "INR" ? "₹" : currency === "USD" ? "$" : "");
+  const suffix = shape.suffix
+    ? /^[%+]/.test(shape.suffix)
+      ? shape.suffix
+      : ` ${shape.suffix}`
+    : "";
+  return { prefix, suffix };
 }
 
 /** The value as respondents and the team see it: "₹25,00,000",
@@ -120,19 +140,25 @@ export function formatSliderValue(shape: SliderShape, value: number): string {
     format.kind === "currency"
       ? format.decimals
       : Math.max(format.decimals, decimalsOf(shape.step));
-  const number =
-    format.kind === "currency"
-      ? grouped(value, decimals, currency === "INR")
-      : grouped(value, decimals, false);
-  const prefix =
-    shape.prefix ?? (currency === "INR" ? "₹" : currency === "USD" ? "$" : "");
-  const suffix = shape.suffix
-    ? /^[%+]/.test(shape.suffix)
-      ? shape.suffix
-      : ` ${shape.suffix}`
-    : "";
+  const number = grouped(value, decimals, currency === "INR");
+  const { prefix, suffix } = affixes(shape);
   const more = shape.topIsOrMore && Math.abs(value - shape.max) < 1e-9 ? "+" : "";
   return `${prefix}${number}${more}${suffix}`;
+}
+
+/**
+ * An average as the summary shows it (bug list HF-46): rounded the usual
+ * way, not snapped to the slider's step, so answers of $2,500 and $3,000
+ * average "$2,750". A currency keeps its own decimals; anything else
+ * shows up to 2, without trailing zeros. Never "or more".
+ */
+export function formatSliderAverage(shape: SliderShape, value: number): string {
+  const format = shape.format ?? { kind: "plain", decimals: 0 };
+  if (format.kind === "currency")
+    return formatSliderValue({ ...shape, topIsOrMore: false }, value);
+  const least = Math.max(format.decimals, decimalsOf(shape.step));
+  const { prefix, suffix } = affixes(shape);
+  return `${prefix}${grouped(value, Math.max(2, least), false, least)}${suffix}`;
 }
 
 /** Page Up / Page Down: 10% of the range, at least one step. */

@@ -11,6 +11,7 @@ import { cn } from "cn";
 import { UpgradeRequest, type PlanOption } from "./upgrade-request";
 import { PlanCheckout } from "./plan-checkout";
 import { FEATURE_GROUPS } from "@/domains/billing/catalog";
+import { LocalTime } from "@/components/local-time";
 
 function Meter({
   label,
@@ -108,12 +109,8 @@ export function PlanUsage({
         {plan.trialEndsAt && (
           <p role="status" className="text-muted-foreground text-[13.5px]">
             Haikuform gave this workspace a trial of {plan.planName} until{" "}
-            {new Date(plan.trialEndsAt).toLocaleDateString("en", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-            . Then it goes back to the plan it had before, unless you subscribe first.
+            <LocalTime iso={plan.trialEndsAt} variant="date" />. Then it goes back to the
+            plan it had before, unless you subscribe first.
           </p>
         )}
         {warnings.map((w) => (

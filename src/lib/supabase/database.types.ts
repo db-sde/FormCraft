@@ -9590,6 +9590,7 @@ export type Database = {
           item_count: number;
           kind: string;
           name: string;
+          unfinished_count: number;
           workspace_id: string;
         };
         ComputedFields: never;
@@ -9604,6 +9605,7 @@ export type Database = {
           item_count?: number;
           kind: string;
           name: string;
+          unfinished_count?: number;
           workspace_id: string;
         };
         Update: {
@@ -9617,6 +9619,7 @@ export type Database = {
           item_count?: number;
           kind?: string;
           name?: string;
+          unfinished_count?: number;
           workspace_id?: string;
         };
         Relationships: [
@@ -12005,6 +12008,7 @@ export type Database = {
           p_filters?: Json;
           p_limit?: number;
           p_offset?: number;
+          p_owner?: boolean;
           p_report_id: string;
         };
         Returns: Json;

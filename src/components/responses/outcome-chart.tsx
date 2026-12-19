@@ -8,6 +8,8 @@ import { recalculateOutcomesAction } from "@/app/(form)/forms/[id]/(sections)/re
 import type { OutcomeChart } from "@/domains/quiz/outcome-results";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
+import { useViewerZone } from "@/components/local-time";
+import { formatDateTime } from "@/lib/time/format";
 
 /**
  * An outcome quiz's results (P3 spec 56): how many got each outcome,
@@ -99,8 +101,9 @@ function ScoringNote({
 }: ScoringNoteProps) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const zone = useViewerZone();
   const when = changedAt
-    ? ` on ${new Date(changedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
+    ? ` on ${formatDateTime(changedAt, { ...zone, style: "dayMonth" })}`
     : "";
   return (
     <div

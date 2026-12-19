@@ -108,6 +108,15 @@ test.describe("duplicate response blocking", () => {
     ).toBeVisible();
     await first.context.close();
 
+    // The "Blocked repeats" filter is there before anything is blocked
+    // (decision D-13), and says so.
+    await page.goto(`/forms/${formId}/responses`);
+    await page.getByRole("button", { name: /Blocked repeats/ }).click();
+    await page.getByRole("menuitem", { name: "Blocked repeats (last 30 days)" }).click();
+    await expect(page.getByTestId("blocked-repeats-list")).toContainText(
+      "No blocked repeats in the last 30 days",
+    );
+
     // The same number written another way, from another browser: the
     // message page, in place of the form, as soon as they move on.
     const second = await asStranger(browser);

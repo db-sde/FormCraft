@@ -1,3 +1,4 @@
+import { consentCertificateUrl } from "@/domains/leads/certificate-url";
 import {
   CSV_COLUMNS as ENRICHMENT_CSV_COLUMNS,
   csvCells as enrichmentCsvCells,
@@ -887,6 +888,9 @@ export type ResponseDetail = {
     /** The raw stored answer (e.g. a contact block's field object). */
     value: unknown;
     question: QuestionV1;
+    /** The number the Responses list shows on this question's column
+     * (bug list HF-45): the latest version's, else this version's. */
+    number: number | null;
   }[];
   /** Computed variables (by name) and URL values; empty when the form
    * has none. Re-derived for completed responses only. */
@@ -945,9 +949,15 @@ export async function getResponseDetail(
     seed: response.random_seed,
   });
 
+  // Numbered as the list's columns are, so both say the same number.
+  const latestNumbers = questionNumbers(
+    (await getLatestSchema(supabase, response.form_id))?.questions ?? [],
+  );
+  const ownNumbers = questionNumbers(schema.questions);
   const answers = shown.questions
     .filter((q) => !NON_ANSWERABLE_TYPES.has(q.type))
     .map((q) => ({
+      number: latestNumbers.get(q.id) ?? ownNumbers.get(q.id) ?? null,
       questionId: q.id,
       // "(video)" / "(GIF)": no player here (P1 spec 2).
       label: questionColumnLabel(q) + mediaNote(q),
@@ -1462,6 +1472,20 @@ export async function buildResponsesTable(
         enrichments.set(e.response_id, { ...e, data: readCompany(e.data) });
     }
   }
+  // Consent certificates (bug list HF-44): a column with each one's
+  // link, once any response has one.
+  const certificates = new Set<string>();
+  if (view === "completed") {
+    for (let i = 0; i < responses.length; i += ID_BATCH) {
+      const ids = responses.slice(i, i + ID_BATCH).map((r) => r.id);
+      const { data, error } = await supabase
+        .from("consent_certificates")
+        .select("response_id")
+        .in("response_id", ids);
+      if (error) throw error;
+      for (const c of data) certificates.add(c.response_id);
+    }
+  }
   for (let i = 0; i < responses.length; i += ID_BATCH) {
     const ids = responses.slice(i, i + ID_BATCH).map((r) => r.id);
     for (let from = 0; ; from += FETCH_PAGE) {
@@ -1679,6 +1703,10 @@ export async function buildResponsesTable(
       row["Is test"] = response.is_test ? "yes" : "no";
     if (enrichments.size > 0)
       Object.assign(row, enrichmentCsvCells(enrichments.get(response.id) ?? null));
+    if (certificates.size > 0)
+      row[CERTIFICATE_COLUMN] = certificates.has(response.id)
+        ? consentCertificateUrl(appUrl, formId, response.id)
+        : "";
     Object.assign(row, {
       Referrer: response.referrer ?? "",
       "UTM source": response.utm_source ?? "",
@@ -1746,6 +1774,7 @@ export async function buildResponsesTable(
       : []),
     ...(filters.kind === "all" || filters.kind === "test" ? ["Is test"] : []),
     ...(enrichments.size > 0 ? ENRICHMENT_CSV_COLUMNS : []),
+    ...(certificates.size > 0 ? [CERTIFICATE_COLUMN] : []),
     ...(withChat ? ["form_style", "chat_credits", "chat_switched_to_classic"] : []),
     ...ATTRIBUTION_COLUMNS,
   ];
@@ -1754,6 +1783,8 @@ export async function buildResponsesTable(
   }
   return { columns, rows };
 }
+
+const CERTIFICATE_COLUMN = "Consent certificate";
 
 export type DropoffStep = {
   questionId: string;

@@ -12,6 +12,7 @@ import {
 } from "@/components/builder/coedit/comments";
 import { Face } from "@/components/builder/coedit/presence";
 import { markMentionsReadAction, type CommentsBundle } from "../coedit-actions";
+import { browserZone, formatDateTime } from "@/lib/time/format";
 
 /**
  * Comments on one part, on a phone (P3 spec 50, screen m1): the mention
@@ -39,11 +40,7 @@ export function PhoneComments({
 }) {
   const { bundle, refresh } = useComments(formId, initial);
   const [mentionTime] = useState(() =>
-    mention
-      ? new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(
-          Date.parse(mention.at),
-        )
-      : null,
+    mention ? formatDateTime(mention.at, { ...browserZone(), style: "time" }) : null,
   );
   useEffect(() => {
     if (mention) void markMentionsReadAction([mention.id]).catch(() => undefined);

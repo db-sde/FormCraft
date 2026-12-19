@@ -22,6 +22,7 @@ import {
   readSettings as readEnrichmentSettings,
 } from "@/domains/enrichment/settings";
 import { gameFields, gameOutput } from "@/domains/gamification/output";
+import { consentCertificateUrl } from "@/domains/leads/certificate-url";
 
 type Client = SupabaseClient<Database>;
 
@@ -113,10 +114,20 @@ export async function buildResponseRowForSheet(
   // forms that enrich.
   const { data: formRow } = await supabase
     .from("forms")
-    .select("enrichment")
+    .select("enrichment, keep_consent_certificates")
     .eq("id", formId)
     .maybeSingle();
   const enriches = readEnrichmentSettings(formRow?.enrichment).on;
+  // Consent certificates (bug list HF-44): their link, on forms that keep
+  // them, the same column as the CSV.
+  const certifies = !!formRow?.keep_consent_certificates;
+  const { data: certificate } = certifies
+    ? await supabase
+        .from("consent_certificates")
+        .select("id")
+        .eq("response_id", responseId)
+        .maybeSingle()
+    : { data: null };
   const { data: enrichment } = enriches
     ? await supabase
         .from("response_enrichments")
@@ -154,6 +165,7 @@ export async function buildResponseRowForSheet(
         : []),
       ...(enriches ? SHEET_COMPANY_COLUMNS : []),
       ...(gameCells ? Object.keys(gameCells) : []),
+      ...(certifies ? ["Consent certificate"] : []),
     ],
     values: [
       sheetDateTime(response?.completed_at ?? new Date().toISOString()),
@@ -197,6 +209,17 @@ export async function buildResponseRowForSheet(
         : []),
       ...(gameCells
         ? Object.values(gameCells).map((v) => (v === null ? "" : String(v)))
+        : []),
+      ...(certifies
+        ? [
+            certificate
+              ? consentCertificateUrl(
+                  process.env.NEXT_PUBLIC_APP_URL ?? "",
+                  formId,
+                  responseId,
+                )
+              : "",
+          ]
         : []),
     ],
   };

@@ -19,8 +19,12 @@ export type TrashItem = {
   formId: string | null;
   folderId: string | null;
   name: string;
-  /** Responses in it: a form's own, or the ones deleted. */
+  /** Responses in it: a form's completed ones (as the forms list counts
+   * them), or the ones deleted. */
   responseCount: number;
+  /** A form's or folder's unfinished responses, counted apart (bug list
+   * HF-45). */
+  unfinishedCount: number;
   /** A folder's forms. */
   formCount: number;
   deletedBy: string | null;

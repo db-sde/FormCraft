@@ -29,6 +29,7 @@ import { useCoEditing, type DraftEvent } from "./use-coedit";
 import { saveCommandsRequest } from "./requests";
 import { QuestionRings } from "./presence";
 import { openCounts, useComments } from "./comments";
+import { browserZone, formatDateTime } from "@/lib/time/format";
 
 type SaveResult = Awaited<ReturnType<typeof saveDraftRequest>>;
 
@@ -141,17 +142,7 @@ export function useBuilderCoedit({
     onDraft: (event) => handleRemoteDraft(event),
     onRestored: (event, by) => {
       void catchUpWithServer(true);
-      toast(
-        restoredMessage(
-          by,
-          new Intl.DateTimeFormat(undefined, {
-            day: "numeric",
-            month: "short",
-            hour: "numeric",
-            minute: "2-digit",
-          }).format(Date.parse(event.snapshot_at)),
-        ),
-      );
+      toast(restoredMessage(by, formatDateTime(event.snapshot_at, browserZone())));
     },
     onAsked: (event, by) => {
       const what = targetLabel(event.target, latestSchemaRef.current);

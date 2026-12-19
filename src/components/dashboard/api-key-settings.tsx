@@ -14,6 +14,7 @@ import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/lib/toast";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
+import { LocalTime } from "@/components/local-time";
 
 /** Settings → API: keys for the API, and Zapier/Make steps that call it (Business). */
 export function ApiKeySettings({
@@ -163,9 +164,13 @@ export function ApiKeySettings({
                   {k.prefix}…
                 </code>
                 <span className="text-muted-foreground text-[12.5px]">
-                  {k.lastUsedAt
-                    ? `Used ${new Date(k.lastUsedAt).toLocaleDateString("en", { month: "short", day: "numeric" })}`
-                    : "Never used"}
+                  {k.lastUsedAt ? (
+                    <>
+                      Used <LocalTime iso={k.lastUsedAt} variant="dayMonth" />
+                    </>
+                  ) : (
+                    "Never used"
+                  )}
                 </span>
                 {isAdmin && (
                   <Button

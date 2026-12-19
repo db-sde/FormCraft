@@ -169,6 +169,12 @@ describe("a form in Trash", () => {
   it("goes offline, holds its slug, hides from members, and shows to the right people", async () => {
     const f = await form("Kharadi launch: site visit RSVP");
     await response(f, "anita@example.com");
+    // An unfinished one is counted apart, as the forms list does (HF-45).
+    await admin.from("responses").insert({
+      form_id: f.id,
+      form_version_id: f.versionId,
+      status: "partial",
+    });
     const result = await trashForm(admin, {
       workspaceId,
       formId: f.id,
@@ -218,6 +224,7 @@ describe("a form in Trash", () => {
     expect(forOwner.find((i) => i.formId === f.id)).toMatchObject({
       kind: "form",
       responseCount: 1,
+      unfinishedCount: 1,
       daysLeft: 30,
       deletedByName: "Rahul M.",
     });

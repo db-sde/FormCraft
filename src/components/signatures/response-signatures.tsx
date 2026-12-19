@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SignatureChip } from "./signature-chip";
+import { LocalTime } from "@/components/local-time";
 
 type Row = {
   id: string;
@@ -16,16 +17,6 @@ type Row = {
   signed: number;
   total: number;
 };
-
-const date = (iso: string) =>
-  new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(iso));
 
 /** A response's signing requests, and "Send for signing" (P3 spec 28). */
 export function ResponseSignatures({
@@ -98,7 +89,7 @@ export function ResponseSignatures({
                 {r.title}
               </Link>
               <span className="text-muted-foreground text-xs">
-                {r.signed} of {r.total} signed · {date(r.createdAt)}
+                {r.signed} of {r.total} signed · <LocalTime iso={r.createdAt} />
               </span>
               <SignatureChip status={r.status} label={r.statusLabel} />
             </li>

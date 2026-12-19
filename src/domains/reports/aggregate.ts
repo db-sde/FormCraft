@@ -1,7 +1,12 @@
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { topPicks } from "@/domains/choice-lists/model";
 import { summarizeOutcomeCounts } from "@/domains/quiz/outcomes";
-import { formatSliderValue, histogram, sliderStats, snap } from "@/domains/forms/slider";
+import {
+  formatSliderAverage,
+  formatSliderValue,
+  histogram,
+  sliderStats,
+} from "@/domains/forms/slider";
 import { yesNoLabels } from "@/domains/forms/toggles";
 import { hasAnswer } from "@/domains/logic/validate-answer";
 import { questionColumnLabel } from "@/domains/responses/format";
@@ -321,7 +326,9 @@ function card(
         ...base,
         kind: "stats",
         average:
-          stats.average === null ? null : show(snap(question.settings, stats.average)),
+          stats.average === null
+            ? null
+            : formatSliderAverage(question.settings, stats.average),
         median: show(stats.median),
         min: show(stats.min),
         max: show(stats.max),

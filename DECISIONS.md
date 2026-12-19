@@ -8682,3 +8682,60 @@ entitlements.ts` + `catalog.ts`, seeded into `plans` by migration)
   Latin words and placeholders are fine. Removing a language is an
   unsaved change: the shared Save / Discard bar, nothing deleted until
   Save, and a prompt before leaving with it unsaved.
+
+## 2026-12-19 — P2 bug list, group 5: results, reports and exports
+
+- **HF-40 (Major):** the owner's report page reads its preview through
+  `report_source`, which refuses a report whose link is off or has
+  ended. That refusal was thrown on render, so "Turn off link" left the
+  report impossible to open or delete. The link state was already
+  explicit (`revoked_at`); there was no missing share row to repair.
+  Migration 166 gives `report_source` a `p_owner` flag (service role
+  only, as before) that the owner's page passes; the shared page passes
+  nothing and is still refused. The page shows "Link off" and "Turn on
+  link". A report that fails to open for any other reason now gets its
+  own error page with Try again, All reports and Delete report.
+- **HF-42:** the 10th wrong password now locks the report and says so;
+  before, the 10th said "isn't right" and the 11th locked.
+- **HF-41:** the question-by-question numbers were not wrong. The QA
+  forms have no visits recorded because the workspace's own signed-in
+  members aren't counted (P1 spec 8), and QA filled them in while
+  signed in. The empty view now says so and suggests a private window.
+- **HF-44:** CSV, Excel and Google Sheets exports get a "Consent
+  certificate" column with the certificate's download link (for
+  signed-in members). Sheets has the column on forms that keep
+  certificates, so columns don't come and go. Consent text that repeats
+  the question's title is stored once; certificates sealed before that
+  also show it once, though their sealed file is unchanged. Production
+  shows every certificate already stamped with the version the person
+  filled in; "version 2 while the form is on 3" was an older response.
+  The row now reads "version 2, the one they filled in".
+- **HF-43:** could not reproduce: the old preview stays until the saved
+  one arrives. While saving, the preview is now dimmed and marked busy.
+- **HF-45:** Trash counted unfinished responses; the forms list counts
+  completed ones. `trash_items.unfinished_count` (migration 166) holds
+  the unfinished ones, shown as "+1 unfinished"; rows already in Trash
+  are recounted. "Delete forever" still counts both. The bulk Delete
+  button is disabled with nothing selected, and its dialog closes
+  rather than offer "Delete 0". A response's page numbers its questions
+  as the list's columns do (the latest version's numbers, statements
+  counted), so a skipped question no longer shifts them.
+- **HF-46:** a slider's average is rounded the usual way (2 decimals, or
+  the currency's), not snapped to the slider's step.
+- **HF-47:** could not reproduce: "View" is already beside "Restore to
+  draft" on every version.
+- **HF-38 and D-7:** one helper, `formatDateTime` (lib/time/format.ts):
+  "17 Dec 2026, 14:30" in the viewer's own zone, the hour 12- or
+  24-hour as their locale counts it, and the full time with its zone on
+  hover. The viewer's zone, already reported by the browser in a cookie,
+  now reaches the whole app (it reached only the staff portal), so
+  server-rendered times are no longer in UTC. Screens that fixed India
+  time (SMTP log, approvals, signature lists) or their own style now use
+  it. Left as they are: whole-day labels built from UTC day keys (step
+  stats, report date ranges, staff charts), the sealed signature's
+  "IST" stamp (it matches the sealed PDF), public pages for respondents,
+  and dates typed into documents. Exports keep ISO 8601 UTC.
+- **D-13:** the "Blocked repeats" filter (P1 spec 8) existed but showed
+  only after the first refused attempt, which is why testers couldn't
+  find it. It now shows whenever duplicate blocking is on, with "No
+  blocked repeats in the last 30 days" until there are some.

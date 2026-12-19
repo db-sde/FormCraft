@@ -250,7 +250,7 @@ describe("consent certificates", () => {
         { label: "Consent", value: "I agree to be contacted" },
         { label: "Box", value: "Ticked by the respondent" },
         { label: "Ticked at", value: "14 Dec 2026, 09:29:40 UTC" },
-        { label: "Form", value: "Site visit · version 3" },
+        { label: "Form", value: "Site visit · version 3, the one they filled in" },
         { label: "IP address", value: "49.36.112.•••" },
         { label: "Browser", value: "Chrome 131 on Android 15" },
       ]),
@@ -308,5 +308,40 @@ describe("consent certificates", () => {
       },
     );
     expect(late.checkedAt).toBeUndefined();
+  });
+
+  it("shows the wording once when the box repeats the title (HF-44)", () => {
+    const consent = {
+      ...createQuestion("checkbox", 0),
+      id: "q_consent",
+      label: "I agree to be contacted by Kiran Realty",
+    } as Extract<QuestionV1, { type: "checkbox" }>;
+    consent.settings = {
+      ...consent.settings,
+      consent: true,
+      text: "I agree to be contacted by Kiran Realty",
+    };
+    const schema = {
+      version: 1,
+      questions: [consent],
+      endings: [],
+      meta: {},
+    } as unknown as FormSchemaV1;
+    const [c] = certificateConsents(
+      schema,
+      new Set(["q_consent"]),
+      { q_consent: { value: true } },
+      { language: null, hidden: {}, variables: {}, now: new Date() },
+    );
+    expect(c.text).toBe("I agree to be contacted by Kiran Realty");
+    // A certificate sealed before the fix shows it once too.
+    const rows = certificateRows(
+      {
+        ...body,
+        consents: [{ ...body.consents[0], text: `${c.text}\n\n${c.text}` }],
+      },
+      { formTitle: "Site visit" },
+    );
+    expect(rows.find((r) => r.label === "Consent")?.value).toBe(c.text);
   });
 });

@@ -120,6 +120,7 @@ import { TapWord } from "@/components/shared/tap-word";
 import { hasPermission } from "@/domains/workspaces/permissions";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import { listBlockedRepeats } from "@/domains/responses/repeats";
+import { readDuplicateBlocking } from "@/domains/forms/duplicate-blocking";
 import { BlockedRepeatsList } from "@/components/responses/blocked-repeats-list";
 
 const PAGE_SIZE = 25;
@@ -633,12 +634,21 @@ export default async function ResponsesPage({
   };
 
   // Duplicate blocking (P1 spec 8): attempts, not responses, under
-  // their own filter; the chip shows once there are any.
+  // their own filter. The chip shows while blocking is on, or once there
+  // are any, so it can be found before the first refusal (decision D-13).
   const blockedView = tab === "table" && sp.blocked === "1";
-  const blocked =
+  const [blocked, blocking] =
     tab === "table"
-      ? await listBlockedRepeats(supabase, formId, blockedView ? 20 : 1).catch(() => null)
-      : null;
+      ? await Promise.all([
+          listBlockedRepeats(supabase, formId, blockedView ? 20 : 1).catch(() => null),
+          supabase
+            .from("forms")
+            .select("duplicate_blocking")
+            .eq("id", formId)
+            .maybeSingle()
+            .then(({ data }) => readDuplicateBlocking(data?.duplicate_blocking) !== null),
+        ])
+      : [null, false];
   const [
     responses,
     counts,
@@ -1206,7 +1216,7 @@ export default async function ResponsesPage({
                   label="Search responses"
                   className="w-full sm:w-56"
                 />
-                {tab === "table" && blocked && blocked.total > 0 && (
+                {tab === "table" && blocked && (blocked.total > 0 || blocking) && (
                   <FilterChip
                     icon={<ShieldBan />}
                     label="Blocked repeats"

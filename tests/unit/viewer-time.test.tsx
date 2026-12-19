@@ -36,7 +36,9 @@ describe("server-rendered times", () => {
         <TimeZoneNote />
       </ViewerProvider>,
     );
-    expect(html).toContain("Dec 2, 2026, 12:37");
+    expect(html).toContain("2 Dec 2026, 12:37");
+    // The zone in the hover text (bug list HF-38).
+    expect(html).toContain(`title="2 Dec 2026, 12:37 PM GMT+5:30"`);
     expect(html).not.toContain("UTC");
     expect(html).toContain("Times in GMT+5:30");
   });
@@ -47,9 +49,9 @@ describe("server-rendered times", () => {
         <LocalTime iso={iso} />|<LocalTime iso={iso} variant="date" />
       </ViewerProvider>,
     );
-    expect(html).toContain("Dec 2, 2026, 12:37 PM GMT+5:30");
+    expect(html).toContain("2 Dec 2026, 12:37 PM GMT+5:30");
     // A date alone has no time of day to label.
-    expect(html).toMatch(/>Dec 2, 2026<\/time>/);
+    expect(html).toMatch(/>2 Dec 2026<\/time>/);
     // An Indian-English browser gets "IST".
     expect(
       renderToString(
@@ -58,19 +60,20 @@ describe("server-rendered times", () => {
         </ViewerProvider>,
       ),
     ).toMatch(/12:37\s?pm IST/i);
-    // Elsewhere (the customer app) times stay unlabelled.
+    // Elsewhere (the customer app) the text stays unlabelled; the zone
+    // is in the hover text (bug list HF-38).
     expect(
       renderToString(
         <ViewerProvider value={kolkata}>
           <LocalTime iso={iso} />
         </ViewerProvider>,
       ),
-    ).not.toContain("GMT");
+    ).toMatch(/>2 Dec 2026, 12:37 PM<\/time>/);
   });
 
   it("fall back to labelled UTC when it hasn't", () => {
     const html = renderToString(<LocalTime iso={iso} />);
-    expect(html).toContain("Dec 2, 2026, 7:07");
+    expect(html).toContain("2 Dec 2026, 07:07 UTC");
     expect(html).toContain("UTC");
   });
 });
@@ -85,7 +88,7 @@ describe("correction note (QA RT2-01, AR1-11)", () => {
         <CopyText label="Copy" text={text} when={iso} fill={fill} />
       </ViewerProvider>,
     );
-    expect(html).toContain("Received Dec 2, 2026, 12:37");
+    expect(html).toContain("Received 2 Dec 2026, 12:37");
     expect(html).toContain("GMT+5:30");
     expect(html).toContain("[fill in]");
   });

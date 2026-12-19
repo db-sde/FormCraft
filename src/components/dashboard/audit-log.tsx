@@ -2,6 +2,7 @@ import Link from "next/link";
 import { auditActor, type AuditFilters, type AuditRecord } from "@/domains/audit";
 import { AUDIT_GROUPS, auditLabel } from "@/domains/audit/labels";
 import { SettingsSection } from "@/components/dashboard/account-settings";
+import { LocalTime } from "@/components/local-time";
 
 const field =
   "border-input bg-background h-9 rounded-md border px-2.5 text-[13.5px] outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -141,15 +142,10 @@ export function AuditLog({
               key={r.id}
               className="border-border grid gap-1 border-b px-3.5 py-2.5 last:border-b-0 sm:grid-cols-[170px_minmax(0,1fr)]"
             >
-              <time
+              <LocalTime
                 className="text-muted-foreground text-[12.5px]"
-                dateTime={r.createdAt}
-              >
-                {new Date(r.createdAt).toLocaleString("en", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })}
-              </time>
+                iso={r.createdAt}
+              />
               <span className="min-w-0">
                 <b>{auditActor(r)}</b> {auditLabel(r.action).toLowerCase()}
                 {r.outcome !== "succeeded" && (

@@ -11,6 +11,7 @@ import type { VersionSummary } from "@/domains/forms/versions/history";
 import { SettingsSection } from "@/components/dashboard/account-settings";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
+import { LocalTime } from "@/components/local-time";
 
 /** Version history (P3.10): every published version, who published it,
  * how many responses it collected, and restoring one into the draft. */
@@ -49,12 +50,7 @@ export function VersionHistory({
                   </span>
                 )}
                 <span className="text-muted-foreground min-w-0 flex-1 text-[12.5px]">
-                  {v.publishedAt
-                    ? new Date(v.publishedAt).toLocaleString("en", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })
-                    : ""}
+                  {v.publishedAt ? <LocalTime iso={v.publishedAt} /> : ""}
                   {v.publishedBy ? ` · ${v.publishedBy}` : ""} · {v.responseCount}{" "}
                   response
                   {v.responseCount === 1 ? "" : "s"}

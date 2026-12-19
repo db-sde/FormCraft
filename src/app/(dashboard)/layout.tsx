@@ -3,6 +3,7 @@ import {
   WorkspaceBrand,
   workspaceBrandMetadata,
 } from "@/lib/white-label/workspace-brand";
+import { ViewerZone } from "@/lib/time/viewer-server";
 
 /** The agency's product name in titles when white-label is on (HF-21). */
 export const generateMetadata = workspaceBrandMetadata;
@@ -10,7 +11,9 @@ export const generateMetadata = workspaceBrandMetadata;
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <WorkspaceBrand>
-      <WorkspaceShell>{children}</WorkspaceShell>
+      <ViewerZone>
+        <WorkspaceShell>{children}</WorkspaceShell>
+      </ViewerZone>
     </WorkspaceBrand>
   );
 }

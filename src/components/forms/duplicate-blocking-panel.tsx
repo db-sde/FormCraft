@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/lib/toast";
+import { LocalTime } from "@/components/local-time";
 
 const METHODS: { value: RepeatMethod; title: string; hint: string }[] = [
   {
@@ -69,15 +70,6 @@ export type BlockedSummary = {
     createdAt: string;
   }[];
 };
-
-function when(iso: string): string {
-  const date = new Date(iso);
-  const days = Math.floor((Date.now() - date.getTime()) / 86_400_000);
-  const time = date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  if (days < 1 && new Date().getDate() === date.getDate()) return `today ${time}`;
-  if (days < 2) return "yesterday";
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-}
 
 /** Duplicate response blocking (P1 spec 8): Settings → Duplicate responses. */
 export function DuplicateBlockingPanel({
@@ -317,7 +309,7 @@ export function DuplicateBlockingPanel({
                     {b.masked ?? (b.method === "ip" ? "Same IP address" : "Same browser")}
                   </span>
                   <span className="text-muted-foreground text-xs">
-                    {when(b.createdAt)}
+                    <LocalTime iso={b.createdAt} variant="day" />
                   </span>
                 </li>
               ))}

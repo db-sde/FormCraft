@@ -124,8 +124,12 @@ export async function tryPassword(
     (await verifyPassword(password, report.password_hash))
   )
     return { ok: true };
+  // The 10th wrong one locks it, and says so (bug list HF-42), rather
+  // than the 11th.
   const { allowed } = await hitRateLimit(admin, key, WRONG_PASSWORDS_PER_HOUR, HOUR);
-  return { ok: false, message: allowed ? "That password isn't right." : LOCKED };
+  const locked =
+    !allowed || (await rateLimitSpent(admin, key, WRONG_PASSWORDS_PER_HOUR, HOUR));
+  return { ok: false, message: locked ? LOCKED : "That password isn't right." };
 }
 
 function hashCode(

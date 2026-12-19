@@ -955,7 +955,7 @@ export default async function ResponseDetailPage({
               )}
             >
               <h2 className="text-muted-foreground flex items-start gap-2 text-[13px] font-normal">
-                <b className="text-foreground">{index + 1}</b>
+                <b className="text-foreground">{answer.number ?? index + 1}</b>
                 <span className="min-w-0">{answer.label}</span>
                 {answer.question.type === "email" &&
                   typeof answer.value === "string" &&

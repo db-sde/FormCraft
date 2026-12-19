@@ -42,7 +42,7 @@ export function actorName(user: {
 type ItemRow = Database["public"]["Tables"]["trash_items"]["Row"];
 
 const ITEM_COLUMNS =
-  "id, workspace_id, kind, form_id, folder_id, name, item_count, form_ids, deleted_by, deleted_by_name, deleted_at";
+  "id, workspace_id, kind, form_id, folder_id, name, item_count, unfinished_count, form_ids, deleted_by, deleted_by_name, deleted_at";
 
 function toItem(row: ItemRow, now: Date): TrashItem {
   return {
@@ -52,6 +52,7 @@ function toItem(row: ItemRow, now: Date): TrashItem {
     folderId: row.folder_id,
     name: row.name,
     responseCount: row.item_count,
+    unfinishedCount: row.unfinished_count,
     formCount: row.form_ids.length,
     deletedBy: row.deleted_by,
     deletedByName: row.deleted_by_name,

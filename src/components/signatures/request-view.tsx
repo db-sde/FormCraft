@@ -7,16 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { RequestPageData } from "@/domains/signatures/manage";
 import { SignatureChip } from "./signature-chip";
+import { LocalTime } from "@/components/local-time";
 
-const short = (iso: string) =>
-  new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(iso));
+// As the sealed PDF's audit trail writes it.
 const long = (iso: string) =>
   new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
@@ -139,7 +132,13 @@ export function RequestView({
                     <p className="truncate text-sm font-semibold">{s.name}</p>
                     <p className="text-muted-foreground truncate text-xs">
                       {[s.label, s.email].filter(Boolean).join(" · ")}
-                      {s.signedAt ? ` · ${short(s.signedAt)} · ${s.kind ?? ""}` : ""}
+                      {s.signedAt && (
+                        <>
+                          {" · "}
+                          <LocalTime iso={s.signedAt} />
+                          {` · ${s.kind ?? ""}`}
+                        </>
+                      )}
                     </p>
                     {s.declineReason && (
                       <p className="mt-1 text-xs text-[#7a1f16]">
@@ -351,7 +350,9 @@ export function RequestView({
             <tbody className="divide-y">
               {page.events.map((e) => (
                 <tr key={e.id}>
-                  <td className="py-2 pr-3 whitespace-nowrap">{short(e.at)}</td>
+                  <td className="py-2 pr-3 whitespace-nowrap">
+                    <LocalTime iso={e.at} />
+                  </td>
                   <td className="py-2 pr-3">{e.who}</td>
                   <td className="py-2 pr-3">{e.detail}</td>
                   <td className="py-2 pr-3 font-mono text-xs">{e.ip ?? ""}</td>
