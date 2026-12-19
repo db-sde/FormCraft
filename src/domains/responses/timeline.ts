@@ -737,3 +737,31 @@ export function emailEvent(
       return null;
   }
 }
+
+/**
+ * Adds each edit made with the respondent's edit link to a timeline, in
+ * time order, with the questions it changed (bug list HF-85: the
+ * timeline didn't show them). Read from the response's version history,
+ * so edits made before this are shown too.
+ */
+export function withRespondentEdits(
+  entries: TimelineEntry[],
+  edits: { version: number; at: string; byRespondent: boolean; changed: string[] }[],
+): TimelineEntry[] {
+  const added: TimelineEntry[] = edits
+    .filter((e) => e.byRespondent)
+    .map((e) => ({
+      key: `respondent-edit-${e.version}`,
+      at: e.at,
+      title: "Edited by the respondent",
+      outcome: "ok",
+      detail: e.changed.length
+        ? `Changed: ${e.changed.join(", ")}`
+        : "No answers changed.",
+    }));
+  if (!added.length) return entries;
+  return [...entries, ...added]
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) => Date.parse(a.entry.at) - Date.parse(b.entry.at) || a.index - b.index)
+    .map(({ entry }) => entry);
+}

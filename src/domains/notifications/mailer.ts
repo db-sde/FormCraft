@@ -35,10 +35,11 @@ export type OutgoingEmail = {
 /** The From header: the configured sender, or "<name> via Haikuform" at
  * the same address when a workspace brands its emails. */
 export function fromHeader(fromName?: string): string {
-  const base = process.env.EMAIL_FROM ?? "Haikuform <notifications@haikuform.local>";
+  const address = ownFromAddress();
   const name = fromName?.replace(/[<>"@,;\r\n]/g, "").trim();
-  if (!name) return base;
-  const address = /<([^>]+)>/.exec(base)?.[1] ?? base;
+  // Always Haikuform's own name, whatever EMAIL_FROM's says (bug list
+  // HF-87: an old setting sent as "FormCraft"); only its address is used.
+  if (!name) return `Haikuform <${address}>`;
   return `${name} via Haikuform <${address}>`;
 }
 

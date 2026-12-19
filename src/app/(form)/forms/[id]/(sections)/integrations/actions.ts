@@ -115,7 +115,11 @@ export async function createWebhookEndpointAction(
       signingSecret: result.signingSecret,
       createdAt: new Date().toISOString(),
     };
-  } catch {
+  } catch (error) {
+    // Row-level security said no: the same words as the check above
+    // (bug list HF-86, HF-25).
+    if ((error as { code?: string } | null)?.code === "42501")
+      return { ok: false, message: INTEGRATIONS_DENIED };
     return { ok: false, message: "Couldn't add the webhook. Please try again." };
   }
 }
@@ -194,9 +198,13 @@ export async function setWebhookEnabledAction(
 export async function deleteWebhookEndpointAction(
   formId: string,
   endpointId: string,
-): Promise<void> {
+): Promise<{ ok: true } | { ok: false; message: string }> {
   const { supabase, user, workspace } = await getCurrentWorkspace();
-  await deleteWebhookEndpoint(supabase, endpointId);
+  if (!(await hasPermission(supabase, workspace.id, "manage_integrations")))
+    return { ok: false, message: INTEGRATIONS_DENIED };
+  // Said, not silent: the list and its badge stayed out of step (HF-86).
+  const deleted = await deleteWebhookEndpoint(supabase, endpointId).catch(() => false);
+  if (!deleted) return { ok: false, message: "Couldn't delete it. Please try again." };
   await recordAudit({
     workspaceId: workspace.id,
     actorId: user.id,
@@ -205,6 +213,7 @@ export async function deleteWebhookEndpointAction(
     metadata: { endpointId },
   });
   revalidatePath(`/forms/${formId}/integrations`);
+  return { ok: true };
 }
 
 /** Only people who manage integrations, for an endpoint in their own

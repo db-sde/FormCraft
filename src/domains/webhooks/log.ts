@@ -147,7 +147,8 @@ export async function listDeliveryLog(
         responseIds.length ? responseIds : ["00000000-0000-0000-0000-000000000000"],
       );
     }
-    if (filter === "failed") b = b.eq("status", "exhausted").eq("is_test", false);
+    // A failed test counts as failed too, marked "Test" (bug list HF-86).
+    if (filter === "failed") b = b.eq("status", "exhausted");
     if (filter === "retrying")
       b = b.in("status", ["failed", "pending"]).gt("attempt_count", 0);
     if (filter === "tests") b = b.eq("is_test", true);

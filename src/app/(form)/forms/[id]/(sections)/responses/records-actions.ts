@@ -1,5 +1,6 @@
 "use server";
 
+import { readEditSettings } from "@/domains/responses/edit-settings";
 import { revalidatePath } from "next/cache";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -314,6 +315,13 @@ export async function newEditLinkAction(
     return { ok: false, message: "You don't have permission to change this response." };
   }
   const admin = createAdminClient();
+  if (await editsUsedUp(admin, formId, responseId)) {
+    return {
+      ok: false,
+      message:
+        "They've used all their edits, so a new link wouldn't let them change anything.",
+    };
+  }
   const limit = await hitRateLimit(
     admin,
     `edit-link:${auth.user.id}`,
@@ -369,4 +377,22 @@ export async function stopEditsAction(
   });
   refresh(formId, responseId);
   return { ok: true };
+}
+
+/** Every edit the form allows is used (bug list HF-85). */
+async function editsUsedUp(
+  admin: ReturnType<typeof createAdminClient>,
+  formId: string,
+  responseId: string,
+): Promise<boolean> {
+  const { data } = await admin
+    .from("responses")
+    .select("edit_count, forms!inner(response_edits)")
+    .eq("id", responseId)
+    .eq("form_id", formId)
+    .maybeSingle();
+  const max = readEditSettings(
+    (data?.forms as { response_edits: unknown } | undefined)?.response_edits,
+  )?.maxEdits;
+  return max !== undefined && (data?.edit_count ?? 0) >= max;
 }

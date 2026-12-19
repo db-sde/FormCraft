@@ -429,7 +429,16 @@ export function ChatAlertsPanel({
                           destructive: true,
                         })
                       )
-                        start(() => deleteWebhookEndpointAction(formId, endpoint.id));
+                        start(async () => {
+                          const result = await deleteWebhookEndpointAction(
+                            formId,
+                            endpoint.id,
+                          );
+                          if (!result.ok)
+                            toast.error("Couldn't remove it.", {
+                              description: result.message,
+                            });
+                        });
                     }}
                   >
                     <Trash2 />

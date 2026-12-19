@@ -56,7 +56,7 @@ import {
 } from "@/components/responses/response-edits";
 import { changedQuestions, readEditSettings } from "@/domains/responses/edit-settings";
 import { cn } from "cn";
-import { getResponseTimeline } from "@/domains/responses/timeline";
+import { getResponseTimeline, withRespondentEdits } from "@/domains/responses/timeline";
 import { getOrder } from "@/domains/responses/orders";
 import { formatMoney } from "@/domains/forms/products";
 import { documentApplies, listFormDocuments } from "@/domains/documents/issue";
@@ -299,6 +299,14 @@ export default async function ResponseDetailPage({
       (record?.forms as { response_edits: unknown } | undefined)?.response_edits,
     ) !== null;
   const editLink = editLinkState(editsOn, record);
+  // A new link is no use once every edit is used (HF-85).
+  const maxEdits = editsOn
+    ? readEditSettings(
+        (record?.forms as { response_edits: unknown } | undefined)?.response_edits,
+      )?.maxEdits
+    : undefined;
+  const editsLeft =
+    maxEdits === undefined ? null : Math.max(0, maxEdits - (record?.edit_count ?? 0));
   // Consent certificate (P2 spec 5), shown to whoever may see the response.
   const { data: certificate } = await supabase
     .from("consent_certificates")
@@ -1170,6 +1178,8 @@ export default async function ResponseDetailPage({
         responseId={responseId}
         link={editLink}
         expiresAt={record?.edit_expires_at ?? null}
+        editsLeft={editsLeft}
+        maxEdits={maxEdits ?? null}
         canManage={mayCorrect}
         versions={versionEntries}
       />
@@ -1193,7 +1203,15 @@ export default async function ResponseDetailPage({
         <ResponseTimeline
           formId={formId}
           responseId={responseId}
-          entries={timeline}
+          entries={withRespondentEdits(
+            timeline,
+            versionEntries.map((v) => ({
+              version: v.version,
+              at: v.at,
+              byRespondent: v.by === "Respondent",
+              changed: v.changes.map((c) => c.label),
+            })),
+          )}
           canReplay={canReplay}
         />
       </div>

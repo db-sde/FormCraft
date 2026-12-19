@@ -16,6 +16,7 @@ import { defaultSender } from "@/domains/notifications/mailer";
 import {
   EmailTemplate,
   defaultTemplate,
+  nameQuestionOf,
   mergeTagsFor,
   type TemplateKind,
 } from "@/domains/email-templates/schema";
@@ -142,7 +143,9 @@ export async function loadTemplateEditorAction(
     ok: true,
     data: {
       kind: r.target.kind,
-      template: stored?.template ?? defaultTemplate(r.target.kind),
+      template:
+        stored?.template ??
+        defaultTemplate(r.target.kind, nameQuestionOf(r.schema?.questions ?? [])),
       isCustom: Boolean(stored),
       allowed: !planMessage,
       planMessage,

@@ -28,6 +28,10 @@ import {
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
+import {
+  disconnectOAuth,
+  emailDisconnected,
+} from "@/domains/connectors/workspace-connections";
 
 export type ConnectionResult =
   { ok: true; message?: string } | { ok: false; message: string };
@@ -260,4 +264,43 @@ export async function disconnectAction(provider: Provider): Promise<ConnectionRe
   });
   revalidatePath("/settings");
   return { ok: true, message: "Disconnected." };
+}
+
+/** Disconnects an account signed in from another app (bug list HF-84):
+ * the provider revokes the token, forms using it stop and show
+ * "Reconnect", and the owner and admins get a notice. */
+export async function disconnectAccountAction(key: string): Promise<ConnectionResult> {
+  if (!/^(sheets|app:[0-9a-f-]{36})$/.test(key))
+    return { ok: false, message: "Unknown." };
+  const ctx = await getCurrentWorkspace();
+  if (!canAdmin(ctx.workspace.role))
+    return { ok: false, message: "Only the owner and admins can do this." };
+  const admin = createAdminClient();
+  const done = await disconnectOAuth(admin, ctx.workspace.id, key);
+  if (!done) return { ok: false, message: "That connection is already gone." };
+  await recordAudit({
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.user.id,
+    action: "integration.disconnected",
+    metadata: { connection: key, name: done.name, forms: done.forms.length },
+  });
+  if (done.forms.length) {
+    const { data: forms } = await admin
+      .from("forms")
+      .select("title")
+      .in("id", done.forms);
+    await emailDisconnected(admin, {
+      workspaceId: ctx.workspace.id,
+      name: done.name,
+      formTitles: (forms ?? []).map((f) => f.title || "Untitled form"),
+      by: ctx.user.email ?? null,
+    }).catch(() => false);
+  }
+  revalidatePath("/settings");
+  return {
+    ok: true,
+    message: done.forms.length
+      ? `${done.name} disconnected. ${done.forms.length === 1 ? "1 form" : `${done.forms.length} forms`} stopped sending to it.`
+      : `${done.name} disconnected.`,
+  };
 }

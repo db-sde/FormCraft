@@ -8920,3 +8920,42 @@ entitlements.ts` + `catalog.ts`, seeded into `plans` by migration)
 - **D-2:** "Hide this" hides the card for that form only, stored as
   `haikuform:make-card-hidden:<formId>`; the old browser-wide key is
   ignored.
+
+## 2026-12-19 — P2 bug list, group 10: integrations, edit links, webhooks and emails
+
+- **HF-84 (Major):** Settings → Connections now has "Connected accounts":
+  every account signed in from another app (Google Sheets, Drive and
+  Calendar shared with the workspace, Airtable, Salesforce, Notion and
+  the rest), with its account label and the forms using it (sends,
+  choices and prefill). The older per-form Google Sheets export is one
+  entry. Disconnect (owner and admins) asks Google to revoke the token,
+  discards our copy, turns the integration off on those forms, skips
+  what was waiting, writes the audit log and emails the owner and
+  admins. Forms then show "Reconnect": app tiles do so when the link has
+  no connection, and a per-form sheet keeps its row and sheet with
+  `disconnected_at` set (migration 167, safe to run twice; local only
+  until the owner approves it for production). A new sign-in clears it.
+  A member's own calendar stays under Bookings, where it already has
+  Disconnect.
+- **HF-85:** "Stop edits" shows "Edits stopped." at once (the old "works
+  until" text stayed until a reload). Once a respondent has used every
+  edit the form allows, "New edit link" isn't offered and the server
+  refuses it, with why; counts aren't reset. "0of 3" is fixed. Each
+  respondent edit is on the timeline ("Edited by the respondent", with
+  the questions it changed), read from the version history.
+- **HF-86:** a failed test delivery counts under Failed in the delivery
+  log (marked "Test"); health still comes from real deliveries. Deleting
+  a webhook says so when it didn't happen (row-level security deleted
+  nothing, and the list and its "1 active" badge disagreed) and
+  refreshes the badge. Adding one without permission gives the same
+  words as the permission check (HF-25).
+- **HF-87:** emails are always sent as "Haikuform" (or the workspace's
+  brand), whatever the name in `EMAIL_FROM` says; production's
+  `EMAIL_FROM` address should be the verified Haikuform sending domain
+  (owner to check on Vercel). The default email design greets by name
+  only when the form has a name question, else "Thanks for your
+  response.". With a saved email design, the panel's own Subject and
+  Message aren't shown (the design's are used), so there's one subject.
+- **HF-88:** couldn't reproduce HubSpot's dead first click locally; the
+  tiles now say "Opening…" while the app's page loads. An app whose keys
+  aren't on the server says "Coming soon" instead of "Not set up yet".

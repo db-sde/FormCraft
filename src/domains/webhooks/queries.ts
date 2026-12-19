@@ -198,9 +198,18 @@ export async function setWebhookEndpointEnabled(
   if (error) throw error;
 }
 
-export async function deleteWebhookEndpoint(supabase: Client, id: string): Promise<void> {
-  const { error } = await supabase.from("webhook_endpoints").delete().eq("id", id);
+/** Deletes as the caller; false when row-level security left it there. */
+export async function deleteWebhookEndpoint(
+  supabase: Client,
+  id: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("webhook_endpoints")
+    .delete()
+    .eq("id", id)
+    .select("id");
   if (error) throw error;
+  return (data?.length ?? 0) > 0;
 }
 
 export type DeliveryLogEntry = {

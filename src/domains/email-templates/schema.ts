@@ -147,7 +147,12 @@ export type EmailTemplate = z.infer<typeof EmailTemplate>;
 
 /** Each kind's starting template (also what "Reset to default" shows
  * until saved). */
-export function defaultTemplate(kind: TemplateKind): EmailTemplate {
+export function defaultTemplate(
+  kind: TemplateKind,
+  /** The form's name question, if it has one: only a tag that exists is
+   * used (bug list HF-87: "Thanks, there!"). */
+  nameQuestionId?: string | null,
+): EmailTemplate {
   switch (kind) {
     case "confirmation":
       return {
@@ -156,7 +161,13 @@ export function defaultTemplate(kind: TemplateKind): EmailTemplate {
         replyTo: { mode: "owner" },
         brand: {},
         blocks: [
-          { type: "heading", text: 'Thanks, {{answer:name | "there"}}!' },
+          {
+            type: "heading",
+            text:
+              nameQuestionId && /^[A-Za-z0-9_-]{1,64}$/.test(nameQuestionId)
+                ? `Thanks, {{answer:${nameQuestionId} | "there"}}!`
+                : "Thanks for your response.",
+          },
           { type: "text", text: "We've got your answers to **{{form.title}}**." },
         ],
       };
@@ -227,4 +238,16 @@ export function mergeTagsFor(kind: TemplateKind): { tag: string; label: string }
         ...common,
       ]
     : common;
+}
+
+/** The question a confirmation can greet by: a short text asking for a
+ * name (its label says "name"), first in the form. */
+export function nameQuestionOf(
+  questions: readonly { id: string; type: string; label: string }[],
+): string | null {
+  return (
+    questions.find(
+      (q) => q.type === "short_text" && /\b(first |full |your )?name\b/i.test(q.label),
+    )?.id ?? null
+  );
 }

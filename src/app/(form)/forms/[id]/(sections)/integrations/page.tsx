@@ -1,4 +1,5 @@
 import { ApprovalFlowBuilder } from "@/components/approvals/flow-builder";
+import { templateForSend } from "@/domains/email-templates/queries";
 import {
   COMPANY_SOURCES,
   readSettings as readEnrichmentSettings,
@@ -467,6 +468,15 @@ export default async function IntegrationsPage({
     section === "meta"
       ? await loadMetaPanel(createAdminClient(), formId, workspace)
       : null;
+  // A saved design sets the confirmation's subject (HF-87).
+  const confirmationDesigned =
+    section === "confirmation" &&
+    (await templateForSend(
+      createAdminClient(),
+      workspace.id,
+      { kind: "confirmation", formId },
+      entitlements,
+    )) !== null;
   const statuses = sectionStatuses({
     emailHealth,
     endpoints: endpoints.map((e) => ({
@@ -559,7 +569,8 @@ export default async function IntegrationsPage({
               const live = !!link && link.enabled;
               const badge = !link
                 ? ""
-                : connection?.status === "invalid"
+                : // Broken, or disconnected in Settings (HF-84).
+                  !connection || connection.status === "invalid"
                   ? "Reconnect"
                   : link.pausedReason
                     ? "Paused"
@@ -1103,6 +1114,7 @@ export default async function IntegrationsPage({
               <ConfirmationPanel
                 formId={formId}
                 initial={confirmation}
+                customDesign={confirmationDesigned}
                 allowed={entitlements.confirmation_emails}
                 emailConfigured={emailAvailable}
                 emailQuestions={(schema ? emailQuestions(schema) : []).map((q) => ({

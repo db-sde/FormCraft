@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import { Check, Copy, KeyRound, RotateCw, Trash2, Webhook } from "lucide-react";
 import type { WebhookEndpoint, DeliveryLogEntry } from "@/domains/webhooks";
@@ -64,6 +65,7 @@ export function WebhooksPanel({
   initialDeliveries: Record<string, DeliveryLogEntry[]>;
 }) {
   // A plain webhook, or an n8n workflow's Webhook node (F-49).
+  const router = useRouter();
   const [kind, setKind] = useState<"webhook" | "n8n">("webhook");
   const [endpoints, setEndpoints] = useState(initialEndpoints);
   const deliveries = initialDeliveries;
@@ -134,12 +136,17 @@ export function WebhooksPanel({
     setEndpoints((eps) => eps.filter((e) => e.id !== endpoint.id));
     setRevealedSecret((r) => (r?.endpointId === endpoint.id ? null : r));
     startTransition(async () => {
-      try {
-        await deleteWebhookEndpointAction(formId, endpoint.id);
+      const result = await deleteWebhookEndpointAction(formId, endpoint.id).catch(() => ({
+        ok: false as const,
+        message: "Try again.",
+      }));
+      if (result.ok) {
         toast.success("Webhook deleted.");
-      } catch {
+        // The section's badge counts from the server (HF-86).
+        router.refresh();
+      } else {
         setEndpoints((eps) => [...eps, endpoint]);
-        toast.error("Couldn't delete the webhook.", { description: "Try again." });
+        toast.error("Couldn't delete the webhook.", { description: result.message });
       }
     });
   }

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ConnectedAccounts } from "@/components/dashboard/connected-accounts";
+import { listOAuthConnections } from "@/domains/connectors/workspace-connections";
 import { agencyUpsellFor } from "@/domains/workspaces/agency-upsell";
 import { SettingsSection } from "@/components/dashboard/account-settings";
 import { PlanLockNote } from "@/components/shared/plan-gate";
@@ -304,6 +306,7 @@ export default async function SettingsPage({
           getWorkspacePlan(supabase, workspace.id),
           paymentProviderUsage(supabase, workspace.id),
           stripeAccountSummary(createAdminClient(), workspace.id),
+          listOAuthConnections(createAdminClient(), workspace.id).catch(() => []),
         ])
       : null;
 
@@ -759,6 +762,13 @@ export default async function SettingsPage({
             connectResult={stripeConnectResult ?? null}
             stripeWebhookUrl={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/payments/stripe/${workspace.id}`}
             razorpayWebhookUrl={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/payments/razorpay/${workspace.id}`}
+          />
+        )}
+
+        {connectionData && (
+          <ConnectedAccounts
+            connections={connectionData[4]}
+            isAdmin={canAdmin(workspace.role)}
           />
         )}
 

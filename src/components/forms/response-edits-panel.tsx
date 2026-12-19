@@ -349,7 +349,7 @@ export function ResponseEditsPanel({
             Last 30 days
           </h3>
           <p className="text-sm">
-            <span className="font-heading mr-1.5 text-2xl font-bold">{stats.edited}</span>
+            <span className="font-heading mr-1.5 text-2xl font-bold">{stats.edited}</span>{" "}
             of {stats.total} {stats.total === 1 ? "response was" : "responses were"}{" "}
             edited
           </p>

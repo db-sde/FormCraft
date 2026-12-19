@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Check, Copy, History } from "lucide-react";
 import {
   newEditLinkAction,
@@ -30,6 +31,8 @@ export function ResponseEditsCard({
   responseId,
   link,
   expiresAt,
+  editsLeft = null,
+  maxEdits = null,
   canManage,
   versions,
 }: {
@@ -38,6 +41,9 @@ export function ResponseEditsCard({
   /** Null when the form doesn't offer edits. */
   link: EditLinkState | null;
   expiresAt: string | null;
+  /** Edits the respondent has left; null when there's no limit. */
+  editsLeft?: number | null;
+  maxEdits?: number | null;
   canManage: boolean;
   versions: VersionEntry[];
 }) {
@@ -46,18 +52,23 @@ export function ResponseEditsCard({
     null,
   );
   const [copied, setCopied] = useState(false);
+  // "Stop edits" shows at once, not after a reload (HF-85).
+  const [stopped, setStopped] = useState(false);
+  const router = useRouter();
   if (link === null && versions.length === 0) return null;
+  const state: EditLinkState | null = stopped ? "stopped" : link;
+  const usedUp = editsLeft === 0;
 
   const status =
-    link === "active"
+    state === "active"
       ? expiresAt
         ? "Their edit link works until"
         : "Their edit link works while the form is open."
-      : link === "stopped"
-        ? "Edits stopped for this response."
-        : link === "expired"
+      : state === "stopped"
+        ? "Edits stopped."
+        : state === "expired"
           ? "Their edit link has expired."
-          : link === "none"
+          : state === "none"
             ? "No edit link was sent for this response."
             : null;
 
@@ -74,33 +85,42 @@ export function ResponseEditsCard({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
           <span>
             {status}
-            {link === "active" && expiresAt && (
+            {state === "active" && expiresAt && (
               <>
                 {" "}
                 <LocalTime iso={expiresAt} />.
               </>
             )}
           </span>
+          {usedUp && state !== "stopped" && (
+            <span className="text-muted-foreground">
+              They&apos;ve used all {maxEdits} {maxEdits === 1 ? "edit" : "edits"}, so a
+              new link wouldn&apos;t let them change anything.
+            </span>
+          )}
           {canManage && (
             <span className="flex gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={pending}
-                onClick={() =>
-                  start(async () => {
-                    const r = await newEditLinkAction(formId, responseId);
-                    if (r.ok) {
-                      setIssued({ url: r.url, expiresAt: r.expiresAt });
-                      setCopied(false);
-                    } else toast.error(r.message);
-                  })
-                }
-              >
-                {pending && <ButtonSpinner />}
-                New edit link
-              </Button>
-              {link === "active" && (
+              {!usedUp && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() =>
+                    start(async () => {
+                      const r = await newEditLinkAction(formId, responseId);
+                      if (r.ok) {
+                        setStopped(false);
+                        setIssued({ url: r.url, expiresAt: r.expiresAt });
+                        setCopied(false);
+                      } else toast.error(r.message);
+                    })
+                  }
+                >
+                  {pending && <ButtonSpinner />}
+                  New edit link
+                </Button>
+              )}
+              {state === "active" && (
                 <Button
                   size="sm"
                   variant="ghost"
@@ -110,6 +130,8 @@ export function ResponseEditsCard({
                       const r = await stopEditsAction(formId, responseId);
                       if (r.ok) {
                         setIssued(null);
+                        setStopped(true);
+                        router.refresh();
                         toast.success("Edits stopped. Their link no longer works.");
                       } else toast.error(r.message);
                     })

@@ -8184,6 +8184,7 @@ export type Database = {
       sheets_connections: {
         Row: {
           created_at: string;
+          disconnected_at: string | null;
           enabled: boolean;
           encrypted_tokens: Json;
           form_id: string;
@@ -8195,6 +8196,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          disconnected_at?: string | null;
           enabled?: boolean;
           encrypted_tokens: Json;
           form_id: string;
@@ -8205,6 +8207,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          disconnected_at?: string | null;
           enabled?: boolean;
           encrypted_tokens?: Json;
           form_id?: string;

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -387,6 +387,7 @@ function TileCard({ tile }: { tile: CatalogueTile }) {
           {/* The whole tile opens the app. */}
           <Link href={tile.href} className="after:absolute after:inset-0">
             {tile.name}
+            <TileOpening />
           </Link>
         </h4>
       </div>
@@ -415,7 +416,8 @@ function TileCard({ tile }: { tile: CatalogueTile }) {
             {tile.note}
           </span>
         ) : tile.state === "not_set_up" ? (
-          <span className="text-muted-foreground text-[12.5px]">Not set up yet</span>
+          // Its keys aren't on this server: not offered yet (HF-88).
+          <span className="text-muted-foreground text-[12.5px]">Coming soon</span>
         ) : (
           <span
             aria-hidden
@@ -427,6 +429,17 @@ function TileCard({ tile }: { tile: CatalogueTile }) {
       </div>
     </li>
   );
+}
+
+/** Said while an app's page loads, so a click is never silent (bug list
+ * HF-88: HubSpot's first click looked like nothing happened). */
+function TileOpening() {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <span role="status" className="text-muted-foreground ml-2 text-[12.5px] font-normal">
+      Opening…
+    </span>
+  ) : null;
 }
 
 function AskDialog({

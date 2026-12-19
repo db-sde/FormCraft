@@ -100,6 +100,18 @@ export function SheetsPanel({
     );
   }
 
+  if (connection?.disconnected) {
+    return (
+      <div className="border-ink bg-card flex flex-col items-start gap-3 rounded-lg border p-[18px]">
+        <span className="text-muted-foreground text-sm leading-normal">
+          The Google account was disconnected in Settings, so responses aren&apos;t going
+          to the sheet. Sign in again to carry on with the same sheet.
+        </span>
+        <ConnectGoogleButton formId={formId} reconnect />
+      </div>
+    );
+  }
+
   if (!connection) {
     return (
       <div className="border-ink bg-card flex flex-col items-start gap-3 rounded-lg border p-[18px]">
@@ -225,7 +237,13 @@ export function SheetsPanel({
 
 /** Goes to Google's sign-in, and says so straight away: the page can take
  * a moment to change, and a click with no sign looked broken (QA FC17-12). */
-function ConnectGoogleButton({ formId }: { formId: string }) {
+function ConnectGoogleButton({
+  formId,
+  reconnect = false,
+}: {
+  formId: string;
+  reconnect?: boolean;
+}) {
   const [opening, setOpening] = useState(false);
   return (
     <div className="flex flex-col items-start gap-1.5">
@@ -236,7 +254,11 @@ function ConnectGoogleButton({ formId }: { formId: string }) {
           onClick={() => setOpening(true)}
         >
           {opening ? <ButtonSpinner /> : <Sheet />}
-          {opening ? "Opening Google…" : "Connect Google Sheets"}
+          {opening
+            ? "Opening Google…"
+            : reconnect
+              ? "Reconnect Google Sheets"
+              : "Connect Google Sheets"}
         </a>
       </Button>
       {opening && (

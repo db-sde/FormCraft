@@ -18,6 +18,8 @@ export type SheetsConnection = {
   formId: string;
   spreadsheetId: string | null;
   enabled: boolean;
+  /** The Google account was disconnected (HF-84): sign in again. */
+  disconnected: boolean;
   createdAt: string;
 };
 
@@ -27,7 +29,7 @@ export async function getConnectionForForm(
 ): Promise<SheetsConnection | null> {
   const { data, error } = await supabase
     .from("sheets_connections")
-    .select("id, form_id, spreadsheet_id, enabled, created_at")
+    .select("id, form_id, spreadsheet_id, enabled, created_at, disconnected_at")
     .eq("form_id", formId)
     .maybeSingle();
   if (error) throw error;
@@ -38,6 +40,7 @@ export async function getConnectionForForm(
     formId: data.form_id,
     spreadsheetId: data.spreadsheet_id,
     enabled: data.enabled,
+    disconnected: data.disconnected_at !== null,
     createdAt: data.created_at,
   };
 }
@@ -61,6 +64,7 @@ export async function saveConnection(
   const fields = {
     encrypted_tokens: encryptJson(tokens, sheetsContext(formId)) as unknown as Json,
     enabled: true,
+    disconnected_at: null,
   };
   const update = async () => {
     const { data, error } = await supabase
@@ -99,10 +103,14 @@ export async function setConnectionEnabled(
   formId: string,
   enabled: boolean,
 ): Promise<void> {
-  const { error } = await supabase
+  let query = supabase
     .from("sheets_connections")
     .update({ enabled })
     .eq("form_id", formId);
+  // A disconnected Google account (HF-84) can't be turned back on here:
+  // it needs a new sign-in.
+  if (enabled) query = query.is("disconnected_at", null);
+  const { error } = await query;
   if (error) throw error;
 }
 

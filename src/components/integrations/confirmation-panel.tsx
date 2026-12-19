@@ -28,12 +28,16 @@ export function ConfirmationPanel({
   emailQuestions,
   allowed,
   emailConfigured,
+  customDesign = false,
 }: {
   formId: string;
   initial: ConfirmationSettings;
   emailQuestions: { id: string; label: string }[];
   allowed: boolean;
   emailConfigured: boolean;
+  /** A saved design (Starter and up) sets the subject and message, so
+   * these fields aren't shown twice (bug list HF-87). */
+  customDesign?: boolean;
 }) {
   const [settings, setSettings] = useState(initial);
   const [pending, start] = useTransition();
@@ -113,29 +117,38 @@ export function ConfirmationPanel({
           </SelectContent>
         </Select>
       </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="confirm-subject">Subject</Label>
-        <Input
-          id="confirm-subject"
-          value={settings.subject}
-          maxLength={150}
-          onChange={(e) => set({ subject: e.target.value })}
-        />
-      </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="confirm-body">Message</Label>
-        <Textarea
-          id="confirm-body"
-          rows={5}
-          value={settings.body}
-          maxLength={4000}
-          onChange={(e) => set({ body: e.target.value })}
-        />
-        <span className="text-muted-foreground text-xs">
-          Plain text. Use {"{{answer:question-id}}"} or a variable like {"{{score}}"} to
-          include answers.
-        </span>
-      </div>
+      {customDesign ? (
+        <p className="text-muted-foreground bg-background rounded-sm px-3 py-2.5 text-sm">
+          The subject and message come from your email design. Change them with
+          &ldquo;Customise email&rdquo; above.
+        </p>
+      ) : (
+        <>
+          <div className="grid gap-1.5">
+            <Label htmlFor="confirm-subject">Subject</Label>
+            <Input
+              id="confirm-subject"
+              value={settings.subject}
+              maxLength={150}
+              onChange={(e) => set({ subject: e.target.value })}
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="confirm-body">Message</Label>
+            <Textarea
+              id="confirm-body"
+              rows={5}
+              value={settings.body}
+              maxLength={4000}
+              onChange={(e) => set({ body: e.target.value })}
+            />
+            <span className="text-muted-foreground text-xs">
+              Plain text. Use {"{{answer:question-id}}"} or a variable like {"{{score}}"}{" "}
+              to include answers.
+            </span>
+          </div>
+        </>
+      )}
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="confirm-cta-label">Button (optional)</Label>

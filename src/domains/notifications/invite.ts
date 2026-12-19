@@ -1,4 +1,5 @@
 import "server-only";
+import { fromHeader } from "./mailer";
 import { Resend } from "resend";
 import { renderEmailHtml } from "./email-layout";
 import type { WorkspaceSender } from "./branding";
@@ -28,10 +29,7 @@ export async function sendInvitationEmail(input: {
   }.`;
   try {
     const { error } = await new Resend(apiKey).emails.send({
-      from:
-        (whiteLabel ? input.sender?.from : undefined) ??
-        process.env.EMAIL_FROM ??
-        "Haikuform <notifications@haikuform.local>",
+      from: (whiteLabel ? input.sender?.from : undefined) ?? fromHeader(),
       to: input.to,
       subject,
       html: renderEmailHtml({
