@@ -112,18 +112,23 @@ describe("form availability (F-46 close date, F-47 response cap)", () => {
       });
     });
 
-    it("puts taken-down forms before scheduled, and scheduled before closed or full", () => {
+    it("puts taken-down forms first, then closed, then scheduled, then full", () => {
       expect(availabilityOf({ ...scheduled, archived: true }, 0, now)).toMatchObject({
         reason: "closed",
         unavailable: true,
       });
+      // A passed close date wins (bug list HF-91: "Close now" on a
+      // scheduled form closes it).
       expect(
         availabilityOf(
           { ...scheduled, closesAt: "2026-10-28T00:00:00Z", responseCap: 0 },
           5,
           now,
         ),
-      ).toMatchObject({ reason: "scheduled" });
+      ).toMatchObject({ reason: "closed" });
+      expect(availabilityOf({ ...scheduled, responseCap: 0 }, 5, now)).toMatchObject({
+        reason: "scheduled",
+      });
     });
   });
 });

@@ -4,12 +4,13 @@ import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hitRateLimit } from "@/domains/abuse";
-import { loadBookingType, slotsBetween } from "@/domains/bookings/server";
+import { atLength, loadBookingType, slotsBetween } from "@/domains/bookings/server";
 
 const Query = z.object({
   type: z.string().uuid(),
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   days: z.coerce.number().int().min(1).max(14).default(7),
+  duration: z.coerce.number().int().min(5).max(480).optional(),
 });
 
 function addDays(date: string, days: number) {
@@ -50,7 +51,8 @@ export async function GET(request: NextRequest) {
   if (!limited.allowed) {
     return NextResponse.json({ message: "Too many requests." }, { status: 429 });
   }
-  const type = await loadBookingType(admin, parsed.data.type);
+  const loaded = await loadBookingType(admin, parsed.data.type);
+  const type = loaded ? atLength(loaded, parsed.data.duration) : null;
   if (!type) {
     return NextResponse.json({ message: "Booking type not found." }, { status: 404 });
   }
@@ -60,6 +62,7 @@ export async function GET(request: NextRequest) {
     {
       timeZone: type.rules.timeZone,
       durationMinutes: type.rules.durationMinutes,
+      lengths: type.lengths,
       slots: slots.map((s) => s.start),
       maxDaysAhead: type.rules.maxDaysAhead,
     },

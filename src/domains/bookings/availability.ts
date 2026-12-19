@@ -175,3 +175,14 @@ export function parsePgRange(range: string): Interval {
   if (!m) return { start: 0, end: 0 };
   return { start: parsePgTimestamp(m[1]), end: parsePgTimestamp(m[2]) };
 }
+
+/** The lengths a booking type offers (minutes), shortest first, the
+ * default always among them (bug list HF-90). */
+export function bookingLengths(
+  defaultMinutes: number,
+  others: readonly number[],
+): number[] {
+  return [...new Set([defaultMinutes, ...others])]
+    .filter((m) => Number.isInteger(m) && m >= 5 && m <= 480)
+    .sort((a, b) => a - b);
+}

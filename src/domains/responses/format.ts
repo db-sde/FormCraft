@@ -428,15 +428,22 @@ export function answerCells(
 /** "Tue, 3 Nov 2026, 14:00 (Europe/London)" — in the zone the
  * respondent picked it in, else UTC. */
 export function formatBookingAnswer(value: unknown): string {
-  const v = (value ?? {}) as { start?: unknown; timeZone?: unknown };
+  const v = (value ?? {}) as {
+    start?: unknown;
+    timeZone?: unknown;
+    durationMinutes?: unknown;
+  };
   if (typeof v.start !== "string") return "";
   const zone = typeof v.timeZone === "string" ? v.timeZone : "UTC";
+  // The length, when they chose one (HF-90).
+  const length =
+    typeof v.durationMinutes === "number" ? `, ${v.durationMinutes} min` : "";
   try {
     return `${new Intl.DateTimeFormat("en-GB", {
       dateStyle: "medium",
       timeStyle: "short",
       timeZone: zone,
-    }).format(new Date(v.start))} (${zone})`;
+    }).format(new Date(v.start))} (${zone}${length})`;
   } catch {
     return v.start;
   }

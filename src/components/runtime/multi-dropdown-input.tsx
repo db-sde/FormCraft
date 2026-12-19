@@ -223,7 +223,7 @@ export function MultiDropdownInput({
           <span className="flex-1">{o.label}</span>
           {places.full ? (
             <span className="shrink-0 text-[13px] font-semibold text-(--st-muted)">
-              Full
+              {places.leftLabel ?? "Full"}
             </span>
           ) : places.leftLabel ? (
             <span className="shrink-0 text-[13px] font-semibold text-(--st-primary-ink)">

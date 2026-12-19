@@ -260,35 +260,37 @@ export function OpenClosingEditor({
     setSlug(initial.slug);
   };
 
+  // What the save bar sends: also saved first by "Close now", so
+  // nothing typed is lost (bug list HF-91).
+  const availabilityInput = () => ({
+    // Reopened: no close date unless one was set again.
+    closesAt:
+      closesOn && closesTime
+        ? closesTime.toISOString()
+        : initial.closedNow && !reopen
+          ? initial.closesAt
+          : null,
+    closedMessage: message.trim() || null,
+    responseCap: capOn ? capNumber : null,
+    fullMessage: fullMessage.trim() || null,
+    closedTitle: title.trim() || null,
+    closedButton: buttonOn ? { label: buttonLabel.trim(), url: buttonUrl.trim() } : null,
+    schedule: {
+      opensAt: opensOn && opensTime ? opensTime.toISOString() : null,
+      timeZone: zone || null,
+      title: notOpenTitle.trim() || null,
+      message: notOpenMessage.trim() || null,
+      button: notOpenButtonOn
+        ? { label: notOpenLabel.trim(), url: notOpenUrl.trim() }
+        : null,
+      showCountdown: countdownOn,
+    },
+  });
+
   const save = () =>
     startSaving(async () => {
       if (dirtyAvailability) {
-        const result = await updateAvailabilityAction(formId, {
-          // Reopened: no close date unless one was set again.
-          closesAt:
-            closesOn && closesTime
-              ? closesTime.toISOString()
-              : initial.closedNow && !reopen
-                ? initial.closesAt
-                : null,
-          closedMessage: message.trim() || null,
-          responseCap: capOn ? capNumber : null,
-          fullMessage: fullMessage.trim() || null,
-          closedTitle: title.trim() || null,
-          closedButton: buttonOn
-            ? { label: buttonLabel.trim(), url: buttonUrl.trim() }
-            : null,
-          schedule: {
-            opensAt: opensOn && opensTime ? opensTime.toISOString() : null,
-            timeZone: zone || null,
-            title: notOpenTitle.trim() || null,
-            message: notOpenMessage.trim() || null,
-            button: notOpenButtonOn
-              ? { label: notOpenLabel.trim(), url: notOpenUrl.trim() }
-              : null,
-            showCountdown: countdownOn,
-          },
-        });
+        const result = await updateAvailabilityAction(formId, availabilityInput());
         if (!result.ok) {
           toast.error("Couldn't save that.", { description: result.message });
           return;
@@ -313,8 +315,28 @@ export function OpenClosingEditor({
   const closeNow = () =>
     startClosing(async () => {
       setConfirmClose(false);
+      if (dirtyAvailability) {
+        const saved = await updateAvailabilityAction(formId, {
+          ...availabilityInput(),
+          // It closes now, so neither date still applies.
+          closesAt: null,
+          schedule: { ...availabilityInput().schedule, opensAt: null },
+        });
+        if (!saved.ok) {
+          toast.error("Couldn't save your changes, so the form wasn't closed.", {
+            description: saved.message,
+          });
+          return;
+        }
+      }
       const result = await closeFormNowAction(formId);
       if (result.ok) {
+        // Closed now: no dates left to edit.
+        setReopen(false);
+        setOpensOn(false);
+        setOpensAt(null);
+        setClosesOn(false);
+        setClosesAt(null);
         toast.success("Form closed.", {
           description: "People who open the link now see your closed message.",
         });
@@ -880,6 +902,8 @@ export function OpenClosingEditor({
             <AlertDialogDescription>
               It stops taking responses straight away, on the link and in embeds. People
               who open it see your closed message. You can open it again any time.
+              {changes.some((c) => c !== "Link") &&
+                " Your unsaved changes here are saved first."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

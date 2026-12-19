@@ -9,7 +9,8 @@ import { availableOptionIds } from "@/domains/forms/options";
 import { endingRedirect } from "@/domains/forms/redirect";
 import { LeadProblemContext, useLeadChecks } from "./lead-checks";
 import { MadeWithBadge, MakeOneCard, type MadeWith } from "./made-with";
-import { LimitAnswersContext } from "./option-limits";
+import { LimitAnswersContext, useOptionLimitsControls } from "./option-limits";
+import { blankForPlaces } from "@/domains/forms/option-limits";
 import { autoAdvances } from "@/domains/forms/auto-advance";
 import { uiStrings } from "@/domains/forms/i18n";
 import { RuntimeStringsContext } from "./runtime-strings";
@@ -394,6 +395,9 @@ export function FormRuntime({
 }) {
   const engineOptions = useMemo(() => ({ hidden, seed }), [hidden, seed]);
   const t = useMemo(() => uiStrings(language), [language]);
+  // Places left per option, to let a question with nothing left be
+  // skipped when the owner keeps the form open (HF-89).
+  const limitControls = useOptionLimitsControls();
   // Where the form opens. A fresh visit starts at the first question —
   // past any the visitor has answered before; a resumed one where it was.
   const [opening] = useState(() => {
@@ -773,7 +777,9 @@ export function FormRuntime({
       setError(t.checkDefault);
       return;
     }
-    const validation = validateAnswer(question, currentAnswers[question.id]);
+    const validation = blankForPlaces(question, limitControls?.counts, currentAnswers)
+      ? { ok: true as const }
+      : validateAnswer(question, currentAnswers[question.id]);
     if (!validation.ok) {
       setError(validation.message);
       // A tap on the dimmed OK says what's missing and puts the cursor
@@ -1770,6 +1776,7 @@ export function FormRuntime({
                         question.required &&
                         question.type !== "contact_info" &&
                         !validateAnswer(question, answers[question.id]).ok &&
+                        !blankForPlaces(question, limitControls?.counts, answers) &&
                         // A suggested default: pressing OK is how it's checked.
                         (question.type === "slider" ||
                           suggestedAnswer(question) === undefined ||

@@ -28,14 +28,16 @@ import {
 } from "@/domains/forms/schema/question-types";
 import { CheckboxInput, SwitchInput } from "./toggle-inputs";
 import { MultiDropdownInput } from "./multi-dropdown-input";
-import { useOptionStates } from "./option-limits";
+import { AllPlacesTaken, useOptionStates } from "./option-limits";
 import type { OptionState } from "@/domains/forms/option-limits";
 
 /** "3 left" or "Full" on the right of a choice (P2 spec 12). */
 function PlacesTag({ state }: { state: OptionState }) {
   if (state.full) {
     return (
-      <span className="shrink-0 text-[13px] font-semibold text-(--st-muted)">Full</span>
+      <span className="shrink-0 text-[13px] font-semibold text-(--st-muted)">
+        {state.leftLabel ?? "Full"}
+      </span>
     );
   }
   if (!state.leftLabel) return null;
@@ -198,7 +200,12 @@ export function RuntimeQuestionInput({
         </span>
       </div>
     ) : (
-      renderControl()
+      <>
+        {/* Every option full (or hidden because it is): say so, never an
+            empty question (bug list HF-89). */}
+        <AllPlacesTaken question={question} />
+        {renderControl()}
+      </>
     );
   if (!preview) return control;
   return (

@@ -81,9 +81,10 @@ export const DEFAULT_FULL_MESSAGE =
 export const MAX_MESSAGE_LENGTH = 500;
 export const MAX_RESPONSE_CAP = 1_000_000;
 
-/** Taken down (suspended, paused, archived) first, then not open yet,
- * then closed, then full: past the deadline, the deadline is the
- * reason. */
+/** Taken down (suspended, paused, archived) first, then closed, then
+ * not open yet, then full: past the deadline, the deadline is the
+ * reason. Everything that decides it is read together, after a save,
+ * so no one setting can leave a form open that another closed. */
 export function availabilityOf(
   settings: AvailabilitySettings,
   accepted: number,
@@ -97,6 +98,17 @@ export function availabilityOf(
       unavailable: true,
       takenDownBy:
         settings.workspaceSuspended || settings.pausedByStaff ? "staff" : "owner",
+    };
+  }
+  // Closed beats a later opening date: "Close now" on a scheduled form
+  // closes it (bug list HF-91), never leaves it counting down to open.
+  if (settings.closesAt && now.getTime() >= new Date(settings.closesAt).getTime()) {
+    return {
+      open: false,
+      reason: "closed",
+      message: settings.closedMessage?.trim() || DEFAULT_CLOSED_MESSAGE,
+      title: settings.closedTitle?.trim() || null,
+      button: settings.closedButton ?? null,
     };
   }
   if (settings.opensAt && now.getTime() < new Date(settings.opensAt).getTime()) {
@@ -113,15 +125,6 @@ export function availabilityOf(
       },
     };
   }
-  if (settings.closesAt && now.getTime() >= new Date(settings.closesAt).getTime()) {
-    return {
-      open: false,
-      reason: "closed",
-      message: settings.closedMessage?.trim() || DEFAULT_CLOSED_MESSAGE,
-      title: settings.closedTitle?.trim() || null,
-      button: settings.closedButton ?? null,
-    };
-  }
   if (settings.responseCap !== null && accepted >= settings.responseCap) {
     return {
       open: false,
@@ -130,6 +133,16 @@ export function availabilityOf(
     };
   }
   return { open: true };
+}
+
+/** One rule for "is this form taking responses now", for the server
+ * and the form page alike (bug list HF-91). */
+export function isFormOpen(
+  settings: AvailabilitySettings,
+  accepted: number,
+  now: Date = new Date(),
+): boolean {
+  return availabilityOf(settings, accepted, now).open;
 }
 
 /** The message for a completion the database refused. */

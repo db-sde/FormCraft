@@ -8959,3 +8959,30 @@ entitlements.ts` + `catalog.ts`, seeded into `plans` by migration)
 - **HF-88:** couldn't reproduce HubSpot's dead first click locally; the
   tiles now say "Opening…" while the app's page loads. An app whose keys
   aren't on the server says "Coming soon" instead of "Not set up yet".
+
+## 2026-12-19 — P2 bug list, group 11: option limits, bookings, opening and closing
+
+- **HF-89:** an option with some places left, but fewer than this
+  response needs ("How many people?"), says "Only 2 left", never "Full",
+  and stays in view even when full options are hidden. A question with
+  nothing left to pick says "All places are taken." instead of showing
+  no options. When the owner keeps the form open, a required question
+  with nothing left can be skipped ("You can carry on without picking
+  one."); the server allows the same blank, from its own counts
+  (`blankForPlaces`, shared). When it closes the form, it closes as
+  before. Places are still taken atomically at submit (migration 126).
+- **HF-90 (Major):** a booking type can offer up to 6 meeting lengths:
+  "Length" is the default and "Other lengths" adds more (migration 168,
+  `booking_types.other_durations`, safe to run twice; local only until
+  the owner approves it). With more than one, the respondent picks a
+  length, then a time; the slots, the hold at submit and the calendar
+  event use it, and `book_slot` refuses a length the type doesn't offer.
+  The answer keeps `durationMinutes` and shows it ("…, 60 min"). Moving
+  a booking from the attendee's link keeps its length. The P2 pack has no
+  spec for this, so it's the simplest version.
+- **HF-91:** one rule decides open or closed (`isFormOpen`, the same
+  `availabilityOf` everywhere), and a passed close date now wins over an
+  opening date still to come, so "Close now" on a scheduled form closes
+  it; Close now also clears that opening date. Close now saves the
+  page's unsaved edits first (the dialog says so); if they can't be
+  saved, the form isn't closed and the error says why.

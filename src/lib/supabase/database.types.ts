@@ -1150,6 +1150,7 @@ export type Database = {
           max_days_ahead: number;
           min_notice_minutes: number;
           name: string;
+          other_durations: number[];
           reminders: boolean;
           time_zone: string;
           updated_at: string;
@@ -1171,6 +1172,7 @@ export type Database = {
           max_days_ahead?: number;
           min_notice_minutes?: number;
           name: string;
+          other_durations?: number[];
           reminders?: boolean;
           time_zone: string;
           updated_at?: string;
@@ -1191,6 +1193,7 @@ export type Database = {
           max_days_ahead?: number;
           min_notice_minutes?: number;
           name?: string;
+          other_durations?: number[];
           reminders?: boolean;
           time_zone?: string;
           updated_at?: string;
@@ -10930,6 +10933,7 @@ export type Database = {
           p_attendee_name: string;
           p_attendee_time_zone: string;
           p_booking_type_id: string;
+          p_duration_minutes?: number;
           p_form_id: string;
           p_host_ids: string[];
           p_manage_token_hash: string;

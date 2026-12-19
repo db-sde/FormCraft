@@ -561,7 +561,21 @@ export function validateAnswer(question: QuestionV1, value: unknown): AnswerVali
       return typeof value === "string" ? OK : fail("Record your answer to go on.");
 
     case "booking": {
-      const start = (value as { start?: unknown } | null)?.start;
+      const v = value as { start?: unknown; durationMinutes?: unknown } | null;
+      const start = v?.start;
+      // A length, when one was chosen, is whole minutes (HF-90); the
+      // server checks it's offered when it holds the slot.
+      const length = v?.durationMinutes;
+      if (
+        length !== undefined &&
+        !(
+          Number.isInteger(length) &&
+          (length as number) >= 5 &&
+          (length as number) <= 480
+        )
+      ) {
+        return fail("Pick a meeting length.");
+      }
       return typeof value === "object" &&
         typeof start === "string" &&
         /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/.test(start)

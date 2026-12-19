@@ -1,4 +1,9 @@
 import { unsavedQuestionIds } from "@/domains/recovery/unsaved";
+import {
+  blankForPlaces,
+  countsFromRows,
+  limitedQuestions,
+} from "@/domains/forms/option-limits";
 import { withChoiceSnapshots } from "@/domains/sources/serve";
 import { checkDependentAnswers } from "@/domains/choice-lists/queries";
 import { withDependentRequired } from "@/domains/choice-lists/model";
@@ -852,6 +857,9 @@ export async function checkAnswers(
     timedOut?: (questionId: string) => boolean;
     /** Encrypted forms (P3 spec 38): see EncryptedCheck. */
     encrypted?: EncryptedCheck;
+    /** Limits per option (bug list HF-89): questions whose every option
+     * is full on a form kept open; they may be left blank. */
+    noPlaces?: ReadonlySet<string>;
   },
 ): Promise<CheckedAnswers> {
   const walk = walkForm(compiled, knownAnswers, {
@@ -870,7 +878,8 @@ export async function checkAnswers(
     // Dependent dropdowns (P3 spec 57): nothing to pick under a blank level.
     .map((q) => withDependentRequired(compiled.schema, q, knownAnswers));
   const ranOut = (q: QuestionV1) =>
-    !!context.timedOut?.(q.id) && !hasAnswer(q, knownAnswers[q.id]);
+    (!!context.timedOut?.(q.id) || !!context.noPlaces?.has(q.id)) &&
+    !hasAnswer(q, knownAnswers[q.id]);
   const encrypted = context.encrypted;
   // Encrypted forms (P3 spec 38): the server's walk is sure of the path
   // up to the first question on it whose encrypted answer the logic
@@ -1213,8 +1222,23 @@ export async function completeResponse(
 
   const timeUp = !!quiz && (quiz.time_up || quiz.quiz_over || !!options.finalizedBy);
   const ranOut = new Set(quiz?.ran_out ?? []);
+  // Every option full on a form kept open: nothing to pick (HF-89).
+  const keptOpen = limitedQuestions(compiled.schema).filter(
+    (q) => q.settings.limits?.allFull === "open",
+  );
+  const counts = keptOpen.length
+    ? await admin
+        .from("option_limits")
+        .select("question_id, option_id, max_count, taken, held")
+        .eq("form_id", response.form_id)
+        .then(({ data }) => (data ? countsFromRows(data) : null))
+    : null;
+  const noPlaces = new Set(
+    keptOpen.filter((q) => blankForPlaces(q, counts, knownAnswers)).map((q) => q.id),
+  );
   const checked = await checkAnswers(admin, responseId, compiled, knownAnswers, answers, {
     hidden: storedHidden(response.hidden_fields),
+    noPlaces,
     seed: response.random_seed ?? undefined,
     ...(quiz ? { timedOut: (id: string) => timeUp || ranOut.has(id) } : {}),
     ...(encryption

@@ -10,6 +10,7 @@ import {
   candidateStarts,
   dateIn,
   parsePgRange,
+  bookingLengths,
   hostOrder,
   type Interval,
   type Slot,
@@ -44,7 +45,18 @@ export type BookingType = {
   reminders: boolean;
   hostIds: string[];
   archived: boolean;
+  /** Every length offered, shortest first; the default is
+   * `rules.durationMinutes` (bug list HF-90). */
+  lengths: number[];
 };
+
+/** The type as booked at one of its lengths, or null when it doesn't
+ * offer that length. No length means the default. */
+export function atLength(type: BookingType, minutes?: number | null): BookingType | null {
+  if (minutes == null || minutes === type.rules.durationMinutes) return type;
+  if (!type.lengths.includes(minutes)) return null;
+  return { ...type, rules: { ...type.rules, durationMinutes: minutes } };
+}
 
 const PENDING_HOLD_MINUTES = 15;
 
@@ -79,6 +91,7 @@ export async function loadBookingType(
     reminders: data.reminders,
     hostIds: ((data.booking_hosts ?? []) as { user_id: string }[]).map((h) => h.user_id),
     archived: data.archived_at !== null,
+    lengths: bookingLengths(data.duration_minutes, data.other_durations ?? []),
   };
 }
 
@@ -238,6 +251,7 @@ export async function reserveSlot(
     p_attendee_time_zone: input.attendee.timeZone ?? "",
     p_manage_token_hash: hash,
     ...(input.rescheduledFrom ? { p_rescheduled_from: input.rescheduledFrom } : {}),
+    p_duration_minutes: input.type.rules.durationMinutes,
   });
   const row = data?.[0];
   if (error || !row) {

@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hitRateLimit } from "@/domains/abuse";
 import { parseFormSchema } from "@/domains/forms/schema";
-import { loadBookingType, slotsBetween } from "@/domains/bookings/server";
+import { atLength, loadBookingType, slotsBetween } from "@/domains/bookings/server";
 import { apiError, getClientIp } from "../../responses/shared";
 
 const Query = z.object({
@@ -12,6 +12,8 @@ const Query = z.object({
   question: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   days: z.coerce.number().int().min(1).max(14).default(7),
+  /** One of the type's lengths (HF-90); none means the default. */
+  duration: z.coerce.number().int().min(5).max(480).optional(),
 });
 
 function addDays(date: string, days: number) {
@@ -52,7 +54,8 @@ export async function GET(request: NextRequest) {
   ).questions.find((q) => q.id === parsed.data.question && q.type === "booking");
   const typeId =
     question?.type === "booking" ? question.settings.bookingTypeId : undefined;
-  const type = typeId ? await loadBookingType(admin, typeId) : null;
+  const loaded = typeId ? await loadBookingType(admin, typeId) : null;
+  const type = loaded ? atLength(loaded, parsed.data.duration) : null;
   if (
     !type ||
     type.workspaceId !== (response.forms as { workspace_id: string }).workspace_id
@@ -65,6 +68,7 @@ export async function GET(request: NextRequest) {
     {
       timeZone: type.rules.timeZone,
       durationMinutes: type.rules.durationMinutes,
+      lengths: type.lengths,
       slots: slots.map((s) => s.start),
       maxDaysAhead: type.rules.maxDaysAhead,
     },

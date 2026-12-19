@@ -109,6 +109,7 @@ export default async function BookingsPage({
           reminders: t.reminders,
           hostIds: t.hostIds,
           ...t.rules,
+          otherDurations: t.lengths.filter((m) => m !== t.rules.durationMinutes),
         }))}
         people={people}
         bookings={(bookings ?? []).map((b) => ({

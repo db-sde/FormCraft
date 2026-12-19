@@ -42,6 +42,7 @@ function blankType(userId: string): BookingTypeInput {
   return {
     name: "",
     durationMinutes: 30,
+    otherDurations: [],
     intervalMinutes: null,
     bufferBeforeMinutes: 0,
     bufferAfterMinutes: 0,
@@ -73,6 +74,9 @@ function TypeEditor({
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [blockedDraft, setBlockedDraft] = useState("");
+  const [lengthsDraft, setLengthsDraft] = useState(
+    (initial.otherDurations ?? []).join(", "),
+  );
   const [pending, start] = useTransition();
   const set = (patch: Partial<BookingTypeInput>) => setV((x) => ({ ...x, ...patch }));
   const windowFor = (day: number) => v.weekly.find((w) => w.day === day);
@@ -139,6 +143,33 @@ function TypeEditor({
           />
         </div>
         {num("durationMinutes", "Length (minutes)", 5, 480)}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="bt-other-lengths">Other lengths (minutes)</Label>
+          <Input
+            id="bt-other-lengths"
+            inputMode="numeric"
+            placeholder="15, 60"
+            value={lengthsDraft}
+            onChange={(e) => {
+              setLengthsDraft(e.target.value);
+              set({
+                otherDurations: e.target.value
+                  .split(/[\s,]+/)
+                  .filter((x) => /^\d+$/.test(x))
+                  .map(Number),
+              });
+            }}
+          />
+          {/[^\d\s,]/.test(lengthsDraft) ? (
+            <span role="alert" className="text-destructive text-xs">
+              Use whole minutes, like 15, 60.
+            </span>
+          ) : (
+            <span className="text-muted-foreground text-xs">
+              People pick a length, then a time. Empty: just the one above.
+            </span>
+          )}
+        </div>
         {num("intervalMinutes", "Start every (minutes)", 5, 480, "Empty: the length.")}
         {num("bufferBeforeMinutes", "Free before (minutes)", 0, 240)}
         {num("bufferAfterMinutes", "Free after (minutes)", 0, 240)}
@@ -398,7 +429,10 @@ export function BookingsManager({
               <div className="flex min-w-0 flex-1 flex-col">
                 <b>{t.name}</b>
                 <span className="text-muted-foreground text-xs">
-                  {t.durationMinutes} min · {t.timeZone} · {hostNames(t.hostIds)}
+                  {[t.durationMinutes, ...(t.otherDurations ?? [])]
+                    .sort((a, b) => a - b)
+                    .join(", ")}{" "}
+                  min · {t.timeZone} · {hostNames(t.hostIds)}
                 </span>
               </div>
               {canEdit && (

@@ -3,7 +3,13 @@ import type { Database } from "@/lib/supabase/database.types";
 import { compileFormSchema, parseFormSchema } from "@/domains/forms/schema";
 import { walkForm } from "@/domains/logic/walk";
 import { cleanAddress } from "@/domains/notifications/mailer";
-import { confirmBooking, loadBookingType, releaseHold, reserveSlot } from "./server";
+import {
+  atLength,
+  confirmBooking,
+  loadBookingType,
+  releaseHold,
+  reserveSlot,
+} from "./server";
 import { sendBookingEmails } from "./emails";
 import "@/domains/connectors/registry";
 import { dispatchConnectorJobs } from "@/domains/connectors/framework";
@@ -81,16 +87,34 @@ export async function holdBookings(
   const held: Held[] = [];
   for (const q of questions) {
     if (q.type !== "booking" || !reached.has(q.id)) continue;
-    const answer = answers[q.id] as { start?: unknown; timeZone?: unknown } | undefined;
+    const answer = answers[q.id] as
+      { start?: unknown; timeZone?: unknown; durationMinutes?: unknown } | undefined;
     if (!answer || typeof answer.start !== "string") continue;
-    const type = q.settings.bookingTypeId
+    const loaded = q.settings.bookingTypeId
       ? await loadBookingType(admin, q.settings.bookingTypeId)
       : null;
-    if (!type || type.workspaceId !== workspaceId) {
+    if (!loaded || loaded.workspaceId !== workspaceId) {
       for (const h of held) await releaseHold(admin, h.bookingId);
       return {
         ok: false,
         errors: [{ questionId: q.id, message: "Bookings aren't available right now." }],
+      };
+    }
+    // The length they chose, checked against what's offered now (HF-90).
+    const type = atLength(
+      loaded,
+      typeof answer.durationMinutes === "number" ? answer.durationMinutes : null,
+    );
+    if (!type) {
+      for (const h of held) await releaseHold(admin, h.bookingId);
+      return {
+        ok: false,
+        errors: [
+          {
+            questionId: q.id,
+            message: "That meeting length isn't offered any more. Pick another.",
+          },
+        ],
       };
     }
     const result = await reserveSlot(admin, {

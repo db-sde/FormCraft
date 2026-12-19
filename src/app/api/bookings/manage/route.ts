@@ -10,6 +10,7 @@ import {
   loadBookingType,
   reserveSlot,
   slotsBetween,
+  atLength,
 } from "@/domains/bookings/server";
 import { attendeeMayChange } from "@/domains/bookings/availability";
 import { sendBookingEmails } from "@/domains/bookings/emails";
@@ -56,8 +57,14 @@ export async function POST(request: NextRequest) {
   if (!limited.allowed) return apiError("rate_limited", "Too many requests.", 429);
   const booking = await bookingByToken(admin, parsed.data.token);
   if (!booking) return apiError("not_found", "That link doesn't match a booking.", 404);
-  const type = await loadBookingType(admin, booking.booking_type_id);
-  if (!type) return apiError("not_found", "That booking type is gone.", 404);
+  const loaded = await loadBookingType(admin, booking.booking_type_id);
+  if (!loaded) return apiError("not_found", "That booking type is gone.", 404);
+  // Moving keeps the length they booked, while it's still offered (HF-90).
+  const type =
+    atLength(
+      loaded,
+      Math.round((Date.parse(booking.ends_at) - Date.parse(booking.starts_at)) / 60_000),
+    ) ?? loaded;
   if (booking.status !== "confirmed") {
     return apiError("not_confirmed", "This booking isn't active.", 409);
   }

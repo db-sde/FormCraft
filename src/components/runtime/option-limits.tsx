@@ -10,7 +10,9 @@ import {
 } from "react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import {
+  ALL_FULL_MESSAGE,
   activeLimits,
+  nothingToPick,
   optionState,
   placesFrom,
   type LimitCounts,
@@ -127,4 +129,24 @@ export function useOptionStates(question: QuestionV1): {
     [active, question, counts, needed],
   );
   return { stateOf, needed };
+}
+
+/** "All places are taken." on a question with nothing left to pick
+ * (bug list HF-89): every option full, or hidden because it is. */
+export function AllPlacesTaken({ question }: { question: QuestionV1 }) {
+  const limits = useContext(OptionLimitsContext);
+  const answers = useContext(LimitAnswersContext);
+  const active = activeLimits(question);
+  if (!active || !limits?.counts) return null;
+  if (!nothingToPick(question, limits.counts, placesFrom(active, answers))) return null;
+  return (
+    <p role="status" className="text-[15px] font-semibold text-(--st-text)">
+      {ALL_FULL_MESSAGE}
+      {(active.allFull === "open" || !question.required) && (
+        <span className="block text-[14px] font-normal text-(--st-muted)">
+          You can carry on without picking one.
+        </span>
+      )}
+    </p>
+  );
 }

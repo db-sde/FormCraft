@@ -7,7 +7,8 @@ import { endingOutcome } from "@/domains/quiz/outcomes";
 import { LeadProblemContext, useLeadChecks } from "./lead-checks";
 import { MadeWithBadge } from "./made-with";
 import { LockedAnswer } from "./locked-answer";
-import { LimitAnswersContext } from "./option-limits";
+import { LimitAnswersContext, useOptionLimitsControls } from "./option-limits";
+import { blankForPlaces } from "@/domains/forms/option-limits";
 import { mediaOf } from "@/domains/forms/media";
 import { QuestionMediaView } from "./question-media";
 import type { EndingExtras } from "@/domains/responses/after-submit";
@@ -126,6 +127,7 @@ export function ClassicFormRuntime({
 }: FormRuntimeProps) {
   const engineOptions = useMemo(() => ({ hidden, seed }), [hidden, seed]);
   const t = useMemo(() => uiStrings(language), [language]);
+  const limitControls = useOptionLimitsControls();
   const pages = useMemo(() => splitPages(compiled), [compiled]);
   const formById = useMemo(
     () => new Map(compiled.schema.questions.map((q) => [q.id, q])),
@@ -355,6 +357,8 @@ export function ClassicFormRuntime({
     for (const id of shown) {
       const question = byId.get(id);
       if (!question || NON_ANSWERABLE_TYPES.has(question.type)) continue;
+      // Nothing left to pick on a form kept open (HF-89).
+      if (blankForPlaces(question, limitControls?.counts, answers)) continue;
       const check = validateAnswer(question, answers[id]);
       if (!check.ok) {
         found[id] = check.message;

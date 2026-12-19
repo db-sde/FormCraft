@@ -6,6 +6,7 @@ import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { walkForm } from "@/domains/logic/walk";
 import {
   ALL_FULL_MESSAGE,
+  countsFromRows,
   DEFAULT_HOLD_MINUTES,
   activeLimits,
   closedByLimits,
@@ -30,13 +31,7 @@ export async function limitCounts(admin: Client, formId: string): Promise<LimitC
     .select("question_id, option_id, max_count, taken, held")
     .eq("form_id", formId);
   if (error) throw error;
-  const counts: LimitCounts = {};
-  for (const row of data ?? []) {
-    (counts[row.question_id] ??= {})[row.option_id] = Math.max(
-      0,
-      row.max_count - row.taken - row.held,
-    );
-  }
+  const counts: LimitCounts = countsFromRows(data ?? []);
   return counts;
 }
 

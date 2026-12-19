@@ -447,11 +447,21 @@ export async function closeFormNowAction(formId: string): Promise<SettingsResult
   const ctx = await publisherOrFail(formId);
   if (!ctx) return { ok: false, message: "You don't have permission to change this." };
   const closesAt = new Date().toISOString();
+  // Closing now also drops an opening date still to come (bug list
+  // HF-91): the form is closed, not "opens soon".
   const { error } = await ctx.supabase
     .from("forms")
     .update({ closes_at: closesAt })
     .eq("id", formId)
     .eq("workspace_id", ctx.workspace.id);
+  if (!error) {
+    await ctx.supabase
+      .from("forms")
+      .update({ opens_at: null })
+      .eq("id", formId)
+      .eq("workspace_id", ctx.workspace.id)
+      .gt("opens_at", closesAt);
+  }
   if (error) return { ok: false, message: "Couldn't close the form. Please try again." };
   await recordAudit({
     workspaceId: ctx.workspace.id,

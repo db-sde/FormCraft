@@ -21,6 +21,26 @@ export const ALL_FULL_MESSAGE = "All places are taken.";
 /** Places left per option, by question: what /api/f/{id}/limits says. */
 export type LimitCounts = Record<string, Record<string, number>>;
 
+/** Places left from option_limits rows (taken and held count). */
+export function countsFromRows(
+  rows: readonly {
+    question_id: string;
+    option_id: string;
+    max_count: number;
+    taken: number;
+    held: number;
+  }[],
+): LimitCounts {
+  const counts: LimitCounts = {};
+  for (const row of rows) {
+    (counts[row.question_id] ??= {})[row.option_id] = Math.max(
+      0,
+      row.max_count - row.taken - row.held,
+    );
+  }
+  return counts;
+}
+
 export function isLimitable(q: QuestionV1): q is LimitedQuestion {
   return LIMITABLE_TYPES.has(q.type);
 }
@@ -118,8 +138,13 @@ export function optionState(
   const limits = activeLimits(q);
   const left = counts?.[q.id]?.[optionId];
   if (!limits || left === undefined || limits.max?.[optionId] === undefined) return FREE;
-  if (left < Math.max(1, needed)) {
+  if (left < 1) {
     return { full: true, hidden: limits.whenFull === "hide", leftLabel: null };
+  }
+  // Some left, but fewer than this response needs (bug list HF-89):
+  // say how many, never "Full", and keep it in view.
+  if (left < needed) {
+    return { full: true, hidden: false, leftLabel: `Only ${left} left` };
   }
   const show = limits.showLeft ?? "few";
   const leftLabel =
@@ -129,6 +154,31 @@ export function optionState(
 
 /** Every limited option of the question is full and nothing else can be
  * picked (no unlimited option, no "Other"). */
+/** Nothing can be picked right now: every option is full, or hidden
+ * because it is (bug list HF-89). */
+export function nothingToPick(
+  q: QuestionV1,
+  counts: LimitCounts | null | undefined,
+  needed = 1,
+): boolean {
+  if (!isLimitable(q) || !activeLimits(q)) return false;
+  if ("allowOther" in q.settings && q.settings.allowOther) return false;
+  return q.settings.options.every((o) => optionState(q, o.id, counts, needed).full);
+}
+
+/** A question that may be left blank: nothing to pick, on a form the
+ * owner keeps open when every option is full (bug list HF-89). The
+ * server and the form both use this. */
+export function blankForPlaces(
+  q: QuestionV1,
+  counts: LimitCounts | null | undefined,
+  answers: Record<string, unknown>,
+): boolean {
+  const limits = activeLimits(q);
+  if (!limits || limits.allFull !== "open") return false;
+  return nothingToPick(q, counts, placesFrom(limits, answers));
+}
+
 export function everyOptionFull(
   q: QuestionV1,
   counts: LimitCounts | null | undefined,

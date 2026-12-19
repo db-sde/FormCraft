@@ -36,6 +36,17 @@ export async function listBookingTypesAction(): Promise<{ id: string; name: stri
 const TypeInput = z.object({
   name: z.string().trim().min(1, "Name it.").max(120),
   durationMinutes: z.number().int().min(5).max(480),
+  /** Other lengths a respondent may choose (bug list HF-90). */
+  otherDurations: z
+    .array(
+      z
+        .number()
+        .int()
+        .min(5, "Lengths are 5 to 480 minutes.")
+        .max(480, "Lengths are 5 to 480 minutes."),
+    )
+    .max(5, "Offer up to 6 lengths.")
+    .default([]),
   intervalMinutes: z.number().int().min(5).max(480).nullable(),
   bufferBeforeMinutes: z.number().int().min(0).max(240),
   bufferAfterMinutes: z.number().int().min(0).max(240),
@@ -102,6 +113,9 @@ export async function saveBookingTypeAction(
     workspace_id: workspace.id,
     name: parsed.data.name,
     duration_minutes: parsed.data.durationMinutes,
+    other_durations: [...new Set(parsed.data.otherDurations)].filter(
+      (m) => m !== parsed.data.durationMinutes,
+    ),
     interval_minutes: parsed.data.intervalMinutes,
     buffer_before_minutes: parsed.data.bufferBeforeMinutes,
     buffer_after_minutes: parsed.data.bufferAfterMinutes,
