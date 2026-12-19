@@ -53,63 +53,80 @@ test("typed in the form's order, read back in words, saved as ISO", async ({
     const { formId, liveLink } = await createPublishedForm(user, schema);
     await page.goto(liveLink);
 
-    // US order: month, day, year — and a pasted or typed date jumps along.
-    const group = page.getByRole("group", { name: "When were you born?" });
-    const boxes = group.getByRole("textbox");
-    await expect(boxes.nth(0)).toHaveAttribute("placeholder", "MM");
-    await expect(boxes.nth(1)).toHaveAttribute("placeholder", "DD");
-    await boxes.nth(0).click();
-    await page.keyboard.type("2");
-    // "2" can't start a longer month: it's 02, on to the day.
-    await expect(boxes.nth(0)).toHaveValue("02");
-    await page.keyboard.type("312026");
-    await expect(boxes.nth(2)).toHaveValue("2026");
-    // OK looks dimmed until the answer is good, but still says why.
-    await page.getByRole("button", { name: "OK" }).click({ force: true });
-    await expect(page.getByText("That date doesn't exist.")).toBeVisible();
+    if (isMobile) {
+      // Phones and tablets: the device's own date picker (bug list HF-66),
+      // still read back in words, checked, and saved as ISO.
+      const first = page.getByLabel("When were you born?");
+      await expect(first).toHaveAttribute("type", "date");
+      await first.fill("2026-02-14");
+      await expect(page.getByText("Saturday, February 14, 2026")).toBeVisible();
+      await page.getByRole("button", { name: "OK" }).click();
+      await expect(page.getByRole("heading", { name: /like to start/ })).toBeVisible();
+      const second = page.getByLabel("When would you like to start?");
+      await expect(second).toHaveAttribute("min", "2030-01-01");
+      await second.fill("2030-01-05");
+      await page.getByRole("button", { name: "Submit" }).click({ force: true });
+      await expect(page.getByText("Weekends aren't available.")).toBeVisible();
+      await second.fill("2030-01-04");
+      await expect(page.getByText("Friday, 4 January 2030")).toBeVisible();
+      await page.getByRole("button", { name: "Submit" }).click();
+    } else {
+      // US order: month, day, year — and a pasted or typed date jumps along.
+      const group = page.getByRole("group", { name: "When were you born?" });
+      const boxes = group.getByRole("textbox");
+      await expect(boxes.nth(0)).toHaveAttribute("placeholder", "MM");
+      await expect(boxes.nth(1)).toHaveAttribute("placeholder", "DD");
+      await boxes.nth(0).click();
+      await page.keyboard.type("2");
+      // "2" can't start a longer month: it's 02, on to the day.
+      await expect(boxes.nth(0)).toHaveValue("02");
+      await page.keyboard.type("312026");
+      await expect(boxes.nth(2)).toHaveValue("2026");
+      // OK looks dimmed until the answer is good, but still says why.
+      await page.getByRole("button", { name: "OK" }).click({ force: true });
+      await expect(page.getByText("That date doesn't exist.")).toBeVisible();
 
-    // Backspace in an empty box goes back.
-    await boxes.nth(1).fill("");
-    await page.keyboard.press("Backspace");
-    await expect(boxes.nth(0)).toBeFocused();
-    await boxes.nth(1).fill("14");
-    await expect(page.getByText("Saturday, February 14, 2026")).toBeVisible();
-    await page.keyboard.press("Enter");
+      // Backspace in an empty box goes back.
+      await boxes.nth(1).fill("");
+      await page.keyboard.press("Backspace");
+      await expect(boxes.nth(0)).toBeFocused();
+      await boxes.nth(1).fill("14");
+      await expect(page.getByText("Saturday, February 14, 2026")).toBeVisible();
+      await page.keyboard.press("Enter");
 
-    // The calendar: weekdays only, from 2030; arrows skip what can't be picked.
-    await expect(page.getByRole("heading", { name: /like to start/ })).toBeVisible();
-    await page.waitForTimeout(200);
-    const second = page.getByRole("group", { name: "When would you like to start?" });
-    await second.getByRole("textbox").nth(0).fill("05");
-    await second.getByRole("textbox").nth(1).fill("01");
-    await second.getByRole("textbox").nth(2).fill("2030");
-    await page.getByRole("button", { name: "Submit" }).click({ force: true });
-    await expect(page.getByText("Weekends aren't available.")).toBeVisible();
+      // The calendar: weekdays only, from 2030; arrows skip what can't be picked.
+      await expect(page.getByRole("heading", { name: /like to start/ })).toBeVisible();
+      await page.waitForTimeout(200);
+      const second = page.getByRole("group", { name: "When would you like to start?" });
+      await second.getByRole("textbox").nth(0).fill("05");
+      await second.getByRole("textbox").nth(1).fill("01");
+      await second.getByRole("textbox").nth(2).fill("2030");
+      await page.getByRole("button", { name: "Submit" }).click({ force: true });
+      await expect(page.getByText("Weekends aren't available.")).toBeVisible();
 
-    await page.getByRole("button", { name: "Choose a date from a calendar" }).click();
-    const calendar = page.getByRole("dialog");
-    await expect(calendar.getByText("January 2030")).toBeVisible();
-    await expect(
-      calendar.getByRole("button", { name: "Sunday, 6 January 2030" }),
-    ).toBeDisabled();
-    // Focus starts on the first day that can be picked from the one
-    // typed; arrows skip the weekend.
-    await expect(
-      calendar.getByRole("button", { name: "Monday, 7 January 2030" }),
-    ).toBeFocused();
-    await page.keyboard.press("ArrowLeft");
-    await expect(
-      calendar.getByRole("button", { name: "Friday, 4 January 2030" }),
-    ).toBeFocused();
-    await page.keyboard.press("Enter");
-    // Phones get a bottom sheet: a tap chooses, "Use this date" fills the boxes.
-    if (isMobile) await calendar.getByRole("button", { name: "Use this date" }).click();
-    await expect(calendar).toBeHidden();
-    await expect(
-      page.getByRole("button", { name: "Choose a date from a calendar" }),
-    ).toBeFocused();
-    await expect(page.getByText("Friday, 4 January 2030")).toBeVisible();
-    await page.getByRole("button", { name: "Submit" }).click();
+      await page.getByRole("button", { name: "Choose a date from a calendar" }).click();
+      const calendar = page.getByRole("dialog");
+      await expect(calendar.getByText("January 2030")).toBeVisible();
+      await expect(
+        calendar.getByRole("button", { name: "Sunday, 6 January 2030" }),
+      ).toBeDisabled();
+      // Focus starts on the first day that can be picked from the one
+      // typed; arrows skip the weekend.
+      await expect(
+        calendar.getByRole("button", { name: "Monday, 7 January 2030" }),
+      ).toBeFocused();
+      await page.keyboard.press("ArrowLeft");
+      await expect(
+        calendar.getByRole("button", { name: "Friday, 4 January 2030" }),
+      ).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(calendar).toBeHidden();
+      await expect(
+        page.getByRole("button", { name: "Choose a date from a calendar" }),
+      ).toBeFocused();
+      await expect(page.getByText("Friday, 4 January 2030")).toBeVisible();
+      await page.getByRole("button", { name: "Submit" }).click();
+    }
     await expect(page.getByText("Thanks!")).toBeVisible();
 
     const { data } = await adminClient()

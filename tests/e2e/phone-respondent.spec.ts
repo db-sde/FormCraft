@@ -115,19 +115,13 @@ for (const width of [360, 390, 430]) {
         await shot("2-scale");
         await page.getByRole("button", { name: "OK" }).click();
 
-        // The calendar: the title opens months, then years.
-        await page.getByRole("button", { name: "Choose a date from a calendar" }).click();
-        const calendar = page.getByRole("dialog");
-        await calendar.getByTitle("Choose month and year").click();
-        await calendar.getByTitle("Choose year").click();
-        await shot("3-years");
-        while (!(await calendar.getByRole("button", { name: "1990" }).isVisible()))
-          await calendar.getByRole("button", { name: "Previous years" }).click();
-        await calendar.getByRole("button", { name: "1990" }).click();
-        await calendar.getByRole("button", { name: "Jun 1990" }).click();
-        await expect(calendar.getByText("June 1990")).toBeVisible();
-        await calendar.getByRole("button", { name: "Friday, 15 June 1990" }).click();
-        await calendar.getByRole("button", { name: "Use this date" }).click();
+        // The date: the phone's own picker (bug list HF-66), read back in
+        // words in the form's order.
+        const born = page.getByLabel("When were you born?");
+        await expect(born).toHaveAttribute("type", "date");
+        await expect(born).not.toBeFocused();
+        await shot("3-date");
+        await born.fill("1990-06-15");
         await expect(page.getByText("Friday, 15 June 1990")).toBeVisible();
         await page.getByRole("button", { name: "Submit" }).click();
 

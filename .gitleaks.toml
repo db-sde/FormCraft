@@ -8,3 +8,11 @@ useDefault = true
 [allowlist]
 description = "Fake provider keys in tests"
 paths = ['''^tests/''']
+# Two public values in the website source (website/src):
+# - the docs' example API key, "fc_live_your_key_here";
+# - the IndexNow key, which the protocol requires the site to publish at
+#   /<key>.txt for search engines to check.
+regexes = [
+  '''fc_live_your_key_here''',
+  '''6f1c2a9e4b7d4e0f8a3c5b2d1e9f7a6c''',
+]

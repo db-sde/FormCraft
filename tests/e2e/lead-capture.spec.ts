@@ -71,6 +71,9 @@ test("a respondent who leaves before the last question is still a lead", async (
     // Back returns to the previous detail, as it was left.
     await r.getByRole("button", { name: "Back" }).click();
     await expect(r.getByLabel("Name")).toHaveValue("Grace Hopper");
+    // Back is a tap, so on a phone nothing takes focus (HF-61): tap the
+    // field, then Next moves on with the keyboard still up (HF-62).
+    await r.getByLabel("Name").click();
     await r.keyboard.press("Enter");
     await r.keyboard.type("grace@example.com");
     await r.keyboard.press("Enter");

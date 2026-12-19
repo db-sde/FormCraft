@@ -434,6 +434,11 @@ export function FormRuntime({
   const [currentId, setCurrentId] = useState(opening.id);
   // Lead capture asks one detail per screen: which one is showing.
   const [contactStep, setContactStep] = useState(0);
+  // Moving on from a detail while typing keeps the keyboard up: the next
+  // detail takes focus, even on a phone (bug list HF-62). A new question
+  // still never focuses itself there (HF-61).
+  const questionBoxRef = useRef<HTMLDivElement>(null);
+  const keepTypingRef = useRef(false);
   // OK pressed while an answer (a signature) was still saving: move on
   // once it's saved, with the saved answer (QA FC4-16).
   const pendingSaves = usePendingSaves();
@@ -760,6 +765,10 @@ export function FormRuntime({
       }
       setError(null);
       setDirection("forward");
+      const typing = document.activeElement;
+      keepTypingRef.current =
+        typing instanceof HTMLInputElement &&
+        Boolean(questionBoxRef.current?.contains(typing));
       setContactStep(contactStep + 1);
       return;
     }
@@ -1336,6 +1345,14 @@ export function FormRuntime({
     }
   }, [currentId, contactStep]);
 
+  useEffect(() => {
+    if (!keepTypingRef.current) return;
+    keepTypingRef.current = false;
+    questionBoxRef.current
+      ?.querySelector<HTMLInputElement>("input:not([type=hidden])")
+      ?.focus();
+  }, [contactStep]);
+
   useEffect(
     () => () => {
       if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
@@ -1537,6 +1554,7 @@ export function FormRuntime({
             ) : (
               <div
                 key={contactFields ? `${question.id}:${contactStep}` : question.id}
+                ref={questionBoxRef}
                 className={cn(
                   "fc-question flex flex-col gap-(--st-gap)",
                   // Phones: the question in the space above the answer bar,

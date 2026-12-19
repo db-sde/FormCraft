@@ -166,8 +166,9 @@ test.describe("flow map on a computer", () => {
     await expect(
       node(page, "Question 7: Monthly budget?, can't be reached"),
     ).toBeVisible();
-    // The header counts it too.
-    await expect(page.getByRole("button", { name: "1 logic issue" })).toBeVisible();
+    // The header counts every logic issue from the one check (bug list
+    // HF-73): this path, plus the new rule an earlier one always beats.
+    await expect(page.getByRole("button", { name: "2 logic issues" })).toBeVisible();
     await page.getByTestId("map-issues-button").click();
     const issues = page.getByTestId("map-issues");
     await expect(issues).toContainText("Nobody can reach 7");
@@ -176,6 +177,7 @@ test.describe("flow map on a computer", () => {
     // The fix: move it after 4, which still has a next line.
     await issues.getByRole("button", { name: "Move it after 4" }).click();
     await expect(page.getByTestId("map-issues-button")).toHaveText("No issues");
+    await expect(page.getByRole("button", { name: "1 logic issue" })).toBeVisible();
     await expect(node(page, "Question 5: Monthly budget?")).toBeVisible();
 
     // The list builder shows the rule made on the map.
