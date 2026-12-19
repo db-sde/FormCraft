@@ -200,16 +200,24 @@ export default async function PrivacyRequestPage({
         )}
       </section>
 
-      {open && verified && scope && r.type === "access" && (
+      {/* The download step is always there for an open access request,
+          and says what it waits for (HF-96). */}
+      {open && r.type === "access" && (
         <section className="flex flex-col gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]">
-          <h2 className="font-semibold">3. Give them a copy</h2>
+          <h2 className="font-semibold">3. Download their data and send it</h2>
           <p className="text-muted-foreground text-sm">
             Every response and booking with their address, as JSON. Downloading it is
             logged. Send it to them, then close the request below.
           </p>
-          <div>
-            <ExportButton id={r.id} email={r.requester_email} />
-          </div>
+          {verified ? (
+            <div>
+              <ExportButton id={r.id} email={r.requester_email} />
+            </div>
+          ) : (
+            <p className="text-sm font-semibold">
+              Check it&apos;s really them first (step 1); the download opens then.
+            </p>
+          )}
         </section>
       )}
 

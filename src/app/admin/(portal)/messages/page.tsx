@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
-import { count, planName, plural, type Tone } from "@/lib/admin/format";
+import { count, planName, plural } from "@/lib/admin/format";
+import { noticeStatus } from "@/lib/admin/notices";
 import { AdminTime } from "@/components/admin/admin-time";
 import { Card, Empty, PageHead, Pill, SectionTitle } from "@/components/admin/ui";
 import { DraftNoticeForm, NoticeActions } from "./notice-forms";
@@ -39,21 +40,6 @@ function audienceText(a: Notice["audience"]) {
   return `owners of ${plural(a.ids?.length ?? 0, "chosen workspace")}`;
 }
 
-function statusOf(m: Notice): { label: string; tone: Tone } {
-  if (m.status === "draft")
-    return m.pending_request
-      ? { label: "Waiting for approval", tone: "warn" }
-      : { label: "Draft", tone: "neutral" };
-  if (m.status === "sending")
-    return { label: `Sending: ${count(m.sent)} of ${count(m.recipients)}`, tone: "info" };
-  if (m.status === "sent")
-    return {
-      label: `Sent to ${count(m.sent)} of ${count(m.recipients)}${m.failed ? `, ${count(m.failed)} failed` : ""}`,
-      tone: m.failed ? "warn" : "good",
-    };
-  return { label: "Cancelled", tone: "neutral" };
-}
-
 /** Service notices to customers (admin handoff §6 Notices): each needs
  * someone else's approval, at most five start a day, and every recipient
  * is logged. Long text wraps; the kind is a label, not a prefix. */
@@ -61,7 +47,7 @@ export default async function NoticesPage() {
   await requireStaff("comms.send");
   const [list, plans] = await Promise.all([
     adminCall<{ messages: Notice[] }>("admin_message_list"),
-    adminCall<{ plans: { id: string }[] }>("admin_list_plans"),
+    adminCall<{ plans: { id: string; name: string }[] }>("admin_list_plans"),
   ]);
   return (
     <>
@@ -70,7 +56,9 @@ export default async function NoticesPage() {
         title="Notices"
         subtitle="Service emails to workspace owners. Each one needs a second person's approval."
       />
-      <DraftNoticeForm plans={plans.ok ? plans.plans.map((p) => p.id) : []} />
+      <DraftNoticeForm
+        plans={plans.ok ? plans.plans.map((p) => ({ id: p.id, name: p.name })) : []}
+      />
       <section aria-labelledby="notice-list" className="flex flex-col gap-3">
         <SectionTitle id="notice-list">Sent and drafted</SectionTitle>
         {!list.ok ? (
@@ -83,7 +71,7 @@ export default async function NoticesPage() {
           </Card>
         ) : (
           list.messages.map((m) => {
-            const st = statusOf(m);
+            const st = noticeStatus(m);
             return (
               <Card as="article" key={m.id} className="flex min-w-0 flex-col gap-3 p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">

@@ -29,10 +29,22 @@ function fairUse(planId: string): number | null {
 
 export const metadata: Metadata = { title: "Usage" };
 
+const TIERS = ["free", "starter", "pro", "business", "agency", "enterprise"];
+const tierOf = (plan: string) => {
+  const i = TIERS.indexOf(plan);
+  return i < 0 ? TIERS.length : i;
+};
+
 type Overview = {
   /** The database's date (UTC): the charts end on it. */
   today: string;
-  totals: Record<"workspaces" | "users" | "forms" | "live_forms" | "responses", number>;
+  totals: Record<
+    "workspaces" | "users" | "forms" | "live_forms" | "responses",
+    number
+  > & {
+    /** Agency clients, counted apart (bug list HF-92). */
+    client_workspaces?: number;
+  };
   active: Record<"7d" | "30d", { users: number; workspaces: number }>;
   signups_by_day: { day: string; count: number }[];
   submissions_by_day: { day: string; count: number }[];
@@ -176,7 +188,7 @@ export default async function UsagePage({
         <StatTile
           label="Workspaces"
           value={count(t.workspaces)}
-          sub={`${count(t.users)} users`}
+          sub={`${count(t.users)} users${t.client_workspaces ? `, plus ${count(t.client_workspaces)} agency client workspaces` : ""}`}
         />
         <StatTile
           label="Forms"
@@ -236,13 +248,16 @@ export default async function UsagePage({
         <Breakdown
           id="by-plan"
           title="Workspaces by plan"
-          rows={Object.entries(overview.plans).map(([k, n]) => [
-            <Pill key={k} tone={planTone(k)}>
-              {planName(k)}
-            </Pill>,
-            n,
-            k,
-          ])}
+          // By tier, cheapest first (bug list HF-92).
+          rows={Object.entries(overview.plans)
+            .sort(([a], [b]) => tierOf(a) - tierOf(b))
+            .map(([k, n]) => [
+              <Pill key={k} tone={planTone(k)}>
+                {planName(k)}
+              </Pill>,
+              n,
+              k,
+            ])}
         />
         <Breakdown
           id="by-status"

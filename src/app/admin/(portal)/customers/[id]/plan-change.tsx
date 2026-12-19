@@ -80,10 +80,21 @@ export function PlanChange({
   const changes = changed.length + (planChanged || trial ? 1 : 0);
   const hasErrors = Object.keys(errors).length > 0 || daysBad;
   const pinned = changes > 0 || hasErrors || reason !== "";
-  const ready = changes > 0 && !hasErrors && reason.trim().length >= 5;
+  // Custom limits this customer has (off their plan's own values) that
+  // the change would drop: listed, old and new, and confirmed first
+  // (decided D-12).
+  const customLost = from
+    ? changed.filter((k) => now[k] !== from.entitlements[k] && values[k] !== now[k])
+    : [];
+  const [lossAccepted, setLossAccepted] = useState(false);
   const featureChanges = changed.filter(
     (k) => ENTITLEMENTS[k]!.kind === "feature",
   ).length;
+  const ready =
+    changes > 0 &&
+    !hasErrors &&
+    reason.trim().length >= 5 &&
+    (customLost.length === 0 || lossAccepted);
 
   function pickPlan(id: string) {
     setPlanId(id);
@@ -100,6 +111,7 @@ export function PlanChange({
     setReason("");
     setAsTrial(false);
     setDays("14");
+    setLossAccepted(false);
   }
 
   return (
@@ -259,6 +271,32 @@ export function PlanChange({
             </>
           )}
         </div>
+        {customLost.length > 0 && (
+          <div
+            role="alert"
+            className="flex flex-col gap-2 rounded-[10px] border border-[#F1C9A5] bg-[#FFF6ED] px-4 py-3 text-sm"
+          >
+            <b>
+              This resets {customLost.length} custom{" "}
+              {customLost.length === 1 ? "limit" : "limits"} set for this customer
+            </b>
+            <ul className="list-disc pl-5">
+              {customLost.map((k) => (
+                <li key={k}>
+                  {label(k)}: {show(k, now[k])} now, {show(k, values[k])} after
+                </li>
+              ))}
+            </ul>
+            <label className="flex items-center gap-2 font-semibold">
+              <input
+                type="checkbox"
+                checked={lossAccepted}
+                onChange={(e) => setLossAccepted(e.target.checked)}
+              />
+              I understand these custom limits will be lost
+            </label>
+          </div>
+        )}
         <ReasonField
           value={reason}
           onChange={setReason}

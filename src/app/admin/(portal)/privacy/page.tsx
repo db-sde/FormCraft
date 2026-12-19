@@ -3,10 +3,11 @@ import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
 import { plural } from "@/lib/admin/plural";
 import { LocalTime } from "@/components/local-time";
+import { PageHead } from "@/components/admin/ui";
 import { OpenRequestForm } from "./privacy-forms";
 import { TYPE_LABEL } from "./labels";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = { title: "Privacy requests" };
 
 type Overview = {
   now: string;
@@ -43,17 +44,28 @@ type Overview = {
 export default async function PrivacyPage() {
   await requireStaff("privacy.manage");
   const overview = await adminCall<Overview>("admin_privacy_overview");
-  if (!overview.ok) return <p>Couldn&apos;t load privacy requests.</p>;
+  const head = (
+    <PageHead
+      crumbs={[{ label: "Trust and compliance" }, { label: "Privacy requests" }]}
+      title="Privacy requests"
+    />
+  );
+  if (!overview.ok)
+    return (
+      <>
+        {head}
+        <p>Couldn&apos;t load privacy requests. Refresh to try again.</p>
+      </>
+    );
   const now = Date.parse(overview.now);
   const latestByJob = new Map<string, Overview["retention"][number]>();
   for (const r of overview.retention)
     if (!latestByJob.has(r.job)) latestByJob.set(r.job, r);
 
   return (
-    <main className="flex flex-col gap-5">
-      <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-[#17181C] max-sm:text-[26px]">
-        Privacy
-      </h1>
+    // Inside the portal's own <main>: no second one (HF-96).
+    <div className="flex flex-col gap-5">
+      {head}
 
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Open requests</h2>
@@ -148,6 +160,6 @@ export default async function PrivacyPage() {
           </p>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

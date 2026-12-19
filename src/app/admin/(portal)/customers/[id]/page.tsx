@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
@@ -14,6 +15,7 @@ import {
   Diff,
   Empty,
   PageHead,
+  Pagination,
   Pill,
   SectionTitle,
   StatTile,
@@ -26,8 +28,7 @@ import {
 import { cn } from "cn";
 import { PlanChange, type PlanOption } from "./plan-change";
 import { CopyId, StatusActions } from "./status-actions";
-
-export const metadata: Metadata = { title: "Customer" };
+import { EndTrial } from "./end-trial";
 
 type Profile = {
   workspace: {
@@ -87,6 +88,11 @@ type Trial = {
   } | null;
 };
 
+/** Activity entries on one page of the Activity tab (CD-7). */
+const ACTIVITY_PAGE = 25;
+/** How many the overview shows. */
+const RECENT = 6;
+
 type WorkspaceRequest = {
   id: string;
   action: string;
@@ -102,6 +108,26 @@ type WorkspaceRequest = {
 };
 
 const UUID = /^[0-9a-f-]{36}$/i;
+
+/** One read of the profile for the tab title and the page (opening it
+ * is recorded, so not twice). */
+const loadProfile = cache((id: string) =>
+  adminCall<Profile>("admin_customer_profile", { p_workspace_id: id }),
+);
+
+/** The tab says which customer, not "Customer" (CD-1). */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  if (!UUID.test(id)) return { title: "Customer" };
+  await requireStaff("customers.read");
+  const profile = await loadProfile(id);
+  return { title: profile.ok ? profile.workspace.name : "Customer" };
+}
+
 const TABS = [
   { id: "overview", label: "Overview" },
   { id: "plan", label: "Plan and limits" },
@@ -134,30 +160,32 @@ export default async function CustomerPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; page?: string }>;
 }) {
   const { staff } = await requireStaff("customers.read");
   const { id } = await params;
-  const { tab: rawTab } = await searchParams;
+  const { tab: rawTab, page: rawPage } = await searchParams;
   if (!UUID.test(id)) notFound();
+  const tab = TABS.some((t) => t.id === rawTab) ? rawTab! : "overview";
+  const page = Math.max(1, Number.parseInt(rawPage ?? "1", 10) || 1);
   const can = (p: Parameters<typeof staff.permissions.includes>[0]) =>
     staff.permissions.includes(p);
   const [profile, plans, history, activity, trialInfo, agencyInfo] = await Promise.all([
-    adminCall<Profile>("admin_customer_profile", { p_workspace_id: id }),
+    loadProfile(id),
     can("plans.read") ? adminCall<{ plans: PlanOption[] }>("admin_list_plans") : null,
     adminCall<{ requests: WorkspaceRequest[] }>("admin_workspace_requests", {
       p_workspace_id: id,
     }),
-    adminCall<{ activity: CustomerEvent[] }>("admin_customer_activity", {
+    adminCall<{ activity: CustomerEvent[]; total: number }>("admin_customer_activity", {
       p_workspace_id: id,
-      p_limit: 40,
+      p_limit: tab === "activity" ? ACTIVITY_PAGE : RECENT,
+      p_offset: tab === "activity" ? (page - 1) * ACTIVITY_PAGE : 0,
     }),
     adminCall<Trial>("admin_workspace_trial", { p_workspace_id: id }),
     adminCall<AgencyInfo>("admin_workspace_agency", { p_workspace_id: id }),
   ]);
   const agency = agencyInfo.ok ? agencyInfo : null;
   if (!profile.ok) notFound();
-  const tab = TABS.some((t) => t.id === rawTab) ? rawTab! : "overview";
   const { workspace: w, counts, integrations } = profile;
   const effective: Values = {
     ...(profile.plan?.entitlements ?? {}),
@@ -172,6 +200,7 @@ export default async function CustomerPage({
   const storageMb = Number(counts.storage_bytes) / 1_000_000;
   const requests = history.ok ? history.requests : [];
   const events = activity.ok ? activity.activity : [];
+  const activityTotal = activity.ok ? Number(activity.total ?? events.length) : 0;
   const apps = [
     ...Object.entries(integrations.webhooks).map(
       ([kind, n]) => `${APP_NAME[kind] ?? kind}${n > 1 ? ` (${n})` : ""}`,
@@ -187,7 +216,11 @@ export default async function CustomerPage({
 
   const activityList = (limit: number) =>
     events.length === 0 ? (
-      <Empty>No activity recorded yet.</Empty>
+      <Empty>
+        {activityTotal > 0
+          ? "Nothing on this page. Go back to the first page."
+          : "No activity recorded yet."}
+      </Empty>
     ) : (
       <ul className="flex flex-col">
         {events.slice(0, limit).map((e, i) => {
@@ -311,6 +344,20 @@ export default async function CustomerPage({
           {paying
             ? "They've started paying, so they keep this plan."
             : `Then they go back to ${planName(trial.return_plan_id, trial.return_plan_name ?? undefined)}, unless they start paying first.`}
+          {/* Ending it early is a plan change back, approved like any
+              other (PL-11). */}
+          {!paying && can("plans.change") && trial.return_plan_id !== w.plan_id && (
+            <span className="mt-2 block">
+              <EndTrial
+                workspaceId={w.id}
+                name={w.name}
+                backTo={planName(
+                  trial.return_plan_id,
+                  trial.return_plan_name ?? undefined,
+                )}
+              />
+            </span>
+          )}
         </div>
       )}
 
@@ -370,8 +417,8 @@ export default async function CustomerPage({
             <SectionTitle id="recent" className="text-base">
               Recent activity
             </SectionTitle>
-            {activityList(6)}
-            {events.length > 6 && (
+            {activityList(RECENT)}
+            {activityTotal > RECENT && (
               <Link
                 href={tabHref("activity")}
                 className="hk-focus self-start rounded-xs text-sm font-bold underline"
@@ -475,7 +522,27 @@ export default async function CustomerPage({
           <SectionTitle id="all-activity" className="text-base">
             Activity
           </SectionTitle>
-          {activityList(40)}
+          {activityList(ACTIVITY_PAGE)}
+          {activityTotal > ACTIVITY_PAGE && (
+            <div className="-mx-5 -mb-5 border-t border-[#E6E3DD]">
+              <Pagination
+                from={events.length ? (page - 1) * ACTIVITY_PAGE + 1 : 0}
+                to={Math.min(activityTotal, (page - 1) * ACTIVITY_PAGE + events.length)}
+                total={activityTotal}
+                noun="entries"
+                prevHref={
+                  page > 1
+                    ? `${tabHref("activity")}${page > 2 ? `&page=${page - 1}` : ""}`
+                    : null
+                }
+                nextHref={
+                  page * ACTIVITY_PAGE < activityTotal
+                    ? `${tabHref("activity")}&page=${page + 1}`
+                    : null
+                }
+              />
+            </div>
+          )}
         </Card>
       )}
 

@@ -94,8 +94,12 @@ export default async function OperationsPage() {
   const checks = healthChecks(health.ok ? health : null, jobs.ok ? jobs : null, alerts);
   const toCheck = checks.filter((c) => c.degraded).length + alerts.length;
   const lastRestore = health.ok ? health.restore_tests[0] : undefined;
+  // Every 90 days; a failed drill is due again within 7 (bug list HF-95).
   const nextDrillDue = lastRestore
-    ? new Date(new Date(lastRestore.tested_at).getTime() + 90 * DAY).toISOString()
+    ? new Date(
+        new Date(lastRestore.tested_at).getTime() +
+          (lastRestore.succeeded ? 90 : 7) * DAY,
+      ).toISOString()
     : null;
 
   return (
@@ -216,7 +220,7 @@ export default async function OperationsPage() {
       )}
 
       <Card as="section" aria-labelledby="jobs" className="overflow-hidden">
-        <SectionTitle id="jobs" className="px-5 pt-5 pb-2">
+        <SectionTitle id="jobs" className="scroll-mt-24 px-5 pt-5 pb-2">
           Scheduled jobs
         </SectionTitle>
         {!jobs.ok ? (
@@ -305,7 +309,7 @@ export default async function OperationsPage() {
 
       {health.ok && health.failing_endpoints.length > 0 && (
         <Card as="section" aria-labelledby="failing" className="flex flex-col gap-2 p-5">
-          <SectionTitle id="failing" className="text-base">
+          <SectionTitle id="failing" className="scroll-mt-24 text-base">
             Failing webhooks, last day
           </SectionTitle>
           <ul className="flex flex-col text-sm">
@@ -340,7 +344,9 @@ export default async function OperationsPage() {
       <Card as="section" aria-labelledby="backups" className="flex flex-col gap-4 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <SectionTitle id="backups">Backups and restore drills</SectionTitle>
+            <SectionTitle id="backups" className="scroll-mt-24">
+              Backups and restore drills
+            </SectionTitle>
             <p className="max-w-[70ch] text-sm text-[#3D4048]">
               {!backups.configured ? (
                 "Backup status isn't connected yet; see the setup guide."

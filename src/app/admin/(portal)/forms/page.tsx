@@ -6,6 +6,7 @@ import { AdminTime } from "@/components/admin/admin-time";
 import { FilterForm } from "@/components/admin/filter-form";
 import { PauseForm } from "./pause-form";
 import { FormCodeSwitch, ReviewFlag } from "./code-flags";
+import { PanelKeys } from "./panel-keys";
 import { PATTERN_LABEL, type ScanPattern } from "@/domains/custom-code/scan";
 import {
   Card,
@@ -181,6 +182,9 @@ export default async function FormsPage({
   };
 
   const flaggedView = sp.view === "code";
+  /** The flagged list's own links keep the search (FM-4). */
+  const codeHref = (change: Partial<Current>) =>
+    href({ ...current, page: undefined }, { view: "code", ...change });
   const [result, detail, flags, formCode] = await Promise.all([
     adminCall<{ forms: Row[]; total: number; counts: Counts }>("admin_list_forms", {
       p_query: q || null,
@@ -204,6 +208,21 @@ export default async function FormsPage({
     : { all: 0, live: 0, draft: 0, closed: 0, paused: 0, test: 0 };
   const from = total === 0 ? 0 : (page - 1) * PAGE + 1;
   const to = Math.min(total, page * PAGE);
+  // The search applies to flagged code too: form, link, workspace or
+  // what matched (FM-4).
+  const needle = q.toLowerCase();
+  const flagList = flags.ok
+    ? flags.flags.filter(
+        (f) =>
+          !needle ||
+          [
+            f.form_title,
+            f.form_slug,
+            f.workspace_name,
+            PATTERN_LABEL[f.pattern as ScanPattern] ?? f.pattern,
+          ].some((v) => (v ?? "").toLowerCase().includes(needle)),
+      )
+    : [];
 
   return (
     <>
@@ -239,6 +258,7 @@ export default async function FormsPage({
                 placeholder="Form title, link or workspace"
                 className={`${inputClass} min-w-[220px] flex-1`}
               />
+              {flaggedView && <input type="hidden" name="view" value="code" />}
               {state && <input type="hidden" name="state" value={state} />}
               {sort !== "responses" && <input type="hidden" name="sort" value={sort} />}
               {!desc && <input type="hidden" name="dir" value="asc" />}
@@ -268,9 +288,9 @@ export default async function FormsPage({
                 count: counts[(s.id || "all") as keyof Counts],
                 on: !flaggedView && state === s.id,
               })).concat({
-                href: "/admin/forms?view=code",
+                href: codeHref({ open: undefined }),
                 label: "Flagged code",
-                count: flags.ok ? flags.open : 0,
+                count: flags.ok ? (q ? flagList.length : flags.open) : 0,
                 on: flaggedView,
               })}
             />
@@ -279,6 +299,9 @@ export default async function FormsPage({
           {flaggedView ? (
             <FlaggedCode
               result={flags}
+              flags={flagList}
+              query={q}
+              openHref={(formId) => codeHref({ open: formId })}
               canReview={staff.permissions.includes("customers.status")}
             />
           ) : !result.ok ? (
@@ -342,6 +365,7 @@ export default async function FormsPage({
                           <Link
                             href={href(current, { open: selected ? undefined : f.id })}
                             scroll={false}
+                            data-form-row={f.id}
                             aria-current={selected ? "true" : undefined}
                             className="hk-focus rounded-xs font-bold [overflow-wrap:anywhere] underline after:absolute after:inset-0"
                           >
@@ -398,20 +422,26 @@ export default async function FormsPage({
               </table>
             </div>
           )}
-          <Pagination
-            from={from}
-            to={to}
-            total={total}
-            noun="forms"
-            prevHref={
-              page > 1 ? href(current, { page: String(page - 1), open: undefined }) : null
-            }
-            nextHref={
-              to < total
-                ? href(current, { page: String(page + 1), open: undefined })
-                : null
-            }
-          />
+          {/* The forms pager belongs to the forms list, not flagged code
+              (FM-12). */}
+          {!flaggedView && (
+            <Pagination
+              from={from}
+              to={to}
+              total={total}
+              noun="forms"
+              prevHref={
+                page > 1
+                  ? href(current, { page: String(page - 1), open: undefined })
+                  : null
+              }
+              nextHref={
+                to < total
+                  ? href(current, { page: String(page + 1), open: undefined })
+                  : null
+              }
+            />
+          )}
         </Card>
 
         {open && (
@@ -419,13 +449,15 @@ export default async function FormsPage({
             detail={detail}
             code={formCode?.ok ? formCode : null}
             closeHref={
-              flaggedView ? "/admin/forms?view=code" : href(current, { open: undefined })
+              flaggedView
+                ? codeHref({ open: undefined })
+                : href(current, { open: undefined })
             }
             canPause={staff.permissions.includes("customers.status")}
           />
         )}
       </div>
-      {!open && rows.length > 0 && (
+      {!open && !flaggedView && rows.length > 0 && (
         <p className="text-[13px] text-[#5E626B]">
           Click any row to see it here without leaving the list.
         </p>
@@ -531,14 +563,19 @@ function FormPanel({
   return (
     <Card
       as="aside"
+      id="form-panel"
       aria-labelledby="form-panel-title"
-      className="flex flex-col gap-4 p-5 xl:sticky xl:top-24"
+      className="relative z-[1] flex scroll-mt-24 flex-col gap-4 p-5 xl:sticky xl:top-24"
     >
+      {/* Escape closes it; it comes into view and takes focus when it
+          opens, and focus goes back to its row when it closes (FM-6). */}
+      <PanelKeys key={form.id} formId={form.id} closeHref={closeHref} />
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2
             id="form-panel-title"
-            className="text-lg font-bold [overflow-wrap:anywhere]"
+            tabIndex={-1}
+            className="text-lg font-bold [overflow-wrap:anywhere] focus:outline-none"
           >
             {form.title || "Untitled form"}
           </h2>
@@ -606,22 +643,31 @@ function FormPanel({
  * and where, for a person to look at. Nothing was blocked. */
 function FlaggedCode({
   result,
+  flags,
+  query,
+  openHref,
   canReview,
 }: {
   result: Awaited<ReturnType<typeof adminCall<{ flags: Flag[]; open: number }>>>;
+  /** The flags the search matches. */
+  flags: Flag[];
+  query: string;
+  openHref: (formId: string) => string;
   canReview: boolean;
 }) {
   if (!result.ok)
     return <Empty>Couldn&apos;t load flagged code. Refresh to try again.</Empty>;
-  if (result.flags.length === 0)
+  if (flags.length === 0)
     return (
       <Empty>
-        Nothing flagged. Code is scanned whenever it&apos;s saved or published.
+        {query && result.flags.length > 0
+          ? `No flagged code matches “${query}”. Clear the search to see all ${result.flags.length}.`
+          : "Nothing flagged. Code is scanned whenever it's saved or published."}
       </Empty>
     );
   return (
     <ul aria-label="Flagged code" className="flex flex-col">
-      {result.flags.map((f) => (
+      {flags.map((f) => (
         <li
           key={f.id}
           className="flex flex-col gap-2 border-b border-[#E6E3DD] p-4 last:border-b-0"
@@ -638,9 +684,10 @@ function FlaggedCode({
             {PART[f.part]} in{" "}
             {f.form_id ? (
               <Link
-                href={`/admin/forms?view=code&open=${f.form_id}`}
+                href={openHref(f.form_id)}
                 scroll={false}
-                className="text-[#17181C] underline"
+                data-form-row={f.form_id}
+                className="hk-focus rounded-xs text-[#17181C] underline"
               >
                 {f.form_title || "Untitled form"}
               </Link>

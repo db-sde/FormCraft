@@ -10474,7 +10474,7 @@ export type Database = {
       };
       admin_custom_code_flags: { Args: { p_include_reviewed?: boolean }; Returns: Json };
       admin_customer_activity: {
-        Args: { p_limit?: number; p_workspace_id: string };
+        Args: { p_limit?: number; p_offset?: number; p_workspace_id: string };
         Returns: Json;
       };
       admin_customer_profile: { Args: { p_workspace_id: string }; Returns: Json };
@@ -10519,7 +10519,10 @@ export type Database = {
       admin_home: { Args: { p_tz?: string }; Returns: Json };
       admin_integration_requests: { Args: { p_days?: number }; Returns: Json };
       admin_list_agencies: { Args: Record<PropertyKey, never>; Returns: Json };
-      admin_list_change_requests: { Args: { p_status?: string }; Returns: Json };
+      admin_list_change_requests: {
+        Args: { p_limit?: number; p_offset?: number; p_status?: string };
+        Returns: Json;
+      };
       admin_list_customers: {
         Args: {
           p_limit?: number;
@@ -10599,7 +10602,7 @@ export type Database = {
         Returns: Json;
       };
       admin_record_access_review: {
-        Args: { p_notes: string; p_reviewed: string[] };
+        Args: { p_notes: string; p_practice?: boolean; p_reviewed: string[] };
         Returns: Json;
       };
       admin_record_drill: {

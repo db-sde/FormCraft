@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
-import { count, plural } from "@/lib/admin/format";
+import { aiCost, count, moneyTick, plural } from "@/lib/admin/format";
 import { BarChart } from "@/components/admin/bar-chart";
 import {
   Card,
@@ -58,11 +58,9 @@ type Overview = {
 /** Models a setting may choose (the database refuses any other). */
 const SELECTABLE = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
 
-/** Dollars from micro-dollars; tiny amounts keep two significant digits. */
+/** Dollars from micro-dollars, at most 4 decimals ("$0.0005", AI-2). */
 function usd(micros: number) {
-  const n = Number(micros) / 1_000_000;
-  if (n === 0) return "$0.00";
-  return n < 0.01 ? `$${n.toPrecision(2)}` : `$${n.toFixed(2)}`;
+  return aiCost(Number(micros) / 1_000_000);
 }
 
 /** AI (admin handoff §6 AI): settings, spend against the daily cap, and
@@ -147,8 +145,9 @@ export default async function AiPage() {
             day: d.day,
             value: Number(d.cost_micros) / 1_000_000,
           }))}
-          label={`AI spend per day: ${usd(month)} in 30 days`}
-          format={(n) => usd(n * 1_000_000)}
+          label={`AI spend per day, in US dollars: ${usd(month)} in 30 days`}
+          format={aiCost}
+          axis={{ title: "US dollars", format: moneyTick }}
         />
       </Card>
       <Card as="section" aria-labelledby="ai-features" className="overflow-hidden">

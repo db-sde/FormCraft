@@ -99,9 +99,10 @@ describe("trials", () => {
       form_title: null,
       target_email: null,
     };
+    // Haikuform is who did it, in plain words (bug list HF-96).
     expect(customerSentence({ ...e, action: "support.trial_ended" })).toEqual({
-      actor: "The workspace",
-      text: "had their trial ended by Haikuform staff",
+      actor: "Haikuform",
+      text: "ended the trial",
     });
   });
 

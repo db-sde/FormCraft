@@ -6,7 +6,9 @@ import { ViewerProvider } from "@/components/local-time";
 import { VIEWER_COOKIE, parseViewer } from "@/lib/time/viewer";
 
 export const metadata: Metadata = {
-  title: { default: "Haikuform staff", template: "%s · Haikuform staff" },
+  // Absolute, so Home's tab isn't "Haikuform staff · Haikuform" (the
+  // root layout's template would add the brand again).
+  title: { absolute: "Haikuform staff", template: "%s · Haikuform staff" },
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";

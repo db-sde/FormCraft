@@ -19,6 +19,27 @@ export function usd(n: number | null | undefined, digits?: number): string {
   })}`;
 }
 
+/**
+ * AI cost in dollars as people read it (bug list AI-2): "$1.24",
+ * "$0.0005", never "$0.00052". At most 4 decimals; anything smaller
+ * than that reads "< $0.0001".
+ */
+export function aiCost(dollars: number | null | undefined): string {
+  const n = Number(dollars) || 0;
+  if (n < 0) return `-${aiCost(-n)}`;
+  if (n === 0) return "$0.00";
+  if (n >= 0.01) return usd(n, 2);
+  if (n < 0.0001) return "< $0.0001";
+  return `$${n.toFixed(4).replace(/0+$/, "")}`;
+}
+
+/** A dollar axis tick with as many decimals as its step needs (at most
+ * 4): "$0.0002", "$0.012", "$1.5", "$3". */
+export function moneyTick(n: number, step: number): string {
+  const places = Math.min(4, Math.max(0, Math.ceil(-Math.log10(step) - 1e-9)));
+  return `$${n.toFixed(places)}`;
+}
+
 /** "Pro", "Business": plan ids become names, capitalised. */
 export function planName(id: string | null | undefined, name?: string | null): string {
   if (name) return name;
@@ -53,6 +74,9 @@ const STATUS: Record<string, { label: string; tone: Tone }> = {
 export function workspaceStatus(status: string, billing?: string | null) {
   if (status === "active" && billing === "past_due")
     return { label: "Payment failed", tone: "bad" as Tone };
+  // Paid for by its agency (bug list HF-92).
+  if (status === "active" && billing === "client")
+    return { label: "Agency client", tone: "neutral" as Tone };
   return STATUS[status] ?? { label: humanize(status), tone: "neutral" as Tone };
 }
 

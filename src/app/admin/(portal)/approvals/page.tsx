@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
 import { outcome, requestTitle } from "@/lib/admin/requests";
 import { AdminTime } from "@/components/admin/admin-time";
@@ -6,6 +7,7 @@ import {
   Card,
   Empty,
   PageHead,
+  Pagination,
   Pill,
   SectionTitle,
   UnderlineTabs,
@@ -19,17 +21,21 @@ import { RequestCards, type ChangeRequest } from "./request-list";
 export const metadata: Metadata = { title: "Approvals" };
 
 const TABS = ["waiting", "mine", "history"] as const;
+/** History entries on a page (AP-3). */
+const HISTORY_PAGE = 25;
 type Tab = (typeof TABS)[number];
 
 /** Approvals (admin handoff §5.5): risky changes need two people. */
 export default async function ApprovalsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; page?: string }>;
 }) {
   const { staff } = await requireStaff("approvals.decide");
-  const { tab: raw } = await searchParams;
+  const { tab: raw, page: rawPage } = await searchParams;
   const tab: Tab = TABS.includes(raw as Tab) ? (raw as Tab) : "waiting";
+  const page =
+    tab === "history" ? Math.max(1, Number.parseInt(rawPage ?? "1", 10) || 1) : 1;
   const isOwner = staff.role === "owner";
   const [pending, approved, history] = await Promise.all([
     adminCall<{ requests: ChangeRequest[] }>("admin_list_change_requests", {
@@ -38,9 +44,14 @@ export default async function ApprovalsPage({
     adminCall<{ requests: ChangeRequest[] }>("admin_list_change_requests", {
       p_status: "approved",
     }),
-    adminCall<{ requests: ChangeRequest[] }>("admin_list_change_requests", {
-      p_status: "history",
-    }),
+    adminCall<{ requests: ChangeRequest[]; total?: number }>(
+      "admin_list_change_requests",
+      {
+        p_status: "history",
+        p_limit: tab === "history" ? HISTORY_PAGE : 5,
+        p_offset: (page - 1) * HISTORY_PAGE,
+      },
+    ),
   ]);
   const open = [
     ...(pending.ok ? pending.requests : []),
@@ -53,16 +64,23 @@ export default async function ApprovalsPage({
       !r.mine && (r.status === "pending" || (r.can_apply && r.action !== "staff.invite")),
   );
   const mine = open.filter((r) => r.mine);
-  const actionable = waiting.filter((r) =>
+  // What I can act on: the count beside the tab and in the sidebar
+  // (migration 170 counts the same). The rest wait for another role.
+  const forMe = waiting.filter((r) =>
     r.status === "pending" ? r.can_decide : r.can_apply,
-  ).length;
+  );
+  const forOthers = waiting.filter((r) => !forMe.includes(r));
+  const actionable = forMe.length;
   const past = history.ok ? history.requests : [];
+  const historyTotal = history.ok ? Number(history.total ?? past.length) : 0;
+  const historyHref = (n: number) =>
+    n <= 1 ? "/admin/approvals?tab=history" : `/admin/approvals?tab=history&page=${n}`;
   const failed = !pending.ok || !approved.ok;
 
   return (
     <>
       <PageHead
-        crumbs={[{ href: "/admin", label: "Overview" }, { label: "Approvals" }]}
+        crumbs={[{ label: "Overview" }, { label: "Approvals" }]}
         title="Approvals"
         subtitle="Risky changes need two people. Approving asks for your authenticator code."
       />
@@ -94,11 +112,21 @@ export default async function ApprovalsPage({
           <Empty>Couldn&apos;t load approvals. Refresh to try again.</Empty>
         </Card>
       ) : tab === "waiting" ? (
-        <RequestCards
-          requests={waiting}
-          isOwner={isOwner}
-          empty="Nothing is waiting for you."
-        />
+        <>
+          <RequestCards
+            requests={forMe}
+            isOwner={isOwner}
+            empty="Nothing is waiting for you."
+          />
+          {forOthers.length > 0 && (
+            <section aria-labelledby="for-others" className="flex flex-col gap-3">
+              <SectionTitle id="for-others" className="text-base">
+                Waiting for another role ({forOthers.length})
+              </SectionTitle>
+              <RequestCards requests={forOthers} isOwner={isOwner} empty="" />
+            </section>
+          )}
+        </>
       ) : tab === "mine" ? (
         <RequestCards
           requests={mine}
@@ -127,7 +155,7 @@ export default async function ApprovalsPage({
                   </tr>
                 </thead>
                 <tbody className={stack.body}>
-                  {(tab === "history" ? past : past.slice(0, 5)).map((r) => {
+                  {past.map((r) => {
                     const o = outcome(r);
                     return (
                       <tr key={r.id} className={stack.row}>
@@ -138,8 +166,20 @@ export default async function ApprovalsPage({
                             "whitespace-nowrap text-[#3D4048] max-[820px]:order-3 max-[820px]:col-span-2 max-[820px]:text-[13px]",
                           )}
                         >
+                          {/* What happened, then when (bug list HF-95). */}
+                          {r.status === "withdrawn"
+                            ? "Withdrawn "
+                            : r.status === "expired"
+                              ? "Expired "
+                              : r.status === "rejected"
+                                ? "Declined "
+                                : "Done "}
                           <AdminTime
-                            iso={r.executed_at ?? r.decided_at ?? r.expires_at}
+                            iso={
+                              r.executed_at ??
+                              r.decided_at ??
+                              (r.status === "withdrawn" ? r.requested_at : r.expires_at)
+                            }
                             mode="day"
                           />
                         </td>
@@ -166,6 +206,28 @@ export default async function ApprovalsPage({
                 </tbody>
               </table>
             </div>
+          )}
+          {history.ok && tab === "history" && historyTotal > HISTORY_PAGE && (
+            <div className="border-t border-[#E6E3DD]">
+              <Pagination
+                from={past.length ? (page - 1) * HISTORY_PAGE + 1 : 0}
+                to={(page - 1) * HISTORY_PAGE + past.length}
+                total={historyTotal}
+                noun="requests"
+                prevHref={page > 1 ? historyHref(page - 1) : null}
+                nextHref={
+                  page * HISTORY_PAGE < historyTotal ? historyHref(page + 1) : null
+                }
+              />
+            </div>
+          )}
+          {history.ok && tab === "waiting" && historyTotal > past.length && (
+            <Link
+              href={historyHref(1)}
+              className="hk-focus mx-5 my-4 inline-block rounded-xs text-sm font-bold underline"
+            >
+              All history
+            </Link>
           )}
         </Card>
       )}

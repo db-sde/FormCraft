@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { customersEmpty } from "@/lib/admin/empty";
 import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
 import {
@@ -53,6 +54,8 @@ type Counts = {
   trial: number;
   payment_failed: number;
   held: number;
+  /** Agency clients: not customers of their own (bug list HF-92). */
+  clients?: number;
 };
 
 type UpgradeRequest = {
@@ -72,6 +75,7 @@ const VIEWS = [
   { id: "trial", label: "On trial" },
   { id: "payment_failed", label: "Payment failed" },
   { id: "held", label: "Suspended or restricted" },
+  { id: "clients", label: "Agency clients" },
 ] as const;
 const SINCE = [
   { id: "", label: "Any time" },
@@ -156,7 +160,7 @@ export default async function CustomersPage({
   const total = result.ok ? result.total : 0;
   const counts = result.ok
     ? result.counts
-    : { all: 0, paying: 0, trial: 0, payment_failed: 0, held: 0 };
+    : { all: 0, paying: 0, trial: 0, payment_failed: 0, held: 0, clients: 0 };
   const requests = upgrades.ok ? upgrades.requests : [];
   const now = requestNow();
   const planList = plans?.ok ? plans.plans : [];
@@ -415,9 +419,13 @@ export default async function CustomersPage({
           <Empty>Couldn&apos;t load customers. Refresh to try again.</Empty>
         ) : rows.length === 0 ? (
           <Empty>
-            {q
-              ? `No workspace matches “${q}”. Try an email or workspace id.`
-              : "No workspace fits these filters. Try Any plan or Any time."}
+            {customersEmpty({
+              q,
+              view,
+              viewLabel: VIEWS.find((v) => v.id === view)?.label ?? "All",
+              plan: Boolean(sp.plan),
+              since: Boolean(since),
+            })}
           </Empty>
         ) : (
           <>

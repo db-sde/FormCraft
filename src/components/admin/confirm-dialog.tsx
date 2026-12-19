@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -10,11 +10,44 @@ import {
 import { cn } from "cn";
 import { buttonClass, inputClass, labelClass } from "./ui";
 
+/** The control last pressed, by pointer or key: Safari doesn't focus a
+ * button on click, so the dialog can't rely on the focused element. */
+let lastPressed: HTMLElement | null = null;
+let listening = false;
+function rememberPresses() {
+  if (listening || typeof document === "undefined") return;
+  listening = true;
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      const el = (e.target as Element | null)?.closest?.(
+        "button, a[href], [role='button'], summary, input, select",
+      );
+      if (el instanceof HTMLElement) lastPressed = el;
+    },
+    true,
+  );
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (
+        (e.key === "Enter" || e.key === " ") &&
+        document.activeElement instanceof HTMLElement
+      )
+        lastPressed = document.activeElement;
+    },
+    true,
+  );
+}
+// From the moment the portal's code loads, before the first dialog opens.
+if (typeof window !== "undefined") rememberPresses();
+
 /**
  * A real confirm dialog (admin handoff §4): says what happens and who is
  * affected, asks for what the action needs (a reason, the authenticator
  * code), and its final button is worded as the action. Radix traps
- * focus, closes on Esc and returns focus to the button that opened it.
+ * focus and closes on Esc; focus goes back to the button that opened it
+ * (bug list QA-2: with no Radix trigger, it went nowhere).
  */
 export function ConfirmDialog({
   open,
@@ -45,9 +78,24 @@ export function ConfirmDialog({
   error?: string | null;
   wide?: boolean;
 }) {
+  const returnTo = useRef<HTMLElement | null>(null);
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogContent
+        onOpenAutoFocus={() => {
+          const active = document.activeElement;
+          returnTo.current =
+            active instanceof HTMLElement && active !== document.body
+              ? active
+              : lastPressed;
+        }}
+        onCloseAutoFocus={(e) => {
+          const el = returnTo.current;
+          if (el?.isConnected) {
+            e.preventDefault();
+            el.focus();
+          }
+        }}
         className={cn(
           // Long ones (a plan change lists every limit) scroll inside the
           // screen, so the buttons are always reachable.

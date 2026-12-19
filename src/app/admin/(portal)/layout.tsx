@@ -1,7 +1,7 @@
 import { adminCall, requireStaff, type StaffPermission } from "@/lib/admin/staff";
 import { AdminShell, type NavGroup } from "@/components/admin/admin-shell";
 import { roleLabel } from "@/lib/admin/requests";
-import { staffSignOutAction } from "../actions";
+import { portalCountsAction, staffSignOutAction } from "../actions";
 import { RefreshToastProvider } from "./use-refresh-then-toast";
 import type { PortalCounts } from "./counts";
 
@@ -83,6 +83,7 @@ export default async function PortalLayout({ children }: { children: React.React
         href: i.href,
         label: i.label,
         badge: i.badge ? Number(counts[i.badge] ?? 0) : undefined,
+        countKey: i.badge,
       })),
   })).filter((g) => g.items.length > 0);
   return (
@@ -93,6 +94,7 @@ export default async function PortalLayout({ children }: { children: React.React
       live={process.env.VERCEL_ENV === "production"}
       approvals={Number(counts.approvals ?? 0)}
       signOut={staffSignOutAction}
+      refreshCounts={portalCountsAction}
     >
       <RefreshToastProvider>{children}</RefreshToastProvider>
     </AdminShell>

@@ -1,27 +1,44 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
+import { staffAnswerText } from "@/lib/admin/answers";
 import { AdminTime } from "@/components/admin/admin-time";
 import { Card, Empty, PageHead, buttonClass, td, th } from "@/components/admin/ui";
 import { OpenResponses } from "./open-responses";
 
-export const metadata: Metadata = { title: "Customer responses" };
-
 const UUID = /^[0-9a-f-]{36}$/i;
 
-type Opened = { until: string; reason: string };
+type Opened = { until: string; reason: string; workspace_name?: string | null };
 type FormsResult = Opened & { forms: { id: string; title: string; responses: number }[] };
 type ResponsesResult = Opened & {
   questions: { id: string; label?: string; type?: string }[];
   responses: { id: string; completed_at: string; answers: Record<string, unknown> }[];
 };
 
-function answerText(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  if (typeof value === "string") return value;
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
-  return JSON.stringify(value);
+/** The forms list, once per request (the title and the page share it). */
+const loadForms = cache((id: string) =>
+  adminCall<FormsResult>("admin_customer_responses", { p_workspace_id: id }),
+);
+
+/** The workspace's name, also before responses are opened (migration 170). */
+function workspaceName(result: Awaited<ReturnType<typeof loadForms>>): string | null {
+  const name = (result as { workspace_name?: unknown }).workspace_name;
+  return typeof name === "string" && name ? name : null;
+}
+
+/** "Responses · Northwind", not "Customer responses" (RS-8). */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  if (!UUID.test(id)) return { title: "Responses" };
+  await requireStaff("responses.read");
+  const name = workspaceName(await loadForms(id));
+  return { title: name ? `Responses · ${name}` : "Responses" };
 }
 
 /**
@@ -44,15 +61,12 @@ export default async function CustomerResponsesPage({
   if (!UUID.test(id)) notFound();
   const formId = form && UUID.test(form) ? form : null;
   const base = `/admin/customers/${id}`;
+  const list = await loadForms(id);
   const crumbs = [
     { href: "/admin/customers", label: "Customers" },
-    { href: base, label: "Customer" },
+    { href: base, label: workspaceName(list) ?? "This customer" },
     { label: "Responses" },
   ];
-
-  const list = await adminCall<FormsResult>("admin_customer_responses", {
-    p_workspace_id: id,
-  });
   if (!list.ok) {
     if (list.code === "not_found") notFound();
     return (
@@ -152,11 +166,15 @@ export default async function CustomerResponsesPage({
                   <td className={td}>
                     <AdminTime iso={r.completed_at} mode="day" />
                   </td>
-                  {questions.map((q) => (
-                    <td key={q.id} className={`${td} max-w-64 truncate`}>
-                      {answerText(r.answers[q.id])}
-                    </td>
-                  ))}
+                  {questions.map((q) => {
+                    // Choice answers as their labels, not option ids (RS-7).
+                    const shown = staffAnswerText(q, r.answers[q.id]);
+                    return (
+                      <td key={q.id} className={`${td} max-w-64 truncate`} title={shown}>
+                        {shown}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>

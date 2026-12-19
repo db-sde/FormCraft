@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
-import { LocalTime } from "@/components/local-time";
+import { roleLabel } from "@/lib/admin/requests";
+import { humanize } from "@/lib/admin/format";
+import { permissionLabel } from "@/lib/admin/permission-labels";
+import { AdminTime } from "@/components/admin/admin-time";
+import { PageHead } from "@/components/admin/ui";
 import { AccessReviewForm } from "./review-form";
 
 export const metadata: Metadata = { title: "Access review" };
@@ -33,24 +36,36 @@ type Review = {
 export default async function AccessReviewPage() {
   await requireStaff("staff.manage");
   const review = await adminCall<Review>("admin_access_review");
-  if (!review.ok) return <p>Couldn&apos;t load the review.</p>;
+  const head = (
+    <PageHead
+      crumbs={[
+        { label: "Trust and compliance" },
+        { href: "/admin/staff", label: "Staff" },
+        { label: "Access review" },
+      ]}
+      title="Access review"
+    />
+  );
+  if (!review.ok)
+    return (
+      <>
+        {head}
+        <p>Couldn&apos;t load the review. Refresh to try again.</p>
+      </>
+    );
   const now = Date.parse(review.now);
   const due = review.due_at ? Date.parse(review.due_at) : null;
   const active = review.staff.filter((s) => s.status === "active");
 
   return (
-    <main className="flex flex-col gap-5">
-      <Link href="/admin/staff" className="text-sm underline">
-        ← Staff
-      </Link>
-      <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-[#17181C] max-sm:text-[26px]">
-        Access review
-      </h1>
+    // Inside the portal's own <main>: no second one (HF-96).
+    <div className="flex flex-col gap-5">
+      {head}
       <p className="text-sm">
         {review.last_review ? (
           <>
-            Last reviewed <LocalTime iso={review.last_review.reviewed_at} variant="day" />{" "}
-            by {review.last_review.reviewer ?? "—"}.{" "}
+            Last reviewed <AdminTime iso={review.last_review.reviewed_at} mode="day" /> by{" "}
+            {review.last_review.reviewer ?? "—"}.{" "}
           </>
         ) : (
           "Not reviewed yet. "
@@ -61,7 +76,7 @@ export default async function AccessReviewPage() {
           ) : (
             // A month after the last review (QA AR1-26): the date, and how far off.
             <>
-              Next one due by <LocalTime iso={review.due_at!} variant="date" /> (in{" "}
+              Next one due by <AdminTime iso={review.due_at!} mode="day" /> (in{" "}
               {Math.max(1, Math.ceil((due - now) / 86_400_000))} days).
             </>
           ))}
@@ -105,19 +120,20 @@ export default async function AccessReviewPage() {
                     <div className="text-muted-foreground text-xs">{s.email}</div>
                   </td>
                   <td data-label="Role" className="px-3 py-2">
-                    {s.role.replace("_", " ")}
+                    {roleLabel(s.role)}
                     {s.removed_permissions.length > 0 && (
                       <div className="text-muted-foreground text-xs">
-                        without {s.removed_permissions.join(", ")}
+                        Without:{" "}
+                        {s.removed_permissions.map((p) => permissionLabel(p)).join(", ")}
                       </div>
                     )}
                   </td>
                   <td data-label="Status" className="px-3 py-2">
-                    {s.status}
+                    {humanize(s.status)}
                   </td>
                   <td data-label="Last seen" className="px-3 py-2">
                     {s.last_seen_at ? (
-                      <LocalTime iso={s.last_seen_at} variant="day" />
+                      <AdminTime iso={s.last_seen_at} mode="day" />
                     ) : (
                       "Never"
                     )}
@@ -142,6 +158,6 @@ export default async function AccessReviewPage() {
       </div>
 
       <AccessReviewForm people={active} />
-    </main>
+    </div>
   );
 }

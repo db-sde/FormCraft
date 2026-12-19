@@ -16,6 +16,7 @@ import {
   roleLabel,
   type RequestLike,
 } from "@/lib/admin/requests";
+import { permissionLabel } from "@/lib/admin/permission-labels";
 import { AdminTime, ExpiresIn } from "@/components/admin/admin-time";
 import { BarChart } from "@/components/admin/bar-chart";
 import {
@@ -37,6 +38,8 @@ type Home = {
   responses_today?: number;
   by_day?: { day: string; count: number }[];
   paying?: number;
+  /** Agency clients: not counted as customers (bug list HF-92). */
+  client_workspaces?: number;
   subscriptions_new_7d?: number;
   subscriptions_cancelled_7d?: number;
   ai_month_micros?: number;
@@ -72,6 +75,15 @@ const DENIED_PAGE: Record<string, string> = {
   "privacy.manage": "Privacy requests",
   "comms.send": "Notices",
   "approvals.decide": "Approvals",
+  "responses.read": "a customer's responses",
+};
+
+/** Where a health check is explained on Operations (HOME-3). */
+const CHECK_LINK: Record<string, { href: string; cta: string }> = {
+  backups: { href: "/admin/operations#backups", cta: "See restore drills" },
+  jobs: { href: "/admin/operations#jobs", cta: "See scheduled jobs" },
+  deliveries: { href: "/admin/operations#failing", cta: "See failing webhooks" },
+  ai: { href: "/admin/ai", cta: "Open AI" },
 };
 
 /** Home (admin handoff §5.1): one page to start the day. */
@@ -183,8 +195,8 @@ export default async function StaffHome({
       pill: `${c.label}: ${c.state.toLowerCase()}`,
       tone: "neutral",
       body: c.detail,
-      href: "/admin/operations",
-      cta: "See operations",
+      href: CHECK_LINK[c.key]?.href ?? "/admin/operations",
+      cta: CHECK_LINK[c.key]?.cta ?? "See operations",
     });
   }
   const need = cards.length;
@@ -216,10 +228,14 @@ export default async function StaffHome({
         )}
       </div>
 
-      {denied && DENIED_PAGE[denied] && (
+      {/* Every refusal says why, whatever the permission (Billing's
+          refused page had no note). */}
+      {denied && (
         <Banner tone="bad" title="That page isn't open to you.">
-          Your role ({roleLabel(staff.role)}) can&apos;t open {DENIED_PAGE[denied]}. Ask
-          an owner.
+          Your role ({roleLabel(staff.role)}) can&apos;t open{" "}
+          {DENIED_PAGE[denied] ?? "that page"}
+          {DENIED_PAGE[denied] ? "" : ` (it needs “${permissionLabel(denied)}”)`}. Ask an
+          owner to change your role if you need it.
         </Banner>
       )}
 
@@ -273,7 +289,7 @@ export default async function StaffHome({
               sub={
                 change === null
                   ? `Of ${count(h.workspaces)} in all`
-                  : `${change >= 0 ? "Up" : "Down"} ${Math.abs(change).toFixed(1)}% on last week`
+                  : `${change >= 0 ? "Up" : "Down"} ${Math.round(Math.abs(change))}% on last week`
               }
               subTone={change !== null && change >= 0 ? "good" : "muted"}
             />
@@ -285,7 +301,7 @@ export default async function StaffHome({
             <StatTile
               label="Paying customers"
               value={count(h.paying)}
-              sub={`${count(h.subscriptions_new_7d)} new, ${count(h.subscriptions_cancelled_7d)} cancelled this week`}
+              sub={`${count(h.subscriptions_new_7d)} new, ${count(h.subscriptions_cancelled_7d)} cancelled this week${h.client_workspaces ? `. Plus ${count(h.client_workspaces)} agency client workspaces, paid for by their agency` : ""}`}
             />
             <StatTile
               label={`AI spend, ${now.toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" })}`}

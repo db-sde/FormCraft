@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { showStaffError } from "../staff-error";
 import { ConfirmDialog, Field, ReasonField } from "@/components/admin/confirm-dialog";
@@ -74,10 +74,13 @@ export function StaffChangeButton({
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
   const [typedEmail, setTypedEmail] = useState(email);
-  const [role, setRole] = useState<Role>(
-    (ROLES.find((r) => r !== currentRole && r === "support") ??
-      ROLES.find((r) => r !== currentRole)) as Role,
-  );
+  // Opens on their current role, never the highest (bug list HF-94); a
+  // new person starts on Support.
+  const startRole = (
+    ROLES.includes(currentRole as Role) ? currentRole : "support"
+  ) as Role;
+  const [role, setRole] = useState<Role>(startRole);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [displayName, setDisplayName] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +91,10 @@ export function StaffChangeButton({
   function close() {
     setOpen(false);
     setReason("");
+    setRole(startRole);
     setError(null);
+    // Back to the button that opened it (bug list HF-94).
+    requestAnimationFrame(() => triggerRef.current?.focus());
     if (adding) {
       setTypedEmail("");
       setDisplayName("");
@@ -98,6 +104,7 @@ export function StaffChangeButton({
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         className={buttonClass(
           action === "staff.disable" ? "danger" : "secondary",
@@ -120,6 +127,8 @@ export function StaffChangeButton({
           pending={pending}
           disabled={
             reason.trim().length < 5 ||
+            // Nothing to ask for until the role changes.
+            (action === "staff.set_role" && role === currentRole) ||
             (adding && !/^\S+@\S+\.\S+$/.test(typedEmail.trim()))
           }
           error={error}
@@ -167,13 +176,7 @@ export function StaffChangeButton({
             </>
           )}
           {withRole && (
-            <Field
-              label={
-                currentRole
-                  ? `New role (now ${ROLE_LABEL[currentRole] ?? currentRole})`
-                  : "Role"
-              }
-            >
+            <Field label={currentRole ? "New role" : "Role"}>
               {(props) => (
                 <select
                   {...props}
@@ -181,9 +184,10 @@ export function StaffChangeButton({
                   onChange={(e) => setRole(e.target.value as Role)}
                   className={cn(inputClass, "max-w-[260px]")}
                 >
-                  {ROLES.filter((r) => r !== currentRole).map((r) => (
+                  {ROLES.map((r) => (
                     <option key={r} value={r}>
                       {ROLE_LABEL[r] ?? r}
+                      {r === currentRole ? " (current)" : ""}
                     </option>
                   ))}
                 </select>

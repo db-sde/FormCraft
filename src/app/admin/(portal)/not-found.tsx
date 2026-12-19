@@ -7,7 +7,8 @@ export const metadata: Metadata = { title: "Not found" };
  * the way back is one click (QA AR1-27). */
 export default function PortalNotFound() {
   return (
-    <main className="flex flex-col items-start gap-3 py-6">
+    // The portal's shell has the page's <main>; this is inside it.
+    <div className="flex flex-col items-start gap-3 py-6">
       <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-[#17181C] max-sm:text-[26px]">
         Not found
       </h1>
@@ -18,6 +19,6 @@ export default function PortalNotFound() {
       <Link className="text-sm font-semibold underline" href="/admin">
         Staff home
       </Link>
-    </main>
+    </div>
   );
 }

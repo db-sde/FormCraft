@@ -29,7 +29,7 @@ async function invite(
   by: Person,
   email: string,
   role: string,
-  reason = "",
+  reason = "Covering the support queue",
 ): Promise<{ result: Record<string, unknown>; hash: string }> {
   const t = token();
   const result = await call(by, "admin_create_staff_invite", {
@@ -72,16 +72,38 @@ describe.skipIf(!canRunLocally)("staff invites (migration 94)", () => {
     ]);
   });
 
+  /** Every invite needs a second person's approval (decided D-6). */
+  async function approve(inviteId: unknown) {
+    const request = sql(
+      `select request_id from private.staff_invites where id = '${inviteId}'`,
+    );
+    expect(
+      await call(adminStaff, "admin_decide_change", {
+        p_id: request,
+        p_approve: true,
+        p_note: "Known to us",
+      }),
+    ).toMatchObject({ ok: true });
+  }
+
   afterAll(async () => {
     clearStaff();
     for (const id of [owner?.id, adminStaff?.id, support?.id, ...madeUsers])
       if (id) await admin.auth.admin.deleteUser(id);
   });
 
-  it("a narrow-role invite works at once, once, for its email only", async () => {
+  it("a Support invite waits for approval too (D-6), then works once, for its email only", async () => {
     const email = `join-support-${runId}@staff-test.example.com`;
+    expect((await invite(owner, email, "support", "")).result).toMatchObject({
+      ok: false,
+      code: "reason_required",
+    });
     const { result, hash } = await invite(owner, email, "support");
-    expect(result).toMatchObject({ ok: true, needs_approval: false });
+    expect(result).toMatchObject({ ok: true, needs_approval: true });
+    const early = await join(email, hash);
+    expect(early.accepted).toMatchObject({ ok: false, code: "awaiting_approval" });
+    await admin.auth.admin.deleteUser(early.userId);
+    await approve(result.id);
 
     const { data: seen } = await admin.rpc("staff_invite_lookup", { p_token_hash: hash });
     expect(seen).toMatchObject({ ok: true, email, role: "support", status: "ready" });
@@ -109,7 +131,7 @@ describe.skipIf(!canRunLocally)("staff invites (migration 94)", () => {
 
   it("an Admin invite waits for a second person's approval", async () => {
     const email = `join-admin-${runId}@staff-test.example.com`;
-    expect((await invite(owner, email, "admin")).result).toMatchObject({
+    expect((await invite(owner, email, "admin", "")).result).toMatchObject({
       ok: false,
       code: "reason_required",
     });
@@ -157,6 +179,7 @@ describe.skipIf(!canRunLocally)("staff invites (migration 94)", () => {
 
     const revokedEmail = `join-revoked-${runId}@staff-test.example.com`;
     const revoked = await invite(owner, revokedEmail, "read_only");
+    await approve(revoked.result.id);
     expect(
       await call(owner, "admin_revoke_staff_invite", { p_id: revoked.result.id }),
     ).toMatchObject({ ok: true });
@@ -167,6 +190,7 @@ describe.skipIf(!canRunLocally)("staff invites (migration 94)", () => {
 
     const lateEmail = `join-late-${runId}@staff-test.example.com`;
     const late = await invite(owner, lateEmail, "read_only");
+    await approve(late.result.id);
     sql(
       `update private.staff_invites set expires_at = now() - interval '1 minute' where id = '${late.result.id}'`,
     );
@@ -181,7 +205,9 @@ describe.skipIf(!canRunLocally)("staff invites (migration 94)", () => {
       (await invite(owner, support.email, "admin", "Already staff")).result,
     ).toMatchObject({ ok: false, code: "account_exists" });
     const email = `join-twice-${runId}@staff-test.example.com`;
-    expect((await invite(owner, email, "read_only")).result).toMatchObject({ ok: true });
+    const first = (await invite(owner, email, "read_only")).result;
+    expect(first).toMatchObject({ ok: true });
+    await approve(first.id);
     expect((await invite(owner, email, "read_only")).result).toMatchObject({
       ok: false,
       code: "invite_open",

@@ -18,14 +18,16 @@ const field = "flex flex-col gap-1";
 const select = "border-input bg-field h-11 sm:h-9 rounded-sm border px-2 text-sm";
 
 /** Writes a notice (it can't be edited afterwards: cancel and rewrite). */
-export function DraftNoticeForm({ plans }: { plans: string[] }) {
+export function DraftNoticeForm({ plans }: { plans: { id: string; name: string }[] }) {
   const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const [kind, setKind] = useState("service");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [audience, setAudience] = useState("all");
-  const [planList, setPlanList] = useState("");
+  // Ticked plans; sent as the list the action reads ("pro, business").
+  const [picked, setPicked] = useState<string[]>([]);
+  const planList = picked.join(", ");
   const [workspaceIds, setWorkspaceIds] = useState("");
   // Said beside the field, not in the browser's own bubble (QA AD24-04).
   const [errors, setErrors] = useState<{ subject?: string; body?: string }>({});
@@ -141,16 +143,30 @@ export function DraftNoticeForm({ plans }: { plans: string[] }) {
         {audience === "all" ? `Every workspace owner. ${reachText}` : reachText}
       </p>
       {audience === "plans" && (
-        <div className={`${field} sm:col-span-2`}>
-          <label htmlFor="nt-plans" className="text-sm font-semibold">
-            Plans (comma-separated: {plans.join(", ")})
-          </label>
-          <Input
-            id="nt-plans"
-            value={planList}
-            onChange={(e) => setPlanList(e.target.value)}
-          />
-        </div>
+        // A picker, not typed plan ids (NT-2).
+        <fieldset className={`${field} sm:col-span-2`}>
+          <legend className="mb-1 text-sm font-semibold">Plans</legend>
+          <div className="flex flex-wrap gap-x-5 gap-y-1">
+            {plans.map((p) => (
+              <label key={p.id} className="flex min-h-11 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-4"
+                  checked={picked.includes(p.id)}
+                  onChange={(e) =>
+                    setPicked((now) =>
+                      e.target.checked ? [...now, p.id] : now.filter((id) => id !== p.id),
+                    )
+                  }
+                />
+                {p.name}
+              </label>
+            ))}
+          </div>
+          {picked.length === 0 && (
+            <p className="text-muted-foreground text-sm">Tick at least one plan.</p>
+          )}
+        </fieldset>
       )}
       {audience === "workspaces" && (
         <div className={`${field} sm:col-span-2`}>

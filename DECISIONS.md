@@ -8986,3 +8986,41 @@ entitlements.ts` + `catalog.ts`, seeded into `plans` by migration)
   it; Close now also clears that opening date. Close now saves the
   page's unsaved edits first (the dialog says so); if they can't be
   saved, the form isn't closed and the error says why.
+
+## 2026-12-19 — P2 bug list, group 12: staff portal
+
+Migration 169 (`staff_portal_fixes`, safe to run twice; local only until
+the owner approves it).
+
+- **HF-92 (Major):** an agency is counted once. Agency client workspaces
+  aren't customers of their own: they're left out of Home's and Usage's
+  workspace, paying and plan counts and shown as "plus N agency client
+  workspaces, paid for by their agency"; Customers gets an "Agency
+  clients" view and their status reads "Agency client". A trial isn't
+  "paying". Home and Usage share one "active" rule
+  (`private.staff_active_workspaces`: a completed response, a form edit
+  or a member sign-in in the period). The Agency panel was always empty:
+  its function was marked read-only but the staff check writes, so it
+  failed; it now also lists Agency-plan workspaces with no agency set up
+  yet ("On the plan, agency not set up").
+- **HF-93 / D-6 (Major):** every staff invite, any role, needs a reason,
+  the inviter's authenticator code and a second person's approval before
+  the link works. Approving takes one code and applies the change in the
+  same step ("Approved and applied. The change is live."); if the
+  approver's role can't carry that kind out, the person who asked
+  applies it, as before. Support still can't approve.
+- **D-5:** pausing a form from the portal still takes only the staff
+  member's own code, no approval; a test keeps it that way.
+- **HF-94:** "Change role" opens on the current role, marked "(current)",
+  and Save stays off until a different role is picked; focus returns to
+  the button that opened it.
+- **HF-95:** a withdrawn request shows when it was withdrawn, not its
+  expiry (old ones backfilled from when they were asked). A failed
+  restore drill raises an alert and is due again in 7 days, not 90. An
+  access review can be recorded as a practice run: kept, but it doesn't
+  count as the month's review or clear its alert.
+- **D-12:** changing a customer's plan that would reset limits set just
+  for them lists each one, now and after, and Send stays off until "I
+  understand these custom limits will be lost" is ticked.
+- **HF-96:** see the commit for the small portal fixes; the ones not
+  done are listed there.

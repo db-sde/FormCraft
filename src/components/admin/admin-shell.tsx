@@ -16,7 +16,13 @@ import {
 } from "@/components/ui/dialog";
 import { ZoneNote } from "./admin-time";
 
-export type NavItem = { href: string; label: string; badge?: number };
+export type NavItem = {
+  href: string;
+  label: string;
+  badge?: number;
+  /** Which count the badge shows ("approvals"), to refresh it. */
+  countKey?: string;
+};
 export type NavGroup = { label: string; items: NavItem[] };
 
 /** The page a path belongs to: the longest nav link it starts with. */
@@ -144,6 +150,7 @@ export function AdminShell({
   live,
   approvals,
   signOut,
+  refreshCounts,
   children,
 }: {
   groups: NavGroup[];
@@ -153,11 +160,58 @@ export function AdminShell({
   live: boolean;
   approvals?: number;
   signOut: (formData: FormData) => void;
+  /** The counts now, asked for on each page change (AD-4). */
+  refreshCounts?: () => Promise<Record<string, number> | null>;
   children: React.ReactNode;
 }) {
   const path = usePathname() ?? "/admin";
+  const [fresh, setFresh] = useState<{
+    base: NavGroup[];
+    counts: Record<string, number>;
+  } | null>(null);
+  const started = useRef(false);
+  const latestGroups = useRef(groups);
+  useEffect(() => {
+    latestGroups.current = groups;
+  }, [groups]);
+  useEffect(() => {
+    // The layout's own counts are new on the first page; after that it
+    // stays mounted, so ask again whenever the page changes.
+    if (!started.current || !refreshCounts) {
+      started.current = true;
+      return;
+    }
+    let live = true;
+    const base = latestGroups.current;
+    refreshCounts()
+      .then((counts) => {
+        if (live && counts) setFresh({ base, counts });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [path, refreshCounts]);
+  // Counts asked for since the layout last drew, else the layout's own.
+  const shown: NavGroup[] =
+    fresh && fresh.base === groups
+      ? groups.map((g) => ({
+          ...g,
+          items: g.items.map((i) =>
+            i.countKey ? { ...i, badge: fresh.counts[i.countKey] ?? 0 } : i,
+          ),
+        }))
+      : groups;
+  const approvalsShown =
+    fresh && fresh.base === groups ? (fresh.counts.approvals ?? approvals) : approvals;
   const [open, setOpen] = useState(false);
   const search = useRef<HTMLInputElement>(null);
+  /** The button that opened the phone menu, to hand focus back (QA-2). */
+  const menuOpener = useRef<HTMLElement | null>(null);
+  const openMenu = (e: React.MouseEvent<HTMLElement>) => {
+    menuOpener.current = e.currentTarget;
+    setOpen(true);
+  };
   const canSearch = groups.some((g) =>
     g.items.some((i) => i.href === "/admin/customers"),
   );
@@ -207,7 +261,7 @@ export function AdminShell({
           <Logo height={24} />
           <span className="text-sm font-medium text-[#5E626B]">staff</span>
         </Link>
-        <NavList groups={groups} path={path} />
+        <NavList groups={shown} path={path} />
         <Footer name={name} role={role} signOut={signOut} />
       </nav>
 
@@ -265,7 +319,7 @@ export function AdminShell({
             type="button"
             aria-label="Open the menu"
             aria-expanded={open}
-            onClick={() => setOpen(true)}
+            onClick={openMenu}
             className="hk-focus grid size-11 place-items-center rounded-full bg-[#17181C] text-white"
           >
             <Menu className="size-5" />
@@ -292,7 +346,7 @@ export function AdminShell({
             href: "/admin/approvals",
             label: "Approvals",
             show: hasApprovals,
-            badge: approvals,
+            badge: approvalsShown,
           },
         ]
           .filter((t) => t.show)
@@ -319,7 +373,7 @@ export function AdminShell({
           })}
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={openMenu}
           className="hk-focus col-start-4 flex min-h-14 items-center justify-center border-t-[3px] border-transparent text-sm font-medium text-[#3D4048]"
         >
           More
@@ -329,6 +383,12 @@ export function AdminShell({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
+          onCloseAutoFocus={(e) => {
+            if (menuOpener.current?.isConnected) {
+              e.preventDefault();
+              menuOpener.current.focus();
+            }
+          }}
           className="top-0 right-0 left-auto flex h-dvh w-[min(320px,88vw)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 border-l border-[#E6E3DD] bg-[#F4F2EE] p-0 min-[820px]:hidden sm:max-w-none"
         >
           <DialogTitle className="sr-only">Menu</DialogTitle>
@@ -358,7 +418,7 @@ export function AdminShell({
           </div>
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4">
             <NavList
-              groups={phoneGroups(groups)}
+              groups={phoneGroups(shown)}
               path={path}
               onNavigate={() => setOpen(false)}
             />

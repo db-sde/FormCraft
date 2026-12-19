@@ -4,8 +4,9 @@
  * no template falls back to the code in words ("Form deleted").
  */
 import { show, label as entitlementLabel, type Values } from "./entitlements";
-import { humanize, planName, type Tone } from "./format";
+import { humanize, type Tone } from "./format";
 import { actionLabel, roleLabel, type DiffRow } from "./requests";
+import { fallbackWords, planWord as planName } from "./customer-events";
 
 export type AuditEntry = {
   id: number;
@@ -73,6 +74,12 @@ const WHY: Record<string, string> = {
   not_active_staff: "not an active staff account",
   wrong_codes: "too many wrong codes",
   too_many: "too many attempts",
+};
+
+const PRIVACY_TYPE: Record<string, string> = {
+  access: "see their data",
+  erasure: "erase their data",
+  rectification: "correct their data",
 };
 
 function text(v: unknown): string {
@@ -303,10 +310,19 @@ export function describe(e: AuditEntry): Described {
           ? ["restored ", ...ws]
           : [d.status === "suspended" ? "suspended " : "restricted ", ...ws];
       break;
-    case "plan.update":
+    case "plan.update": {
       parts = [`changed the ${planName(text(e.target_id))} plan's limits`];
-      rows = overrideRows(d.entitlements as Values);
+      // Newer entries keep only what changed, with what it was (PN-6).
+      const before = d.before as Values | undefined;
+      rows = before
+        ? Object.entries((d.entitlements ?? {}) as Values).map(([key, value]) => ({
+            label: entitlementLabel(key),
+            before: show(key, before[key]),
+            after: show(key, value),
+          }))
+        : overrideRows(d.entitlements as Values);
       break;
+    }
     case "ai.settings": {
       parts = [
         e.target_id === "*" || !e.target_id
@@ -441,7 +457,9 @@ export function describe(e: AuditEntry): Described {
       parts = [`cancelled the notice${noticeName(e)}${noticeFor(e)}`];
       break;
     case "privacy.opened":
-      parts = [`logged a privacy request (${text(d.type)})`];
+      parts = [
+        `logged a privacy request (${PRIVACY_TYPE[text(d.type)] ?? (humanize(text(d.type)).toLowerCase() || "no type")})`,
+      ];
       break;
     case "privacy.verified":
       parts = ["confirmed who sent a privacy request"];
@@ -459,18 +477,43 @@ export function describe(e: AuditEntry): Described {
           : ["couldn't erase a person's data (it needs an approved request)"];
       break;
     case "privacy.completed":
-      parts = ["closed a privacy request"];
+      parts = ["closed a privacy request as done"];
+      break;
+    case "privacy.rejected":
+      parts = ["closed a privacy request as refused"];
+      break;
+    case "customer.responses_opened":
+      parts = ["opened the responses of ", ...(ws.length ? ws : ["a workspace"])];
+      break;
+    case "customer.responses_read":
+      parts = [
+        `read the responses to “${e.target_form_title ?? "a form"}”`,
+        ...(ws.length ? [" in ", ...ws] : []),
+      ];
+      break;
+    case "site.submission_handled":
+      parts = [
+        `marked a website message as handled${d.kind ? ` (${text(d.kind)})` : ""}`,
+      ];
+      break;
+    case "site.submission_reopened":
+      parts = ["reopened a website message"];
+      break;
+    case "audit.exported":
+      parts = [`exported the audit trail (${text(d.rows) || "0"} entries)`];
       break;
     case "privacy.viewed":
       parts = ["opened a privacy request"];
       break;
     default:
-      parts =
-        e.outcome === "denied"
-          ? [
-              `was refused: ${humanize(e.action).toLowerCase()}${d.why ? ` (${WHY[text(d.why)] ?? text(d.why)})` : ""}`,
-            ]
-          : [humanize(e.action).toLowerCase()];
+      // Never the raw code: words, with why it was refused (HF-96).
+      parts = [
+        `${fallbackWords(e.action, e.outcome)}${
+          e.outcome === "denied" && d.why
+            ? ` (${WHY[text(d.why)] ?? humanize(text(d.why)).toLowerCase()})`
+            : ""
+        }`,
+      ];
   }
   return {
     actor: system ? "System" : actor,

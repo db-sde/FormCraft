@@ -228,6 +228,11 @@ export function auditLabel(action: string): string {
   return LABEL[action] ?? readable(action);
 }
 
+/** The action's own label, or null when it has none yet. */
+export function knownAuditLabel(action: string): string | null {
+  return LABEL[action] ?? null;
+}
+
 /** The groups the audit page filters by, with what each covers. */
 export const AUDIT_GROUPS: [string, string][] = [
   ["auth.", "Sign-ins"],

@@ -35,6 +35,8 @@ type Search = {
 type Feed = {
   entries: AuditEntry[];
   hidden_views: number | null;
+  /** Sign-ins "Changes only" leaves out (AU-2, migration 170). */
+  hidden_sign_ins?: number | null;
   staff: { user_id: string; display_name: string }[];
 };
 
@@ -195,7 +197,7 @@ export default async function AuditPage({
               className={`${inputClass} w-auto`}
             >
               <option value="">Changes only</option>
-              <option value="1">Changes and views</option>
+              <option value="1">Changes, views and sign-ins</option>
             </select>
           </label>
           <label className="flex items-center gap-2 text-[13px] text-[#5E626B]">
@@ -240,7 +242,7 @@ export default async function AuditPage({
           <Empty>
             {q ? `Nothing matches “${q}”.` : "Nothing recorded for these filters."}
             {changesOnly
-              ? " Page views are hidden; choose Changes and views to see them."
+              ? " Page views and sign-ins are hidden; choose Changes, views and sign-ins to see them."
               : ""}
           </Empty>
         ) : (
@@ -341,8 +343,13 @@ export default async function AuditPage({
                 changesOnly ? "changes" : "entries",
               )}{" "}
               shown
-              {changesOnly && feed.hidden_views
-                ? ` · ${count(feed.hidden_views)} page views hidden`
+              {changesOnly && (feed.hidden_views || feed.hidden_sign_ins)
+                ? ` · ${[
+                    feed.hidden_views ? plural(feed.hidden_views, "page view") : "",
+                    feed.hidden_sign_ins ? plural(feed.hidden_sign_ins, "sign-in") : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" and ")} hidden`
                 : ""}
             </span>
             <span className="flex gap-2">

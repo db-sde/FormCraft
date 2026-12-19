@@ -16,7 +16,7 @@ import { cn } from "cn";
 export const metadata: Metadata = { title: "Plans" };
 
 type AgencyRow = {
-  id: string;
+  id: string | null;
   name: string;
   status: string;
   home_workspace_id: string;
@@ -24,7 +24,7 @@ type AgencyRow = {
   trial_ends_at: string | null;
   extra_slots: number;
   used: number;
-  allowed: number;
+  allowed: number | null;
 };
 
 type Plan = {
@@ -161,7 +161,7 @@ export default async function PlansPage() {
                   </thead>
                   <tbody>
                     {agencies.map((a) => (
-                      <tr key={a.id}>
+                      <tr key={a.id ?? a.home_workspace_id}>
                         <th scope="row" className={cn(td, "text-left font-medium")}>
                           <a
                             href={`/admin/customers/${a.home_workspace_id}`}
@@ -175,11 +175,17 @@ export default async function PlansPage() {
                           {a.trial_ends_at ? " (trial)" : ""}
                         </td>
                         <td className={cn(td, "tabular-nums")}>
-                          {count(a.used)} of {count(a.allowed)}
+                          {a.allowed === null
+                            ? "—"
+                            : `${count(a.used)} of ${count(a.allowed)}`}
                         </td>
                         <td className={cn(td, "tabular-nums")}>{count(a.extra_slots)}</td>
                         <td className={td}>
-                          {a.status === "active" ? "Active" : "Ended"}
+                          {a.status === "active"
+                            ? "Active"
+                            : a.status === "not_set_up"
+                              ? "On the plan, agency not set up"
+                              : "Ended"}
                         </td>
                       </tr>
                     ))}

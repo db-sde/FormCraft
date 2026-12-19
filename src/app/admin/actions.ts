@@ -189,6 +189,21 @@ export async function verifyCodeAction(
   redirect(/^\/admin(\/[\w\-/]*)?$/.test(next) ? next : "/admin");
 }
 
+/**
+ * The sidebar's counts now (bug list AD-4). The portal's layout stays
+ * mounted while staff move between pages, so its counts went stale and
+ * a badge showed on some pages but not others; the menu asks again on
+ * each page change. The database decides what this staff member sees.
+ */
+export async function portalCountsAction(): Promise<Record<string, number> | null> {
+  const result = await adminCall<Record<string, unknown>>("admin_portal_counts");
+  if (!result.ok) return null;
+  const out: Record<string, number> = {};
+  for (const key of ["approvals", "alerts", "privacy"])
+    if (typeof result[key] === "number") out[key] = result[key] as number;
+  return out;
+}
+
 /** Signs out everywhere: every window and device of this staff account
  * (decided 4 Dec 2026, QA RT-03), and says so on the sign-in page. */
 export async function staffSignOutAction(): Promise<void> {
@@ -423,6 +438,8 @@ const Invite = z.object({
     "read_only",
   ]),
   reason: z.string().trim().max(500).optional(),
+  /** The inviter's authenticator code (bug list HF-93). */
+  code: z.string().max(12),
 });
 
 /** This portal's own address, for the link (the app or the admin
@@ -438,7 +455,8 @@ async function portalOrigin(): Promise<string> {
 /**
  * Invites someone to the staff portal (decided 1 Dec 2026). The link's
  * secret is made here and shown once; the database keeps only its hash.
- * Owner and Admin invites wait for a second person's approval.
+ * Every invite waits for a second person's approval, and takes the
+ * inviter's authenticator code (bug list HF-93, decided D-6).
  */
 export async function createStaffInviteAction(
   input: unknown,
@@ -448,6 +466,8 @@ export async function createStaffInviteAction(
 > {
   const parsed = Invite.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Check the email, name and role." };
+  const checked = await freshCode(parsed.data.code);
+  if (!checked.ok) return checked;
   const token = randomBytes(32).toString("base64url");
   const result = await adminCall<{ needs_approval: boolean; expires_at: string }>(
     "admin_create_staff_invite",
@@ -458,13 +478,14 @@ export async function createStaffInviteAction(
       p_token_hash: createHash("sha256").update(token).digest("hex"),
       p_reason: parsed.data.reason ?? "",
     },
+    checked.client,
   );
   if (!result.ok) {
     const messages: Record<string, string> = {
       account_exists:
         "That email already has a Haikuform account. Use a separate, staff-only email.",
       invite_open: "There's already an open invite for that email. Revoke it first.",
-      reason_required: "Owner and Admin invites need a reason (5 characters or more).",
+      reason_required: "Say why they need access (5 characters or more).",
       bad_email: "Enter a valid email.",
       bad_name: "Enter their name.",
     };
@@ -508,6 +529,33 @@ const Decision = z.object({
   code: z.string().max(12).optional(),
 });
 
+/** Approve (or decline) a request; an approval is then carried out in
+ * the same step, with the same code (decided D-6). A staff invite needs
+ * nothing more once approved. When the approver can't carry it out
+ * (their role can't ask for it), it stays approved for the person who
+ * asked. */
+async function approveAndApply(
+  id: string,
+  action: string | undefined,
+  approve: boolean,
+  note: string,
+  client?: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+) {
+  const decided = await adminCall(
+    "admin_decide_change",
+    { p_id: id, p_approve: approve, p_note: note },
+    client,
+  );
+  if (!approve || !decided.ok || action === "staff.invite") return decided;
+  const applied = await adminCall(
+    "admin_apply",
+    { p_request_id: id, p_note: "" },
+    client,
+  );
+  if (applied.ok) return { ...applied, applied: true };
+  return { ...decided, applied: false };
+}
+
 export async function decideAction(input: unknown): Promise<ActionResult> {
   const parsed = Decision.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Invalid request." };
@@ -535,9 +583,11 @@ export async function decideAction(input: unknown): Promise<ActionResult> {
               { p_id: id, p_reason: note ?? "" },
               client,
             )
-          : await adminCall(
-              "admin_decide_change",
-              { p_id: id, p_approve: decision === "approve", p_note: note ?? "" },
+          : await approveAndApply(
+              id,
+              parsed.data.action,
+              decision === "approve",
+              note ?? "",
               client,
             );
   revalidatePath("/admin/approvals");
@@ -554,6 +604,18 @@ export async function decideAction(input: unknown): Promise<ActionResult> {
     return {
       ok: true,
       message: `Erased ${e.responses ?? 0} response(s), ${e.files_queued ?? 0} file(s) queued for removal and ${e.bookings_anonymised ?? 0} booking(s) anonymised.${others ? ` Their ${others} other open request(s) were closed with it.` : ""} The request page has the details.`,
+    };
+  }
+  // One code approves and applies (decided D-6).
+  if (decision === "approve" && result.ok) {
+    if (parsed.data.action === "staff.invite")
+      return { ok: true, message: "Approved. Their invite link works now." };
+    return {
+      ok: true,
+      message:
+        (result as { applied?: boolean }).applied === false
+          ? "Approved. Your role can't carry this kind out, so the person who asked can apply it now."
+          : "Approved and applied. The change is live.",
     };
   }
   return explain(result, "That didn't work. Try again.");
@@ -639,6 +701,47 @@ export async function requestWorkspaceChangeAction(
     p_target_type: "workspace",
     p_target_id: v.workspaceId,
     p_payload: payload,
+    p_reason: v.reason,
+  });
+  revalidatePath(`/admin/customers/${v.workspaceId}`);
+  revalidatePath("/admin/approvals");
+  return explain(result, "Couldn't file the request.");
+}
+
+/**
+ * Asks to end a workspace's trial now (bug list PL-11): a plan change
+ * back to the plan and limits it had before the trial, approved like any
+ * other plan change. The database ends the trial when the plan changes.
+ * What it goes back to is read here, never taken from the browser.
+ */
+export async function requestEndTrialAction(input: unknown): Promise<ActionResult> {
+  const parsed = z
+    .object({
+      workspaceId: z.string().uuid(),
+      reason: z.string().trim().min(5).max(500),
+    })
+    .safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Give a reason of 5+ characters." };
+  const v = parsed.data;
+  const trial = await adminCall<{
+    paying: boolean;
+    trial: { return_plan_id: string; return_overrides?: Values } | null;
+  }>("admin_workspace_trial", { p_workspace_id: v.workspaceId });
+  if (!trial.ok) return explain(trial, "Couldn't read the trial.");
+  if (!trial.trial) return { ok: false, error: "This workspace isn't on a trial." };
+  if (trial.paying)
+    return {
+      ok: false,
+      error: "They've started paying, so the trial ends on its own and the plan stays.",
+    };
+  const result = await adminCall("admin_request_change", {
+    p_action: "workspace.plan",
+    p_target_type: "workspace",
+    p_target_id: v.workspaceId,
+    p_payload: {
+      plan_id: trial.trial.return_plan_id,
+      overrides: trial.trial.return_overrides ?? {},
+    },
     p_reason: v.reason,
   });
   revalidatePath(`/admin/customers/${v.workspaceId}`);
@@ -1189,12 +1292,15 @@ export async function recordAccessReviewAction(input: unknown): Promise<ActionRe
     .object({
       reviewed: z.array(z.string().uuid()).max(200),
       notes: z.string().trim().max(2000),
+      /** A practice run: kept, but the schedule stays (bug list HF-95). */
+      practice: z.boolean().default(false),
     })
     .safeParse(input);
   if (!parsed.success) return { ok: false, error: "Invalid review." };
   const result = await adminCall("admin_record_access_review", {
     p_reviewed: parsed.data.reviewed,
     p_notes: parsed.data.notes,
+    p_practice: parsed.data.practice,
   });
   revalidatePath("/admin/staff", "layout");
   if (!result.ok && result.why === "review_incomplete")

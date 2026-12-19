@@ -6,6 +6,7 @@ import { showStaffError } from "../../staff-error";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { recordAccessReviewAction } from "../../../actions";
+import { roleLabel } from "@/lib/admin/requests";
 
 /** The owner ticks each active staff member to confirm they still need
  * their access, then records the review. */
@@ -18,6 +19,8 @@ export function AccessReviewForm({
   const [pending, start] = useTransition();
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [notes, setNotes] = useState("");
+  // A practice run is kept, but doesn't move the schedule (HF-95).
+  const [practice, setPractice] = useState(false);
   return (
     <form
       className="flex flex-col gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]"
@@ -27,11 +30,17 @@ export function AccessReviewForm({
           const result = await recordAccessReviewAction({
             reviewed: [...ticked],
             notes,
+            practice,
           });
           if (result.ok) {
             setTicked(new Set());
             setNotes("");
-            refreshThen("Access review recorded.");
+            setPractice(false);
+            refreshThen(
+              practice
+                ? "Practice review recorded. The next review is still due as before."
+                : "Access review recorded.",
+            );
           } else showStaffError(result);
         });
       }}
@@ -55,7 +64,7 @@ export function AccessReviewForm({
                 setTicked(next);
               }}
             />
-            {p.display_name} still needs {p.role.replace("_", " ")} access
+            {p.display_name} still needs {roleLabel(p.role)} access
           </label>
         ))}
       </fieldset>
@@ -71,6 +80,14 @@ export function AccessReviewForm({
           onChange={(e) => setNotes(e.target.value)}
         />
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={practice}
+          onChange={(e) => setPractice(e.target.checked)}
+        />
+        Practice run (kept, but doesn&apos;t count as this month&apos;s review)
+      </label>
       <Button type="submit" disabled={pending} className="self-start">
         Record review
       </Button>

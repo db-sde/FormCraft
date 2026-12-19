@@ -45,7 +45,7 @@ export type ChangeRequest = RequestLike & {
 type Decision = "approve" | "reject" | "apply" | "emergency" | "withdraw";
 
 const DONE: Record<Decision, string> = {
-  approve: "Approved. The person who asked can now apply it.",
+  approve: "Approved and applied. The change is live.",
   reject: "Declined. The person who asked can see your note.",
   apply: "Done. The change is live.",
   emergency: "Approved as an emergency. Every owner has been told.",
@@ -65,8 +65,9 @@ const DIALOG: Record<
 > = {
   approve: {
     eyebrow: "Second person's approval",
-    title: "Approve this change?",
-    confirm: "Approve",
+    // One step and one code: approving carries it out (decided D-6).
+    title: "Approve and apply this change?",
+    confirm: "Approve and apply",
     noteLabel: "Note (optional, kept in the audit trail)",
     min: 0,
   },

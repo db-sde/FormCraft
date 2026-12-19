@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LocalTime } from "@/components/local-time";
 import { createStaffInviteAction, revokeStaffInviteAction } from "../../actions";
+import { CodeField, codeReady } from "@/components/admin/confirm-dialog";
 
 const ROLES = [
   ["admin", "Admin: everything except managing staff"],
@@ -26,7 +27,8 @@ const ROLES = [
 type Role = (typeof ROLES)[number][0];
 
 /** Roles whose invite waits for a second person's approval. */
-const NEEDS_APPROVAL: ReadonlySet<Role> = new Set(["owner", "admin"]);
+// Every invite needs a second person's approval and your code (bug list
+// HF-93, decided D-6).
 
 /**
  * Invite someone to the portal (decided 1 Dec 2026): a one-time link for
@@ -40,13 +42,13 @@ export function InviteStaffForm() {
   const [name, setName] = useState("");
   const [role, setRole] = useState<Role>("support");
   const [reason, setReason] = useState("");
+  const [code, setCode] = useState("");
   const [created, setCreated] = useState<{
     link: string;
     needsApproval: boolean;
     expiresAt: string;
     email: string;
   } | null>(null);
-  const needsApproval = NEEDS_APPROVAL.has(role);
 
   function submit() {
     start(async () => {
@@ -55,7 +57,9 @@ export function InviteStaffForm() {
         displayName: name,
         role,
         reason: reason.trim() || undefined,
+        code,
       });
+      setCode("");
       if (result.ok) {
         setCreated({ ...result, email: email.trim().toLowerCase() });
         setEmail("");
@@ -155,7 +159,7 @@ export function InviteStaffForm() {
         </select>
       </label>
       <label className="flex flex-col gap-1 text-sm font-semibold">
-        {needsApproval ? "Why (a second person approves it)" : "Why (optional)"}
+        Why (a second person approves it)
         <Textarea
           rows={2}
           maxLength={500}
@@ -163,12 +167,11 @@ export function InviteStaffForm() {
           onChange={(e) => setReason(e.target.value)}
         />
       </label>
+      <CodeField value={code} onChange={setCode} />
       <p className="text-muted-foreground text-xs">
-        {needsApproval
-          ? "Owner and Admin invites need a second person's approval before the link works."
-          : "The link works straight away."}{" "}
-        It lasts 48 hours and works once. Use an email that isn&apos;t a Haikuform
-        customer account.
+        Every invite needs a second person&apos;s approval before the link works. It lasts
+        48 hours and works once. Use an email that isn&apos;t a Haikuform customer
+        account.
       </p>
       <Button
         type="submit"
@@ -177,7 +180,8 @@ export function InviteStaffForm() {
           pending ||
           !email.trim() ||
           !name.trim() ||
-          (needsApproval && reason.trim().length < 5)
+          reason.trim().length < 5 ||
+          !codeReady(code)
         }
       >
         Create invite link

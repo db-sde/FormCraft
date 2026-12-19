@@ -17,6 +17,8 @@ import { ADMIN_PAGE_ROUTES } from "./routes";
  * run it; the customer build's 404 for /admin is checked either way.
  */
 const ADMIN = process.env.ADMIN_BASE_URL;
+/** The customer app (the run's base URL). */
+const APP = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 /** Set when ADMIN_BASE_URL is the customer app with ADMIN_SURFACE=shared. */
 const SHARED = process.env.ADMIN_SHARED === "1";
 /** A stand-in Sentry the app's DSN points at (tests/e2e/fake-sentry-server.mjs). */
@@ -149,6 +151,25 @@ test.describe("Super Admin portal", () => {
 
   /** Approves the newest request you asked for as an emergency, then
    * applies it: both dialogs take the authenticator code. */
+  /** Every staff invite waits for approval (decided D-6): a lone owner
+   * approves their own as an emergency. Invites need no apply step. */
+  async function emergencyApproveInvite(
+    page: Page,
+    user: { email: string },
+    why: string,
+  ) {
+    await portalNav(page)
+      .getByRole("link", { name: /^Approvals/ })
+      .click();
+    await page.getByRole("link", { name: /^Asked by me/ }).click();
+    const dialog = page.getByRole("dialog");
+    await page.getByRole("button", { name: "Emergency approve…" }).first().click();
+    await dialog.getByLabel(/Why this can't wait/).fill(why);
+    await dialog.getByLabel("Authenticator code").fill(code(user));
+    await dialog.getByRole("button", { name: "Approve as emergency" }).click();
+    await expect(dialog).toHaveCount(0);
+  }
+
   async function emergencyApplyMine(page: Page, user: { email: string }, why: string) {
     await portalNav(page)
       .getByRole("link", { name: /^Approvals/ })
@@ -222,7 +243,8 @@ test.describe("Super Admin portal", () => {
     // the portal sees the same session).
     const context = await browser.newContext();
     const other = await context.newPage();
-    await other.goto(`${ADMIN}/login`);
+    // The customer app's own sign-in (the staff build serves only /admin).
+    await other.goto(`${APP}/login`);
     await other.getByLabel("Email").fill(customer.email);
     await other.getByLabel("Password", { exact: true }).fill(customer.password);
     await other.getByRole("button", { name: "Log in" }).click();
@@ -308,10 +330,13 @@ test.describe("Super Admin portal", () => {
       page.getByText(/approved an add staff request as an emergency/).first(),
     ).toBeVisible();
     await expect(page.getByText(/added Sam Support/).first()).toBeVisible();
-    await expect(page.getByText("entered their password").first()).toBeVisible();
+    // "Changes only" (the default) leaves sign-ins out (AU-2).
+    await expect(page.getByText("entered their password")).toHaveCount(0);
     await expect(
       page.getByText("change.emergency_approved").filter({ visible: true }),
     ).toHaveCount(0);
+    await page.goto(`${ADMIN}/admin/audit?views=1`);
+    await expect(page.getByText("entered their password").first()).toBeVisible();
     // Search narrows it (QA AR1-06/08).
     await page.getByLabel("Search the audit trail").fill("Sam Support");
     await page.getByLabel("Search the audit trail").press("Enter");
@@ -365,11 +390,18 @@ test.describe("Super Admin portal", () => {
     await page.getByLabel("Their email").fill(email);
     await page.getByLabel("Their name").fill("Ivy Invitee");
     await page.getByLabel("Their role").selectOption("read_only");
+    // Every invite needs a reason and the inviter's code (D-6, HF-93).
+    await expect(page.getByRole("button", { name: "Create invite link" })).toBeDisabled();
+    await page.getByLabel(/^Why/).fill("Read-only access for the auditor");
+    await page.getByLabel("Authenticator code").fill(code(owner));
     await page.getByRole("button", { name: "Create invite link" }).click();
     const link = (await page.getByTestId("invite-link").textContent())!.trim();
     expect(link).toMatch(/\/admin\/join\/[A-Za-z0-9_-]{43}$/);
     await page.getByRole("button", { name: "Invite someone else" }).click();
     await expect(page.getByRole("cell", { name: email, exact: true })).toBeVisible();
+    await expect(page.getByText("Waiting for approval")).toBeVisible();
+    await emergencyApproveInvite(page, owner, "The auditor starts today");
+    await portalNav(page).getByRole("link", { name: "Staff", exact: true }).click();
     await expect(page.getByText("Waiting for them")).toBeVisible();
 
     // The invitee, in their own browser: no account until now.
@@ -425,6 +457,7 @@ test.describe("Super Admin portal", () => {
     await page.getByLabel("Their role").selectOption("admin");
     await expect(page.getByRole("button", { name: "Create invite link" })).toBeDisabled();
     await page.getByLabel(/^Why/).fill("Second admin for approvals");
+    await page.getByLabel("Authenticator code").fill(code(owner));
     await page.getByRole("button", { name: "Create invite link" }).click();
     await expect(
       page.getByText(/starts working once a second person approves/),
@@ -523,7 +556,8 @@ test.describe("Super Admin portal", () => {
       .fill("Customer survey");
     await page.getByLabel("Search forms by title, link or workspace").press("Enter");
     await expect(page).toHaveURL(/[?&]q=/);
-    await page.getByRole("link", { name: "Customer survey" }).click();
+    // This run's form (an earlier, interrupted run can leave one behind).
+    await page.locator(`a[data-form-row="${customerForm.formId}"]`).click();
     await expect(page).toHaveURL(/[?&]open=/);
     const panelUrl = page.url();
 
@@ -551,7 +585,7 @@ test.describe("Super Admin portal", () => {
       page.getByText("Owners see: It was reported as phishing."),
     ).toBeVisible();
     await page.getByRole("link", { name: /^Paused by staff/ }).click();
-    await expect(page.getByRole("link", { name: "Customer survey" })).toBeVisible();
+    await expect(page.locator(`a[data-form-row="${customerForm.formId}"]`)).toBeVisible();
 
     const visitor = await (await browser.newContext()).newPage();
     await visitor.goto(customerForm.liveLink);
@@ -693,7 +727,7 @@ test.describe("Super Admin portal", () => {
     await page.getByLabel("Search forms by title, link or workspace").press("Enter");
     await expect(page.getByText(/No form matches/)).toBeVisible();
     await page.getByLabel(/Hide test and QA forms/).uncheck();
-    await page.getByRole("link", { name: "Customer survey" }).click();
+    await page.locator(`a[data-form-row="${customerForm.formId}"]`).click();
     await expect(page.getByRole("heading", { name: "Customer survey" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Go to workspace" })).toBeVisible();
 
@@ -817,7 +851,7 @@ test.describe("Super Admin portal", () => {
       flags.getByText("Reads typing and sends it to an unlisted site"),
     ).toBeVisible();
     await expect(flags.getByText(/grab\.example/)).toBeVisible();
-    await flags.getByRole("link", { name: "Customer survey" }).click();
+    await flags.locator(`a[data-form-row="${customerForm.formId}"]`).click();
     await expect(page.getByRole("heading", { name: "Customer survey" })).toBeVisible();
     await expect(page.getByText("Has its own code")).toBeVisible();
 
@@ -878,7 +912,7 @@ test.describe("Super Admin portal", () => {
     const nav = portalNav(page);
     await nav.getByRole("link", { name: /^Privacy requests/ }).click();
     await expect(
-      page.getByRole("heading", { name: "Privacy", exact: true }),
+      page.getByRole("heading", { name: "Privacy requests", exact: true }),
     ).toBeVisible();
     await page.getByLabel("The person asks to").selectOption("access");
     // Said on the page, not in the browser's bubble (QA AD24-03, run 24).
@@ -913,7 +947,7 @@ test.describe("Super Admin portal", () => {
     await page.getByRole("button", { name: "Close request" }).click();
     await expect(page.getByText("Outcome:")).toBeVisible();
     // A closed request reads "Done on <date>" (QA RT2-02).
-    await expect(page.getByText(/^Done on \w{3} \d+, \d{4}/)).toBeVisible();
+    await expect(page.getByText(/^Done on \d+ \w{3} \d{4}/)).toBeVisible();
     await expect(page.getByText("[object Object]")).toHaveCount(0);
 
     // A correction request, through the step that used to fail (QA RT2-01).
@@ -1012,7 +1046,9 @@ test.describe("Super Admin portal", () => {
     await nav.getByRole("link", { name: "Access review" }).click();
     await expect(page.getByRole("heading", { name: "Access review" })).toBeVisible();
     // Every active staff member must be ticked.
-    const boxes = page.getByRole("checkbox");
+    const boxes = page.getByRole("checkbox", { name: /still needs/ });
+    // A practice run is off by default (HF-95): this one counts.
+    await expect(page.getByRole("checkbox", { name: /^Practice run/ })).not.toBeChecked();
     await boxes.first().check();
     if ((await boxes.count()) > 1) {
       await page.getByRole("button", { name: "Record review" }).click();
