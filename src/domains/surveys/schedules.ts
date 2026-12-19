@@ -126,6 +126,14 @@ export async function saveSchedule(
   }
   if (s.ends.kind === "on" && s.ends.date < s.startsOn)
     return "The end date must be after the start.";
+  // A new or moved last date that has already passed would end it
+  // without a word (V-5). One already saved may stay.
+  if (
+    s.ends.kind === "on" &&
+    s.ends.date !== sch.ends_on &&
+    s.ends.date < localParts(Date.now(), sch.time_zone).date
+  )
+    return "Pick an end date in the future.";
   if (s.ends.kind === "after" && s.ends.waves <= sch.waves_sent)
     return `This schedule has already sent ${sch.waves_sent} waves.`;
   let trendKind: TrendKind | null = null;

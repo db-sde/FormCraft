@@ -13,7 +13,7 @@ import { uploadThemeFontAction } from "@/app/(form)/forms/[id]/actions";
 import { stageTextColor } from "@/components/runtime/stage-theme";
 import { ColorField } from "./color-field";
 import { ImageUploadField } from "./image-upload-field";
-import { PanelField, PanelNote, SectionHead, Segmented } from "./panel-ui";
+import { PanelField, PanelNote, SectionHead, Segmented, SwitchRow } from "./panel-ui";
 import { CustomCssEditor } from "./custom-css-editor";
 import { LinkThemes } from "./link-themes";
 import {
@@ -47,7 +47,16 @@ export function ThemeSettingsPanel({
   onReviewStepChange,
   linkThemes,
   afterSubmit,
+  branding,
 }: {
+  /** The form's "Made with Haikuform" switch, also under the ending (V-6:
+   * people look for it in Design). */
+  branding?: {
+    /** The plan allows switching it off (Starter and up). */
+    removable: boolean;
+    on: boolean;
+    onChange: (on: boolean) => void;
+  };
   /** What respondents see once they've sent it, and how often they may
    * (template library stage 3). */
   afterSubmit?: {
@@ -412,6 +421,22 @@ export function ThemeSettingsPanel({
           onChange((current) => ({ ...current, backgroundImageUrl }))
         }
       />
+      {branding && (
+        <>
+          <SectionHead>Branding</SectionHead>
+          <SwitchRow
+            label="Show “Made with Haikuform”"
+            hint={
+              branding.removable
+                ? "On every page of this form."
+                : "On every page of Free forms. Removing it starts on the Starter plan."
+            }
+            checked={!branding.removable || branding.on}
+            disabled={!branding.removable}
+            onCheckedChange={branding.onChange}
+          />
+        </>
+      )}
       {onLayoutChange && (
         <>
           <SectionHead>Layout</SectionHead>

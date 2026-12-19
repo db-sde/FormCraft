@@ -3887,6 +3887,15 @@ export function FormBuilder({
                           {selection.kind === "theme" && (
                             <ThemeSettingsPanel
                               theme={schema.theme}
+                              branding={{
+                                removable: brandingRemovable,
+                                on: badgeSwitchOn(schema),
+                                onChange: (on) =>
+                                  setSchema((s) => ({
+                                    ...s,
+                                    meta: { ...s.meta, showBadge: on },
+                                  })),
+                              }}
                               workspaceId={workspaceId}
                               formId={formId}
                               onChange={updateTheme}

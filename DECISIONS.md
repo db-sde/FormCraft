@@ -9024,3 +9024,24 @@ the owner approves it).
   understand these custom limits will be lost" is ticked.
 - **HF-96:** see the commit for the small portal fixes; the ones not
   done are listed there.
+
+## 2026-12-19 — P2 bug list, section 13: verify first
+
+- **V-1:** not reproduced: one tap on a single choice moves on one
+  question (3 of 3 runs on a phone).
+- **V-2:** the café demo has no pictures set. A picture choice or menu
+  with no pictures at all now shows plain options, no empty boxes; the
+  builder still shows the boxes so creators see where pictures go.
+- **V-3:** not reproduced: each description shows once; the repeated
+  wording is the demo's own.
+- **V-4:** not reproduced: "Did you mean …?" shows on Starter.
+- **V-5:** a new or moved end date in the past is refused with "Pick an
+  end date in the future." for reward games and recurring surveys too
+  (scheduled reports and the API already did). Settings' "Closes at" in
+  the past still closes the form on save, and says so.
+- **V-6:** the "Made with Haikuform" switch is also in Design →
+  Branding.
+- **V-7:** not confirmed: the one verified domain resolves to the app
+  but no certificate was issued for it, so it doesn't open over HTTPS.
+  Needs the Vercel settings checked (VERCEL_API_TOKEN and
+  VERCEL_PROJECT_ID, or the domain added to the project by hand).

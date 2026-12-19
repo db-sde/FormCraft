@@ -212,6 +212,18 @@ const SaveInput = PointsConfig.transform((p) => p);
 export type SaveResult =
   { ok: true; live: boolean; oddsChanged: boolean; prizeIds: string[] } | Failed;
 
+/** Whether a game's end date can't be saved: it's new or moved, and not
+ * ahead of now. */
+export function endDateProblem(
+  endsAt: string,
+  stored: string | null,
+  now = Date.now(),
+): boolean {
+  const ends = Date.parse(endsAt);
+  if (stored !== null && Date.parse(stored) === ends) return false;
+  return ends <= now;
+}
+
 /**
  * Saves the Setup tab: points and badges, and the game with its prizes.
  * A live game stays valid: a change that breaks its checks is refused.
@@ -245,6 +257,11 @@ export async function saveRewardSettings(
   }
 
   const { game: current, prizes: currentPrizes } = await loadGame(admin, ctx.formId);
+  // A new or moved end date must be ahead: a past one was saved and the
+  // game quietly never showed (V-5). One already saved may stay.
+  if (g.endsAt && endDateProblem(g.endsAt, current?.ends_at ?? null)) {
+    return { ok: false, message: "Pick an end date in the future." };
+  }
   const live = !!current?.live_at && !!g.kind;
   if (live) {
     const problems = readyProblems({

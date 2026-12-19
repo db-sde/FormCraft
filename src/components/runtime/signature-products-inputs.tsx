@@ -328,16 +328,21 @@ export function ProductsInput({
   value,
   onChange,
   idPrefix,
+  preview = false,
 }: {
   question: Extract<QuestionV1, { type: "products" }>;
   value: unknown;
   onChange: (value: unknown) => void;
   idPrefix: string;
+  /** The builder keeps the empty picture boxes, to show where they go. */
+  preview?: boolean;
 }) {
   const qty = quantities(value);
   const { currency, items } = question.settings;
   const order = orderFromAnswer(question, value);
   const charged = useOrdersCharged();
+  // No item has a picture: no empty picture boxes either (V-2).
+  const anyImage = preview || items.some((item) => Boolean(item.imageUrl));
 
   function set(itemId: string, next: number) {
     const updated: Record<string, number> = {};
@@ -373,12 +378,14 @@ export function ProductsInput({
                   className="size-16 shrink-0 rounded-[8px] object-cover"
                 />
               ) : (
-                <span
-                  aria-hidden
-                  className="grid size-16 shrink-0 place-items-center rounded-[8px] bg-(--st-hover) text-(--st-muted)"
-                >
-                  <ImageOff className="size-5" />
-                </span>
+                anyImage && (
+                  <span
+                    aria-hidden
+                    className="grid size-16 shrink-0 place-items-center rounded-[8px] bg-(--st-hover) text-(--st-muted)"
+                  >
+                    <ImageOff className="size-5" />
+                  </span>
+                )
               )}
               <div className="flex min-w-0 flex-1 flex-col">
                 <b id={labelId} className="text-[15.5px] leading-tight">

@@ -521,7 +521,14 @@ export function RuntimeQuestionInput({
               autoFocus={focus}
             />
           );
-        return <SingleSelect question={question} value={value} onChange={onChange} />;
+        return (
+          <SingleSelect
+            question={question}
+            value={value}
+            onChange={onChange}
+            preview={preview}
+          />
+        );
 
       case "multi_select":
         // The multi-select dropdown (P1 spec 16); over 300 options from a
@@ -539,7 +546,14 @@ export function RuntimeQuestionInput({
               invalid={invalid}
             />
           );
-        return <MultiSelect question={question} value={value} onChange={onChange} />;
+        return (
+          <MultiSelect
+            question={question}
+            value={value}
+            onChange={onChange}
+            preview={preview}
+          />
+        );
 
       case "dropdown":
         // Dependent dropdowns (P3 spec 57).
@@ -650,6 +664,7 @@ export function RuntimeQuestionInput({
             value={value}
             onChange={onChange}
             idPrefix={ids}
+            preview={preview}
           />
         );
 
@@ -682,10 +697,13 @@ function SingleSelect({
   question,
   value,
   onChange,
+  preview = false,
 }: {
   question: Extract<QuestionV1, { type: "single_select" }>;
   value: unknown;
   onChange: (value: unknown) => void;
+  /** The builder keeps the empty picture boxes, to show where they go. */
+  preview?: boolean;
 }) {
   const [beat, pulse] = useBeat();
   const { stateOf, needed } = useOptionStates(question);
@@ -694,7 +712,12 @@ function SingleSelect({
   // (never an internal sentinel), so the stored value always means
   // something and the text box stays open while typing.
   const isOther = selected.startsWith(OTHER_PREFIX);
-  const pictures = question.settings.layout === "pictures";
+  // Picture cards only when at least one option has a picture: with none
+  // set, a grid of empty boxes reads as broken (V-2). The builder still
+  // shows them.
+  const pictures =
+    question.settings.layout === "pictures" &&
+    (preview || question.settings.options.some((o) => Boolean(o.imageUrl)));
   const options = [
     ...question.settings.options
       .map((o) => ({
@@ -783,10 +806,13 @@ function MultiSelect({
   question,
   value,
   onChange,
+  preview = false,
 }: {
   question: Extract<QuestionV1, { type: "multi_select" }>;
   value: unknown;
   onChange: (value: unknown) => void;
+  /** The builder keeps the empty picture boxes, to show where they go. */
+  preview?: boolean;
 }) {
   const strings = useRuntimeStrings();
   const [beat, pulse] = useBeat();
@@ -831,7 +857,12 @@ function MultiSelect({
         : maxSelections
           ? `Choose up to ${maxSelections}`
           : strings.chooseMany;
-  const pictures = question.settings.layout === "pictures";
+  // Picture cards only when at least one option has a picture: with none
+  // set, a grid of empty boxes reads as broken (V-2). The builder still
+  // shows them.
+  const pictures =
+    question.settings.layout === "pictures" &&
+    (preview || question.settings.options.some((o) => Boolean(o.imageUrl)));
   const options = [
     ...question.settings.options
       .map((o) => ({
