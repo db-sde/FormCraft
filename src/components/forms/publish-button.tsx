@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import { publishAction } from "@/app/(form)/forms/[id]/actions";
 import { Button, ButtonSpinner } from "@/components/ui/button";
+import { useMemberCan } from "@/components/shared/member-permissions";
 
 /** Publishes the saved draft from pages other than the builder (the
  * builder has its own, which first flushes unsaved edits). */
@@ -19,6 +20,8 @@ export function PublishButton({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  // Not for a member who can't publish (bug list HF-25).
+  if (!useMemberCan("publish")) return null;
 
   return (
     <Button

@@ -6,6 +6,8 @@ import { canAdmin } from "@/domains/workspaces/team";
 
 type Client = SupabaseClient<Database>;
 
+export { defaultProductName } from "./names";
+
 /**
  * Full white-label (P1 spec 3): on the Agency plan, a workspace's forms,
  * emails and client sign-in carry the agency's name, mark and colour,

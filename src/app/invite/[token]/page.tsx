@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Brand } from "@/components/app-shell/brand";
 import { Button } from "@/components/ui/button";
-import { previewInvitation, ROLE_DESCRIPTION, ROLE_LABEL } from "@/domains/workspaces";
+import {
+  invitationReplaced,
+  previewInvitation,
+  ROLE_DESCRIPTION,
+  ROLE_LABEL,
+} from "@/domains/workspaces";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { AcceptInvitation } from "./accept-invitation";
@@ -22,7 +27,9 @@ export default async function InvitePage({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  const invitation = await previewInvitation(createAdminClient(), token);
+  const admin = createAdminClient();
+  const invitation = await previewInvitation(admin, token);
+  const replaced = !invitation && (await invitationReplaced(admin, token));
   const {
     data: { user },
   } = await (await createServerSupabaseClient()).auth.getUser();
@@ -32,7 +39,17 @@ export default async function InvitePage({
     <div className="bg-background flex min-h-dvh flex-col items-center gap-6 px-5 py-14">
       <Brand />
       <main className="border-ink bg-card shadow-card flex w-full max-w-[420px] flex-col gap-4 rounded-lg border p-7">
-        {!invitation ? (
+        {!invitation && replaced ? (
+          <>
+            <h1 className="font-heading text-[26px] leading-tight font-bold">
+              This invitation was replaced
+            </h1>
+            <p className="text-muted-foreground text-[15px] leading-normal">
+              A newer link was sent. Use the latest email, or sign in with the invited
+              address and accept it from your dashboard.
+            </p>
+          </>
+        ) : !invitation ? (
           <>
             <h1 className="font-heading text-[26px] leading-tight font-bold">
               This invitation doesn&apos;t work

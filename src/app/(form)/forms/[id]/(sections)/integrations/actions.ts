@@ -40,7 +40,7 @@ import {
 import { setSpreadsheetId, setConnectionEnabled, disconnectForm } from "@/domains/sheets";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { trackEvent } from "@/lib/analytics/track";
-import { hasPermission } from "@/domains/workspaces/permissions";
+import { hasPermission, INTEGRATIONS_DENIED } from "@/domains/workspaces/permissions";
 import {
   deleteLookup,
   LookupError,
@@ -91,6 +91,8 @@ export async function createWebhookEndpointAction(
   }
 
   const { supabase, user, workspace } = await getCurrentWorkspace();
+  if (!(await hasPermission(supabase, workspace.id, "manage_integrations")))
+    return { ok: false, message: INTEGRATIONS_DENIED };
   try {
     const result = await createWebhookEndpoint(supabase, formId, url, { kind });
     await recordAudit({
@@ -114,7 +116,7 @@ export async function createWebhookEndpointAction(
       createdAt: new Date().toISOString(),
     };
   } catch {
-    return { ok: false, message: "Failed to add webhook. Please try again." };
+    return { ok: false, message: "Couldn't add the webhook. Please try again." };
   }
 }
 

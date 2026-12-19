@@ -22,12 +22,15 @@ export function FormTabs({
   active,
   className,
   viewOnly = false,
+  hideResponses = false,
 }: {
   formId: string;
   active: FormTab;
   className?: string;
   /** Viewers see only what they can use. */
   viewOnly?: boolean;
+  /** No Responses tab for a member who can't see them (HF-25). */
+  hideResponses?: boolean;
 }) {
   return (
     <nav
@@ -37,27 +40,29 @@ export function FormTabs({
         className,
       )}
     >
-      {TABS.filter((tab) => !viewOnly || tab.id === "responses").map((tab) => {
-        const isActive = tab.id === active;
-        return (
-          <Link
-            key={tab.id}
-            href={tab.href(formId)}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              "fc-focus shrink-0 rounded-full px-3.5 py-1.5 whitespace-nowrap max-xl:px-2.5",
-              // On a phone the form's tab bar has these (phone fixes P1-3).
-              (tab.id === "build" || tab.id === "responses") && "max-md:hidden",
-              "max-md:flex max-md:h-11 max-md:items-center max-md:px-4",
-              isActive
-                ? "bg-sumi font-bold text-white dark:text-[#17181c]"
-                : "text-ink-2 hover:bg-card hover:text-foreground",
-            )}
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
+      {TABS.filter((tab) => !viewOnly || tab.id === "responses")
+        .filter((tab) => !(hideResponses && tab.id === "responses"))
+        .map((tab) => {
+          const isActive = tab.id === active;
+          return (
+            <Link
+              key={tab.id}
+              href={tab.href(formId)}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "fc-focus shrink-0 rounded-full px-3.5 py-1.5 whitespace-nowrap max-xl:px-2.5",
+                // On a phone the form's tab bar has these (phone fixes P1-3).
+                (tab.id === "build" || tab.id === "responses") && "max-md:hidden",
+                "max-md:flex max-md:h-11 max-md:items-center max-md:px-4",
+                isActive
+                  ? "bg-sumi font-bold text-white dark:text-[#17181c]"
+                  : "text-ink-2 hover:bg-card hover:text-foreground",
+              )}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
     </nav>
   );
 }

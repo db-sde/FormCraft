@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Check, ChevronRight, Mail, MessageCircle, QrCode, Share2 } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { toast } from "@/lib/toast";
-import { publicFormUrl } from "./live-link-actions";
+import { usePublicFormUrl } from "./live-link-actions";
 import { ShareQr } from "./share-popover";
 import { cn } from "cn";
 
@@ -22,7 +22,7 @@ function useCanShare(): boolean {
 
 /** The link, with a Copy button that says when it worked. */
 export function CopyLinkRow({ slug }: { slug: string }) {
-  const url = publicFormUrl(slug);
+  const url = usePublicFormUrl()(slug);
   const [copied, setCopied] = useState(false);
   return (
     <div className="border-input flex h-[52px] items-center gap-2 rounded-[12px] border pr-1.5 pl-3.5">
@@ -63,7 +63,7 @@ export function CopyLinkRow({ slug }: { slug: string }) {
  * the browser has one), a QR code and email.
  */
 export function ShareNow({ slug, title }: { slug: string; title: string }) {
-  const url = publicFormUrl(slug);
+  const url = usePublicFormUrl()(slug);
   const canShare = useCanShare();
   const [qr, setQr] = useState(false);
   const tile =

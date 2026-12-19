@@ -136,7 +136,7 @@ import { listLinks } from "@/domains/connectors/links";
 import { sourceOptions } from "@/domains/connectors/mapping";
 import { isConfigured } from "@/domains/connectors/oauth";
 import { canAdmin } from "@/domains/workspaces";
-import { hasPermission } from "@/domains/workspaces/permissions";
+import { hasPermission, INTEGRATIONS_DENIED } from "@/domains/workspaces/permissions";
 import { NotSetUpYet } from "@/components/not-set-up-yet";
 import { notSetUpMessage } from "@/lib/not-set-up";
 
@@ -1479,6 +1479,17 @@ export default async function IntegrationsPage({
         />
       ) : null}
 
+      {/* Without "Manage integrations" it's read-only, and says why
+          (bug list HF-25); the server refuses changes either way. */}
+      {!mayManageApps && (
+        <p
+          data-testid="integrations-read-only"
+          className="rounded-sm bg-[var(--alert-warning-bg)] px-3 py-2.5 text-sm text-[var(--alert-warning-fg)]"
+        >
+          {INTEGRATIONS_DENIED}
+        </p>
+      )}
+
       <div
         className={cn(
           "grid gap-6 lg:gap-8",
@@ -1490,7 +1501,11 @@ export default async function IntegrationsPage({
         {!appDetail && (
           <IntegrationsNav current={section} statuses={statuses} hrefFor={sectionHref} />
         )}
-        <div className="min-w-0">
+        <fieldset
+          disabled={!mayManageApps}
+          aria-disabled={!mayManageApps || undefined}
+          className="min-w-0"
+        >
           {section === "overview" ? (
             <IntegrationsOverview
               statuses={statuses}
@@ -1518,7 +1533,7 @@ export default async function IntegrationsPage({
           ) : (
             renderSection(section)
           )}
-        </div>
+        </fieldset>
       </div>
     </div>
   );

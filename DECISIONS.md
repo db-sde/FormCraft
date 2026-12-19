@@ -8606,3 +8606,45 @@ entitlements.ts` + `catalog.ts`, seeded into `plans` by migration)
   app has them (with teammate rules) on Pro and the pricing page
   doesn't say, so Pro is kept for the owner to confirm. Every other row
   of the pricing table matches the app.
+
+## 2026-12-19 — P2 bug list, group 3: agencies, white-label and team (migration 165)
+
+- **HF-20:** an Agency trial has its 10 client slots. The slot count
+  had a trial cap of 3 (migration 116) that the plan never promised;
+  `agency_slots_allowed` drops it. The New client dialog says "N of N
+  in use" when full and opens on its text, never on the button that
+  charges; the slots dialog opens on Cancel and its buy button says
+  the price and "charged now".
+- **HF-21:** a white-label agency's own team sees its product too: the
+  dashboard and form pages take the agency's name in the tab title
+  (`%s · Acme Forms`), its mark as the icon and its primary colour;
+  shared report pages likewise. Share, copy, QR and embed links use the
+  agency's verified domain when it has one (`LiveLinkBaseProvider`).
+  The default product name never doubles a possessive ("Priya Forms",
+  not "Priya's workspace Forms"). The settings preview says what
+  white-label off actually shows. QA's "Never" branding option is not
+  in the app: could not reproduce.
+- **HF-22:** checking a sign-in domain while white-label is off says it
+  starts once white-label is on, instead of claiming it works now.
+- **HF-23:** pending invitations and handovers can be resent or have
+  their link copied; either makes a new link, and the old link then
+  says it was replaced rather than "expired". Invitations and
+  handovers waiting for someone show on their dashboard ("Waiting for
+  you"), answerable there by the address they signed in with; a
+  handover found by id is shown only to its own address. New-client
+  invites that fail are listed instead of dropped.
+- **HF-25:** the form pages hide what a member's permissions don't
+  allow: no Publish (the builder says "Can't publish"), no Responses
+  tab without "See responses", no Export without "Export responses",
+  and Integrations is read-only with the reason when "Manage
+  integrations" is off; adding a webhook without it gets that reason
+  instead of "Failed to add webhook". A viewer's Permissions editor
+  offers only what a viewer can have. The database still decides
+  (`has_permission`). The viewer "editor flash" did not reproduce: the
+  server redirects viewers before anything renders.
+- **D-4:** a handover without "Keep the agency team" removes everyone
+  from the agency on acceptance: those added through the agency and
+  the agency's own team added directly. Ticked, they all stay as
+  editors. The handover dialog says which before sending.
+- **HF-26:** the "Agency" tag next to a member's name is its own phrase
+  to screen readers.

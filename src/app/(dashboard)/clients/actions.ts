@@ -9,6 +9,7 @@ import {
   agencySlots,
   clientSlugBase,
   HANDOVER_DAYS,
+  renewHandover,
   slotAmountMinor,
   type Agency,
 } from "@/domains/agencies";
@@ -90,6 +91,8 @@ async function clientOf(ctx: Ctx, workspaceId: string) {
 
 function done(message?: string, extra: Partial<ClientResult> = {}): ClientResult {
   revalidatePath("/clients");
+  // A client's Members tab lists its invitations (QA BUG-116).
+  revalidatePath("/settings");
   return { ok: true, message, ...extra } as ClientResult;
 }
 
@@ -204,6 +207,7 @@ export async function createClientAction(input: unknown): Promise<ClientResult> 
 
   // Client users. With white-label copied in, invites come from the agency.
   const links: string[] = [];
+  const refused: string[] = [];
   const sender = v.invites.length
     ? await workspaceEmailBrand(ctx.admin, workspaceId)
     : undefined;
@@ -228,6 +232,8 @@ export async function createClientAction(input: unknown): Promise<ClientResult> 
       if (!sent) links.push(`${invite.email}: ${link}`);
     } catch (error) {
       if (!(error instanceof TeamError)) throw error;
+      // Said, not dropped (QA BUG-116: an invite that silently wasn't made).
+      refused.push(`${invite.email}: ${error.message}`);
     }
   }
 
@@ -244,9 +250,15 @@ export async function createClientAction(input: unknown): Promise<ClientResult> 
     },
   });
   return done(
-    links.length
-      ? `${v.name} is ready. We couldn't email every invitation, so share these links: ${links.join(" ")}`
-      : `${v.name} is ready.`,
+    [
+      `${v.name} is ready.`,
+      links.length
+        ? `We couldn't email every invitation, so share these links: ${links.join(" ")}`
+        : "",
+      refused.length ? `Not invited: ${refused.join(" ")}` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
     { workspaceId },
   );
 }
@@ -345,24 +357,7 @@ export async function startHandoverAction(input: unknown): Promise<ClientResult>
           : agencyErrorMessage(null),
     };
   const link = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/handover/${token}`;
-  const send = defaultSender();
-  const body = `${ctx.agency.name} is handing ${client.name} over to you on Haikuform. Its forms, responses, files and connections come with it. Choose a plan for it (Free is fine) to take it over.`;
-  const sent = send
-    ? await send({
-        to: [email],
-        subject: `${client.name} is ready to hand over to you`,
-        text: `${body}\n\nTake it over: ${link}\n\nThe link works for ${HANDOVER_DAYS} days, for this email address only.`,
-        html: renderEmailHtml({
-          tag: "Handover",
-          tagColor: "#fcebc4",
-          title: `Take over ${client.name}`,
-          body,
-          button: { label: "Choose a plan", href: link },
-          fine: `The link works for ${HANDOVER_DAYS} days, for this email address only.`,
-          sentTo: email,
-        }),
-      })
-    : { ok: false as const };
+  const sent = await emailHandover(ctx.agency.name, client.name, email, link);
   await audit(ctx.admin, {
     workspaceId: ctx.homeId,
     actorId: ctx.userId,
@@ -378,6 +373,73 @@ export async function startHandoverAction(input: unknown): Promise<ClientResult>
     sent.ok
       ? `We emailed ${email} a link. It works for ${HANDOVER_DAYS} days.`
       : "We couldn't email the link, so send it yourself. It works for 14 days.",
+    { link },
+  );
+}
+
+async function emailHandover(
+  agencyName: string,
+  clientName: string,
+  email: string,
+  link: string,
+): Promise<{ ok: boolean }> {
+  const send = defaultSender();
+  if (!send) return { ok: false };
+  const body = `${agencyName} is handing ${clientName} over to you on Haikuform. Its forms, responses, files and connections come with it. Choose a plan for it (Free is fine) to take it over.`;
+  return send({
+    to: [email],
+    subject: `${clientName} is ready to hand over to you`,
+    text: `${body}\n\nTake it over: ${link}\n\nThe link works for ${HANDOVER_DAYS} days, for this email address only.`,
+    html: renderEmailHtml({
+      tag: "Handover",
+      tagColor: "#fcebc4",
+      title: `Take over ${clientName}`,
+      body,
+      button: { label: "Choose a plan", href: link },
+      fine: `The link works for ${HANDOVER_DAYS} days, for this email address only.`,
+      sentTo: email,
+    }),
+  });
+}
+
+/** A new link for a waiting handover (bug list HF-23): "Resend" emails
+ * it, "Copy link" returns it. The old link says it was replaced. */
+export async function renewHandoverAction(
+  workspaceId: string,
+  send: boolean,
+): Promise<ClientResult> {
+  if (!Uuid.safeParse(workspaceId).success) return { ok: false, message: "Not found." };
+  const ctx = await agencyAdmin();
+  if ("error" in ctx) return { ok: false, message: ctx.error };
+  const client = await clientOf(ctx, workspaceId);
+  if (!client)
+    return { ok: false, message: agencyErrorMessage({ message: "not_a_client" }) };
+  if (
+    !(await hitRateLimit(ctx.admin, `agency-handover:${ctx.userId}`, 30, 3_600_000))
+      .allowed
+  )
+    return { ok: false, message: "Too many handovers. Try again later." };
+  const renewed = await renewHandover(
+    ctx.admin,
+    ctx.agency.id,
+    workspaceId,
+    HANDOVER_DAYS,
+  );
+  if (!renewed) return { ok: false, message: "No handover is waiting for this client." };
+  const link = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/handover/${renewed.token}`;
+  await audit(ctx.admin, {
+    workspaceId: ctx.homeId,
+    actorId: ctx.userId,
+    action: send ? "agency.handover_resent" : "agency.handover_link_copied",
+    target: { type: "workspace", id: workspaceId },
+    metadata: { agency: ctx.agency.name, client: client.name },
+  });
+  if (!send) return done("New link copied. The old one no longer works.", { link });
+  const sent = await emailHandover(ctx.agency.name, client.name, renewed.toEmail, link);
+  return done(
+    sent.ok
+      ? `Sent again to ${renewed.toEmail}. The old link no longer works.`
+      : "We couldn't email the link, so send it yourself.",
     { link },
   );
 }

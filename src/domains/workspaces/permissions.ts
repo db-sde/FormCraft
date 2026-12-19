@@ -31,6 +31,13 @@ export const PERMISSION_LABEL: Record<Permission, string> = {
   comment_forms: "Comment on forms",
 };
 
+/** What a member without a permission is told (bug list HF-25): plain,
+ * with who can help, never a generic failure. */
+export const INTEGRATIONS_DENIED =
+  "You don't have permission to manage integrations on this form. Ask a workspace admin.";
+export const PUBLISH_DENIED =
+  "You don't have permission to publish this form. Ask a workspace admin.";
+
 export type PermissionOverrides = Partial<Record<Permission, boolean>>;
 
 export function effectivePermissions(
@@ -69,4 +76,23 @@ export async function hasPermission(
     permission,
   });
   return data === true;
+}
+
+/** The signed-in member's permissions in their current workspace, from
+ * their role and overrides (the same rule as `has_permission`). For
+ * showing and hiding controls; the database still decides. */
+export async function myPermissions(
+  supabase: Client,
+  workspace: { id: string; role: string },
+  userId: string,
+): Promise<Record<Permission, boolean>> {
+  if (workspace.role === "owner" || workspace.role === "admin")
+    return effectivePermissions(workspace.role, {});
+  const { data } = await supabase
+    .from("workspace_members")
+    .select("permissions")
+    .eq("workspace_id", workspace.id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  return effectivePermissions(workspace.role, sanitizeOverrides(data?.permissions));
 }

@@ -9,6 +9,7 @@ import {
   inviteMemberAction,
   leaveWorkspaceAction,
   removeMemberAction,
+  renewInvitationAction,
   revokeInvitationAction,
   setMemberPermissionsAction,
 } from "@/app/(dashboard)/settings/team-actions";
@@ -206,8 +207,11 @@ export function TeamSettings({
                   <b className="truncate text-sm">
                     {display}
                     {m.viaAgency && (
+                      // Its own phrase to a screen reader, not "NameAgency"
+                      // (bug list HF-26).
                       <span className="bg-muted text-muted-foreground ml-2 rounded-full px-2 py-0.5 text-[11.5px] font-semibold">
-                        Agency
+                        <span className="sr-only">, </span>Agency
+                        <span className="sr-only"> member</span>
                       </span>
                     )}
                   </b>
@@ -282,6 +286,33 @@ export function TeamSettings({
                     day: "numeric",
                   })}
                 </span>
+                {/* A new link: Resend emails it, Copy puts it on the
+                    clipboard; the old one stops working (HF-23). */}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Resend the invitation to ${i.email}`}
+                  disabled={pending}
+                  onClick={() => run(() => renewInvitationAction(i.id, true))}
+                >
+                  Resend
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Copy a new invite link for ${i.email}`}
+                  disabled={pending}
+                  onClick={() =>
+                    run(async () => {
+                      const r = await renewInvitationAction(i.id, false);
+                      if (r.ok && r.link)
+                        await navigator.clipboard.writeText(r.link).catch(() => {});
+                      return r;
+                    })
+                  }
+                >
+                  Copy link
+                </Button>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -335,6 +366,12 @@ const PERMISSION_ROWS: [string, string][] = [
 ];
 
 /** What one editor or viewer may do (P3.15), beyond their role's defaults. */
+const VIEWER_GRANTABLE = new Set<string>([
+  "view_responses",
+  "export_responses",
+  "comment_forms",
+]);
+
 function PermissionsEditor({
   member,
   disabled,
@@ -348,6 +385,12 @@ function PermissionsEditor({
   const defaults = (p: string) =>
     p !== "edit_responses" && (member.role === "editor" || p === "view_responses");
   const [open, setOpen] = useState(false);
+  // A viewer can't edit, publish or connect anything, so only what a
+  // viewer can be given is offered (bug list HF-25).
+  const rows =
+    member.role === "viewer"
+      ? PERMISSION_ROWS.filter(([p]) => VIEWER_GRANTABLE.has(p))
+      : PERMISSION_ROWS;
   const [values, setValues] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
       PERMISSION_ROWS.map(([p]) => [p, member.permissions[p] ?? defaults(p)]),
@@ -363,7 +406,7 @@ function PermissionsEditor({
   return (
     <div className="bg-background basis-full rounded-sm p-3">
       <div className="grid gap-1.5 sm:grid-cols-2">
-        {PERMISSION_ROWS.map(([p, label]) => (
+        {rows.map(([p, label]) => (
           <label key={p} className="flex items-center gap-2 text-[13px]">
             <input
               type="checkbox"

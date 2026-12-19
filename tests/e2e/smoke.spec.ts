@@ -165,6 +165,9 @@ test.describe("smoke: every page renders cleanly", () => {
         "/inbox": "/inbox",
         "/templates": "/templates",
         "/settings": "/settings",
+        // Redirects to Settings → Plan (bug list HF-15).
+        "/settings/billing": "/settings/billing",
+        "/settings/plan": "/settings/plan",
         "/trash": "/trash",
         "/forms/[id]": `/forms/${formId}`,
         "/forms/[id]/share": `/forms/${formId}/share`,

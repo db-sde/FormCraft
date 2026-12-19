@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -284,15 +284,109 @@ export function handoverOpen(h: { status: string; expires_at: string }): boolean
   return h.status === "pending" && new Date(h.expires_at).getTime() > Date.now();
 }
 
-/** A handover by its link's token (stored hashed). Service role. */
-export async function findHandover(admin: Client, token: string) {
-  if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return null;
+const HANDOVER_COLUMNS =
+  "id, workspace_id, agency_id, to_email, status, expires_at, claimed_by, keep_agency_access";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const sha256 = (token: string) => createHash("sha256").update(token).digest("hex");
+
+/**
+ * A handover by its link's token (stored hashed), or by its id from the
+ * new owner's dashboard (bug list HF-23): an id finds it only for the
+ * address it was sent to, signed in. Service role.
+ */
+export async function findHandover(
+  admin: Client,
+  ref: string,
+  viewerEmail?: string | null,
+) {
+  if (UUID_RE.test(ref)) {
+    if (!viewerEmail) return null;
+    const { data } = await admin
+      .from("workspace_handovers")
+      .select(HANDOVER_COLUMNS)
+      .eq("id", ref)
+      .eq("to_email", viewerEmail.trim().toLowerCase())
+      .maybeSingle();
+    return data;
+  }
+  if (!/^[A-Za-z0-9_-]{20,100}$/.test(ref)) return null;
+  const { data } = await admin
+    .from("workspace_handovers")
+    .select(HANDOVER_COLUMNS)
+    .eq("token_hash", sha256(ref))
+    .maybeSingle();
+  return data;
+}
+
+/** Whether a link that doesn't work was replaced by a newer one. */
+export async function handoverReplaced(admin: Client, token: string): Promise<boolean> {
+  if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return false;
+  const { data } = await admin
+    .from("workspace_handovers")
+    .select("id")
+    .contains("replaced_token_hashes", [sha256(token)])
+    .eq("status", "pending")
+    .limit(1);
+  return (data ?? []).length > 0;
+}
+
+/** A fresh link for a pending handover; the old one says it was
+ * replaced. The caller checked it's this agency's admin. */
+export async function renewHandover(
+  admin: Client,
+  agencyId: string,
+  workspaceId: string,
+  days: number,
+): Promise<{ token: string; toEmail: string } | null> {
+  const { data: row } = await admin
+    .from("workspace_handovers")
+    .select("id, token_hash, replaced_token_hashes, to_email")
+    .eq("workspace_id", workspaceId)
+    .eq("agency_id", agencyId)
+    .eq("status", "pending")
+    .maybeSingle();
+  if (!row) return null;
+  const token = randomBytes(32).toString("base64url");
+  const { error } = await admin
+    .from("workspace_handovers")
+    .update({
+      token_hash: sha256(token),
+      replaced_token_hashes: [...row.replaced_token_hashes, row.token_hash].slice(-20),
+      expires_at: new Date(Date.now() + days * 86_400_000).toISOString(),
+    })
+    .eq("id", row.id)
+    .eq("token_hash", row.token_hash);
+  if (error) throw error;
+  return { token, toEmail: row.to_email };
+}
+
+export type WaitingHandover = {
+  id: string;
+  workspaceName: string;
+  agencyName: string;
+  expiresAt: string;
+};
+
+/** Handovers waiting for the signed-in person's address. */
+export async function handoversWaitingFor(
+  admin: Client,
+  email: string,
+): Promise<WaitingHandover[]> {
   const { data } = await admin
     .from("workspace_handovers")
     .select(
-      "id, workspace_id, agency_id, to_email, status, expires_at, claimed_by, keep_agency_access",
+      "id, expires_at, workspaces!workspace_handovers_workspace_id_fkey(name), agencies(name)",
     )
-    .eq("token_hash", createHash("sha256").update(token).digest("hex"))
-    .maybeSingle();
-  return data;
+    .eq("to_email", email.trim().toLowerCase())
+    .eq("status", "pending")
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .limit(10);
+  return (data ?? []).map((h) => ({
+    id: h.id,
+    workspaceName:
+      (h.workspaces as unknown as { name: string } | null)?.name ?? "A workspace",
+    agencyName: (h.agencies as unknown as { name: string } | null)?.name ?? "An agency",
+    expiresAt: h.expires_at,
+  }));
 }

@@ -192,6 +192,100 @@ async function findInvitation(admin: Client, token: string) {
   return data;
 }
 
+/** Whether a link that doesn't work was replaced by a newer one (Resend
+ * or "Copy invite link", bug list HF-23). */
+export async function invitationReplaced(admin: Client, token: string): Promise<boolean> {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return false;
+  const { data } = await admin
+    .from("workspace_invitations")
+    .select("id")
+    .contains("replaced_token_hashes", [hash(token)])
+    .is("accepted_at", null)
+    .is("revoked_at", null)
+    .limit(1);
+  return (data ?? []).length > 0;
+}
+
+/**
+ * A fresh link for an open invitation, as its workspace's admin (the
+ * caller checked): the old link stops working and says it was replaced,
+ * and the 7 days start again. Service-role client.
+ */
+export async function renewInvitation(
+  admin: Client,
+  workspaceId: string,
+  invitationId: string,
+): Promise<{ path: string; email: string; role: InvitableRole }> {
+  const { data: row } = await admin
+    .from("workspace_invitations")
+    .select("token_hash, replaced_token_hashes, email, role, accepted_at, revoked_at")
+    .eq("id", invitationId)
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+  if (!row || row.accepted_at || row.revoked_at)
+    throw new TeamError("That invitation isn't open any more.");
+  const token = randomBytes(32).toString("base64url");
+  const { error } = await admin
+    .from("workspace_invitations")
+    .update({
+      token_hash: hash(token),
+      replaced_token_hashes: [...row.replaced_token_hashes, row.token_hash].slice(-20),
+      expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+    })
+    .eq("id", invitationId)
+    .eq("token_hash", row.token_hash);
+  if (error) throw error;
+  return { path: `/invite/${token}`, email: row.email, role: row.role as InvitableRole };
+}
+
+export type WaitingInvitation = {
+  id: string;
+  workspaceName: string;
+  role: InvitableRole;
+  expiresAt: string;
+};
+
+/** Open invitations for the signed-in person's address (HF-23). The
+ * address must be one their account has confirmed. Service-role client. */
+export async function invitationsWaitingFor(
+  admin: Client,
+  email: string,
+): Promise<WaitingInvitation[]> {
+  const { data } = await admin
+    .from("workspace_invitations")
+    .select("id, role, expires_at, workspaces(name)")
+    .eq("email", email.trim().toLowerCase())
+    .is("accepted_at", null)
+    .is("revoked_at", null)
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .limit(10);
+  return (data ?? []).map((i) => ({
+    id: i.id,
+    workspaceName: (i.workspaces as { name: string } | null)?.name ?? "A workspace",
+    role: i.role as InvitableRole,
+    expiresAt: i.expires_at,
+  }));
+}
+
+/** The invitee says no, from their dashboard. */
+export async function declineInvitationById(
+  admin: Client,
+  invitationId: string,
+  email: string,
+): Promise<void> {
+  const now = new Date().toISOString();
+  const { data } = await admin
+    .from("workspace_invitations")
+    .update({ revoked_at: now, declined_at: now })
+    .eq("id", invitationId)
+    .eq("email", email.trim().toLowerCase())
+    .is("accepted_at", null)
+    .is("revoked_at", null)
+    .select("id");
+  if (!data?.length) throw new TeamError("That invitation isn't open any more.");
+}
+
 /** What an invitation link is for, or null if it doesn't work. */
 export async function previewInvitation(
   admin: Client,
@@ -217,7 +311,37 @@ export async function acceptInvitation(
   token: string,
   user: { id: string; email: string | undefined },
 ): Promise<string> {
-  const invitation = await findInvitation(admin, token);
+  return acceptFound(admin, await findInvitation(admin, token), user);
+}
+
+/** The same, from the invitee's dashboard (bug list HF-23): no link
+ * needed, since it's matched to the signed-in address. */
+export async function acceptInvitationById(
+  admin: Client,
+  invitationId: string,
+  user: { id: string; email: string | undefined },
+): Promise<string> {
+  return acceptFound(admin, await openInvitationById(admin, invitationId), user);
+}
+
+async function openInvitationById(admin: Client, invitationId: string) {
+  const { data } = await admin
+    .from("workspace_invitations")
+    .select(
+      "id, workspace_id, email, role, expires_at, accepted_at, revoked_at, workspaces(name)",
+    )
+    .eq("id", invitationId)
+    .maybeSingle();
+  if (!data || data.accepted_at || data.revoked_at) return null;
+  if (new Date(data.expires_at) <= new Date()) return null;
+  return data;
+}
+
+async function acceptFound(
+  admin: Client,
+  invitation: Awaited<ReturnType<typeof findInvitation>>,
+  user: { id: string; email: string | undefined },
+): Promise<string> {
   if (!invitation)
     throw new TeamError("This invitation has expired or was already used.");
   if ((user.email ?? "").toLowerCase() !== invitation.email) {

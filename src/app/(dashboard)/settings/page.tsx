@@ -69,7 +69,11 @@ import { WhiteLabelEmailDomain } from "@/components/dashboard/white-label-email-
 import { WhiteLabelClientLogin } from "@/components/dashboard/white-label-client-login";
 import { appHostForAgency, appHostRecords } from "@/domains/white-label/app-host";
 import { emailDomainsFor, sendingHealth } from "@/domains/white-label/email-domains";
-import { canManageWhiteLabel, whiteLabelSettings } from "@/domains/white-label";
+import {
+  canManageWhiteLabel,
+  defaultProductName,
+  whiteLabelSettings,
+} from "@/domains/white-label";
 import { customDomainOf, customDomainsServing } from "@/domains/domains/custom-domains";
 import { readEmailBranding } from "@/domains/notifications/branding";
 import {
@@ -797,7 +801,8 @@ export default async function SettingsPage({
             login={whiteLabelData.login}
             isHome={workspace.kind === "agency_home"}
             productName={
-              whiteLabelData.settings?.productName ?? `${whiteLabelData.agencyName} Forms`
+              whiteLabelData.settings?.productName ??
+              defaultProductName(whiteLabelData.agencyName)
             }
             agencyName={whiteLabelData.agencyName}
             enabled={!!whiteLabelData.settings?.enabled}

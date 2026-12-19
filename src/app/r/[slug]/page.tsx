@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { effectiveWhiteLabel } from "@/domains/white-label";
+import { BLANK_ICON } from "@/app/f/[slug]/respondent-metadata";
 import { cookies, headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isLikelyBot } from "@/lib/http/bots";
@@ -27,11 +29,37 @@ import { ReportGate } from "./report-gate";
  */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const REPORT_METADATA: Metadata = {
   title: "Results report",
   referrer: "no-referrer",
   robots: { index: false, follow: false },
 };
+
+/** With white-label on, the tab says the agency's product and shows its
+ * mark, never Haikuform (bug list HF-21). */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("reports")
+    .select("workspace_id")
+    .eq("slug", slug)
+    .maybeSingle();
+  const wl = data
+    ? await effectiveWhiteLabel(admin, data.workspace_id).catch(() => null)
+    : null;
+  if (!wl) return REPORT_METADATA;
+  const icon = wl.markUrl ?? BLANK_ICON;
+  return {
+    ...REPORT_METADATA,
+    title: { absolute: `Results report · ${wl.productName}` },
+    icons: { icon, shortcut: icon, apple: icon },
+  };
+}
 
 function Notice({ title, body }: { title: string; body: string }) {
   return (

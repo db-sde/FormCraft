@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   Archive,
@@ -13,6 +13,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Send,
   Trash2,
   Users,
 } from "lucide-react";
@@ -20,6 +21,7 @@ import { cn } from "cn";
 import {
   attachWorkspaceAction,
   cancelHandoverAction,
+  renewHandoverAction,
   deleteClientAction,
   setClientArchivedAction,
   setExtraSlotsAction,
@@ -293,22 +295,44 @@ export function ClientsView({
               <DropdownMenuSeparator />
               {!c.archived &&
                 (c.handoverTo ? (
-                  <DropdownMenuItem
-                    className="min-h-11"
-                    onSelect={async () => {
-                      if (
-                        await confirmDialog({
-                          title: `Cancel the handover of ${c.name}?`,
-                          description: `The link sent to ${c.handoverTo} stops working. Nothing else changes.`,
-                          confirmLabel: "Cancel handover",
-                          cancelLabel: "Keep it",
+                  <>
+                    {/* A new link; the old one stops working (HF-23). */}
+                    <DropdownMenuItem
+                      className="min-h-11"
+                      onSelect={() => run(() => renewHandoverAction(c.id, true))}
+                    >
+                      <Send /> Resend handover
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="min-h-11"
+                      onSelect={() =>
+                        run(async () => {
+                          const r = await renewHandoverAction(c.id, false);
+                          if (r.ok && r.link)
+                            await navigator.clipboard.writeText(r.link).catch(() => {});
+                          return r;
                         })
-                      )
-                        run(() => cancelHandoverAction(c.id));
-                    }}
-                  >
-                    <ArrowLeftRight /> Cancel handover
-                  </DropdownMenuItem>
+                      }
+                    >
+                      <Link2 /> Copy handover link
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="min-h-11"
+                      onSelect={async () => {
+                        if (
+                          await confirmDialog({
+                            title: `Cancel the handover of ${c.name}?`,
+                            description: `The link sent to ${c.handoverTo} stops working. Nothing else changes.`,
+                            confirmLabel: "Cancel handover",
+                            cancelLabel: "Keep it",
+                          })
+                        )
+                          run(() => cancelHandoverAction(c.id));
+                      }}
+                    >
+                      <ArrowLeftRight /> Cancel handover
+                    </DropdownMenuItem>
+                  </>
                 ) : (
                   <DropdownMenuItem className="min-h-11" onSelect={() => setHandover(c)}>
                     <ArrowLeftRight /> Hand over to client
@@ -719,8 +743,13 @@ function HandoverDialog({
               />
               <span>
                 <b>Keep {agencyName}&apos;s team in the workspace as editors</b>
-                <span className="text-muted-foreground block text-[13px]">
-                  The new owner can remove you later.
+                <span
+                  className="text-muted-foreground block text-[13px]"
+                  data-testid="handover-team-note"
+                >
+                  {keep
+                    ? "Everyone on your team stays, as an editor. The new owner can remove you later."
+                    : `When they take it over, everyone from ${agencyName} leaves the workspace: owners, editors and viewers.`}
                 </span>
               </span>
             </label>
@@ -911,9 +940,16 @@ function SlotsDialog({
   const [target, setTarget] = useState(slots.extra === 0 ? 1 : slots.extra);
   const [pending, start] = useTransition();
   const more = target > slots.extra;
+  const cancelRef = useRef<HTMLButtonElement>(null);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent
+        // Start on Cancel, so Enter never buys (bug list HF-20).
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          cancelRef.current?.focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Extra client slots</DialogTitle>
           <DialogDescription>
@@ -956,7 +992,7 @@ function SlotsDialog({
           </p>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button ref={cancelRef} variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button
@@ -973,7 +1009,7 @@ function SlotsDialog({
           >
             {pending && <ButtonSpinner />}
             {more
-              ? `Buy ${target - slots.extra} more`
+              ? `Buy ${target - slots.extra} more: $${addon.usd * (target - slots.extra)} or ₹${n(addon.inr * (target - slots.extra))} a month, charged now`
               : target < slots.extra
                 ? `Remove ${slots.extra - target}`
                 : "Save"}

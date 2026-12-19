@@ -8,6 +8,7 @@ import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
 import {
   canManageWhiteLabel,
   contrastRatio,
+  effectiveWhiteLabel,
   isOwnImage,
   MIN_CONTRAST,
   nearestPassing,
@@ -328,10 +329,17 @@ export async function checkAppHostAction(): Promise<AppHostCheckResult> {
     status: checked.status,
     lastError: checked.lastError,
   };
+  // Same condition as the sign-in page there: white-label must be on
+  // (bug list HF-22).
+  const live =
+    checked.status === "verified" &&
+    (await effectiveWhiteLabel(ctx.admin, ctx.workspace.id).catch(() => null)) !== null;
   return checked.status === "verified"
     ? {
         ok: true,
-        message: `Verified. Your clients can sign in at ${checked.host}.`,
+        message: live
+          ? `Verified. Your clients can sign in at ${checked.host}.`
+          : `Verified. Client sign-in at ${checked.host} starts once white-label is on.`,
         host: state,
       }
     : {

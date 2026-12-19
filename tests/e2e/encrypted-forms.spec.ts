@@ -151,7 +151,7 @@ test("a Free workspace sees the setting with a Business badge", async ({ page })
     await loginViaUI(page, owner.email, owner.password);
     await page.goto(`/forms/${formId}/settings?section=encryption`);
     const panel = page.getByTestId("encryption-panel");
-    await expect(panel.getByText("Business", { exact: true })).toBeVisible();
+    await expect(panel.getByText("Needs Business plan.")).toBeVisible();
     await expect(panel.getByText("Available on Business and up.")).toBeVisible();
     await expect(panel.getByRole("switch", { name: "Encrypt answers" })).toBeDisabled();
   } finally {

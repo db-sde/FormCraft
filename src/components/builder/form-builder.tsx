@@ -190,7 +190,9 @@ import { ProductMark } from "@/components/app-shell/brand";
 import { useProductBrand } from "@/components/app-shell/product-brand";
 import { opensIn } from "@/domains/forms/schedule";
 import { SharePopover } from "@/components/forms/share-popover";
-import { publicFormUrl } from "@/components/forms/live-link-actions";
+import { usePublicFormUrl } from "@/components/forms/live-link-actions";
+import { useMemberCan } from "@/components/shared/member-permissions";
+import { PUBLISH_DENIED } from "@/domains/workspaces/permissions";
 import { useRouter } from "next/navigation";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -780,6 +782,9 @@ export function FormBuilder({
   const [formName, setFormName] = useState(formTitle);
   // The public link: until a form is first published it follows the name.
   const [liveSlug, setLiveSlug] = useState(slug);
+  const formUrlOf = usePublicFormUrl();
+  const mayPublish = useMemberCan("publish");
+  const maySeeResponses = useMemberCan("view_responses");
   const nameLinkedRef = useRef(formTitle.trim() === UNNAMED_FORM);
   const renameTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const renameInFlightRef = useRef<Promise<unknown>>(Promise.resolve());
@@ -1770,7 +1775,7 @@ export function FormBuilder({
       // The link is what's needed next. The first publish puts it on the
       // clipboard; later ones offer it (never overwriting the clipboard
       // unasked a second time).
-      const link = publicFormUrl(liveSlug);
+      const link = formUrlOf(liveSlug);
       const copy = () => navigator.clipboard.writeText(link);
       const viewLive = {
         label: "View live",
@@ -2457,7 +2462,11 @@ export function FormBuilder({
                 </div>
 
                 <div className="max-lg:order-last max-lg:col-span-full max-lg:flex max-lg:justify-center">
-                  <FormTabs formId={formId} active="build" />
+                  <FormTabs
+                    formId={formId}
+                    active="build"
+                    hideResponses={!maySeeResponses}
+                  />
                 </div>
 
                 <div className="flex min-w-0 items-center justify-end gap-2 max-lg:justify-start">
@@ -2596,26 +2605,44 @@ export function FormBuilder({
                       {calcIssues.length === 1 ? "" : "s"}
                     </Button>
                   )}
-                  <Button
-                    data-loading={publishing || undefined}
-                    variant={isLive && !hasChanges && !publishing ? "outline" : "default"}
-                    className={cn(
-                      "h-9 px-4 whitespace-nowrap",
-                      isLive && !hasChanges && !publishing && "border-input shadow-none",
-                      publishing && "bg-accent shadow-none",
-                    )}
-                    disabled={
-                      !ready || publishing || upToDate || archived || stepCount === 0
-                    }
-                    title={stepCount === 0 ? "Add a question first" : undefined}
-                    onClick={() =>
-                      publishWarnings > 0 ? setConfirmIssues(true) : void handlePublish()
-                    }
-                  >
-                    {publishing && <ButtonSpinner />}
-                    {upToDate && <Check />}
-                    {archived ? "Archived" : publishLabel}
-                  </Button>
+                  {/* A member who can't publish gets no Publish button,
+                      just why (bug list HF-25). */}
+                  {!mayPublish ? (
+                    <span
+                      className="text-muted-foreground px-1 text-[13px] font-semibold"
+                      title={PUBLISH_DENIED}
+                    >
+                      {isLive && hasChanges ? "Changes not published" : "Can't publish"}
+                    </span>
+                  ) : (
+                    <Button
+                      data-loading={publishing || undefined}
+                      variant={
+                        isLive && !hasChanges && !publishing ? "outline" : "default"
+                      }
+                      className={cn(
+                        "h-9 px-4 whitespace-nowrap",
+                        isLive &&
+                          !hasChanges &&
+                          !publishing &&
+                          "border-input shadow-none",
+                        publishing && "bg-accent shadow-none",
+                      )}
+                      disabled={
+                        !ready || publishing || upToDate || archived || stepCount === 0
+                      }
+                      title={stepCount === 0 ? "Add a question first" : undefined}
+                      onClick={() =>
+                        publishWarnings > 0
+                          ? setConfirmIssues(true)
+                          : void handlePublish()
+                      }
+                    >
+                      {publishing && <ButtonSpinner />}
+                      {upToDate && <Check />}
+                      {archived ? "Archived" : publishLabel}
+                    </Button>
+                  )}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
@@ -2633,7 +2660,7 @@ export function FormBuilder({
                         <LayoutTemplate /> Save as template
                       </DropdownMenuItem>
                       {/* Only a live form can be unpublished (QA FC17-22). */}
-                      {isLive && (
+                      {isLive && mayPublish && (
                         <>
                           <DropdownMenuItem
                             variant="destructive"
@@ -3855,7 +3882,7 @@ export function FormBuilder({
                               onChange={updateTheme}
                               linkThemes={{
                                 variants: schema.themeVariants ?? [],
-                                formUrl: publicFormUrl(liveSlug),
+                                formUrl: formUrlOf(liveSlug),
                                 onChange: (themeVariants) =>
                                   setSchema((s) => ({
                                     ...s,

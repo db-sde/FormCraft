@@ -1,16 +1,41 @@
 "use client";
 
 import { Check, Copy, ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-export function publicFormUrl(slug: string): string {
+export function publicFormUrl(slug: string, customBase?: string | null): string {
+  // A white-label workspace's verified domain serves forms at /<slug>
+  // (bug list HF-21).
+  if (customBase) return `${customBase}/${slug}`;
   const base =
     process.env.NEXT_PUBLIC_APP_URL ||
     (typeof window !== "undefined" ? window.location.origin : "");
   return `${base}/f/${slug}`;
+}
+
+const LiveBase = createContext<string | null>(null);
+
+/** Set by the signed-in layouts: the white-label custom domain's origin,
+ * when there is one. */
+export function LiveLinkBaseProvider({
+  base,
+  children,
+}: {
+  base: string | null;
+  children: React.ReactNode;
+}) {
+  return <LiveBase.Provider value={base}>{children}</LiveBase.Provider>;
+}
+
+/** A form's live link as respondents should get it: on the agency's
+ * domain with white-label on, else Haikuform's. Share links, QR codes
+ * and copy buttons all use this. */
+export function usePublicFormUrl(): (slug: string) => string {
+  const base = useContext(LiveBase);
+  return (slug) => publicFormUrl(slug, base);
 }
 
 /** Copies a form's public link, with brief "copied" feedback. */
@@ -25,9 +50,10 @@ export function CopyLinkButton({
   variant?: "ghost" | "outline" | "default";
 }) {
   const [copied, setCopied] = useState(false);
+  const urlOf = usePublicFormUrl();
 
   async function copy() {
-    const url = publicFormUrl(slug);
+    const url = urlOf(slug);
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);

@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ImageUploadField } from "@/components/builder/image-upload-field";
 import { saveWhiteLabelAction } from "@/app/(dashboard)/settings/white-label-actions";
+import { defaultProductName } from "@/domains/white-label/names";
 
 /** The stored settings, as the page passes them in (P1 spec 3). */
 export type WhiteLabelValue = {
@@ -79,7 +80,7 @@ export function WhiteLabelSettings({
   const [v, setV] = useState<WhiteLabelValue>(
     initial ?? {
       enabled: false,
-      productName: `${agencyName} Forms`.slice(0, 40),
+      productName: defaultProductName(agencyName),
       colours: { primary: "#0F6E6A", primaryText: "#FFFFFF" },
     },
   );
@@ -483,7 +484,7 @@ export function WhiteLabelSettings({
             <p className="border-border text-muted-foreground border-t px-3 py-2 text-[12px]">
               {v.enabled
                 ? "No badge, no Haikuform in the page title, icon or link preview."
-                : "White-label is off: the form shows Haikuform's badge."}
+                : "White-label is off: Haikuform's name is in the page title and icon. The badge shows only on forms whose own badge switch is on."}
             </p>
           </div>
           <div className="flex flex-col gap-3">

@@ -4,7 +4,7 @@ import { Brand } from "@/components/app-shell/brand";
 import { Button } from "@/components/ui/button";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { findHandover, handoverOpen } from "@/domains/agencies";
+import { findHandover, handoverOpen, handoverReplaced } from "@/domains/agencies";
 import { billingProviders } from "@/domains/billing/checkout/config";
 import { featureEnabled } from "@/domains/flags";
 import { requestCurrency } from "@/lib/http/visitor-currency";
@@ -29,10 +29,13 @@ export default async function HandoverPage({
 }) {
   const { token } = await params;
   const admin = createAdminClient();
-  const h = await findHandover(admin, token);
   const {
     data: { user },
   } = await (await createServerSupabaseClient()).auth.getUser();
+  // A link from the email, or the handover's id from the dashboard
+  // (only for the address it was sent to, signed in).
+  const h = await findHandover(admin, token, user?.email);
+  const replaced = !h && (await handoverReplaced(admin, token));
   const here = `/handover/${token}`;
   const [ws, agency] = h
     ? await Promise.all([
@@ -62,6 +65,18 @@ export default async function HandoverPage({
         <form action={openHandedOverAction.bind(null, h.workspace_id)}>
           <Button type="submit">Open {name}</Button>
         </form>
+      </>
+    );
+  } else if (!h && replaced) {
+    body = (
+      <>
+        <h1 className="font-heading text-[26px] leading-tight font-bold">
+          This link was replaced
+        </h1>
+        <p className="text-muted-foreground text-[15px] leading-normal">
+          The agency sent a newer one. Use the latest email, or sign in with the address
+          it was sent to and take it over from your dashboard.
+        </p>
       </>
     );
   } else if (!h || !open) {

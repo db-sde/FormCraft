@@ -13,7 +13,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { publicFormUrl } from "./live-link-actions";
+import { usePublicFormUrl } from "./live-link-actions";
 import {
   AUTO_OPEN_MODES,
   buildSdkSnippet,
@@ -166,11 +166,12 @@ function LinkTab({
   description?: string;
   primaryColor: string;
 }) {
+  const url = usePublicFormUrl()(slug);
   return (
     <>
       <CopyLinkField slug={slug} />
       <a
-        href={`/f/${slug}`}
+        href={url}
         target="_blank"
         rel="noreferrer"
         className="decoration-primary flex items-center gap-1.5 self-start text-[13.5px] font-semibold underline decoration-2 underline-offset-2"
@@ -197,7 +198,7 @@ function LinkTab({
 
 /** The live link as a QR code, with PNG and SVG downloads. */
 export function ShareQr({ slug }: { slug: string }) {
-  const url = publicFormUrl(slug);
+  const url = usePublicFormUrl()(slug);
   const [svg, setSvg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -303,7 +304,8 @@ export function ShareEmbed({
   const [trigger, setTrigger] = useState<EmbedTrigger>({ kind: "click" });
   const [theme, setTheme] = useState("");
   const [copied, copy] = useCopy();
-  const url = formUrl ?? publicFormUrl(slug);
+  const ownUrl = usePublicFormUrl()(slug);
+  const url = formUrl ?? ownUrl;
   const origin = (() => {
     try {
       return new URL(url).origin;

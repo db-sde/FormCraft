@@ -361,6 +361,10 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "public: whether the custom domain this request came in on belongs to a white-label workspace, to leave out Haikuform's name; reads no form content",
   "src/lib/white-label/app-host-auth.ts":
     "white-label phase C: sign-in, password-reset and sign-up links on an agency's own address, made with the Auth admin API (generateLink sends nothing) and emailed in the agency's name; only to people in that agency's workspaces",
+  "src/app/(dashboard)/dashboard/waiting-for-you.tsx":
+    "bug list HF-23: open invitations and handovers addressed to the signed-in user's own confirmed email (invitations are admin-read under RLS), with only the workspace and agency names",
+  "src/lib/white-label/workspace-brand.tsx":
+    "bug list HF-21: the signed-in member's own workspace's white-label settings and plan (effectiveWhiteLabel reads workspaces.white_label, which only the server reads), for the app frame and page titles; reads no form content",
   "src/lib/white-label/current-app-host.ts":
     "white-label phase C: the brand of the agency app host this request came in on (agency name, its own workspace's white-label settings), before anyone is signed in; reads no tenant content",
   "src/app/(form)/forms/[id]/translation-actions.ts":

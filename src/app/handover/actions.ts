@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth/require-user";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { WORKSPACE_COOKIE } from "@/lib/auth/current-workspace";
 import { agencyErrorMessage, findHandover, handoverOpen } from "@/domains/agencies";
+import { audit } from "@/domains/audit";
 import { PLAN_NAMES } from "@/domains/billing/catalog";
 import {
   billingProviders,
@@ -53,7 +54,7 @@ export async function chooseHandoverPlanAction(
   const parsed = Choice.safeParse(input);
   if (!parsed.success) return { ok: false, message: "Choose a plan." };
   const { user } = await requireUser();
-  const h = await findHandover(createAdminClient(), String(token ?? ""));
+  const h = await findHandover(createAdminClient(), String(token ?? ""), user.email);
   if (!h || !handoverOpen(h))
     return { ok: false, message: agencyErrorMessage({ message: "handover_not_open" }) };
   if ((user.email ?? "").toLowerCase() !== h.to_email)
@@ -140,4 +141,32 @@ export async function openHandedOverAction(workspaceId: string): Promise<void> {
   if (!data) return;
   await selectWorkspace(workspaceId);
   redirect("/dashboard");
+}
+
+/** The new owner says no, from their dashboard (bug list HF-23). */
+export async function declineHandoverAction(handoverId: string): Promise<HandoverResult> {
+  const { user } = await requireUser();
+  const admin = createAdminClient();
+  const h = await findHandover(admin, String(handoverId ?? ""), user.email);
+  if (!h || !handoverOpen(h))
+    return { ok: false, message: agencyErrorMessage({ message: "handover_not_open" }) };
+  await admin
+    .from("workspace_handovers")
+    .update({ status: "cancelled" })
+    .eq("id", h.id)
+    .eq("status", "pending");
+  const { data: agency } = await admin
+    .from("agencies")
+    .select("home_workspace_id")
+    .eq("id", h.agency_id)
+    .maybeSingle();
+  if (agency)
+    await audit(admin, {
+      workspaceId: agency.home_workspace_id,
+      actorId: user.id,
+      action: "agency.handover_declined",
+      target: { type: "workspace", id: h.workspace_id },
+    });
+  revalidatePath("/dashboard");
+  return { ok: true };
 }

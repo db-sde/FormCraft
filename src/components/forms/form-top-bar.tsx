@@ -5,6 +5,7 @@ import { FormStatusBadge } from "./form-status-badge";
 import { FormTabs, type FormTab } from "./form-tabs";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { canEdit } from "@/domains/workspaces";
+import { myPermissions } from "@/domains/workspaces/permissions";
 import { cn } from "cn";
 
 /**
@@ -31,8 +32,9 @@ export async function FormSectionHeader({
   actions?: React.ReactNode;
 }) {
   const trail = [{ label: title, href: `/forms/${formId}/responses` }, ...crumbs];
-  const { supabase, workspace } = await getCurrentWorkspace();
+  const { supabase, workspace, user } = await getCurrentWorkspace();
   const viewOnly = !canEdit(workspace.role);
+  const may = await myPermissions(supabase, workspace, user.id);
   const { data: pause } = await supabase
     .from("forms")
     .select("staff_paused_at")
@@ -107,6 +109,7 @@ export async function FormSectionHeader({
             formId={formId}
             active={active}
             viewOnly={viewOnly}
+            hideResponses={!may.view_responses}
             className={cn(
               "no-scrollbar max-w-full overflow-x-auto",
               // The tab bar has Responses on a phone.

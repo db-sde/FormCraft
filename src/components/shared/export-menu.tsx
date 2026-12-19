@@ -2,6 +2,7 @@
 
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useMemberCan } from "@/components/shared/member-permissions";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +27,9 @@ export function ExportMenu({
   iconOnly?: boolean;
 }) {
   const excelHref = `${href}${href.includes("?") ? "&" : "?"}format=xlsx`;
+  // Not for a member who can't export (bug list HF-25); the export
+  // routes refuse them either way.
+  if (!useMemberCan("export_responses")) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

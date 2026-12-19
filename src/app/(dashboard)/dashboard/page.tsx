@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WaitingForYou } from "./waiting-for-you";
 import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import Link from "next/link";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
@@ -101,6 +102,7 @@ export default async function DashboardPage({
     const fullName = (user.user_metadata?.full_name as string | undefined) ?? "";
     return (
       <div className="flex min-h-[calc(100dvh-5rem)] flex-col gap-[22px]">
+        <WaitingForYou email={user.email} />
         <div>
           <div className="text-muted-foreground text-[13px] sm:text-[15px]">
             0 forms in {workspace.name}
@@ -164,6 +166,7 @@ export default async function DashboardPage({
 
   return (
     <>
+      <WaitingForYou email={user.email} />
       {warnings.length > 0 && (
         <div
           role="status"

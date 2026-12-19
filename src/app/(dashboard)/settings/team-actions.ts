@@ -9,7 +9,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
   acceptInvitation,
+  acceptInvitationById,
   canAdmin,
+  declineInvitationById,
+  renewInvitation,
   changeMemberRole,
   createInvitation,
   INVITABLE_ROLES,
@@ -206,6 +209,114 @@ export async function revokeInvitationAction(invitationId: string): Promise<Team
       message: error instanceof TeamError ? error.message : "Couldn't cancel it.",
     };
   }
+}
+
+/**
+ * A new link for a pending invitation (bug list HF-23), as an admin:
+ * "Resend" emails it, "Copy invite link" returns it to copy. Either way
+ * the earlier link stops working and says it was replaced.
+ */
+export async function renewInvitationAction(
+  invitationId: string,
+  send: boolean,
+): Promise<TeamResult> {
+  if (!z.string().uuid().safeParse(invitationId).success)
+    return { ok: false, message: "Not found." };
+  const { user, workspace } = await getCurrentWorkspace();
+  if (!canAdmin(workspace.role))
+    return { ok: false, message: "Only the owner and admins can manage invitations." };
+  const admin = createAdminClient();
+  if (!(await hitRateLimit(admin, `invite:${user.id}`, 30, 3_600_000)).allowed)
+    return { ok: false, message: "That's a lot of invitations. Try again later." };
+  try {
+    const { path, email, role } = await renewInvitation(
+      admin,
+      workspace.id,
+      invitationId,
+    );
+    const link = `${await appBaseUrlFor(admin, workspace.id)}${path}`;
+    await audit(admin, {
+      workspaceId: workspace.id,
+      actorId: user.id,
+      action: send ? "invitation.resent" : "invitation.link_copied",
+      target: { type: "invitation", id: invitationId },
+    });
+    revalidatePath("/settings");
+    if (!send)
+      return { ok: true, link, message: "New link copied. The old one no longer works." };
+    const sent = await sendInvitationEmail({
+      to: email,
+      workspaceName: workspace.name,
+      inviterName:
+        (user.user_metadata?.full_name as string | undefined) || user.email || "",
+      role,
+      link,
+      sender: await workspaceEmailBrand(admin, workspace.id),
+    });
+    return {
+      ok: true,
+      link,
+      message: sent
+        ? `Sent again to ${email}. The old link no longer works.`
+        : "We couldn't email them just now, so share this link with them yourself.",
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof TeamError ? error.message : "Couldn't make a new link.",
+    };
+  }
+}
+
+/** Accepts or declines an invitation from the invitee's own dashboard
+ * (HF-23): matched to the address they're signed in with. */
+export async function answerInvitationAction(
+  invitationId: string,
+  accept: boolean,
+): Promise<TeamResult> {
+  if (!z.string().uuid().safeParse(invitationId).success)
+    return { ok: false, message: "Not found." };
+  const { user } = await requireUser();
+  const admin = createAdminClient();
+  if (!accept) {
+    try {
+      await declineInvitationById(admin, invitationId, user.email ?? "");
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof TeamError ? error.message : "Couldn't decline it.",
+      };
+    }
+    revalidatePath("/dashboard");
+    return { ok: true, message: "Declined." };
+  }
+  let workspaceId: string;
+  try {
+    workspaceId = await acceptInvitationById(admin, invitationId, {
+      id: user.id,
+      email: user.email,
+    });
+  } catch (error) {
+    return {
+      ok: false,
+      message:
+        error instanceof TeamError ? error.message : "Couldn't accept the invitation.",
+    };
+  }
+  return joined(user.id, workspaceId);
+}
+
+async function joined(userId: string, workspaceId: string): Promise<never> {
+  await recordAudit({ workspaceId, actorId: userId, action: "member.joined" });
+  (await cookies()).set(WORKSPACE_COOKIE, workspaceId, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
 }
 
 /** Accepts an invitation as the signed-in user and opens that workspace. */

@@ -10015,6 +10015,7 @@ export type Database = {
           expires_at: string;
           id: string;
           keep_agency_access: boolean;
+          replaced_token_hashes: string[];
           status: string;
           to_email: string;
           token_hash: string;
@@ -10030,6 +10031,7 @@ export type Database = {
           expires_at: string;
           id?: string;
           keep_agency_access?: boolean;
+          replaced_token_hashes?: string[];
           status?: string;
           to_email: string;
           token_hash: string;
@@ -10044,6 +10046,7 @@ export type Database = {
           expires_at?: string;
           id?: string;
           keep_agency_access?: boolean;
+          replaced_token_hashes?: string[];
           status?: string;
           to_email?: string;
           token_hash?: string;
@@ -10084,10 +10087,12 @@ export type Database = {
         Row: {
           accepted_at: string | null;
           created_at: string;
+          declined_at: string | null;
           email: string;
           expires_at: string;
           id: string;
           invited_by: string | null;
+          replaced_token_hashes: string[];
           revoked_at: string | null;
           role: string;
           token_hash: string;
@@ -10097,10 +10102,12 @@ export type Database = {
         Insert: {
           accepted_at?: string | null;
           created_at?: string;
+          declined_at?: string | null;
           email: string;
           expires_at?: string;
           id?: string;
           invited_by?: string | null;
+          replaced_token_hashes?: string[];
           revoked_at?: string | null;
           role: string;
           token_hash: string;
@@ -10109,10 +10116,12 @@ export type Database = {
         Update: {
           accepted_at?: string | null;
           created_at?: string;
+          declined_at?: string | null;
           email?: string;
           expires_at?: string;
           id?: string;
           invited_by?: string | null;
+          replaced_token_hashes?: string[];
           revoked_at?: string | null;
           role?: string;
           token_hash?: string;

@@ -130,12 +130,22 @@ export function NewClientDialog({
         if (!o) reset();
       }}
     >
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none sm:max-w-[620px]">
+      <DialogContent
+        // Never open on a button that charges (bug list HF-20).
+        onOpenAutoFocus={(e) => {
+          if (!full) return;
+          e.preventDefault();
+          (e.currentTarget as HTMLElement | null)?.focus();
+        }}
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none sm:max-w-[620px]"
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2.5 pr-8">
             <Building2 className="size-5" /> New client workspace
             <span className="bg-muted text-muted-foreground ml-auto rounded-full px-2.5 py-0.5 text-[12px] font-semibold">
-              {Math.min(slots.used + 1, slots.allowed)} of {slots.allowed} after this
+              {full
+                ? `${slots.used} of ${slots.allowed} in use`
+                : `${slots.used + 1} of ${slots.allowed} after this`}
             </span>
           </DialogTitle>
           <DialogDescription className="sr-only">

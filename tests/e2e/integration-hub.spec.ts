@@ -140,7 +140,7 @@ test.describe("integration hub", () => {
     await expect(page.getByRole("heading", { name: "Apps", exact: true })).toBeVisible();
 
     // On Free, a CRM shows the plan it needs; Google Sheets doesn't.
-    await expect(tile(page, "Close").getByText("Pro", { exact: true })).toBeVisible();
+    await expect(tile(page, "Close").getByText("Needs Pro plan.")).toBeVisible();
     await expect(tile(page, "Close").getByText("New", { exact: true })).toBeVisible();
     await expect(tile(page, "Google Sheets").getByText(/Pro|Starter/)).toHaveCount(0);
 

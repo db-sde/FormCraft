@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { toast } from "@/lib/toast";
-import { publicFormUrl } from "./live-link-actions";
+import { usePublicFormUrl } from "./live-link-actions";
 import { cn } from "cn";
 
 /** The live link in a mono box with a Copy button joined to it. */
 export function CopyLinkField({ slug, className }: { slug: string; className?: string }) {
   const [copied, setCopied] = useState(false);
-  const url = publicFormUrl(slug);
+  const url = usePublicFormUrl()(slug);
 
   async function copy() {
     try {
