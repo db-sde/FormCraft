@@ -47,3 +47,20 @@ export function readableRecall(
     return `[${token}]`;
   });
 }
+
+/**
+ * Text with its pipes taken out, for places that can't know the
+ * respondent's answers (the browser tab's title): a pipe's fallback
+ * stays, the rest goes. "Hi {{name|there}}" reads "Hi there" (bug list
+ * HF-56).
+ */
+export function withoutRecall(text: string): string {
+  if (!hasRecall(text)) return text;
+  return text
+    .replace(RECALL_PATTERN, (_whole, _token: string, fallback?: string) =>
+      (fallback ?? "").trim(),
+    )
+    .replace(/\s+([,.!?;:])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}

@@ -200,7 +200,9 @@ test.describe("QA run 5", () => {
     expect(statuses.slice(20)).toEqual([429, 429]);
   });
 
-  test("FC4-20: Enter on a focused checkbox ticks it", async ({ browser }) => {
+  test("FC4-20, HF-52: Space ticks a focused checkbox, Enter means OK", async ({
+    browser,
+  }) => {
     const { liveLink } = await createPublishedForm(user, {
       ...form,
       questions: [
@@ -226,9 +228,11 @@ test.describe("QA run 5", () => {
       await page.goto(liveLink);
       const apples = page.getByRole("checkbox", { name: /Apples/ });
       await apples.focus();
+      // Enter never ticks (bug list HF-52): it's OK, and nothing's picked.
       await page.keyboard.press("Enter");
+      await expect(apples).not.toBeChecked();
+      await page.keyboard.press("Space");
       await expect(apples).toBeChecked();
-      await expect(page.getByText("This question requires an answer")).toHaveCount(0);
     } finally {
       await visitor.close();
     }

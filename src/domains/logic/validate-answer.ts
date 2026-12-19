@@ -617,6 +617,9 @@ function validateRepeatGroup(
     `${n} ${
       n === 1 ? word : /[^aeiou]y$/.test(word) ? `${word.slice(0, -1)}ies` : `${word}s`
     }`;
+  // An optional group can be left empty whatever its minimum (bug list
+  // HF-54); the minimum applies once they start filling it in.
+  if (!question.required && kept.length === 0) return OK;
   if (kept.length < Math.max(minEntries, question.required ? 1 : 0)) {
     return fail(`Add at least ${plural(Math.max(minEntries, 1))}.`);
   }

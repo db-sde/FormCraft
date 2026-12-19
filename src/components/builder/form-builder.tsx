@@ -1,4 +1,5 @@
 "use client";
+import { questionNumbers } from "@/domains/forms/question-numbers";
 
 import { OutcomesEditor } from "./outcomes-editor";
 import { ChainDialogLoader } from "./dependent-settings";
@@ -1893,6 +1894,10 @@ export function FormBuilder({
       numbers.set(q.id, numbers.size + 1);
   }
   const stepCount = numbers.size;
+  // The number each one shows, as respondents see it: only what takes an
+  // answer (bug list HF-59). `numbers` stays the steps, for previews.
+  const questionNo = questionNumbers(schema.questions);
+  const answerCount = questionNo.size;
   // Hidden on the live form (P1 spec 10): in the draft, and in the live
   // version (which is what respondents get until the next publish).
   const hiddenIds = hiddenQuestionIds(schema);
@@ -3497,7 +3502,7 @@ export function FormBuilder({
                           ? {
                               kind: "question",
                               question: selectedQuestion,
-                              number: numbers.get(selectedQuestion.id) ?? 0,
+                              number: questionNo.get(selectedQuestion.id) ?? 0,
                               total: stepCount,
                               isLast: selectedIndex === schema.questions.length - 1,
                             }
@@ -3602,8 +3607,8 @@ export function FormBuilder({
                         <PhoneBackBar onBack={() => setMobilePane("questions")}>
                           {selectedEnding
                             ? "Ending settings"
-                            : panelQuestion && numbers.get(panelQuestion.id)
-                              ? `Question ${numbers.get(panelQuestion.id)} settings`
+                            : panelQuestion && questionNo.get(panelQuestion.id)
+                              ? `Question ${questionNo.get(panelQuestion.id)} settings`
                               : "Settings"}
                         </PhoneBackBar>
                       )}
@@ -3675,9 +3680,11 @@ export function FormBuilder({
                                       pageBreakPlace(
                                         schema.questions,
                                         panelQuestion.id,
-                                        numbers,
+                                        questionNo,
                                       )
-                                    : `Question ${numbers.get(panelQuestion.id)} of ${stepCount}`
+                                    : questionNo.has(panelQuestion.id)
+                                      ? `Question ${questionNo.get(panelQuestion.id)} of ${answerCount}`
+                                      : "Not numbered: it doesn't take an answer"
                               }
                             />
                           )}
@@ -3726,7 +3733,7 @@ export function FormBuilder({
                                 !panelQuestion.hiddenFromRespondents &&
                                 hiddenIds.has(panelQuestion.id)
                               }
-                              numberOf={(id) => String(numbers.get(id) ?? "")}
+                              numberOf={(id) => String(questionNo.get(id) ?? "")}
                               onToggle={() => toggleHidden(panelQuestion.id)}
                               repeatsHref={
                                 panelQuestion.id === repeatQuestionId

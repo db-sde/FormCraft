@@ -1,4 +1,5 @@
 "use client";
+import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 
 import { clearDependents, withDependentRequired } from "@/domains/choice-lists/model";
 import { useDependentNotes } from "./dependent-dropdown";
@@ -43,11 +44,13 @@ import {
 import { RuntimeQuestionInput } from "./runtime-question-input";
 import { suggestedAnswer, withSavedDefaults } from "@/domains/forms/defaults";
 import { ReviewScreen } from "./review-screen";
+import { DescriptionText } from "./range-consent-inputs";
 import {
   Stage,
   StageActions,
   StageButton,
   StageError,
+  STAGE_ERROR_ID,
   StageNumber,
   WelcomeBackBanner,
   NoticeBanner,
@@ -81,7 +84,7 @@ import {
   useReducedMotion,
 } from "./question-media";
 import type { Value } from "@/domains/forms/schema/logic-model";
-import { PIPE_LABEL_MAX, pipeQuestion } from "@/domains/logic/pipes";
+import { PIPE_LABEL_MAX, askedQuestion } from "@/domains/logic/pipes";
 import { AnswerBelow, ContentBlocks } from "./content-blocks";
 
 export type CompleteOutcome =
@@ -445,6 +448,11 @@ export function FormRuntime({
   const [endingRecall, setEndingRecall] = useState<RecallSource | null>(null);
   const [endingExtras, setEndingExtras] = useState<EndingExtras | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Whatever said it, an error takes focus to its field (HF-53), once
+  // the field has been drawn as invalid.
+  useEffect(() => {
+    if (error) focusInvalidField(containerRef.current);
+  }, [error]);
   const [submitting, setSubmitting] = useState(false);
   // An AI follow-up on the current question: asked at most once each.
   const [followUp, setFollowUp] = useState<{
@@ -759,20 +767,8 @@ export function FormRuntime({
     if (!validation.ok) {
       setError(validation.message);
       // A tap on the dimmed OK says what's missing and puts the cursor
-      // where it's needed (question types §4).
-      containerRef.current
-        ?.querySelector<HTMLElement>(
-          [
-            'input:not([type="hidden"]):not([disabled])',
-            "textarea",
-            '[role="radio"]',
-            '[role="checkbox"]',
-            "button",
-          ]
-            .map((f) => `[data-slot="question-body"] ${f}`)
-            .join(", "),
-        )
-        ?.focus({ preventScroll: true });
+      // where it's needed (question types §4, bug list HF-53).
+      focusInvalidField(containerRef.current);
       return;
     }
     // The form's own conditional / cross-field checks.
@@ -1077,9 +1073,7 @@ export function FormRuntime({
         const leftOutNow = seed ? questionsLeftOut(compiled.schema, seed) : new Set();
         const counted = (qid: string) => {
           const type = compiled.schema.questions.find((q) => q.id === qid)?.type;
-          return (
-            type !== "welcome_screen" && type !== "page_break" && !leftOutNow.has(qid)
-          );
+          return !!type && !NON_ANSWERABLE_TYPES.has(type) && !leftOutNow.has(qid);
         };
         const shownNumber = counted(id) ? history.filter(counted).length + 1 : null;
         onStepEvent?.(
@@ -1167,18 +1161,20 @@ export function FormRuntime({
       if (!ours) return;
       const tag = target.tagName;
       if (tag === "TEXTAREA" && e.shiftKey) return; // newline
+      // Enter means OK (bug list HF-50, HF-52): on a focused checkbox,
+      // radio, yes/no switch or a closed dropdown it moves on and never
+      // ticks, unticks or flips it (that unticked a default and then
+      // said "required"). Space and the option's letter pick; inside an
+      // open dropdown list Enter picks, as a list box does.
+      const role = target.getAttribute("role");
+      const meansOk =
+        radixChoice ||
+        role === "switch" ||
+        (role === "combobox" && target.getAttribute("aria-expanded") !== "true");
       // Every other button/link activates itself natively — Enter on
       // "Yes" must choose Yes, not skip past it.
-      if ((tag === "BUTTON" && !radixChoice) || tag === "A") return;
+      if ((tag === "BUTTON" && !meansOk) || tag === "A") return;
       e.preventDefault();
-      // Enter on a focused option presses it, as Space does: ticks a
-      // checkbox, picks a radio (which moves on by itself). Moving on
-      // here too skipped a question and showed it "required" (QA FC4-20,
-      // FC5-10).
-      if (radixChoice) {
-        target.click();
-        return;
-      }
       goNextRef.current();
     }
     document.addEventListener("keydown", handleKeyDown);
@@ -1273,7 +1269,8 @@ export function FormRuntime({
   const leftOut = seed ? questionsLeftOut(compiled.schema, seed) : new Set<string>();
   const numbered = compiled.orderedQuestionIds.filter((id) => {
     const type = compiled.schema.questions.find((q) => q.id === id)?.type;
-    return type !== "welcome_screen" && type !== "page_break" && !leftOut.has(id);
+    // Only screens that take an answer (HF-59): a statement has none.
+    return !!type && !NON_ANSWERABLE_TYPES.has(type) && !leftOut.has(id);
   });
 
   if (ending) {
@@ -1450,7 +1447,7 @@ export function FormRuntime({
                   submitting={submitting}
                   error={error}
                   recall={recall}
-                  pipe={(q) => pipeQuestion(q, recallSource)}
+                  pipe={(q) => askedQuestion(q, recallSource)}
                   submitNote={submitNote}
                   submitLabel={submitLabel}
                   locked={locked}
@@ -1492,9 +1489,10 @@ export function FormRuntime({
                         {recall(question.label)}
                       </h2>
                       {question.description && (
-                        <p className={cn(stageDescClass, "max-w-[460px]")}>
-                          {recall(question.description)}
-                        </p>
+                        <DescriptionText
+                          className={cn(stageDescClass, "max-w-[460px]")}
+                          text={recall(question.description) ?? ""}
+                        />
                       )}
                       <ContentBlocks
                         key={`blocks-${question.id}`}
@@ -1592,9 +1590,10 @@ export function FormRuntime({
                         {requiredByRule ? t.nowRequired : ""}
                       </span>
                       {question.description && (
-                        <p className={cn(stageDescClass, "fc-question-description")}>
-                          {recall(question.description)}
-                        </p>
+                        <DescriptionText
+                          className={cn(stageDescClass, "fc-question-description")}
+                          text={recall(question.description) ?? ""}
+                        />
                       )}
                       {/* Under the title (P1 spec 13). */}
                       <ContentBlocks
@@ -1631,7 +1630,7 @@ export function FormRuntime({
                                 : undefined
                             }
                             question={withDisplayOrder(
-                              pipeQuestion(question, recallSource),
+                              askedQuestion(question, recallSource),
                               seed,
                               answers,
                             )}
@@ -2127,4 +2126,34 @@ function HoldLine({ share }: { share: number }) {
       />
     </span>
   );
+}
+
+/**
+ * After an error: focus the field it's about (the first one marked
+ * invalid, else the question's first control) and point it at the
+ * message, so a screen reader reads both (bug list HF-53).
+ */
+function focusInvalidField(container: HTMLElement | null) {
+  const inBody = (selectors: string[]) =>
+    container?.querySelector<HTMLElement>(
+      selectors.map((f) => `[data-slot="question-body"] ${f}`).join(", "),
+    ) ?? null;
+  const field =
+    inBody(['[aria-invalid="true"]']) ??
+    inBody([
+      'input:not([type="hidden"]):not([disabled])',
+      "textarea",
+      '[role="radio"]',
+      '[role="checkbox"]',
+      '[role="switch"]',
+      '[role="combobox"]',
+      "button",
+    ]);
+  if (!field) return;
+  const described = (field.getAttribute("aria-describedby") ?? "")
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!described.includes(STAGE_ERROR_ID))
+    field.setAttribute("aria-describedby", [...described, STAGE_ERROR_ID].join(" "));
+  field.focus({ preventScroll: true });
 }

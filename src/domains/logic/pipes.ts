@@ -248,3 +248,24 @@ export function withPipeFallback(
   }
   return { ...question, settings } as QuestionV1;
 }
+
+/**
+ * The question as the runtime hands it to its input: piped as above,
+ * and its own label and description filled in too, so every label built
+ * from them (aria-label, the group's name, "Your answer to …") reads
+ * "Asha", never "{{answer:q_name}}" (bug list HF-56). The one resolver
+ * both form layouts use; the visible title renders the same text.
+ */
+export function askedQuestion(question: QuestionV1, source: RecallSource): QuestionV1 {
+  const piped = pipeQuestion(question, source);
+  const label = hasRecall(question.label) ? renderRecall(question.label, source) : null;
+  const description = hasRecall(question.description)
+    ? renderRecall(question.description, source)
+    : null;
+  if (label === null && description === null) return piped;
+  return {
+    ...piped,
+    ...(label !== null ? { label } : {}),
+    ...(description !== null ? { description } : {}),
+  } as QuestionV1;
+}

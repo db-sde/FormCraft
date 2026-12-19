@@ -258,9 +258,10 @@ test.describe("video and GIF on questions", () => {
     const { formId } = await createPublishedForm(user, videoForm({}));
     await loginViaUI(page, user.email, user.password);
     await page.goto(`/forms/${formId}`);
+    // The statement before it has no number (bug list HF-59): by name.
     await page
       .getByRole("list", { name: "Questions" })
-      .getByRole("button", { name: /^2\b/ })
+      .getByRole("button", { name: /Which room\?/ })
       .first()
       .click();
     await page.getByRole("tab", { name: "Video" }).click();
@@ -320,7 +321,7 @@ test.describe("video and GIF on questions", () => {
     await page.goto(`/forms/${formId}`);
     await page
       .getByRole("list", { name: "Questions" })
-      .getByRole("button", { name: /^2\b/ })
+      .getByRole("button", { name: /Which room\?/ })
       .first()
       .click();
     await page.getByRole("tab", { name: "GIF" }).click();
@@ -390,7 +391,10 @@ test.describe("video and GIF on questions", () => {
     const page = await context.newPage();
     await loginViaUI(page, user.email, user.password);
     await page.goto(`/forms/${formId}`);
-    await page.getByRole("button", { name: /^1 Watch how a remodel works/ }).click();
+    await page
+      .getByRole("button", { name: /Watch how a remodel works/ })
+      .first()
+      .click();
     await page.getByRole("button", { name: "More settings" }).first().click();
     await page.locator("#panel-media").scrollIntoViewIfNeeded();
     const section = page.locator("#panel-media").locator("..");

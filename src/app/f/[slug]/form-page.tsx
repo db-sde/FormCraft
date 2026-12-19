@@ -1,3 +1,4 @@
+import { withoutRecall } from "@/domains/logic/recall-pattern";
 import { pollResults } from "@/domains/responses/after-submit";
 import { arrivalNotice, inmailArrival } from "@/domains/surveys/inmail";
 import { sheetPrefillKey } from "@/domains/sources/prefill-run";
@@ -811,7 +812,8 @@ async function shareMetadata(
     !(await checkAvailability(createAdminClient(), publicForm.formId)).open;
   const restricted = Boolean(passwordHash) || closed;
 
-  const shareTitle = custom.title || schema.meta.title;
+  const shareTitle =
+    custom.title || withoutRecall(schema.meta.title) || schema.meta.title;
   const shareDescription =
     custom.description ||
     (restricted ? undefined : defaultShareDescription(schema)) ||
@@ -835,7 +837,7 @@ async function shareMetadata(
   const index = !restricted && custom.indexing === true;
 
   return {
-    title: { absolute: schema.meta.title },
+    title: { absolute: withoutRecall(schema.meta.title) || schema.meta.title },
     description: shareDescription,
     alternates: { canonical },
     openGraph: {

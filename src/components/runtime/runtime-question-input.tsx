@@ -448,32 +448,52 @@ export function RuntimeQuestionInput({
           />
         );
 
-      case "number":
+      case "number": {
+        // The limits show from the start, not only after a wrong answer
+        // (bug list HF-57).
+        const { min, max } = question.settings;
+        const limits =
+          min !== undefined && max !== undefined
+            ? `Between ${min} and ${max}`
+            : min !== undefined
+              ? `${min} or more`
+              : max !== undefined
+                ? `Up to ${max}`
+                : null;
         return (
-          <input
-            autoFocus={focus}
-            type="number"
-            aria-invalid={invalid || undefined}
-            aria-label={question.label}
-            inputMode={question.settings.decimals === 0 ? "numeric" : "decimal"}
-            step={
-              question.settings.decimals === undefined
-                ? "any"
-                : 10 ** -question.settings.decimals
-            }
-            value={typeof value === "number" ? value : ""}
-            min={question.settings.min}
-            max={question.settings.max}
-            placeholder={question.settings.placeholder || "Type a number"}
-            onChange={(e) =>
-              onChange(e.target.value === "" ? undefined : Number(e.target.value))
-            }
-            className={cn(
-              UNDERLINE,
-              "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none",
+          <div className="flex flex-col gap-1.5">
+            <input
+              autoFocus={focus}
+              type="number"
+              aria-invalid={invalid || undefined}
+              aria-label={question.label}
+              aria-describedby={limits ? `${ids}-limits` : undefined}
+              inputMode={question.settings.decimals === 0 ? "numeric" : "decimal"}
+              step={
+                question.settings.decimals === undefined
+                  ? "any"
+                  : 10 ** -question.settings.decimals
+              }
+              value={typeof value === "number" ? value : ""}
+              min={question.settings.min}
+              max={question.settings.max}
+              placeholder={question.settings.placeholder || "Type a number"}
+              onChange={(e) =>
+                onChange(e.target.value === "" ? undefined : Number(e.target.value))
+              }
+              className={cn(
+                UNDERLINE,
+                "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none",
+              )}
+            />
+            {limits && (
+              <p id={`${ids}-limits`} className="text-[13.5px] text-(--st-muted)">
+                {limits}
+              </p>
             )}
-          />
+          </div>
         );
+      }
 
       case "date":
         return (
@@ -771,13 +791,28 @@ function MultiSelect({
   const { stateOf, needed } = useOptionStates(question);
   const selected = Array.isArray(value) ? (value as string[]) : [];
   const otherEntry = selected.find((v) => v.startsWith(OTHER_PREFIX));
+  // "Choose up to 2": once two are ticked the rest can't be (bug list
+  // HF-51); unticking one frees a place. The server checks it too.
+  const { maxSelections: max } = question.settings;
+  const atMax = max !== undefined && selected.length >= max;
+  const [limitHit, setLimitHit] = useState(false);
   function toggle(id: string) {
+    if (!selected.includes(id) && atMax) {
+      setLimitHit(true);
+      return;
+    }
+    setLimitHit(false);
     pulse(id);
     onChange(
       selected.includes(id) ? selected.filter((v) => v !== id) : [...selected, id],
     );
   }
   function toggleOther() {
+    if (otherEntry === undefined && atMax) {
+      setLimitHit(true);
+      return;
+    }
+    setLimitHit(false);
     pulse(OTHER_OPTION_ID);
     onChange(
       otherEntry === undefined
@@ -836,10 +871,18 @@ function MultiSelect({
             checked={o.checked}
             // Full: can't be ticked, but a ticked one can be unticked.
             disabled={o.places.full && !o.checked}
+            // At the maximum: the unticked ones can't be ticked, but stay
+            // focusable so the limit can be read out.
+            aria-disabled={(atMax && !o.checked) || undefined}
             onCheckedChange={o.onToggle}
             data-key={KEYS[i]}
             data-beat={beat === o.id || undefined}
-            className={cn(TILE, pictures && PICTURE_TILE, FULL_TILE)}
+            className={cn(
+              TILE,
+              pictures && PICTURE_TILE,
+              FULL_TILE,
+              atMax && !o.checked && "cursor-not-allowed opacity-50",
+            )}
           >
             {pictures && o.id !== OTHER_OPTION_ID && (
               <PictureFace imageUrl={o.imageUrl} imageAlt={o.imageAlt} />
@@ -895,6 +938,11 @@ function MultiSelect({
           </span>
         )}
       </p>
+      {limitHit && atMax && (
+        <p role="status" className="text-[13.5px] font-semibold text-(--st-text)">
+          You can pick up to {max}. Untick one to choose another.
+        </p>
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import {
   STATE_ACTIONS,
   type ActionV1,
@@ -205,7 +206,8 @@ export function numberedQuestions(schema: FormSchemaV1) {
   let n = 0;
   return ordered.map((q) => ({
     question: q,
-    number: q.type === "welcome_screen" || q.type === "page_break" ? 0 : ++n,
+    // Only what takes an answer is numbered, as respondents see it (HF-59).
+    number: NON_ANSWERABLE_TYPES.has(q.type) ? 0 : ++n,
   }));
 }
 

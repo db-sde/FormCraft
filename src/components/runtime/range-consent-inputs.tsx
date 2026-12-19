@@ -165,31 +165,44 @@ export function DateRangeInput({
  * headings, "- " lists, **bold**, *italic* and [links](https://…). Never
  * HTML, so nothing the creator types can run in the respondent's page. */
 export function NoticeText({ text }: { text: string }) {
-  const blocks = text.replace(/\r\n?/g, "\n").split(/\n{2,}/);
+  // A heading or a list can start on the line right after other text,
+  // not only after a blank line: "## Just a demo" then a sentence showed
+  // the hashes (bug list HF-58). Each run of lines becomes its own part.
+  const parts: { kind: "h" | "ul" | "p"; lines: string[] }[] = [];
+  for (const block of text.replace(/\r\n?/g, "\n").split(/\n{2,}/)) {
+    let current: (typeof parts)[number] | null = null;
+    for (const line of block.split("\n")) {
+      if (line.trim() === "") continue;
+      const kind = /^\s*#{1,3} /.test(line) ? "h" : /^\s*[-*] /.test(line) ? "ul" : "p";
+      if (kind === "h" || !current || current.kind !== kind) {
+        current = { kind, lines: [] };
+        parts.push(current);
+      }
+      current.lines.push(line);
+    }
+  }
   return (
     <>
-      {blocks.map((block, i) => {
-        const lines = block.split("\n").filter((l) => l.trim() !== "");
-        if (lines.length === 0) return null;
-        if (lines.every((l) => /^\s*[-*] /.test(l))) {
+      {parts.map((part, i) => {
+        if (part.kind === "ul") {
           return (
             <ul key={i} className="my-2 list-disc ps-5">
-              {lines.map((l, j) => (
+              {part.lines.map((l, j) => (
                 <li key={j}>{inline(l.replace(/^\s*[-*] /, ""))}</li>
               ))}
             </ul>
           );
         }
-        if (lines.length === 1 && /^#{1,3} /.test(lines[0])) {
+        if (part.kind === "h") {
           return (
             <p key={i} className="mt-3 mb-1 font-semibold text-(--st-text)">
-              {inline(lines[0].replace(/^#{1,3} /, ""))}
+              {inline(part.lines[0]!.replace(/^\s*#{1,3} /, ""))}
             </p>
           );
         }
         return (
           <p key={i} className="my-2">
-            {lines.map((l, j) => (
+            {part.lines.map((l, j) => (
               <Fragment key={j}>
                 {j > 0 && <br />}
                 {inline(l)}
@@ -199,6 +212,27 @@ export function NoticeText({ text }: { text: string }) {
         );
       })}
     </>
+  );
+}
+
+/** A question's or a statement's description, with the same light
+ * formatting as notices (bug list HF-58). Never HTML. */
+export function DescriptionText({
+  text,
+  className,
+}: {
+  text: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "[&_p]:my-0 [&_p+p]:mt-2 [&_p+ul]:mt-2 [&_ul]:my-0 [&_ul+p]:mt-2",
+        className,
+      )}
+    >
+      <NoticeText text={text} />
+    </div>
   );
 }
 

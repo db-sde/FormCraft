@@ -98,7 +98,8 @@ export function MakeBuilder({
   const numbers = useMemo(() => {
     const map = new Map<string, number>();
     for (const q of schema.questions) {
-      if (q.type !== "welcome_screen" && q.type !== "page_break") {
+      // Only what takes an answer is numbered (HF-59).
+      if (!NON_ANSWERABLE_TYPES.has(q.type)) {
         map.set(q.id, map.size + 1);
       }
     }

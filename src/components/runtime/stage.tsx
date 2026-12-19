@@ -241,9 +241,14 @@ export const stageDescClass =
 
 /** The red pill used for every validation and submission error — a
  * fixed colour so it stays readable on any theme. */
+/** The question's error message: the field it's about points at it
+ * with aria-describedby (bug list HF-53). */
+export const STAGE_ERROR_ID = "fc-question-error";
+
 export function StageError({ children }: { children: React.ReactNode }) {
   return (
     <div
+      id={STAGE_ERROR_ID}
       role="alert"
       className="fc-error flex items-center gap-2 self-start rounded-[6px] bg-[#b42318] px-3 py-[7px] [font-family:system-ui,sans-serif] text-[13.5px] font-semibold text-white"
     >

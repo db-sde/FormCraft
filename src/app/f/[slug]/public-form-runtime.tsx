@@ -1234,6 +1234,26 @@ export function PublicFormRuntime({
     };
   }
 
+  /**
+   * "Start over" (bug list HF-55): forget this response first, so the
+   * save that runs as the page unloads has nothing to write back, then
+   * clear the saved copy, drop any values the link filled in and open
+   * the first screen.
+   */
+  function startOver() {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = null;
+    dirtyRef.current = false;
+    sessionRef.current = null;
+    store.clear(formId);
+    const url = new URL(window.location.href);
+    for (const question of compiled.schema.questions) {
+      if (question.prefillKey) url.searchParams.delete(question.prefillKey);
+    }
+    window.history.replaceState(null, "", url);
+    window.location.reload();
+  }
+
   function updateSession(patch: Partial<StoredResponse>) {
     const current = sessionRef.current;
     if (!current) return null;
@@ -2196,14 +2216,7 @@ export function PublicFormRuntime({
                           initialHistory={resumed?.history ?? opening?.history}
                           welcomeBack={!arrived && !!resumed && !!resumed.lastQuestionId}
                           // Not for a resume link: that reopens the same answers anyway.
-                          onStartOver={
-                            resume
-                              ? undefined
-                              : () => {
-                                  store.clear(formId);
-                                  window.location.reload();
-                                }
-                          }
+                          onStartOver={resume ? undefined : startOver}
                           hidden={shownHidden}
                           seed={resumed?.seed ?? freshSeed}
                           madeWith={lookOnly ? null : madeWith}

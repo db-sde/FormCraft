@@ -8739,3 +8739,54 @@ entitlements.ts` + `catalog.ts`, seeded into `plans` by migration)
   only after the first refused attempt, which is why testers couldn't
   find it. It now shows whenever duplicate blocking is on, with "No
   blocked repeats in the last 30 days" until there are some.
+
+## 2026-12-19 — P2 bug list, group 6: respondent form (all devices)
+
+- **HF-50 (Major):** "save" defaults were already in the answers from
+  the start and stored by the server; a test on Free and Starter with
+  multi-select, single choice, dropdown and rating defaults submits
+  untouched and stores each default. What failed was the keyboard: on a
+  closed multi-select dropdown, Enter opened the list and the next Enter
+  unticked the default, so the form said "required". Fixed with HF-52.
+- **HF-52:** Enter means OK everywhere. On a focused checkbox, radio,
+  yes/no switch or closed dropdown it moves on (or shows what's
+  missing) and never ticks, unticks or flips. Space and the option's
+  letter pick. Inside an open dropdown list Enter still picks, as list
+  boxes do. QA FC4-20's "Enter ticks a checkbox" is replaced by this.
+- **HF-51 (Major):** the checkbox list now stops at the maximum: the
+  unticked options are marked aria-disabled and dimmed, a click or a
+  letter key on one says "You can pick up to 2. Untick one to choose
+  another." The dropdown already stopped; the server already refused
+  three.
+- **HF-53:** every error takes focus to the invalid field (else the
+  question's first control) and points its aria-describedby at the
+  message, which now has an id.
+- **HF-54:** an optional repeating group can be left empty whatever its
+  minimum; the minimum applies once an entry is started.
+- **HF-55:** the save that runs as the page unloads wrote the old
+  progress back right after Start over cleared it. Start over now
+  forgets the response first, clears the saved copy, drops prefill
+  values from the address and reloads.
+- **HF-56:** one resolver (`askedQuestion`) fills recall in the label
+  and description the input is named with, in both layouts. The tab and
+  share titles drop pipes (keeping fallbacks), since the server can't
+  know the answers.
+- **HF-57:** a number question shows "Between 1 and 10" (or "1 or more",
+  "Up to 10") from the start, tied to the box. min, max and inputmode
+  were already set; whole numbers keep the numeric keypad.
+- **HF-58:** the notice renderer only made a heading of "## " when it
+  was alone in a paragraph. It now handles headings and lists on any
+  line, and question, statement and welcome descriptions use it too
+  (both layouts). Still never HTML.
+- **HF-59:** only screens that take an answer are numbered: statements
+  join the welcome screen and page breaks in having none, in the form,
+  the builder, logic, the responses table and the summary.
+- **D-3:** the marketing opt-in already was its own box, unticked, never
+  required, removable in the builder and stored as `optIn` apart from
+  `acknowledged`, with its own "(Opt-in)" column in exports. No consent
+  question adds one by default. A test now holds all of that.
+- **D-15:** the limit about 10 starts hit was one browser's (10 per 10
+  minutes); a class on one address also hit the 20-a-minute burst. Now
+  60 a minute and 120 per 10 minutes per address per form, and 30 per
+  browser. Scripts without a visitor cookie still share 20 a minute per
+  form, and the whole form takes 60 a minute.

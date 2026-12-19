@@ -13,6 +13,7 @@ import { recordAnalyticsEvent } from "@/domains/analytics";
 import { recordView, startNeedsView, viewerKey } from "@/domains/analytics/view-count";
 import { captureServerEvent } from "@/lib/analytics/posthog-server";
 import { hitRateLimit } from "@/domains/abuse";
+import { START_LIMITS } from "@/domains/abuse/start-limits";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { VISITOR_COOKIE, VISITOR_ID_PATTERN } from "@/domains/experiments/visitor";
 import {
@@ -82,13 +83,15 @@ export async function POST(request: NextRequest) {
   // Limits (QA FC4-03). Per address alone isn't enough: a caller can
   // send each request from a different address (QA's tool did, through a
   // relay), so there are also limits it can't step around:
-  // - a browser that opened the form has a visitor cookie: 10 starts per
+  // - a browser that opened the form has a visitor cookie: 30 starts per
   //   visitor per form every 10 minutes (a kiosk, many people on one
   //   device, is exempt from this one);
   // - a caller without the cookie (a script) shares one budget per form:
   //   20 a minute, whatever address it comes from;
   // - per address: a burst limit and a generous overall one, since a
-  //   school or office shares one address.
+  //   school or office shares one address. Decision D-15: a group on one
+  //   Wi-Fi starting together (60 in a minute, 120 in 10 minutes) gets
+  //   in; about 10 was refused before.
   // The browser waits and tries again when it's turned away, so a class
   // starting together is only slowed, never refused.
   const ip = getClientIp(request);
@@ -110,15 +113,19 @@ export async function POST(request: NextRequest) {
         .maybeSingle()
     ).data?.kiosk_config;
   const limits: [string, number, number][] = [
-    [`start-burst:${ip}:${formId}`, 20, 60 * 1000],
-    [`start:${ip}:${formId}`, 120, 10 * 60 * 1000],
+    [`start-burst:${ip}:${formId}`, START_LIMITS.ipBurst, 60 * 1000],
+    [`start:${ip}:${formId}`, START_LIMITS.ipTenMinutes, 10 * 60 * 1000],
     // Everyone together, whatever their address or cookie: a busy form
     // still gets a start a second; the browser retries when turned away.
     [`start-form:${formId}`, 60, 60 * 1000],
   ];
   if (!hasVisitor) limits.push([`start-anon:${formId}`, 20, 60 * 1000]);
   else if (!isKiosk)
-    limits.push([`start-visitor:${visitor}:${formId}`, 10, 10 * 60 * 1000]);
+    limits.push([
+      `start-visitor:${visitor}:${formId}`,
+      START_LIMITS.visitorTenMinutes,
+      10 * 60 * 1000,
+    ]);
   for (const [key, limit, windowMs] of limits) {
     if (!(await hitRateLimit(createAdminClient(), key, limit, windowMs)).allowed) {
       const refused = apiError(

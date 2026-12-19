@@ -1,4 +1,5 @@
 "use client";
+import { DescriptionText } from "./range-consent-inputs";
 
 import { clearDependents, withDependentRequired } from "@/domains/choice-lists/model";
 import { useDependentNotes } from "./dependent-dropdown";
@@ -68,7 +69,7 @@ import {
   stageTitleClass,
 } from "./stage";
 import type { Value } from "@/domains/forms/schema/logic-model";
-import { PIPE_LABEL_MAX, pipeQuestion } from "@/domains/logic/pipes";
+import { PIPE_LABEL_MAX, askedQuestion } from "@/domains/logic/pipes";
 import { ContentBlocks } from "./content-blocks";
 
 const PAGE_TITLE = cn(
@@ -759,7 +760,7 @@ export function ClassicFormRuntime({
                 submitting={submitting}
                 error={formError}
                 recall={(text) => recall(text, walk.visitedQuestionIds.at(-1) ?? "")}
-                pipe={(q) => pipeQuestion(q, sourceFor(q.id))}
+                pipe={(q) => askedQuestion(q, sourceFor(q.id))}
                 submitNote={submitNote}
                 submitLabel={submitLabel}
                 locked={locked}
@@ -809,7 +810,7 @@ export function ClassicFormRuntime({
                             ) : (
                               <RuntimeQuestionInput
                                 question={withDisplayOrder(
-                                  pipeQuestion(question, sourceFor(id)),
+                                  askedQuestion(question, sourceFor(id)),
                                   seed,
                                   answers,
                                 )}
@@ -948,7 +949,7 @@ function ClassicItem({
         >
           {label}
         </h1>
-        {description && <p className={stageDescClass}>{description}</p>}
+        {description && <DescriptionText className={stageDescClass} text={description} />}
         {blocks}
       </header>
     );
@@ -979,9 +980,10 @@ function ClassicItem({
         {requiredByRule ? t.nowRequired : ""}
       </span>
       {description && (
-        <p className={cn(stageDescClass, "fc-question-description -mt-1")}>
-          {description}
-        </p>
+        <DescriptionText
+          className={cn(stageDescClass, "fc-question-description -mt-1")}
+          text={description}
+        />
       )}
       {blocks}
       {summary}
