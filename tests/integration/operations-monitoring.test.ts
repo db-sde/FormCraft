@@ -180,6 +180,37 @@ describeLocal("Super Admin Phase 2: reports, operations, alerts", () => {
       (w) => w.id === workspaceId,
     );
     expect(row?.forms).toBe(1);
+    // Each workspace's own AI credits, not one figure for all (bug list
+    // HF-31): two workspaces with different spending this month.
+    const { data: other } = await admin
+      .from("workspaces")
+      .insert({
+        name: `Ops two ${runId}`,
+        slug: `ops-two-${runId}`,
+        owner_id: customer.id,
+      })
+      .select("id")
+      .single();
+    try {
+      sql(`insert into public.usage_counters (workspace_id, metric, period_start, value)
+           values ('${workspaceId}', 'ai_credits', date_trunc('month', now() at time zone 'UTC')::date, 7),
+                  ('${other!.id}', 'ai_credits', date_trunc('month', now() at time zone 'UTC')::date, 40)
+           on conflict (workspace_id, metric, period_start) do update set value = excluded.value;`);
+      const byCredits = await call(support, "admin_resource_usage", {
+        p_sort: "ai_credits",
+        p_limit: 100,
+      });
+      const credits = Object.fromEntries(
+        (byCredits.workspaces as { id: string; ai_credits: number }[]).map((w) => [
+          w.id,
+          Number(w.ai_credits),
+        ]),
+      );
+      expect(credits[workspaceId]).toBe(7);
+      expect(credits[other!.id]).toBe(40);
+    } finally {
+      await admin.from("workspaces").delete().eq("id", other!.id);
+    }
     expect(await call(support, "admin_resource_usage", { p_sort: "drop table" })).toEqual(
       {
         ok: false,

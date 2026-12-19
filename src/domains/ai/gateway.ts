@@ -8,7 +8,7 @@ import {
   type Feature,
 } from "@/domains/billing/entitlements";
 import { trackAccountEvent } from "@/lib/analytics/account-events";
-import { AI_OUT_OF_CREDITS, type AiFailure } from "./errors";
+import { aiFailure, AI_OUT_OF_CREDITS, type AiFailure } from "./errors";
 
 /**
  * The one way to call a model (docs/super-admin-design.md §3.10). A unit
@@ -85,6 +85,8 @@ export type AiRequest = Omit<BetaParams, "model" | "betas" | "fallbacks" | "stre
 export type AiSession = {
   readonly feature: AiFeature;
   readonly model: AllowedModel;
+  /** Credits this action took, for giving back if it fails (HF-30). */
+  readonly credits: number;
   /** One model call, recorded with its cost. Throws what the SDK throws. */
   create(request: AiRequest, options?: { timeoutMs?: number }): Promise<BetaMessage>;
 };
@@ -164,7 +166,13 @@ export async function beginAi(
   });
   if (error) throw error;
   const grant = data as unknown as
-    | { ok: true; model: string; max_tokens: number | null; credits_used: number }
+    | {
+        ok: true;
+        model: string;
+        max_tokens: number | null;
+        credits_used: number;
+        credits_cost?: number;
+      }
     | { ok: false; code: string };
   if (!grant.ok) return grant.code === "credits" ? AI_OUT_OF_CREDITS : AI_PAUSED;
   if (!isAllowedModel(grant.model)) {
@@ -188,7 +196,14 @@ export async function beginAi(
   });
   return {
     ok: true,
-    ai: session(admin, input.workspaceId, input.feature, grant.model, grant.max_tokens),
+    ai: session(
+      admin,
+      input.workspaceId,
+      input.feature,
+      grant.model,
+      grant.max_tokens,
+      Number(grant.credits_cost ?? 0),
+    ),
   };
 }
 
@@ -217,6 +232,7 @@ function session(
   feature: AiFeature,
   model: AllowedModel,
   maxTokens: number | null,
+  credits: number,
 ): AiSession {
   async function record(
     started: number,
@@ -251,6 +267,7 @@ function session(
   return {
     feature,
     model,
+    credits,
     async create(request, options) {
       const body: BetaParams = {
         ...request,
@@ -292,4 +309,17 @@ function session(
       return message;
     },
   };
+}
+
+/** A creator's AI action that threw: the credits it took go back, and
+ * they're told what happened in plain words (bug list HF-30). Features
+ * that refund their own failures (translation, chat forms) don't use it. */
+export async function failedAiAction(
+  admin: Client,
+  workspaceId: string,
+  ai: AiSession,
+  error: unknown,
+): Promise<AiFailure> {
+  await refundAiCredits(admin, workspaceId, ai.credits);
+  return aiFailure(error);
 }

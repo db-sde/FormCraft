@@ -2,6 +2,7 @@ import { createServer, type Server } from "node:http";
 import { test, expect } from "@playwright/test";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { FAKE_AI_PORT } from "../../playwright.config";
+import { MAX_UNION_FIELDS, unionFieldCount } from "@/domains/ai/output-format";
 import {
   setPlan,
   adminClient,
@@ -21,7 +22,42 @@ import {
 let server: Server;
 const seen: string[] = [];
 
+/** Edit with AI's reply (bug list HF-30): question 1 optional, and a
+ * phone question after it. */
+const keep = {
+  questionNumber: -1,
+  afterNumber: -1,
+  type: "keep",
+  label: "",
+  description: null,
+  required: null,
+  options: [],
+  title: "",
+  endingId: "",
+  primaryColor: "",
+  backgroundColor: "",
+  fontFamily: "keep",
+  buttonStyle: "keep",
+  rules: [],
+};
+const EDIT_REPLY = {
+  possible: true,
+  reason: "",
+  summary: "Makes question 1 optional and adds a phone question.",
+  operations: [
+    { ...keep, op: "update_question", questionNumber: 1, required: false },
+    {
+      ...keep,
+      op: "add_question",
+      afterNumber: 1,
+      type: "phone",
+      label: "Your phone number?",
+    },
+  ],
+};
+
 function replyFor(system: string): unknown {
+  if (system.startsWith("You edit a form")) return EDIT_REPLY;
   if (system.includes("just answered an open question"))
     return { ask: true, question: "Which export were you using?" };
   if (system.includes("read one response"))
@@ -59,9 +95,24 @@ test.beforeAll(async () => {
     let raw = "";
     req.on("data", (c) => (raw += c));
     req.on("end", () => {
-      const body = JSON.parse(raw) as { system: string };
+      const body = JSON.parse(raw) as {
+        system: string;
+        output_config?: { format?: { schema?: unknown } };
+      };
       seen.push(body.system);
       res.setHeader("content-type", "application/json");
+      // Like the real API: too many fields that may be null is a 400.
+      const schema = body.output_config?.format?.schema;
+      if (schema && unionFieldCount(schema) > MAX_UNION_FIELDS) {
+        res.statusCode = 400;
+        res.end(
+          JSON.stringify({
+            type: "error",
+            error: { type: "invalid_request_error", message: "Too many union types" },
+          }),
+        );
+        return;
+      }
       res.end(
         JSON.stringify({
           id: `msg_${seen.length}`,
@@ -178,6 +229,34 @@ test("a follow-up for the respondent; analysis, summary and review for the creat
 
     // One model call each: follow-up, analysis, summary, review.
     expect(seen.length).toBe(4);
+  } finally {
+    await deleteUser(user.userId);
+  }
+});
+
+test("Edit with AI drafts a change, and Apply puts it in the draft (HF-30)", async ({
+  page,
+}) => {
+  const user = await createConfirmedUser("e2e-ai-edit");
+  try {
+    const { formId } = await createPublishedForm(user, schema);
+    await setPlan(user.userId, "starter");
+    await loginViaUI(page, user.email, user.password);
+    await page.goto(`/forms/${formId}`);
+    await page.getByRole("button", { name: "Edit with AI" }).first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog
+      .getByRole("textbox", { name: "What should change" })
+      .fill("Make question 2 required and add a phone question");
+    await dialog.getByRole("button", { name: "Draft changes" }).click();
+    await expect(
+      dialog.getByText("Makes question 1 optional and adds a phone question."),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("list", { name: "Proposed changes" }).getByRole("listitem"),
+    ).toHaveCount(2);
+    await dialog.getByRole("button", { name: "Apply changes" }).click();
+    await expect(page.getByText("Your phone number?").first()).toBeVisible();
   } finally {
     await deleteUser(user.userId);
   }

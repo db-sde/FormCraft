@@ -36,5 +36,29 @@ export function aiFailure(error: unknown): AiFailure {
       message: "AI is having a moment on our side. Please try again a little later.",
     };
   }
+  if (error instanceof Anthropic.APIConnectionTimeoutError) {
+    return {
+      ok: false,
+      code: "failed",
+      message: "The AI took too long. Try asking for less at once.",
+    };
+  }
+  if (error instanceof Anthropic.BadRequestError) {
+    // Never the provider's own words; the kind is in the usage log.
+    return {
+      ok: false,
+      code: "failed",
+      message: /too long|too large|too complex|context/i.test(error.message)
+        ? "That's too much for one AI request. Try asking for less at once."
+        : "The AI couldn't take that request. Try rephrasing it.",
+    };
+  }
+  if (error instanceof Anthropic.InternalServerError) {
+    return {
+      ok: false,
+      code: "failed",
+      message: "The AI service is having trouble. Try again in a minute.",
+    };
+  }
   return { ok: false, code: "failed", message: "The AI couldn't be reached. Try again." };
 }

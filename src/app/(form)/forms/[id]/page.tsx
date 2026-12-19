@@ -27,6 +27,10 @@ import { chargesOrders } from "@/domains/payments/config";
 import { workspaceSetup } from "@/domains/templates/setup";
 import { readDuplicateBlocking } from "@/domains/forms/duplicate-blocking";
 
+/** Edit with AI runs from this page and may take two model calls; the
+ * default serverless limit cut long edits off (bug list HF-30). */
+export const maxDuration = 120;
+
 // The title and the page both need the draft: load it once per request.
 const loadDraft = cache(async (formId: string) => {
   const { supabase, workspace } = await getCurrentWorkspace();

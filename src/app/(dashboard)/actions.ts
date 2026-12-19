@@ -41,13 +41,12 @@ import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { createFromTemplate } from "./from-template";
 import { workspaceManager } from "@/domains/agencies";
 import { trackEvent } from "@/lib/analytics/track";
-import Anthropic from "@anthropic-ai/sdk";
 import { aiConfigured, MAX_FORM_PROMPT_LENGTH } from "@/domains/ai/config";
 import { generateForm } from "@/domains/ai/generate-form";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getWorkspacePlan } from "@/domains/billing";
-import { beginAi } from "@/domains/ai/gateway";
+import { beginAi, failedAiAction } from "@/domains/ai/gateway";
 import { countLeadsForForm } from "@/domains/leads";
 import { ImportError, importFromUrl, logImportFailure } from "@/domains/forms/import";
 import type { Json } from "@/lib/supabase/database.types";
@@ -223,15 +222,9 @@ async function generateInto(
   try {
     result = await generateForm(begun.ai, prompt);
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) {
-      return { message: "The AI is busy. Try again in a minute." };
-    }
-    if (error instanceof Anthropic.AuthenticationError) {
-      return {
-        message: "AI is having a moment on our side. Please try again a little later.",
-      };
-    }
-    return { message: "The AI couldn't be reached. Try again." };
+    return {
+      message: (await failedAiAction(admin, workspace.id, begun.ai, error)).message,
+    };
   }
   if (!result.ok) return { message: result.message };
 

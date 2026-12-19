@@ -22,7 +22,7 @@ export type LineResult = {
 export const BATCH_LINES = 40;
 export const BATCH_CHARACTERS = 5000;
 
-const Reply = z.object({
+export const Reply = z.object({
   translations: z.array(z.object({ key: z.string(), text: z.string() })),
 });
 
@@ -71,11 +71,53 @@ function context(unit: TranslationUnit): string {
     : `${where}; at most ${unit.hard} characters`;
 }
 
-/** Checks one translated line: tokens back, length within limits. */
+/** The script each non-Latin language is written in (Unicode script
+ * names, for `\p{Script=…}`). */
+const SCRIPT: Record<string, string> = {
+  hi: "Devanagari",
+  mr: "Devanagari",
+  gu: "Gujarati",
+  bn: "Bengali",
+  ta: "Tamil",
+  te: "Telugu",
+  kn: "Kannada",
+  ml: "Malayalam",
+  pa: "Gurmukhi",
+  ar: "Arabic",
+  ur: "Arabic",
+  ja: "Han|Hiragana|Katakana",
+  zh: "Han",
+};
+
+/**
+ * A word that mixes the language's own script with Latin letters, like
+ * a stray "b" inside a Marathi word (bug list HF-32). Whole Latin words
+ * (names, "Email", "WhatsApp") are fine; placeholders are masked before
+ * this runs. Returns the first such word, or null.
+ */
+export function mixedScriptWord(text: string, lang: string): string | null {
+  const script = SCRIPT[lang];
+  if (!script) return null;
+  const own = new RegExp(
+    script
+      .split("|")
+      .map((s) => `\\p{Script=${s}}`)
+      .join("|"),
+    "u",
+  );
+  for (const word of text.split(/[\s,.;:!?()"'“”‘’«»\/-]+/u)) {
+    if (own.test(word) && /\p{Script=Latin}/u.test(word)) return word;
+  }
+  return null;
+}
+
+/** Checks one translated line: tokens back, length within limits, one
+ * script per word. */
 export function finishLine(
   unit: TranslationUnit,
   translated: string,
   tokens: string[],
+  lang?: string,
 ): LineResult {
   const text = unmask(translated.trim(), tokens);
   if (text === null || !text.trim()) {
@@ -103,6 +145,15 @@ export function finishLine(
       text,
       needsLook: true,
       reason: `${text.length} characters. Buttons allow ${unit.max}.`,
+    };
+  }
+  const mixed = lang ? mixedScriptWord(translated, lang) : null;
+  if (mixed) {
+    return {
+      key: unit.key,
+      text,
+      needsLook: true,
+      reason: `“${mixed}” mixes in Latin letters. Check the spelling.`,
     };
   }
   return { key: unit.key, text, needsLook: false, reason: null };
@@ -155,7 +206,9 @@ export async function translateLines(
     // The same keys back, no more and no fewer.
     if (byKey.size !== sent.size || [...byKey.keys()].some((k) => !sent.has(k)))
       return null;
-    return masked.map((m) => finishLine(m.unit, byKey.get(m.unit.key)!, m.tokens));
+    return masked.map((m) =>
+      finishLine(m.unit, byKey.get(m.unit.key)!, m.tokens, input.to),
+    );
   }
 
   const first = await attempt(input.units);

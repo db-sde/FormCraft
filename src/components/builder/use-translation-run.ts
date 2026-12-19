@@ -38,6 +38,8 @@ export type TranslationRun = {
   putRow: (row: TranslationRow) => void;
   dropRow: (lang: string, key: string) => void;
   dropLanguage: (lang: string) => void;
+  /** Reads the workspace's credits again, after AI work spent some. */
+  refreshCredits: () => Promise<void>;
 };
 
 function stoppedMessage(job: JobView): string {
@@ -101,6 +103,14 @@ export function useTranslationRun(
     [applyRows],
   );
 
+  // The balance shown drops as soon as AI work spends it (bug list
+  // HF-31), not only when the Languages view next loads.
+  const refreshCredits = useCallback(async () => {
+    const result = await loadTranslationStateAction(formId).catch(() => null);
+    if (!result?.ok) return;
+    setState((s) => (s ? { ...s, credits: result.state.credits } : result.state));
+  }, [formId]);
+
   const loop = useCallback(
     async (first: JobView) => {
       if (runningRef.current) return;
@@ -141,9 +151,10 @@ export function useTranslationRun(
       } finally {
         runningRef.current = false;
         setRunning(false);
+        void refreshCredits();
       }
     },
-    [formId, mergeRows],
+    [formId, mergeRows, refreshCredits],
   );
 
   const load = useCallback(async () => {
@@ -235,6 +246,7 @@ export function useTranslationRun(
   }, []);
 
   return {
+    refreshCredits,
     state,
     aiReady,
     rows,

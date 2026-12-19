@@ -8648,3 +8648,37 @@ entitlements.ts` + `catalog.ts`, seeded into `plans` by migration)
   editors. The handover dialog says which before sending.
 - **HF-26:** the "Agency" tag next to a member's name is its own phrase
   to screen readers.
+
+## 2026-12-19 — P2 bug list, group 4: AI
+
+- **HF-30:** every Edit with AI call failed because its reply schema had
+  22 fields that may be null (anyOf or a type array), and the API
+  refuses more than 16 across a request's output schemas with a 400
+  before the model runs (production's usage log: 6 of 6 failed, error
+  400, under half a second). Drafting a form (10) and logic rules (9)
+  were under the limit. The model now fills `EditDraftReply`, where
+  "nothing to set" is -1, "", "keep" or an empty rule list (2 nullable
+  fields plus the rule's 9), and `fromEditReply` turns it back into the
+  same `EditDraft` the engine applies. A unit test keeps every AI output
+  schema at 16 or fewer, and the browser test's stand-in API refuses
+  more, as the real one does. The builder page may run 120 seconds;
+  failures say what happened in plain words (too much at once, took too
+  long, couldn't take the request, service trouble), never the
+  provider's text. A creator's AI action that throws gives its credits
+  back (translation and chat forms already refunded their own). The 6
+  failed calls charged 5 credits each: 30 in all across three
+  workspaces. Refunding them on production is for the owner to approve.
+- **HF-31:** staff usage reads each workspace's own counter; production
+  shows 40, 36 and 36, so two workspaces spending 36 each looked like
+  one figure for all. A test now checks two workspaces with different
+  usage. The builder's credit count is read again as soon as a
+  translation run ends or a line is retranslated.
+- **HF-32:** a line is recorded against the question text as saved. A
+  hand edit or retranslation now stops, and says so, when the form's
+  own changes can't be saved yet. Before, it went ahead against the
+  old text and showed "Stale" at once. An AI line with a word mixing
+  the language's script and Latin letters (a stray "b" in a Marathi
+  word) is kept but marked "Needs a look" with the word named; whole
+  Latin words and placeholders are fine. Removing a language is an
+  unsaved change: the shared Save / Discard bar, nothing deleted until
+  Save, and a prompt before leaving with it unsaved.

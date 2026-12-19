@@ -31,6 +31,7 @@ import {
 } from "@/app/(form)/forms/[id]/translation-actions";
 import type { TranslationRun } from "./use-translation-run";
 import { Button } from "@/components/ui/button";
+import { SaveBar, useLeaveGuard } from "@/components/shared/save-bar";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -47,7 +48,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusChip, type ChipTone } from "@/components/ui/status-chip";
-import { confirmDialog } from "@/components/ui/confirm";
 import { toast } from "@/lib/toast";
 import { cn } from "cn";
 
@@ -129,28 +129,30 @@ export function TranslationsEditor({
       },
     });
 
-  async function removeLanguage(code: LanguageCode) {
-    const lines = units.filter((u) =>
+  // Removing a language is an unsaved change with the usual Save /
+  // Discard bar (bug list HF-32): nothing is deleted until Save.
+  const [removing, setRemoving] = useState<LanguageCode[]>([]);
+  const linesIn = (code: LanguageCode) =>
+    units.filter((u) =>
       currentTranslation(schema, code, u.key, run.rows.get(rowKey(code, u.key))).trim(),
     ).length;
-    const ok = await confirmDialog({
-      title: `Remove ${languageLabel(code)}?`,
-      description: lines
-        ? `Its ${lines} translated line${lines === 1 ? "" : "s"} are deleted too. The live form keeps it until you publish.`
-        : "The live form keeps it until you publish.",
-      confirmLabel: "Remove",
-      destructive: true,
-    });
-    if (!ok) return;
+  const toggleRemoving = (code: LanguageCode) =>
+    setRemoving((r) => (r.includes(code) ? r.filter((l) => l !== code) : [...r, code]));
+  const leaveGuard = useLeaveGuard(removing.length > 0);
+
+  function saveRemovals() {
     const translations = { ...schema.translations };
-    delete translations[code];
+    for (const code of removing) delete translations[code];
     onChange({
-      languages: { default: base, others: others.filter((l) => l !== code) },
+      languages: { default: base, others: others.filter((l) => !removing.includes(l)) },
       translations,
     });
-    run.dropLanguage(code);
-    void deleteLanguageLinesAction(formId, code);
-    if (target === code) setTarget(null);
+    for (const code of removing) {
+      run.dropLanguage(code);
+      void deleteLanguageLinesAction(formId, code);
+    }
+    if (target && removing.includes(target)) setTarget(null);
+    setRemoving([]);
   }
 
   const job = run.job;
@@ -212,6 +214,29 @@ export function TranslationsEditor({
         </div>
         {others.map((code) => {
           const c = counts[code];
+          if (removing.includes(code)) {
+            return (
+              <div
+                key={code}
+                className="border-input flex flex-wrap items-center gap-2 rounded-md border border-dashed px-4 py-2.5"
+              >
+                <span className="text-muted-foreground text-[14px] font-semibold line-through">
+                  {languageLabel(code)}
+                </span>
+                <span className="text-muted-foreground text-[13px]">
+                  Removed when you save
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="ms-auto"
+                  onClick={() => toggleRemoving(code)}
+                >
+                  Keep it
+                </Button>
+              </div>
+            );
+          }
           return (
             <div
               key={code}
@@ -262,7 +287,7 @@ export function TranslationsEditor({
                   size="icon-sm"
                   variant="ghost"
                   aria-label={`Remove ${LANGUAGES[code]}`}
-                  onClick={() => void removeLanguage(code)}
+                  onClick={() => toggleRemoving(code)}
                 >
                   <X />
                 </Button>
@@ -300,6 +325,19 @@ export function TranslationsEditor({
           </Select>
         </div>
       </section>
+
+      <SaveBar
+        changes={removing.map((code) => {
+          const n = linesIn(code);
+          return n
+            ? `Remove ${languageLabel(code)} and its ${n} translated line${n === 1 ? "" : "s"}`
+            : `Remove ${languageLabel(code)}`;
+        })}
+        saving={false}
+        onSave={saveRemovals}
+        onDiscard={() => setRemoving([])}
+      />
+      {leaveGuard}
 
       {job && jobOpen && (
         <JobBanner run={run} onOpen={() => setDialog(job.langs as LanguageCode[])} />
@@ -721,10 +759,21 @@ function ReviewTable({
       (!q || l.unit.text.toLowerCase().includes(q) || l.value.toLowerCase().includes(q)),
   );
 
+  // A line is kept against the question text as saved. If the form's
+  // own changes can't be saved yet, the line would be recorded against
+  // the old text and show "Stale" at once (bug list HF-32): say so.
+  async function formSaved(): Promise<boolean> {
+    if (await flush()) return true;
+    toast.error(
+      "Your form has changes that can't be saved yet. Fix them, then try again.",
+    );
+    return false;
+  }
+
   async function save(key: string, text: string) {
     setBusy(key);
     try {
-      await flush();
+      if (!(await formSaved())) return;
       const result = await saveTranslationLineAction(formId, target, key, text);
       if (!result.ok) {
         toast.error(result.message);
@@ -743,10 +792,11 @@ function ReviewTable({
   async function retranslate(key: string) {
     setBusy(key);
     try {
-      await flush();
+      if (!(await formSaved())) return;
       const result = await retranslateLineAction(formId, target, key);
       if (!result.ok) toast.error(result.message);
       else if (result.row) run.putRow(result.row);
+      void run.refreshCredits();
     } catch {
       toast.error("Couldn't retranslate that line. Try again.");
     } finally {

@@ -103,6 +103,83 @@ export const EditDraft = z.object({
 });
 export type EditDraft = z.infer<typeof EditDraft>;
 
+/**
+ * What the model fills (bug list HF-30). The API refuses an output
+ * schema with more than 16 fields that may be null (400, before the
+ * model runs), and `EditDraft` with its rule has 22, so every edit
+ * failed. Here "nothing to set" is a plain value instead: -1 for a
+ * number, "" for a text, "keep" for a choice, no rule in the list.
+ * `fromEditReply` turns it back into an `EditDraft`.
+ */
+const KEEP = "keep";
+export const EditOperationReply = z.object({
+  op: EditOperation.shape.op,
+  questionNumber: z
+    .number()
+    .int()
+    .describe(
+      "update/delete/move: the question's number in the form as it is now; -1 otherwise.",
+    ),
+  afterNumber: z
+    .number()
+    .int()
+    .describe("add/move: place it after this question number (0 = first); -1 otherwise."),
+  type: z
+    .enum([...EDIT_TYPES, KEEP])
+    .describe("add: the new question's type; keep otherwise."),
+  label: z.string().describe("add/update: the question text; empty to leave it."),
+  description: z
+    .string()
+    .nullable()
+    .describe("add/update: help text; empty string removes it, null leaves it."),
+  required: z.boolean().nullable().describe("add/update: null leaves it."),
+  options: EditOperation.shape.options,
+  title: z
+    .string()
+    .describe("set_title: the form's title. update_ending: its title. Empty otherwise."),
+  endingId: z.string().describe("update_ending: which ending; empty otherwise."),
+  primaryColor: z.string().describe("set_theme: #rrggbb; empty to leave it."),
+  backgroundColor: z.string().describe("set_theme: #rrggbb; empty to leave it."),
+  fontFamily: z.enum([KEEP, ...FONTS] as [string, ...string[]]),
+  buttonStyle: z.enum(["rounded", "square", "pill", KEEP]),
+  rules: z
+    .array(RuleDraft)
+    .describe(
+      "add_rule: exactly one rule, with question numbers as the form will be after the other operations. [] otherwise.",
+    ),
+});
+export const EditDraftReply = EditDraft.extend({
+  operations: z.array(EditOperationReply).max(40),
+});
+export type EditDraftReply = z.infer<typeof EditDraftReply>;
+
+const orNull = (text: string) => (text.trim() === "" ? null : text);
+const numberOrNull = (n: number) => (n < 0 ? null : n);
+const keepOrNull = <T extends string>(v: T) => (v === KEEP ? null : v);
+
+export function fromEditReply(reply: EditDraftReply): EditDraft {
+  return {
+    ...reply,
+    operations: reply.operations.map((o) => ({
+      op: o.op,
+      questionNumber: numberOrNull(o.questionNumber),
+      afterNumber: numberOrNull(o.afterNumber),
+      type: keepOrNull(o.type) as EditOperation["type"],
+      label: orNull(o.label),
+      description: o.description,
+      required: o.required,
+      options: o.options,
+      title: orNull(o.title),
+      endingId: orNull(o.endingId),
+      primaryColor: orNull(o.primaryColor),
+      backgroundColor: orNull(o.backgroundColor),
+      fontFamily: keepOrNull(o.fontFamily) as EditOperation["fontFamily"],
+      buttonStyle: keepOrNull(o.buttonStyle) as EditOperation["buttonStyle"],
+      rule: o.rules[0] ?? null,
+    })),
+  };
+}
+
 export type EditResult =
   | { ok: true; schema: FormSchemaV1; changes: string[]; summary: string }
   | { ok: false; message: string };

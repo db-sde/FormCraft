@@ -36,10 +36,9 @@ import { proposeRule } from "@/domains/ai/propose-rule";
 import { proposeFormEdit } from "@/domains/ai/edit-form";
 import { describeFormForAi } from "@/domains/ai/rule-draft";
 import { reviewForm, type CopilotSuggestion } from "@/domains/ai/response-analysis";
-import { aiFailure, AI_NOT_CONFIGURED, type AiFailure } from "@/domains/ai/errors";
-import Anthropic from "@anthropic-ai/sdk";
+import { AI_NOT_CONFIGURED, type AiFailure } from "@/domains/ai/errors";
 import { getWorkspacePlan } from "@/domains/billing";
-import { beginAi } from "@/domains/ai/gateway";
+import { beginAi, failedAiAction } from "@/domains/ai/gateway";
 import { canEdit } from "@/domains/workspaces";
 import { audit } from "@/domains/audit";
 import { isWoff2, MAX_FONT_BYTES } from "@/domains/themes/fonts";
@@ -342,25 +341,7 @@ export async function proposeRuleAction(
       ? { ok: true, proposal: result.proposal }
       : { ok: false, code: "failed", message: result.message };
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) {
-      return {
-        ok: false,
-        code: "limited",
-        message: "The AI is busy. Try again in a minute.",
-      };
-    }
-    if (error instanceof Anthropic.AuthenticationError) {
-      return {
-        ok: false,
-        code: "not_configured",
-        message: "AI is having a moment on our side. Please try again a little later.",
-      };
-    }
-    return {
-      ok: false,
-      code: "failed",
-      message: "The AI couldn't be reached. Try again.",
-    };
+    return failedAiAction(admin, workspace.id, begun.ai, error);
   }
 }
 
@@ -423,7 +404,7 @@ export async function reviewFormAction(
       ? { ok: true, suggestions }
       : { ok: false, code: "failed", message: "The review didn't come back. Try again." };
   } catch (error) {
-    return aiFailure(error);
+    return failedAiAction(admin, workspace.id, begun.ai, error);
   }
 }
 
@@ -589,25 +570,7 @@ export async function proposeFormEditAction(
         }
       : { ok: false, code: "failed", message: result.message };
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) {
-      return {
-        ok: false,
-        code: "limited",
-        message: "The AI is busy. Try again in a minute.",
-      };
-    }
-    if (error instanceof Anthropic.AuthenticationError) {
-      return {
-        ok: false,
-        code: "not_configured",
-        message: "AI is having a moment on our side. Please try again a little later.",
-      };
-    }
-    return {
-      ok: false,
-      code: "failed",
-      message: "The AI couldn't be reached. Try again.",
-    };
+    return failedAiAction(admin, workspace.id, begun.ai, error);
   }
 }
 

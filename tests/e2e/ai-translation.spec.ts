@@ -270,3 +270,78 @@ test("with too few credits, Translate is off and says when they refill", async (
     await deleteUser(user.userId);
   }
 });
+
+test("the credit count drops as soon as a translation finishes (HF-31)", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const user = await createConfirmedUser("e2e-translate-credits");
+  try {
+    const { formId } = await createPublishedForm(user, schema);
+    await setPlan(user.userId, "pro");
+    await adminClient()
+      .from("workspaces")
+      .update({ entitlement_overrides: { ai_credits_per_month: 10 } })
+      .eq("owner_id", user.userId);
+    await loginViaUI(page, user.email, user.password);
+    await page.goto(`/forms/${formId}`);
+    await page
+      .getByRole("button", { name: /^Languages/ })
+      .first()
+      .click();
+    await page.getByRole("button", { name: "Translate with AI" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "Translate with AI" });
+    await expect(dialog.getByText("10 credits", { exact: true })).toBeVisible();
+    await dialog.getByRole("button", { name: "Translate · 2 credits" }).click();
+    await expect(page.getByText("मराठी, हिन्दी translated")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(dialog.getByText("8 credits", { exact: true })).toBeVisible();
+  } finally {
+    await deleteUser(user.userId);
+  }
+});
+
+test("removing a language waits for Save, and Discard keeps it (HF-32)", async ({
+  page,
+}) => {
+  const user = await createConfirmedUser("e2e-translate-remove");
+  try {
+    const { formId } = await createPublishedForm(user, schema);
+    await setPlan(user.userId, "pro");
+    await loginViaUI(page, user.email, user.password);
+    await page.goto(`/forms/${formId}`);
+    await page
+      .getByRole("button", { name: /^Languages/ })
+      .first()
+      .click();
+    const languages = page.locator("section[aria-label='Languages']");
+    const bar = page.getByRole("region", { name: "Unsaved changes" });
+
+    await languages.getByRole("button", { name: "Remove हिन्दी" }).click();
+    await expect(languages.getByText("Removed when you save")).toBeVisible();
+    await expect(bar).toContainText("1 unsaved change · Remove हिन्दी · Hindi");
+    await bar.getByRole("button", { name: "Discard" }).click();
+    await expect(bar).toHaveCount(0);
+    await expect(languages.getByRole("button", { name: "Remove हिन्दी" })).toBeVisible();
+
+    await languages.getByRole("button", { name: "Remove हिन्दी" }).click();
+    await bar.getByRole("button", { name: "Save changes" }).click();
+    await expect(bar).toHaveCount(0);
+    await expect(languages.getByRole("button", { name: "Remove हिन्दी" })).toHaveCount(0);
+    await waitForSaved(page);
+    await expect
+      .poll(async () => {
+        const { data } = await adminClient()
+          .from("form_versions")
+          .select("schema")
+          .eq("form_id", formId)
+          .eq("status", "draft")
+          .maybeSingle();
+        return (data?.schema as FormSchemaV1 | null)?.languages?.others;
+      })
+      .toEqual(["mr"]);
+  } finally {
+    await deleteUser(user.userId);
+  }
+});
