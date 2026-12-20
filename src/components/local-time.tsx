@@ -82,6 +82,10 @@ export function LocalTime({
   return (
     <time
       dateTime={iso}
+      // "just now" can become "1m ago" between the server's render and
+      // the browser's first one; the browser re-renders it with its own
+      // clock straight after, so the server's text may stand until then.
+      suppressHydrationWarning
       // The full moment with its zone on hover (bug list HF-38).
       title={
         isClient || viewer

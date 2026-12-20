@@ -59,6 +59,10 @@ function watchForBreakage(page: Page) {
     const text = msg.text();
     // Intentional 404 pages log their own failed document request.
     if (/Failed to load resource.*404/.test(text)) return;
+    // A document template's preview frame has no scripts on purpose
+    // (doc-templates/template-editor.tsx): Chrome saying so is the
+    // sandbox working, not something broken.
+    if (/^Blocked script execution in 'about:srcdoc'.*'allow-scripts'/.test(text)) return;
     problems.push(`console: ${text}`);
   });
   return problems;
