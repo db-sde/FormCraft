@@ -102,7 +102,12 @@ test.describe("approvals", () => {
         await flow.getByRole("button", { name: "Add step" }).click();
       }
       await expect(flow.getByRole("button", { name: "Add step" })).toBeDisabled();
-      await expect(flow.getByText("Pro allows 3 steps")).toBeVisible();
+      // Limits read from the plan catalog, with the next plan's (HF-110).
+      await expect(
+        flow.getByText(
+          "Up to 3 steps and 5 approvers per step. Business allows 10 and 20.",
+        ),
+      ).toBeVisible();
 
       // A response comes in: the ending links the status page.
       const { body } = await submit(request, formId, respondentEmail);

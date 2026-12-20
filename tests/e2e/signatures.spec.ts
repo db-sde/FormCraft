@@ -264,7 +264,8 @@ test.describe("e-signatures", () => {
       const { formId } = await createPublishedForm(user, offer);
       await loginViaUI(page, user.email, user.password);
       await page.goto(`/forms/${formId}/integrations?section=signatures`);
-      await expect(page.getByText(/E-signature workflows/).first()).toBeVisible();
+      // The shared lock note (HF-110).
+      await expect(page.getByText("Needs Pro plan.").first()).toBeVisible();
       await expect(
         page.getByTestId("signing-setup").getByRole("button", { name: "Save" }),
       ).toBeDisabled();

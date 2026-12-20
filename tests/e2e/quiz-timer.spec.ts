@@ -278,10 +278,13 @@ test.describe("quiz timer", () => {
       const again = await browser.newContext();
       const againPage = await again.newPage();
       await againPage.goto(url);
-      await againPage.getByRole("button", { name: "Start quiz" }).click();
+      // Said on the start screen, before Start (HF-116); Start then goes
+      // ahead at the normal time.
       await expect(
         againPage.getByText("This extra-time link was already used or turned off."),
       ).toBeVisible();
+      await againPage.getByRole("button", { name: "Start quiz" }).click();
+      await expect(countdown(againPage)).toContainText(/(19:5\d|20:00)/);
       await again.close();
     } finally {
       await deleteUser(user.userId);

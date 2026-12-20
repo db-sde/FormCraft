@@ -246,8 +246,12 @@ test.describe("exit-intent popups", () => {
     await loginViaUI(page, user.email, user.password);
     await page.goto(`/forms/${formId}/share?embed=1`);
     await page.getByRole("button", { name: "Popup", exact: true }).click();
-    await page.getByLabel("When it opens").selectOption("exit");
-    await expect(page.getByText("Exit intent needs Starter or above.")).toBeVisible();
+    // Locked off plan: the option isn't offered and the shared lock note
+    // says why (HF-110).
+    await expect(page.getByTestId("plan-lock-exit_intent")).toBeVisible();
+    await expect(
+      page.getByRole("option", { name: /when they're about to leave/ }),
+    ).toBeDisabled();
     await expect(page.getByRole("button", { name: "Save exit settings" })).toHaveCount(0);
   });
 });

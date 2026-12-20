@@ -425,7 +425,7 @@ test.describe("smoke: every page renders cleanly", () => {
         })
         .select("id")
         .single();
-      await adminClient()
+      const { error: prizeError } = await adminClient()
         .from("reward_prizes")
         .insert([
           {
@@ -433,6 +433,9 @@ test.describe("smoke: every page renders cleanly", () => {
             game_id: rewardGame!.id,
             label: "10% off",
             chance_bp: 2000,
+            // Every row names the same columns: a bulk insert sends the
+            // ones a row leaves out as null.
+            is_no_prize: false,
             position: 0,
           },
           {
@@ -444,6 +447,8 @@ test.describe("smoke: every page renders cleanly", () => {
             position: 1,
           },
         ]);
+      expect(prizeError).toBeNull();
+      // Public only once the chances add up to 100% (HF-120).
       await expectHealthy(page, `${liveLink}/prize-terms`, problems);
       await expect(
         page.getByRole("heading", { name: "Prize terms and chances" }),
