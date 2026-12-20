@@ -1,5 +1,6 @@
 "use client";
 
+import { countOf } from "@/lib/format/count";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, KeyRound, Link2, Lock, X } from "lucide-react";
@@ -359,8 +360,8 @@ export function ImportChooser({
                       {forms.map((f) => {
                         const on = ticked.includes(f.id);
                         const meta = [
-                          f.questions !== null ? `${count(f.questions)} questions` : null,
-                          f.responses !== null ? `${count(f.responses)} responses` : null,
+                          f.questions !== null ? countOf(f.questions, "question") : null,
+                          f.responses !== null ? countOf(f.responses, "response") : null,
                         ]
                           .filter(Boolean)
                           .join(" · ");

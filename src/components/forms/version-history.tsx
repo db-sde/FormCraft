@@ -6,6 +6,8 @@ import Link from "next/link";
 
 import { useTransition } from "react";
 import { History } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { countOf } from "@/lib/format/count";
 import { restoreVersionAction } from "@/app/(form)/forms/[id]/(sections)/settings/actions";
 import type { VersionSummary } from "@/domains/forms/versions/history";
 import { SettingsSection } from "@/components/dashboard/account-settings";
@@ -23,6 +25,7 @@ export function VersionHistory({
   versions: VersionSummary[];
 }) {
   const [pending, start] = useTransition();
+  const router = useRouter();
   return (
     <SettingsSection
       title="Version history"
@@ -51,9 +54,8 @@ export function VersionHistory({
                 )}
                 <span className="text-muted-foreground min-w-0 flex-1 text-[12.5px]">
                   {v.publishedAt ? <LocalTime iso={v.publishedAt} /> : ""}
-                  {v.publishedBy ? ` · ${v.publishedBy}` : ""} · {v.responseCount}{" "}
-                  response
-                  {v.responseCount === 1 ? "" : "s"}
+                  {` · ${v.publishedBy ?? "Unknown"}`} ·{" "}
+                  {countOf(v.responseCount, "response")}
                   {v.changes.map((c) => (
                     <span key={`${c.label}-${c.hidden}`} className="block">
                       {c.hidden ? "Hid" : "Showed again"} “{c.label}”
@@ -74,9 +76,11 @@ export function VersionHistory({
                     ) {
                       start(async () => {
                         const result = await restoreVersionAction(formId, v.id);
-                        if (result.ok)
+                        if (result.ok) {
                           toast.success(`Version ${number} is now your draft.`);
-                        else toast.error(result.message);
+                          // The header's state follows at once (HF-125).
+                          router.refresh();
+                        } else toast.error(result.message);
                       });
                     }
                   }}

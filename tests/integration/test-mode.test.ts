@@ -260,7 +260,8 @@ describe("test responses", () => {
     expect(await ids("test")).toEqual([test.responseId]);
     expect((await ids("all")).sort()).toEqual([real.responseId, test.responseId].sort());
 
-    expect(await clearTestResponses(admin, formId)).toBe(1);
+    // HF-123: how many, and how many were finished (what the dialog counted).
+    expect(await clearTestResponses(admin, formId)).toEqual({ deleted: 1, finished: 1 });
     expect(await ids("all")).toEqual([real.responseId]);
   });
 

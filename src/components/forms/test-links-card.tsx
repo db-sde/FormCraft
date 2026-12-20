@@ -22,6 +22,7 @@ import { Switch } from "@/components/ui/switch";
 import { LocalTime } from "@/components/local-time";
 import {
   DEFAULT_TEST_SETTINGS,
+  expiresAt,
   KEEP_DAYS,
   MAX_ACTIVE_TEST_LINKS,
   TEST_EXPIRY,
@@ -30,6 +31,7 @@ import {
   type TestLinkSettings,
 } from "@/domains/testing/settings";
 import { toast } from "@/lib/toast";
+import { useLiveList } from "@/components/shared/use-live-list";
 import { cn } from "cn";
 
 export type TestLinkItem = {
@@ -48,7 +50,7 @@ export type TestLinkItem = {
  */
 export function TestLinksCard({
   formId,
-  links,
+  links: serverLinks,
   published,
   linkBase,
 }: {
@@ -60,6 +62,8 @@ export function TestLinksCard({
   linkBase: string;
 }) {
   const router = useRouter();
+  // The count and list change with the action's answer (HF-123).
+  const { list: links, add, remove } = useLiveList(serverLinks);
   const [pending, start] = useTransition();
   const [making, setMaking] = useState(false);
   const [made, setMade] = useState<{ name: string; url: string } | null>(null);
@@ -78,6 +82,16 @@ export function TestLinksCard({
         settings,
       });
       if (!result.ok) return void toast.error(result.message);
+      if (result.id)
+        add({
+          id: result.id,
+          name: name.trim(),
+          target,
+          madeBy: "You",
+          createdAt: new Date().toISOString(),
+          expiresAt: expiresAt(expiry),
+          tests: 0,
+        });
       setMade({ name: name.trim(), url: `${linkBase}${result.token}` });
       setMaking(false);
       setName("");
@@ -98,6 +112,7 @@ export function TestLinksCard({
     start(async () => {
       const result = await revokeTestLinkAction(formId, link.id);
       if (!result.ok) return void toast.error(result.message);
+      remove(link.id);
       toast.success("Link revoked.");
       router.refresh();
     });

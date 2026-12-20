@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { countOf } from "@/lib/format/count";
 import { NextResponse } from "next/server";
 import { hitRateLimit } from "@/domains/abuse";
 import { reportData, ReportUnavailableError } from "@/domains/reports/load";
@@ -40,10 +41,13 @@ export async function GET(
     );
   try {
     const { data, computedAt } = await reportData(admin, report, filters);
-    const total = new Intl.NumberFormat("en-IN").format(data.total);
     const pdf = await renderReportPdf({
       title: report.title,
-      subtitle: [brand.name, `${total} responses`, updatedAgo(computedAt)].join(" · "),
+      subtitle: [
+        brand.name,
+        countOf(data.total, "response", "responses", "en-IN"),
+        updatedAgo(computedAt),
+      ].join(" · "),
       data,
       accent: brand.accent,
       text: brand.text,

@@ -62,6 +62,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { RunStatus } from "./run-status";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "cn";
 
 /**
@@ -262,6 +264,12 @@ export function AutomationBuilder(props: Props) {
   const [definition, setDefinition] = useState<Definition>(automation.definition);
   const [enabled, setEnabled] = useState(automation.enabled && !automation.pausedReason);
   const [selected, setSelected] = useState<Selected>("trigger");
+  const phone = useMediaQuery("(max-width: 767px)");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const choose = (next: Selected) => {
+    setSelected(next);
+    if (phone) setSheetOpen(true);
+  };
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -403,10 +411,74 @@ export function AutomationBuilder(props: Props) {
       ? findStep(definition.steps, selected)
       : null;
 
+  const panel = (
+    <>
+      {selected === "trigger" && (
+        <TriggerPanel
+          trigger={trigger}
+          schema={schema}
+          options={options}
+          editable={editable}
+          lockedSteps={props.lockedSteps}
+          onChange={(t) => {
+            setTrigger(t);
+            setDirty(true);
+          }}
+        />
+      )}
+      {selected === "condition" && (
+        <div className="flex flex-col gap-3">
+          <h3 className="font-semibold">Only continue if</h3>
+          <p className="text-muted-foreground text-sm">
+            Runs only for responses that match. Others don&apos;t start a run and
+            don&apos;t count toward the month.
+          </p>
+          <ConditionEditor
+            schema={schema}
+            value={definition.condition ?? undefined}
+            onChange={(condition) => {
+              setDefinition((d) => ({ ...d, condition: condition ?? null }));
+              setDirty(true);
+            }}
+            label="Only continue if"
+          />
+        </div>
+      )}
+      {step && (
+        <StepPanel
+          key={step.id}
+          step={step}
+          number={numbers.get(step.id)}
+          steps={definition.steps}
+          schema={schema}
+          options={options}
+          editable={editable}
+          onChange={(next) =>
+            changeSteps(updateStep(definition.steps, step.id, () => next))
+          }
+          onRemove={() => {
+            changeSteps(removeStep(definition.steps, step.id));
+            setSelected("trigger");
+          }}
+          onMove={(by) => changeSteps(moveStep(definition.steps, step.id, by), step.id)}
+        />
+      )}
+    </>
+  );
+  const panelTitle =
+    selected === "trigger"
+      ? "Trigger"
+      : selected === "condition"
+        ? "Only continue if"
+        : step
+          ? `Step ${numbers.get(step.id) ?? ""}`.trim()
+          : "Settings";
+
   return (
     <div className="flex flex-col gap-4" data-testid="automation-builder">
       <header className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1">
+        {/* On a phone the name has the whole row (HF-126). */}
+        <div className="min-w-0 flex-1 max-md:basis-full">
           <Input
             aria-label="Automation name"
             value={name}
@@ -416,10 +488,10 @@ export function AutomationBuilder(props: Props) {
               setName(e.target.value);
               setDirty(true);
             }}
-            className="h-10 max-w-[420px] text-lg font-semibold"
+            className="h-10 text-lg font-semibold md:max-w-[420px]"
           />
           <p
-            className="text-muted-foreground mt-1 text-[13px]"
+            className="text-muted-foreground mt-1 text-[13px] break-words"
             data-testid="automation-meta"
           >
             {isNew ? "Not saved yet" : `Version ${automation.version}`} · {total} of{" "}
@@ -542,7 +614,7 @@ export function AutomationBuilder(props: Props) {
               title={TRIGGER_LABELS[trigger.kind]}
               summary={triggerSummary(trigger, props.formTitle)}
               selected={selected === "trigger"}
-              onSelect={() => setSelected("trigger")}
+              onSelect={() => choose("trigger")}
               testId="card-trigger"
             />
             <Line />
@@ -559,7 +631,7 @@ export function AutomationBuilder(props: Props) {
                   : "Add a condition to run only for some responses"
               }
               selected={selected === "condition"}
-              onSelect={() => setSelected("condition")}
+              onSelect={() => choose("condition")}
               muted={!definition.condition}
               testId="card-condition"
             />
@@ -568,7 +640,7 @@ export function AutomationBuilder(props: Props) {
               place={{ parent: null, branch: null }}
               numbers={numbers}
               selected={selected}
-              onSelect={setSelected}
+              onSelect={choose}
               onInsert={insert}
               editable={editable}
               lockedSteps={props.lockedSteps}
@@ -577,63 +649,20 @@ export function AutomationBuilder(props: Props) {
             />
           </div>
 
-          <aside
-            className="border-border bg-card h-fit rounded-[10px] border p-4 lg:sticky lg:top-4"
-            data-testid="automation-panel"
-          >
-            {selected === "trigger" && (
-              <TriggerPanel
-                trigger={trigger}
-                schema={schema}
-                options={options}
-                editable={editable}
-                lockedSteps={props.lockedSteps}
-                onChange={(t) => {
-                  setTrigger(t);
-                  setDirty(true);
-                }}
-              />
-            )}
-            {selected === "condition" && (
-              <div className="flex flex-col gap-3">
-                <h3 className="font-semibold">Only continue if</h3>
-                <p className="text-muted-foreground text-sm">
-                  Runs only for responses that match. Others don&apos;t start a run and
-                  don&apos;t count toward the month.
-                </p>
-                <ConditionEditor
-                  schema={schema}
-                  value={definition.condition ?? undefined}
-                  onChange={(condition) => {
-                    setDefinition((d) => ({ ...d, condition: condition ?? null }));
-                    setDirty(true);
-                  }}
-                  label="Only continue if"
-                />
-              </div>
-            )}
-            {step && (
-              <StepPanel
-                key={step.id}
-                step={step}
-                number={numbers.get(step.id)}
-                steps={definition.steps}
-                schema={schema}
-                options={options}
-                editable={editable}
-                onChange={(next) =>
-                  changeSteps(updateStep(definition.steps, step.id, () => next))
-                }
-                onRemove={() => {
-                  changeSteps(removeStep(definition.steps, step.id));
-                  setSelected("trigger");
-                }}
-                onMove={(by) =>
-                  changeSteps(moveStep(definition.steps, step.id, by), step.id)
-                }
-              />
-            )}
-          </aside>
+          {phone ? (
+            // A step's settings open in a sheet over the chain on a
+            // phone, not below every step (HF-126).
+            <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen} title={panelTitle}>
+              <div data-testid="automation-panel">{panel}</div>
+            </BottomSheet>
+          ) : (
+            <aside
+              className="border-border bg-card h-fit rounded-[10px] border p-4 lg:sticky lg:top-4"
+              data-testid="automation-panel"
+            >
+              {panel}
+            </aside>
+          )}
         </div>
       )}
 

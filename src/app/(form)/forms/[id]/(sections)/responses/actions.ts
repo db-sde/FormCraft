@@ -148,7 +148,9 @@ export async function resendNotificationsAction(
  */
 export async function clearTestResponsesAction(
   formId: string,
-): Promise<{ ok: true; deleted: number } | { ok: false; message: string }> {
+): Promise<
+  { ok: true; deleted: number; finished: number } | { ok: false; message: string }
+> {
   const { supabase, user, workspace } = await getCurrentWorkspace();
   if (!z.string().uuid().safeParse(formId).success || !canEdit(workspace.role))
     return { ok: false, message: "You have view-only access." };
@@ -160,7 +162,7 @@ export async function clearTestResponsesAction(
     .maybeSingle();
   if (!form) return { ok: false, message: "That form isn't in this workspace." };
   try {
-    const deleted = await clearTestResponses(createAdminClient(), formId);
+    const { deleted, finished } = await clearTestResponses(createAdminClient(), formId);
     await recordAudit({
       workspaceId: workspace.id,
       actorId: user.id,
@@ -170,7 +172,7 @@ export async function clearTestResponsesAction(
       outcome: "succeeded",
     });
     revalidatePath(`/forms/${formId}/responses`);
-    return { ok: true, deleted };
+    return { ok: true, deleted, finished };
   } catch {
     return { ok: false, message: "Couldn't clear them. Please try again." };
   }

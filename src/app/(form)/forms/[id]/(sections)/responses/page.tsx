@@ -1,4 +1,5 @@
 import { ChatTag } from "@/components/responses/chat-transcript";
+import { countOf } from "@/lib/format/count";
 import { shortDate } from "@/domains/surveys/schedule-rules";
 import { companyFilterChoices } from "@/domains/enrichment/list";
 import { CompanyCell } from "@/components/enrichment/company-cell";
@@ -929,7 +930,12 @@ export default async function ResponsesPage({
               <div className="flex min-w-0 flex-1 flex-col">
                 <h2 className="text-[20px] leading-tight font-bold">Responses</h2>
                 <span className="text-muted-foreground text-[13px]">
-                  {counts.completed.toLocaleString()} in total
+                  {/* Says which responses it counts (HF-123): live ones, with
+                      the test ones beside them, never "1 in total" next to a
+                      Test tab of 2. */}
+                  {counts.test > 0
+                    ? `${countOf(counts.completed, "live response")}, ${counts.test.toLocaleString("en-US")} test`
+                    : `${counts.completed.toLocaleString("en-US")} in total`}
                   {counts.unseen > 0 && `, ${counts.unseen.toLocaleString()} new`}
                 </span>
               </div>

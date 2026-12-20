@@ -21,6 +21,7 @@ import {
 import { LocalTime } from "@/components/local-time";
 import { EXTRA_FACTORS, factorText, type ExtraFactor } from "@/domains/quiz/timer";
 import { toast } from "@/lib/toast";
+import { useLiveList } from "@/components/shared/use-live-list";
 
 export type ExtraTimeLinkItem = {
   id: string;
@@ -37,7 +38,7 @@ export type ExtraTimeLinkItem = {
  */
 export function ExtraTimeLinksCard({
   formId,
-  links,
+  links: serverLinks,
   formUrl,
   defaultFactor,
   max,
@@ -50,6 +51,8 @@ export function ExtraTimeLinksCard({
   max: number;
 }) {
   const router = useRouter();
+  // The count and list change with the action's answer (HF-123).
+  const { list: links, add, remove } = useLiveList(serverLinks);
   const [pending, start] = useTransition();
   const [label, setLabel] = useState("");
   const [factor, setFactor] = useState<ExtraFactor>(defaultFactor);
@@ -62,6 +65,14 @@ export function ExtraTimeLinksCard({
       if (!result.ok) return void toast.error(result.message);
       const url = new URL(formUrl);
       url.searchParams.set("xt", result.token);
+      if (result.id)
+        add({
+          id: result.id,
+          label: label.trim(),
+          factor,
+          createdAt: new Date().toISOString(),
+          usedAt: null,
+        });
       setMade({ label: `${label.trim()} · ${factorText(factor)}`, url: url.toString() });
       setLabel("");
       router.refresh();
@@ -81,6 +92,7 @@ export function ExtraTimeLinksCard({
     start(async () => {
       const result = await revokeExtraTimeLinkAction(formId, link.id);
       if (!result.ok) return void toast.error(result.message);
+      remove(link.id);
       toast.success("Link revoked.");
       router.refresh();
     });

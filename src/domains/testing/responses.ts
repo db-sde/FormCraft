@@ -28,20 +28,30 @@ async function deleteTests(admin: Client, ids: string[]): Promise<number> {
   return ids.length;
 }
 
-/** "Clear test responses": every test response of the form. */
-export async function clearTestResponses(admin: Client, formId: string): Promise<number> {
+/** "Clear test responses": every test response of the form; how many,
+ * and how many of them were finished (HF-123: the dialog counts those). */
+export async function clearTestResponses(
+  admin: Client,
+  formId: string,
+): Promise<{ deleted: number; finished: number }> {
   let deleted = 0;
+  let finished = 0;
   for (;;) {
     const { data, error } = await admin
       .from("responses")
-      .select("id")
+      .select("id, status")
       .eq("form_id", formId)
       .eq("is_test", true)
       .limit(BATCH);
     if (error) throw error;
-    const ids = (data ?? []).map((r) => r.id);
-    deleted += await deleteTests(admin, ids);
-    if (ids.length < BATCH) return deleted;
+    const rows = data ?? [];
+    const gone = await deleteTests(
+      admin,
+      rows.map((r) => r.id),
+    );
+    deleted += gone;
+    finished += Math.min(gone, rows.filter((r) => r.status === "completed").length);
+    if (rows.length < BATCH) return { deleted, finished };
   }
 }
 

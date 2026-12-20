@@ -1737,6 +1737,10 @@ export function FormBuilder({
     if (result.ok) {
       publishedSchemaRef.current = savedSchemaRef.current;
       setLiveSchema(savedSchemaRef.current);
+      // Nothing left unsaved: no "leave site?" warning and no dot in the
+      // tab after publishing (HF-124).
+      if (!isSavingRef.current && latestSchemaRef.current === savedSchemaRef.current)
+        setSaveState("saved");
       setPublishInfo({
         isPublished: true,
         publishedAt: new Date().toISOString(),
@@ -1874,7 +1878,9 @@ export function FormBuilder({
     [isLive, publishInfo.hasUnpublishedChanges, liveSchema, schema],
   );
   const publishLabel = publishing
-    ? "Publishing…"
+    ? saveState === "saving" || saveState === "slow"
+      ? "Saving…"
+      : "Publishing…"
     : !isLive
       ? "Publish"
       : hasChanges
@@ -2309,7 +2315,13 @@ export function FormBuilder({
                       ) : archived ? (
                         "Archived"
                       ) : publishing ? (
-                        "Publishing…"
+                        // Pressed mid-save: it waits for the save, then
+                        // publishes (HF-124).
+                        saveState === "saving" || saveState === "slow" ? (
+                          "Saving…"
+                        ) : (
+                          "Publishing…"
+                        )
                       ) : (
                         "Publish"
                       )}
@@ -3995,6 +4007,13 @@ export function FormBuilder({
                     readOnly={coedit.readOnly || archived}
                     onRestored={(restored, revision, when) => {
                       cb.takeServerDraft(restored, revision, true);
+                      // The header says "Unpublished changes" at once,
+                      // not "Published" (HF-125).
+                      setPublishInfo((info) =>
+                        info.isPublished
+                          ? { ...info, hasUnpublishedChanges: true }
+                          : info,
+                      );
                       toast.success(
                         `You restored the version from ${when}. It isn't published.`,
                       );

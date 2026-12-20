@@ -1,8 +1,9 @@
 "use client";
 
+import { countOf } from "@/lib/format/count";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { FlaskConical } from "lucide-react";
 import { clearTestResponsesAction } from "@/app/(form)/forms/[id]/(sections)/responses/actions";
 import { Button, ButtonSpinner } from "@/components/ui/button";
@@ -20,7 +21,7 @@ export function TestSwitch({
   formId,
   kind,
   live,
-  test,
+  test: serverTest,
   hrefs,
   canClear,
 }: {
@@ -33,11 +34,14 @@ export function TestSwitch({
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  // Cleared here: 0 at once, until the server's count moves (HF-123).
+  const [clearedAt, setClearedAt] = useState<number | null>(null);
+  const test = clearedAt !== null && serverTest === clearedAt ? 0 : serverTest;
 
   async function clear() {
     const ok = await confirmDialog({
-      title: `Delete ${test.toLocaleString()} test ${test === 1 ? "response" : "responses"}?`,
-      description: "This can't be undone.",
+      title: `Delete ${countOf(test, "test response")}?`,
+      description: "Unfinished test responses go too. This can't be undone.",
       confirmLabel: "Delete",
       destructive: true,
     });
@@ -48,9 +52,15 @@ export function TestSwitch({
         toast.error(result.message);
         return;
       }
+      // The same things the dialog counted, then the unfinished ones
+      // (HF-123): "Deleted 2 test responses and 2 unfinished."
+      const unfinished = result.deleted - result.finished;
       toast.success(
-        `Deleted ${result.deleted.toLocaleString()} test ${result.deleted === 1 ? "response" : "responses"}.`,
+        `Deleted ${countOf(result.finished, "test response")}${
+          unfinished > 0 ? ` and ${unfinished.toLocaleString("en-US")} unfinished` : ""
+        }.`,
       );
+      setClearedAt(test);
       router.push(hrefs.live);
       router.refresh();
     });

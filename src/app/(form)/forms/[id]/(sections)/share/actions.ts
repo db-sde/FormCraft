@@ -133,7 +133,8 @@ const NewTestLinkInput = z.object({
   settings: TestLinkSettings,
 });
 
-type TestLinkResult = { ok: true; token: string } | { ok: false; message: string };
+type TestLinkResult =
+  { ok: true; token: string; id?: string } | { ok: false; message: string };
 
 /** The form, read through the member's own session, and whether it's
  * ever been published. Owners and editors only (P3 spec 55). */
@@ -189,7 +190,7 @@ export async function createTestLinkAction(
     outcome: "succeeded",
   });
   revalidatePath(`/forms/${formId}/share`);
-  return { ok: true, token: made.token };
+  return { ok: true, token: made.token, id: made.id };
 }
 
 export async function revokeTestLinkAction(
@@ -249,7 +250,7 @@ export async function createExtraTimeLinkAction(
     outcome: "succeeded",
   });
   revalidatePath(`/forms/${formId}/share`);
-  return { ok: true, token: made.token };
+  return { ok: true, token: made.token, id: made.id };
 }
 
 export async function revokeExtraTimeLinkAction(

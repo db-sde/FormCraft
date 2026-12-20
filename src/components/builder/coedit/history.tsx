@@ -313,11 +313,10 @@ export function HistoryOverlay({
                       <span className="block text-[13.5px] font-bold">
                         {versionTime(v.createdAt, now)}
                       </span>
-                      {v.editors.length > 0 && (
-                        <span className="text-muted-foreground block text-[12.5px]">
-                          {v.editors.join(", ")}
-                        </span>
-                      )}
+                      {/* No author kept (an old version): "Unknown" (HF-125). */}
+                      <span className="text-muted-foreground block text-[12.5px]">
+                        {v.editors.length > 0 ? v.editors.join(", ") : "Unknown"}
+                      </span>
                       {label && (
                         <span className="text-muted-foreground block text-[12px] font-semibold">
                           {label}

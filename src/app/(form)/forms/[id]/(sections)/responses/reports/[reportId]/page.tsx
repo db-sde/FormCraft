@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { countOf } from "@/lib/format/count";
 import Link from "next/link";
 import { requestNow } from "@/lib/time/now";
 import { notFound } from "next/navigation";
@@ -113,7 +114,7 @@ export default async function ReportBuilderPage({
   const from = bounds.from ?? (preview.firstAt ? new Date(preview.firstAt) : null);
   const to = bounds.to ?? (preview.lastAt ? new Date(preview.lastAt) : null);
   const subtitle = [
-    `${new Intl.NumberFormat("en-IN").format(preview.total)} responses`,
+    countOf(preview.total, "response", "responses", "en-IN"),
     from && to ? `${dateFmt.format(from)} to ${dateFmt.format(to)}` : null,
   ]
     .filter(Boolean)

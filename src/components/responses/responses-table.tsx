@@ -1,5 +1,6 @@
 "use client";
 
+import { countOf } from "@/lib/format/count";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -189,9 +190,7 @@ export function ResponsesTable({
       toast(n === 1 ? "Response restored." : `${n.toLocaleString()} responses restored.`);
     };
     toast(
-      n === 1
-        ? "Response moved to Trash"
-        : `${n.toLocaleString()} responses moved to Trash`,
+      n === 1 ? "Response moved to Trash" : `${countOf(n, "response")} moved to Trash`,
       {
         duration: UNDO_MS,
         action: { label: "Undo", onClick: undo },
@@ -310,7 +309,7 @@ export function ResponsesTable({
     clear();
     if (res?.ok) {
       const { deleted } = (await res.json()) as { deleted: number };
-      toast(`${deleted.toLocaleString()} responses deleted forever.`);
+      toast(`${countOf(deleted, "response")} deleted forever.`);
       router.refresh();
     } else {
       toast.error("Couldn't delete those responses.", {
@@ -553,7 +552,7 @@ export function ResponsesTable({
             <>
               <AlertDialogHeader>
                 <AlertDialogTitle>
-                  Delete {confirmCount.toLocaleString()} responses forever?
+                  Delete {countOf(confirmCount, "response")} forever?
                 </AlertDialogTitle>
                 <AlertDialogDescription asChild>
                   <div className="flex flex-col gap-2">

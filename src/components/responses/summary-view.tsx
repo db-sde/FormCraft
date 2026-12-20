@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { countOf } from "@/lib/format/count";
 import type { QuizTimesSummary } from "@/domains/quiz/analytics";
 import { encryptedLine } from "@/domains/responses/summary-line";
 import { BarChart3, EyeOff, Lock, Star } from "lucide-react";
@@ -62,7 +63,7 @@ export function SummaryView({
       {summary.capped && (
         <p className="text-muted-foreground text-sm">
           Based on the newest {SUMMARY_RESPONSE_LIMIT.toLocaleString()} of{" "}
-          {summary.total.toLocaleString()} responses. Add a date filter to narrow it down.
+          {countOf(summary.total, "response")}. Add a date filter to narrow it down.
         </p>
       )}
       {summary.outcomeChart && (
@@ -260,7 +261,7 @@ function Body({ q, tableHref }: { q: QuestionSummary; tableHref: string }) {
                           <td
                             key={w.week}
                             className="px-1.5 text-center font-semibold"
-                            title={`${w.responses} responses`}
+                            title={countOf(w.responses, "response")}
                           >
                             {w.score > 0 ? `+${w.score}` : w.score}
                           </td>

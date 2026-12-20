@@ -18,6 +18,7 @@ import { confirmDialog } from "@/components/ui/confirm";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LocalTime } from "@/components/local-time";
 import { toast } from "@/lib/toast";
+import { useLiveList } from "@/components/shared/use-live-list";
 import { cn } from "@/lib/utils";
 import {
   csvRows,
@@ -49,14 +50,30 @@ import {
  * forms use it, and the editor: name, levels, then pasted rows, a CSV
  * or a Google Sheet, with a preview of what will be saved.
  */
+/** What the editor saved, to show at once (HF-123). */
+type SavedList = {
+  id: string;
+  name: string;
+  levels: string[];
+  items: number;
+  source: "own" | "sheet";
+};
+
 export function ListsManager({
-  lists,
+  lists: serverLists,
   canEdit,
 }: {
   lists: ListSummary[];
   canEdit: boolean;
 }) {
   const router = useRouter();
+  // Made, changed or deleted here: shown at once, not after a reload
+  // (HF-123).
+  const live = useLiveList(serverLists);
+  const [patches, setPatches] = useState<Record<string, Partial<ListSummary>>>({});
+  const lists = live.list.map((l) => (patches[l.id] ? { ...l, ...patches[l.id] } : l));
+  const patch = (id: string, changes: Partial<ListSummary>) =>
+    setPatches((p) => ({ ...p, [id]: { ...p[id], ...changes } }));
   const [editing, setEditing] = useState<ListSummary | "new" | null>(null);
   const [busy, start] = useTransition();
 
@@ -84,6 +101,7 @@ export function ListsManager({
       const r = await deleteListAction(list.id);
       if (!r.ok) return void toast.error(r.message);
       toast.success("List deleted.");
+      live.remove(list.id);
       router.refresh();
     });
 
@@ -92,6 +110,7 @@ export function ListsManager({
       const r = await refreshSheetListAction(list.id);
       if (!r.ok) return void toast.error(r.message);
       toast.success(`Refreshed: ${r.items.toLocaleString()} choices.`);
+      patch(list.id, { itemCount: r.items });
       router.refresh();
     });
 
@@ -127,7 +146,8 @@ export function ListsManager({
                 </span>
               </div>
               <span className="text-muted-foreground text-sm">
-                {list.levels.join(" › ")} · {list.itemCount.toLocaleString()} choices
+                {list.levels.join(" › ")} · {list.itemCount.toLocaleString()}{" "}
+                {list.itemCount === 1 ? "choice" : "choices"}
               </span>
               {list.source === "sheet" && (
                 <span className="text-muted-foreground text-xs">
@@ -195,8 +215,30 @@ export function ListsManager({
         <ListEditor
           list={editing === "new" ? null : editing}
           onClose={(saved) => {
+            const was = editing;
             setEditing(null);
-            if (saved) router.refresh();
+            if (!saved) return;
+            if (was === "new")
+              live.add({
+                id: saved.id,
+                name: saved.name,
+                levels: saved.levels,
+                source: saved.source,
+                itemCount: saved.items,
+                usedBy: 0,
+                updatedAt: new Date().toISOString(),
+                refreshedAt: null,
+                lastError: null,
+                paused: false,
+                copiedFrom: null,
+              });
+            else
+              patch(saved.id, {
+                name: saved.name,
+                levels: saved.levels,
+                itemCount: saved.items,
+              });
+            router.refresh();
           }}
         />
       )}
@@ -212,7 +254,7 @@ export function ListEditor({
   defaultLevels = ["Product", "Model"],
 }: {
   list: ListSummary | null;
-  onClose: (saved: { id: string; name: string; levels: string[] } | null) => void;
+  onClose: (saved: SavedList | null) => void;
   defaultLevels?: string[];
 }) {
   const [name, setName] = useState(list?.name ?? "");
@@ -281,7 +323,7 @@ export function ListEditor({
       if (!r) return void toast.error("Couldn't save the list. Try again.");
       if (!r.ok) return void toast.error(r.message);
       toast.success(`Saved: ${r.items.toLocaleString()} choices.`);
-      onClose({ id: r.id, name: name.trim(), levels });
+      onClose({ id: r.id, name: name.trim(), levels, items: r.items, source: "own" });
     });
 
   const levelsOk =
@@ -532,7 +574,7 @@ function SheetSource({
   list: ListSummary | null;
   name: string;
   levels: string[];
-  onSaved: (saved: { id: string; name: string; levels: string[] }) => void;
+  onSaved: (saved: SavedList) => void;
 }) {
   const [setup, setSetup] = useState<SheetSetup | null>(null);
   const [connectionId, setConnectionId] = useState("");
@@ -726,7 +768,13 @@ function SheetSource({
               });
               if (!r.ok) return void toast.error(r.message);
               toast.success(`Saved: ${r.items.toLocaleString()} choices.`);
-              onSaved({ id: r.id, name: name.trim(), levels });
+              onSaved({
+                id: r.id,
+                name: name.trim(),
+                levels,
+                items: r.items,
+                source: "sheet",
+              });
             })
           }
         >
