@@ -1,4 +1,5 @@
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import {
   STATE_ACTIONS,
   type ActionV1,
@@ -214,13 +215,16 @@ export function numberedQuestions(schema: FormSchemaV1) {
 export function questionName(schema: FormSchemaV1, id: string, max = 32): string {
   const entry = numberedQuestions(schema).find((e) => e.question.id === id);
   if (!entry) return "a deleted question";
-  const label = entry.question.label.trim() || "Untitled question";
+  // Pipes read as the questions they recall (retest N-1).
+  const label =
+    readableRecall(entry.question.label.trim(), schema.questions) || "Untitled question";
   const short = label.length > max ? `${label.slice(0, max - 1)}…` : label;
   return entry.number ? `${entry.number} · ${short}` : short;
 }
 
 export function endingName(schema: FormSchemaV1, id: string): string {
-  return schema.endings.find((e) => e.id === id)?.title.trim() || "an ending";
+  const title = schema.endings.find((e) => e.id === id)?.title.trim() ?? "";
+  return readableRecall(title, schema.questions) || "an ending";
 }
 
 /** A default comparison for an operand: something that reads sensibly. */

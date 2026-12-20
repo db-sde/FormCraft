@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { checkAvailability } from "@/domains/forms/availability";
 import { ChevronRight } from "lucide-react";
 import type { PublishState } from "@/domains/forms";
 import { FormStatusBadge } from "./form-status-badge";
@@ -48,6 +49,12 @@ export async function FormSectionHeader({
     .eq("id", formId)
     .eq("workspace_id", workspace.id)
     .maybeSingle();
+  // Closed, full or scheduled, as the dashboard says (retest N-3), read
+  // with the member's own client.
+  const availability =
+    pause && state === "live"
+      ? await checkAvailability(supabase, formId).catch(() => null)
+      : null;
   return (
     <div
       className={cn(
@@ -102,6 +109,7 @@ export async function FormSectionHeader({
             state={state}
             hasChanges={hasChanges}
             paused={Boolean(pause?.staff_paused_at)}
+            closed={availability && !availability.open ? availability.reason : null}
           />
         </div>
         <div className="flex min-w-0 shrink-0 items-center gap-2">

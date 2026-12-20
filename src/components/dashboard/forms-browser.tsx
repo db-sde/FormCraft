@@ -26,11 +26,12 @@ import { useMediaQuery } from "@/lib/use-media-query";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Switch } from "@/components/ui/switch";
 import { NewFormButton } from "./new-form-dialog";
-import { leavingDeletes } from "./pending-form-delete";
+import { flushPendingDeletes, leavingDeletes } from "./pending-form-delete";
 import { pendingFormCount } from "./pending-form-count";
 import type { FormListItem, PublishState } from "@/domains/forms";
 import {
   archiveFormsAction,
+  createFolderAction,
   deleteFormsAction,
   moveFormsToFolderAction,
 } from "@/app/(dashboard)/actions";
@@ -38,7 +39,7 @@ import { toast } from "@/lib/toast";
 import { ScrollStrip } from "@/components/shared/scroll-strip";
 import { cn } from "cn";
 import { Button, ButtonSpinner } from "@/components/ui/button";
-import { confirmDialog } from "@/components/ui/confirm";
+import { confirmDialog, promptDialog } from "@/components/ui/confirm";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -414,6 +415,9 @@ export function FormsBrowser({
     const later = setTimeout(() => refreshRouter.refresh(), 1500);
     return () => clearTimeout(later);
   }, [stillListed, refreshRouter]);
+  // Leaving the list for another page here (Trash, say): deletes waiting
+  // out their Undo go now, and that page refreshes once they land.
+  useEffect(() => () => flushPendingDeletes(), []);
   const forms = useMemo(() => {
     const hidden = new Set(leaving ? leaving.split(",") : []);
     return listed
@@ -511,10 +515,16 @@ export function FormsBrowser({
       return;
     startBulk(async () => {
       const ids = [...selected];
+      // The sidebar's Forms and Trash counts move at once, like one
+      // form's delete (retest HF-80).
+      for (const id of ids) pendingFormCount.sending(id);
       const result = await deleteFormsAction(ids);
-      if (!result.ok) {
-        toast.error(result.message);
-        return;
+      if (!result.ok || result.changed === 0) {
+        for (const id of ids) pendingFormCount.show(id);
+        if (!result.ok) {
+          toast.error(result.message);
+          return;
+        }
       }
       toast.success(
         `Moved ${result.changed} form${result.changed === 1 ? "" : "s"} to Trash.`,
@@ -523,6 +533,35 @@ export function FormsBrowser({
           : undefined,
       );
       for (const id of ids) listEdits.hide(id);
+      stopSelecting();
+      router.refresh();
+    });
+  }
+
+  /** Bulk move into a folder made for them. */
+  async function bulkMoveToNew() {
+    const name = await promptDialog({
+      title: "New folder",
+      confirmLabel: "Create and move",
+      maxLength: 60,
+    });
+    if (!name?.trim()) return;
+    const made = await createFolderAction(name.trim());
+    if (!made.ok || !made.folder) {
+      toast.error(made.ok ? "Couldn't create it." : made.message);
+      return;
+    }
+    const folder = made.folder;
+    startBulk(async () => {
+      const ids = [...selected];
+      const result = await moveFormsToFolderAction(ids, folder.id);
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success(
+        `Moved ${result.changed} form${result.changed === 1 ? "" : "s"} to ${folder.name}.`,
+      );
       stopSelecting();
       router.refresh();
     });
@@ -935,7 +974,9 @@ export function FormsBrowser({
                       >
                         Select all
                       </button>
-                      {!archivedView && folders.length > 0 && !folderLock && (
+                      {/* Always offered, a new folder included (retest
+                          HF-78: it only showed once a folder existed). */}
+                      {!archivedView && !folderLock && (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
@@ -955,8 +996,13 @@ export function FormsBrowser({
                                 {f.name}
                               </DropdownMenuItem>
                             ))}
-                            <DropdownMenuItem onSelect={() => bulkMove(null)}>
-                              Not in a folder
+                            {folders.length > 0 && (
+                              <DropdownMenuItem onSelect={() => bulkMove(null)}>
+                                Not in a folder
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem onSelect={() => void bulkMoveToNew()}>
+                              New folder…
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

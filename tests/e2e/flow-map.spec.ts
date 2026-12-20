@@ -189,6 +189,14 @@ test.describe("flow map on a computer", () => {
     await expect(page.getByText("Answer jumps")).toBeVisible();
     await expect(page.getByText("If Data, end with “Thanks for visiting”")).toBeVisible();
     await shot(page, "flow-8-list");
+
+    // The header's issue button opens Logic's Check tab, whatever is open
+    // (retest HF-73).
+    await page.getByRole("button", { name: "1 logic issue" }).click();
+    await expect(page.getByRole("tab", { name: /Check/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
   test("moving a node keeps its spot, and Tidy up clears it", async ({ page }) => {

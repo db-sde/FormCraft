@@ -54,9 +54,10 @@ test("the badge lands on a Made with Haikuform page of the form's kind (HF-81)",
       "href",
       new RegExp(`^/make/[a-z0-9-]+\\?from=${formId}&src=badge$`),
     );
+    // Start free keeps where they came from (retest HF-81).
     await expect(page.getByRole("link", { name: "Start free" })).toHaveAttribute(
       "href",
-      "/signup",
+      `/signup?form=${formId}&t=events&src=badge&utm_source=haikuform&utm_medium=badge&utm_campaign=made-with`,
     );
   } finally {
     await deleteUser(owner.userId);

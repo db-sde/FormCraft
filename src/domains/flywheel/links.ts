@@ -51,6 +51,31 @@ export function makeHref(
   return `${base(appUrl)}/make/${input.templateSlug}?${query}`;
 }
 
+const CARRIED = [
+  "form",
+  "t",
+  "src",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+] as const;
+
+/** "Start free" from a made-with page: /signup with the form, its kind,
+ * the link and any UTM tags it came with (retest HF-81: they were
+ * dropped). Each value is cut to 120 characters. */
+export function signupHref(query: Record<string, string | string[] | undefined>): string {
+  const carried = new URLSearchParams();
+  for (const key of CARRIED) {
+    const value = query[key];
+    if (typeof value === "string" && value.trim())
+      carried.set(key, value.trim().slice(0, 120));
+  }
+  const rest = carried.toString();
+  return rest ? `/signup?${rest}` : "/signup";
+}
+
 /** The host of a page address, for `ref` (embeds pass document.referrer). */
 export function referrerDomain(url: string | null | undefined): string | null {
   if (!url) return null;

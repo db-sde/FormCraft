@@ -106,12 +106,8 @@ test("question by question: where people leave, how long, on which device", asyn
     await b.context.close();
     await a.context.close();
 
-    // The owner looking at their own live form isn't counted.
-    await loginViaUI(page, user.email, user.password);
-    await page.goto(liveLink);
-    await page.getByRole("textbox").fill("Owner test");
-    await page.waitForTimeout(1500);
-    await page.getByRole("button", { name: "OK" }).click();
+    // (The team's own visits count too since retest HF-41, as their
+    // responses do in the overview; none are made here.)
     await page.waitForTimeout(6000);
 
     await expect
@@ -164,6 +160,7 @@ test("question by question: where people leave, how long, on which device", asyn
       .is("ended_at", null);
 
     // Pro: everything.
+    await loginViaUI(page, user.email, user.password);
     await page.goto(`/forms/${formId}/responses?tab=steps`);
     const headline = page.getByRole("region", {
       name: "This form, question by question",

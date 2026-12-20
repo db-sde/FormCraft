@@ -7,8 +7,12 @@ export function FormStatusBadge({
   state,
   hasChanges = false,
   paused = false,
+  closed = null,
   className,
 }: {
+  /** Live, but closed, full or not open yet (retest N-3: the header said
+   * "Live" on a closed form; the dashboard already said "Closed"). */
+  closed?: "closed" | "full" | "scheduled" | null;
   state: PublishState;
   /** Paused by Haikuform staff: it takes no responses, whatever else. */
   paused?: boolean;
@@ -20,6 +24,20 @@ export function FormStatusBadge({
     return (
       <StatusChip tone="failed" className={className}>
         Paused by Haikuform
+      </StatusChip>
+    );
+  }
+  if (state === "live" && closed === "scheduled") {
+    return (
+      <StatusChip tone="progress" className={className}>
+        Scheduled
+      </StatusChip>
+    );
+  }
+  if (state === "live" && closed) {
+    return (
+      <StatusChip tone="pending" className={className}>
+        {closed === "full" ? "Full" : "Closed"}
       </StatusChip>
     );
   }

@@ -3,7 +3,7 @@ import type { Value } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { formatAnswerValue } from "@/domains/responses/format";
 import { evaluateCalculations, formatCalculation, type CalcValues } from "./calculations";
-import { hasRecall, RECALL_PATTERN } from "./recall-pattern";
+import { hasRecall, readableRecall, RECALL_PATTERN } from "./recall-pattern";
 import { isTicked } from "@/domains/forms/toggles";
 import { isHiddenQuestion } from "@/domains/forms/hidden-ids";
 import { activeOutcomes, outcomesOf, type SavedOutcome } from "@/domains/quiz/outcomes";
@@ -283,7 +283,9 @@ export function recallTokens(
         const first = (q.settings as { options?: { label: string }[] }).options?.[0];
         return {
           token: `{{answer:${q.id}}}`,
-          label: q.label || "Untitled question",
+          // A label with its own pipe reads as the question it recalls
+          // (retest N-1: the picker showed "{{answer:q_…}}").
+          label: readableRecall(q.label, schema.questions) || "Untitled question",
           ...(first?.label ? { sample: plainLabel(first.label) } : {}),
         };
       }),

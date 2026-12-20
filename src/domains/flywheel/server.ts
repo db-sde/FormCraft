@@ -38,6 +38,11 @@ export async function trackFlywheel(
 
 export type MakeCard = { templateSlug: string; words: CardWords };
 
+/** A form of no particular kind gets this one, chosen on purpose
+ * ("Simple contact form"), not whichever contact template sorts first
+ * (retest HF-81: every blank form got a sales enquiry form). */
+export const GENERAL_TEMPLATE = "website-contact-form";
+
 /**
  * The card for a form: the template it started from if that's still in
  * the library, else the first template of its kind (featured first),
@@ -73,8 +78,18 @@ export async function makeCardFor(
       .maybeSingle();
     return data?.slug ?? null;
   };
+  const general = async () => {
+    const { data } = await admin
+      .from("templates")
+      .select("slug")
+      .eq("slug", GENERAL_TEMPLATE)
+      .eq("published", true)
+      .maybeSingle();
+    return data?.slug ?? null;
+  };
   const slug =
     (form.category ? await pick(form.category) : null) ??
+    (await general()) ??
     (await pick("contact-website")) ??
     (await pick(null));
   return slug ? { templateSlug: slug, words } : null;

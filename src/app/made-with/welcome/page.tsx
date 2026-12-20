@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { SystemPage } from "@/components/shared/system-page";
 import { readSource } from "@/domains/flywheel/source";
 import { cardWords } from "@/domains/flywheel/headlines";
-import { makeHref } from "@/domains/flywheel/links";
+import { makeHref, signupHref } from "@/domains/flywheel/links";
 import { formOrigin, makeCardFor } from "@/domains/flywheel/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -68,7 +68,7 @@ export default async function MadeWithWelcomePage({
             variant={make ? "outline" : "default"}
             className="h-11 px-[18px]"
           >
-            <Link href="/signup">Start free</Link>
+            <Link href={signupHref(query)}>Start free</Link>
           </Button>
           <Button asChild variant="ghost" className="h-11 px-[18px]">
             <Link href="/templates">See templates</Link>

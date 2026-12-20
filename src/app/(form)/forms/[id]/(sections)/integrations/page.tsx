@@ -445,7 +445,11 @@ export default async function IntegrationsPage({
           listDeliveryLog(supabase, openEndpoint.id, formId, query),
           maskedCustomHeaders(createAdminClient(), openEndpoint.id),
         ]);
-        const last = lastOf(deliveriesByEndpoint[openEndpoint.id] ?? []);
+        // A test counts for the header until a real delivery is made
+        // (retest HF-86: "No deliveries yet" after Send test).
+        const last =
+          lastOf(deliveriesByEndpoint[openEndpoint.id] ?? []) ??
+          log.rows.find((r) => r.isTest);
         const health: WebhookHealth = openEndpoint.pausedAt
           ? "paused"
           : !openEndpoint.enabled

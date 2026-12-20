@@ -1,4 +1,5 @@
 import { ChatTag } from "@/components/responses/chat-transcript";
+import { TabLink } from "@/components/shared/tab-link";
 import { getViewer } from "@/lib/time/viewer-server";
 import { countOf } from "@/lib/format/count";
 import { shortDate } from "@/domains/surveys/schedule-rules";
@@ -960,21 +961,20 @@ export default async function ResponsesPage({
                   ["reports", "Reports", `${base}/reports`],
                 ] as const
               ).map(([id, label, to]) => (
-                <Link
+                <TabLink
                   key={id}
-                  role="tab"
-                  aria-selected={tab === id}
+                  selected={tab === id}
                   href={to}
                   scroll={false}
                   className={cn(
-                    "fc-focus grid h-11 place-items-center rounded-[9px] text-[14px]",
+                    "fc-focus relative grid h-11 place-items-center rounded-[9px] text-[14px]",
                     tab === id
                       ? "bg-card font-bold shadow-[0_1px_2px_rgba(23,24,28,.1)]"
                       : "text-muted-foreground",
                   )}
                 >
                   {label}
-                </Link>
+                </TabLink>
               ))}
             </div>
             {tab === "table" && (
@@ -1179,10 +1179,9 @@ export default async function ResponsesPage({
                     ["crosstab", "Cross-tab", Grid3x3],
                   ] as const
                 ).map(([id, label, Icon]) => (
-                  <Link
+                  <TabLink
                     key={id}
-                    role="tab"
-                    aria-selected={tab === id}
+                    selected={tab === id}
                     href={href({
                       tab: id === "table" ? undefined : id,
                       page: undefined,
@@ -1191,7 +1190,7 @@ export default async function ResponsesPage({
                     })}
                     scroll={false}
                     className={cn(
-                      "fc-focus flex items-center gap-1.5 rounded-[5px] px-3 py-[5px]",
+                      "fc-focus relative flex items-center gap-1.5 rounded-[5px] px-3 py-[5px]",
                       tab === id
                         ? "bg-secondary text-secondary-foreground"
                         : "text-muted-foreground hover:bg-hover-wash hover:text-foreground",
@@ -1199,7 +1198,7 @@ export default async function ResponsesPage({
                   >
                     <Icon className="size-3.5" />
                     {label}
-                  </Link>
+                  </TabLink>
                 ))}
                 {/* Shareable results reports (P2 spec 9): their own page. */}
                 <Link

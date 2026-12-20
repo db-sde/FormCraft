@@ -1,5 +1,6 @@
 "use client";
 
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import {
   checkLogic,
   freeName,
@@ -961,17 +962,25 @@ function LogicMap({
                 <button
                   type="button"
                   onClick={() => onSelectQuestion?.(q.id)}
-                  aria-label={`Open question ${number}: ${q.label || "Untitled question"}`}
+                  // A statement has no number (retest N-2); pipes read as
+                  // the questions they recall (N-1).
+                  aria-label={
+                    number
+                      ? `Open question ${number}: ${readableRecall(q.label, schema.questions) || "Untitled question"}`
+                      : `Open ${readableRecall(q.label, schema.questions) || "Untitled"}`
+                  }
                   className={cn(
                     "fc-focus border-ink hover:shadow-raised flex w-full items-center gap-2 rounded-[8px] border px-2.5 py-2 pr-10 text-left",
                     branches.length ? "bg-accent shadow-raised" : "bg-card",
                     q.visibleIf && "border-dashed",
                   )}
                 >
-                  <span className="w-[18px] text-right text-xs font-bold">{number}</span>
+                  <span className="w-[18px] text-right text-xs font-bold">
+                    {number || ""}
+                  </span>
                   <TypeTile type={q.type} size={22} />
                   <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">
-                    {q.label || "Untitled question"}
+                    {readableRecall(q.label, schema.questions) || "Untitled question"}
                   </span>
                   {into && (
                     <span className="bg-secondary text-primary rounded-full px-[7px] py-px text-[10.5px] font-bold whitespace-nowrap">

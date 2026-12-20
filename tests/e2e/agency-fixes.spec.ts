@@ -264,6 +264,27 @@ test.describe("agency fixes", () => {
     await expect(page.locator("#et-sender")).toHaveAttribute("placeholder", "Haikuform");
   });
 
+  test("deleting a webhook updates the sidebar at once (retest HF-86)", async ({
+    page,
+  }) => {
+    const owner = await createConfirmedUser("e2e-fix-hook");
+    users.push(owner);
+    const { formId } = await createPublishedForm(owner, schema("Hooks"));
+    await adminClient().from("webhook_endpoints").insert({
+      form_id: formId,
+      url: "https://127.0.0.1/hook",
+      signing_secret: "whsec_e2e_hook",
+    });
+    await loginViaUI(page, owner.email, owner.password);
+    await page.goto(`/forms/${formId}/integrations?section=webhooks`);
+    const nav = page.getByRole("navigation", { name: "Integrations" });
+    await expect(nav.getByText("1 active")).toBeVisible();
+    await page.getByRole("button", { name: "Delete webhook 127.0.0.1" }).click();
+    await page.getByRole("button", { name: "Delete webhook", exact: true }).click();
+    await expect(page.getByText("Webhook deleted.")).toBeVisible();
+    await expect(nav.getByText("1 active")).toHaveCount(0);
+  });
+
   test("a viewer gets no Export button (HF-25)", async ({ page }) => {
     const owner = await createConfirmedUser("e2e-fix-view-owner");
     const viewer = await createConfirmedUser("e2e-fix-viewer");

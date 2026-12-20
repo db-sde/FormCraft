@@ -1759,7 +1759,7 @@ export function FormBuilder({
             ? "One question still has starter wording"
             : `${leftovers.length} questions still have starter wording`,
           {
-            description: `“${first.label.trim() || "Untitled"}” looks unfinished. Respondents will see it as it is.`,
+            description: `“${readableRecall(first.label.trim(), latestSchemaRef.current.questions) || "Untitled"}” looks unfinished. Respondents will see it as it is.`,
             duration: 10_000,
             action: {
               label: "Show me",
@@ -2003,17 +2003,11 @@ export function FormBuilder({
       setMapIssuesOpen(true);
       return;
     }
-    const first = mapIssues[0];
-    if (!first) {
-      // Only rule problems: they're listed in Logic's Check tab (HF-73).
-      setSelection({ kind: "logic" });
-      setLogicRequest({ kind: "check", id: "", tick: Date.now() });
-      return;
-    }
-    if (first.kind === "unused_ending")
-      setSelection({ kind: "ending", id: first.endingId });
-    else if (first.questionId) setSelection({ kind: "question", id: first.questionId });
-    else setSelection({ kind: "logic" });
+    // Every issue is listed in Logic's Check tab, with a way to each
+    // (retest HF-73: jumping to an already-open question looked like
+    // nothing happened).
+    setSelection({ kind: "logic" });
+    setLogicRequest({ kind: "check", id: "", tick: Date.now() });
   }
   // Calculations (Formflow features, stage 2): their values with test
   // answers in the list, and what's wrong with them in the header. None
@@ -2232,7 +2226,8 @@ export function FormBuilder({
     () =>
       numberedQuestions(schema).map(({ question: q, number }) => ({
         id: q.id,
-        label: `${number} · ${q.label.trim() || "Untitled"}`,
+        // Pipes read as the questions they recall (retest N-1).
+        label: `${number} · ${readableRecall(q.label.trim(), schema.questions) || "Untitled"}`,
         passable: passableQuestion(q),
       })),
     [schema],
@@ -3809,7 +3804,7 @@ export function FormBuilder({
                                   ({ question: q, number }) => ({
                                     id: q.id,
                                     type: q.type,
-                                    label: `${number} · ${q.label.trim() || "Untitled"}`,
+                                    label: `${number} · ${readableRecall(q.label.trim(), schema.questions) || "Untitled"}`,
                                   }),
                                 )}
                                 question={panelQuestion}

@@ -226,6 +226,16 @@ const EndingNode = memo(function EndingNode({ data }: NodeProps<FlowNode>) {
         <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold">
           {node.title}
         </span>
+        {/* Said on the node, not only by its border (retest HF-73). */}
+        {node.unused && (
+          <span
+            title="No rule leads here"
+            data-testid="map-ending-unused"
+            className="grid shrink-0 place-items-center text-[var(--alert-warning-fg)]"
+          >
+            <AlertTriangle className="size-[14px]" aria-hidden />
+          </span>
+        )}
       </button>
     </div>
   );

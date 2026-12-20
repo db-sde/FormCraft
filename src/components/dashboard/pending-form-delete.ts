@@ -65,6 +65,13 @@ async function sendDelete(formId: string): Promise<{ ok: boolean }> {
   return { ok: res.ok };
 }
 
+/** Sends every delete still waiting out its Undo, now: the list is being
+ * left inside the app (retest N-8: Trash opened within 5 seconds showed
+ * it without the form, until a second visit). */
+export function flushPendingDeletes() {
+  for (const commit of Array.from(waiting.values())) commit();
+}
+
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", flushAll);
   document.addEventListener("visibilitychange", () => {
