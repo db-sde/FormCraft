@@ -22,6 +22,7 @@ import {
   questionFits,
   readingOrder,
   titleFor,
+  concept,
   fitHint,
   type PdfLinks,
 } from "./fields";
@@ -402,9 +403,18 @@ export function questionForField(field: PdfField, order: number): QuestionV1 {
       return make("date");
     case "signature":
       return make("signature");
-    default:
+    default: {
+      // An email field asks for an email, so "Attach to the confirmation
+      // email" has an address to use (bug list HF-104); a phone field a
+      // phone number, a date of birth a date.
+      const means =
+        concept(field.pdfName) ?? (field.tooltip ? concept(field.tooltip) : null);
+      if (means === "email") return make("email");
+      if (means === "phone" && !field.combCells) return make("phone");
+      if (means === "dob") return make("date");
       if (field.multiline || field.rect[3] > LONG_TEXT_HEIGHT) return make("long_text");
       return make("short_text");
+    }
   }
 }
 

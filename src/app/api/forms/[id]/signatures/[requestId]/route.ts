@@ -6,6 +6,7 @@ import { canEdit } from "@/domains/workspaces";
 import { recordAudit } from "@/domains/audit/record";
 import {
   changeSignerEmail,
+  resendSignerEmail,
   resendWithNewDate,
   voidRequest,
 } from "@/domains/signatures/engine";
@@ -18,6 +19,7 @@ const Body = z.discriminatedUnion("action", [
     email: z.string().max(254),
   }),
   z.object({ action: z.literal("resend"), days: z.number().int().min(1).max(90) }),
+  z.object({ action: z.literal("resend_email"), signerId: z.string().uuid() }),
 ]);
 
 const fail = (message: string, status = 400) =>
@@ -25,8 +27,9 @@ const fail = (message: string, status = 400) =>
 
 /**
  * The owner's actions on a signing request (P3 spec 28): cancel it (with
- * a reason), change an unsigned signer's email, or send an expired one
- * again with a new date. Editors; each one is audited.
+ * a reason), change an unsigned signer's email, send a waiting signer
+ * the email again, or send an expired one again with a new date.
+ * Editors; each one is audited.
  */
 export async function POST(
   request: NextRequest,
@@ -64,7 +67,13 @@ export async function POST(
             email: body.email,
             who,
           })
-        : await resendWithNewDate(admin, { requestId, days: body.days, who });
+        : body.action === "resend_email"
+          ? await resendSignerEmail(admin, {
+              requestId,
+              signerId: body.signerId,
+              who,
+            })
+          : await resendWithNewDate(admin, { requestId, days: body.days, who });
   if (!result.ok) return fail(result.message, result.status);
   await recordAudit({
     workspaceId: workspace.id,
@@ -74,7 +83,9 @@ export async function POST(
         ? "signature.voided"
         : body.action === "change_email"
           ? "signature.email_changed"
-          : "signature.resent",
+          : body.action === "resend_email"
+            ? "signature.email_resent"
+            : "signature.resent",
     target: { type: "signature_request", id: requestId },
     ...(body.action === "void" ? { reason: body.reason } : {}),
   });

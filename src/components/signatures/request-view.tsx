@@ -57,6 +57,7 @@ export function RequestView({
   const [reason, setReason] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [email, setEmail] = useState("");
+  const [resent, setResent] = useState<string | null>(null);
   const live = ["sent", "in_progress", "paused"].includes(page.status);
 
   async function act(body: object) {
@@ -158,6 +159,23 @@ export function RequestView({
                       {SIGNER_STATUS[s.status] ?? s.status}
                     </span>
                   )}
+                  {canAct &&
+                    ["sent", "in_progress"].includes(page.status) &&
+                    (s.status === "sent" || s.status === "opened") &&
+                    editing !== s.id && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy || resent === s.id}
+                        onClick={async () => {
+                          if (await act({ action: "resend_email", signerId: s.id }))
+                            setResent(s.id);
+                        }}
+                      >
+                        {resent === s.id ? "Email sent" : "Resend email"}
+                      </Button>
+                    )}
                   {canAct && live && s.status !== "signed" && editing !== s.id && (
                     <Button
                       type="button"

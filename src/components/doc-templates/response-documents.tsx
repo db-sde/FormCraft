@@ -3,7 +3,8 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Download, RefreshCw } from "lucide-react";
-import { formatBytes } from "@/domains/doc-templates/settings";
+import { formatBytes, shownDocumentError } from "@/domains/doc-templates/settings";
+import { LocalTime } from "@/components/local-time";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 
@@ -103,16 +104,13 @@ export function ResponseDocuments({
               <span className="truncate font-medium">{d.fileName}</span>
               <span className="text-muted-foreground text-xs">
                 {d.templateName} · version {d.templateVersion} ·{" "}
-                {new Date(d.createdAt).toLocaleString("en-GB", {
-                  day: "numeric",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                <LocalTime iso={d.createdAt} />
                 {d.sizeBytes ? ` · ${formatBytes(d.sizeBytes)}` : ""}
               </span>
               {d.error && d.status !== "ready" && (
-                <span className="text-destructive text-xs">{d.error}</span>
+                <span className="text-destructive text-xs">
+                  {shownDocumentError(d.error)}
+                </span>
               )}
               {/* A filled PDF's notes: "Address didn't fit in its box". */}
               {d.error && d.status === "ready" && (

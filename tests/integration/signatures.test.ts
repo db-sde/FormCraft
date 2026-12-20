@@ -17,6 +17,7 @@ import {
   pauseForBounce,
   processSignatureJobs,
   recordOpen,
+  resendSignerEmail,
   resendWithNewDate,
   runSignatureJobs,
   sendCode,
@@ -627,6 +628,34 @@ describe("e-signature workflows", () => {
     const fresh = (await signers(again!.id))[1];
     expect(fresh.email).toBe(`ananya.rao-${runId}@example.com`);
     expect((await signingView(admin, tokenOf(fresh))).state).toBe("closed");
+
+    // "Resend email" (HF-105): only to a signer whose turn it is, with
+    // the same link, once however often it's clicked.
+    expect(
+      await resendSignerEmail(admin, {
+        requestId: again!.id,
+        signerId: fresh.id,
+        who: "Fatima Khan",
+      }),
+    ).toMatchObject({ ok: false, status: 409 });
+    const first_ = (await signers(again!.id))[0];
+    expect(["sent", "opened"]).toContain(first_.status);
+    const before = sent.length;
+    for (let i = 0; i < 2; i += 1)
+      expect(
+        await resendSignerEmail(
+          admin,
+          { requestId: again!.id, signerId: first_.id, who: "Fatima Khan" },
+          deps,
+        ),
+      ).toMatchObject({ ok: true });
+    const resentMails = sent.slice(before).filter((m) => m.to.includes(first_.email));
+    // Both carry one key, so the mail service sends one.
+    expect(resentMails).toHaveLength(2);
+    expect(resentMails[0].idempotencyKey).toBe(resentMails[1].idempotencyKey);
+    expect(resentMails[0].idempotencyKey).toMatch(/^sign-resend:/);
+    expect(resentMails[0].html).toContain(tokenOf(first_));
+    expect((await signers(again!.id))[0].reminders_sent).toBe(first_.reminders_sent);
 
     // Voiding needs a reason.
     expect(await voidRequest(admin, again!.id, "", "Fatima Khan")).toMatchObject({

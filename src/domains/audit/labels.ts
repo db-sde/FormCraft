@@ -146,6 +146,7 @@ const LABEL: Record<string, string> = {
   "signature.voided": "Cancelled a signing request",
   "signature.email_changed": "Changed a signer's email",
   "signature.resent": "Sent a signing request again",
+  "signature.email_resent": "Sent a signer the email again",
   "signature.downloaded": "Downloaded a signed PDF",
   "automation.saved": "Saved an automation",
   "automation.deleted": "Deleted an automation",

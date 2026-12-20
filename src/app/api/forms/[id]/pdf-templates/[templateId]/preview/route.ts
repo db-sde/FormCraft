@@ -12,7 +12,13 @@ import {
 import { RenderError } from "@/domains/doc-templates/render";
 import { answerQuestions } from "@/domains/doc-templates/keys";
 import { formatDate, type Scope } from "@/domains/doc-templates/language";
-import { parseFields, parseLinks, type MetaSource } from "@/domains/fillable-pdfs/fields";
+import {
+  answerKey,
+  parseFields,
+  parseLinks,
+  type MetaSource,
+} from "@/domains/fillable-pdfs/fields";
+import { CONTACT_FIELD_LABELS } from "@/domains/forms/schema/question-types";
 import type { FillValue } from "@/domains/fillable-pdfs/fill";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 
@@ -51,6 +57,12 @@ function sampleValues(schema: FormSchemaV1) {
         items: [q.settings.options[0].label],
       });
     else answers.set(q.id, { text: `[${q.label}]`, truthy: true });
+    if (q.type === "contact_info")
+      for (const part of q.settings.fields)
+        answers.set(answerKey(q.id, part), {
+          text: `[${CONTACT_FIELD_LABELS[part]}]`,
+          truthy: true,
+        });
   }
   const meta: Record<MetaSource, FillValue> = {
     "response.number": { text: "1", truthy: true },

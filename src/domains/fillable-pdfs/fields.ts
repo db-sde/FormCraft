@@ -1,5 +1,10 @@
 import { z } from "zod";
-import type { QuestionType } from "@/domains/forms/schema/question-types";
+import {
+  CONTACT_FIELD_LABELS,
+  CONTACT_FIELDS,
+  type ContactField,
+  type QuestionType,
+} from "@/domains/forms/schema/question-types";
 import { DocTemplateSettings } from "@/domains/doc-templates/settings";
 
 /**
@@ -74,12 +79,24 @@ export const META_LABELS: Record<MetaSource, string> = {
 };
 
 export const LinkSource = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("question"), questionId: z.string().min(1).max(100) }),
+  z.object({
+    kind: z.literal("question"),
+    questionId: z.string().min(1).max(100),
+    /** One part of a contact question (its name, email, phone or
+     * company), so each can fill its own field (bug list HF-104). */
+    part: z.enum(CONTACT_FIELDS).optional(),
+  }),
   z.object({ kind: z.literal("meta"), key: z.enum(META_SOURCES) }),
   z.object({ kind: z.literal("fixed"), text: z.string().max(500) }),
   z.object({ kind: z.literal("empty") }),
 ]);
 export type LinkSource = z.infer<typeof LinkSource>;
+
+/** Where a question's value is kept for filling: by question, and by
+ * question and part for a contact question's parts. */
+export function answerKey(questionId: string, part?: ContactField): string {
+  return part ? `${questionId}#${part}` : questionId;
+}
 
 export const FONT_SIZES = [6, 7, 8, 9, 10, 11, 12, 13, 14] as const;
 
@@ -306,6 +323,10 @@ const CONCEPTS: [string, string[]][] = [
     ],
   ],
   ["school", ["school", "school name", "institution", "college", "college name"]],
+  [
+    "company",
+    ["company", "company name", "organisation", "organization", "employer", "business"],
+  ],
 ];
 
 function words(text: string): string[] {
@@ -319,7 +340,9 @@ function words(text: string): string[] {
     .filter(Boolean);
 }
 
-function concept(text: string): string | null {
+/** What a field or title means ("e-mail" and "email_id" are "email"),
+ * when it's one of the common ones. */
+export function concept(text: string): string | null {
   const plain = words(text).join(" ");
   const trimmed = words(text)
     .filter((w) => !FILLER.has(w))
@@ -345,7 +368,34 @@ export type LinkableQuestion = {
   title: string;
   /** Its tag key (spec 29), like full_name. */
   key: string;
+  /** A contact question's parts: auto-link matches each on its own. */
+  parts?: ContactField[];
 };
+
+/** A question, or one part of a contact question, that a field can take. */
+type Candidate = {
+  q: LinkableQuestion;
+  part?: ContactField;
+  type: QuestionType;
+  title: string;
+  key: string;
+};
+
+/** A contact question offers its parts, each like its own question: its
+ * name a short text, its email an email (bug list HF-104). */
+function candidates(questions: LinkableQuestion[]): Candidate[] {
+  return questions.flatMap((q): Candidate[] => {
+    if (q.type !== "contact_info" || !q.parts?.length)
+      return [{ q, type: q.type, title: q.title, key: q.key }];
+    return q.parts.map((part) => ({
+      q,
+      part,
+      type: part === "email" ? "email" : part === "phone" ? "phone" : "short_text",
+      title: CONTACT_FIELD_LABELS[part],
+      key: part,
+    }));
+  });
+}
 
 /**
  * Auto-link (no AI): matches each field not yet linked to the question
@@ -362,34 +412,39 @@ export function autoLink(
   const guesses: PdfLinks = {};
   const used = new Set(
     Object.values(existing).flatMap((l) =>
-      l.source.kind === "question" ? [l.source.questionId] : [],
+      l.source.kind === "question" ? [answerKey(l.source.questionId, l.source.part)] : [],
     ),
   );
+  const options = candidates(questions);
   for (const field of fields) {
     if (existing[field.id]) continue;
     const name = field.tooltip ? `${field.pdfName} ${field.tooltip}` : field.pdfName;
     const fieldConcept =
       concept(field.pdfName) ?? (field.tooltip ? concept(field.tooltip) : null);
-    let best: { q: LinkableQuestion; score: number } | null = null;
+    let best: { c: Candidate; score: number } | null = null;
     let tie = false;
-    for (const q of questions) {
-      if (used.has(q.id) || !questionFits(field, q.type)) continue;
-      const qConcept = concept(q.key) ?? concept(q.title);
-      let score = Math.max(similarity(name, q.title), similarity(field.pdfName, q.key));
+    for (const c of options) {
+      if (used.has(answerKey(c.q.id, c.part)) || !questionFits(field, c.type)) continue;
+      const qConcept = concept(c.key) ?? concept(c.title);
+      let score = Math.max(similarity(name, c.title), similarity(field.pdfName, c.key));
       if (fieldConcept && qConcept === fieldConcept) score = Math.max(score, 0.95);
-      if (words(field.pdfName).join("_") === q.key) score = 1;
+      if (words(field.pdfName).join("_") === c.key) score = 1;
       if (score < 0.6) continue;
       if (!best || score > best.score) {
-        best = { q, score };
+        best = { c, score };
         tie = false;
       } else if (score === best.score) {
         tie = true;
       }
     }
     if (!best || tie) continue;
-    used.add(best.q.id);
+    used.add(answerKey(best.c.q.id, best.c.part));
     guesses[field.id] = {
-      source: { kind: "question", questionId: best.q.id },
+      source: {
+        kind: "question",
+        questionId: best.c.q.id,
+        ...(best.c.part ? { part: best.c.part } : {}),
+      },
       fontSize: "auto",
       align: "left",
       caps: false,

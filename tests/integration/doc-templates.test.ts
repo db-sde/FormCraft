@@ -1,4 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 import { createClient } from "@supabase/supabase-js";
 import { PDFDocument } from "pdf-lib";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -24,6 +26,12 @@ import {
 } from "@/domains/doc-templates/manage";
 import { closePrinter, printPdf } from "@/domains/doc-templates/render";
 import { renderHtml } from "@/domains/doc-templates/language";
+import {
+  DEFAULT_CONFIRMATION,
+  saveConfirmationSettings,
+  sendConfirmationEmail,
+  sendDocumentFollowUp,
+} from "@/domains/notifications/confirmation";
 
 /**
  * Documents from the owner's own templates (P3 spec 29), on the real
@@ -287,6 +295,63 @@ describe("document templates", () => {
       expect(
         (await scopeForResponse(admin, responseId, false))["response.number"].text,
       ).toBe("1");
+    },
+  );
+
+  it(
+    "emails a document made after the confirmation went, once (HF-101)",
+    { timeout: 120_000 },
+    async () => {
+      await saveConfirmationSettings(admin, formId, {
+        ...DEFAULT_CONFIRMATION,
+        enabled: true,
+        recipientQuestionId: "q_email",
+      });
+      type Sent = { to: string; subject: string; attachments?: { filename: string }[] };
+      const sent: Sent[] = [];
+      const send = async (m: Sent) => {
+        sent.push(m);
+        return true;
+      };
+
+      // Ready before the confirmation: it goes with it, and never again.
+      const early = await submit({ ...PRIYA, q_name: "Asha" });
+      const [earlyDoc] = await queueDocuments(admin, early, "trigger");
+      await processDocuments(admin, { responseId: early });
+      expect((await sendConfirmationEmail(admin, early, { send })).sent).toBe(true);
+      expect(sent[0].attachments?.map((a) => a.filename)).toEqual(["Offer Asha.pdf"]);
+      expect(await sendDocumentFollowUp(admin, early, earlyDoc.id, { send })).toEqual({
+        sent: false,
+        reason: "already_handled",
+      });
+
+      // Made after the confirmation went without it: emailed on its own.
+      const late = await submit({ ...PRIYA, q_name: "Meera" });
+      const [lateDoc] = await queueDocuments(admin, late, "trigger");
+      expect(await sendDocumentFollowUp(admin, late, lateDoc.id, { send })).toEqual({
+        sent: false,
+        reason: "no_confirmation_yet",
+      });
+      await admin
+        .from("confirmation_email_log")
+        .insert({ response_id: late, form_id: formId, status: "sent" });
+      await processDocuments(admin, { responseId: late });
+      sent.length = 0;
+      expect(await sendDocumentFollowUp(admin, late, lateDoc.id, { send })).toEqual({
+        sent: true,
+      });
+      expect(sent).toHaveLength(1);
+      expect(sent[0]).toMatchObject({
+        to: "priya@example.com",
+        subject: "Your document is ready",
+      });
+      expect(sent[0].attachments?.map((a) => a.filename)).toEqual(["Offer Meera.pdf"]);
+      // Once only.
+      expect(await sendDocumentFollowUp(admin, late, lateDoc.id, { send })).toEqual({
+        sent: false,
+        reason: "already_handled",
+      });
+      await saveConfirmationSettings(admin, formId, DEFAULT_CONFIRMATION);
     },
   );
 

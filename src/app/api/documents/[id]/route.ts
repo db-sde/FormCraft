@@ -13,9 +13,10 @@ const json = (body: unknown, status = 200) =>
 /**
  * The ending page asking after its document (P3 spec 29), with the link
  * the submit gave it (this document, this response, 24 hours):
- * preparing, ready (with its size), or unavailable. Unavailable covers
- * failed and over this month's limit: the button just goes away. A
- * document waiting its turn is made now, after the reply.
+ * preparing (with `retrying` once an attempt has failed), ready (with
+ * its size), failed (no more tries), or unavailable (over this month's
+ * limit: the button just goes away). Never the error itself (bug list
+ * HF-101). A document waiting its turn is made now, after the reply.
  */
 export async function GET(
   request: NextRequest,
@@ -29,7 +30,7 @@ export async function GET(
   const { data: doc } = await admin
     .from("generated_documents")
     .select(
-      "id, response_id, status, size_bytes, file_name, format, next_attempt_at, locked_until",
+      "id, response_id, status, size_bytes, file_name, format, next_attempt_at, locked_until, attempts, error",
     )
     .eq("id", id)
     .maybeSingle();
@@ -45,6 +46,7 @@ export async function GET(
       url: `/api/documents/${doc.id}/file?t=${encodeURIComponent(token)}`,
     });
   }
+  if (doc.status === "failed") return json({ status: "failed" });
   if (doc.status !== "queued") return json({ status: "unavailable" });
   const due =
     new Date(doc.next_attempt_at).getTime() <= Date.now() &&
@@ -52,5 +54,9 @@ export async function GET(
   if (due) {
     after(() => runDocumentsNow(admin, { documentId: doc.id }, 70_000));
   }
-  return json({ status: "preparing", format: doc.format });
+  return json({
+    status: "preparing",
+    format: doc.format,
+    retrying: doc.attempts > 0 && Boolean(doc.error),
+  });
 }

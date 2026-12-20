@@ -25,10 +25,39 @@ img{max-width:100%}
  */
 export function documentHtml(filled: string, fonts = ""): string {
   const head = `<meta charset="utf-8"><style>${fonts}\n${BASE_CSS}</style>`;
+  const lang = pageLang(filled);
   if (/<html[\s>]/i.test(filled)) {
-    if (/<head[\s>]/i.test(filled))
-      return filled.replace(/<head(\s[^>]*)?>/i, (m) => `${m}${head}`);
-    return filled.replace(/<html(\s[^>]*)?>/i, (m) => `${m}<head>${head}</head>`);
+    // The template's own lang wins.
+    const page = /<html\b[^>]*\slang=/i.test(filled)
+      ? filled
+      : filled.replace(/<html\b/i, `<html lang="${lang}"`);
+    if (/<head[\s>]/i.test(page))
+      return page.replace(/<head(\s[^>]*)?>/i, (m) => `${m}${head}`);
+    return page.replace(/<html(\s[^>]*)?>/i, (m) => `${m}<head>${head}</head>`);
   }
-  return `<!doctype html><html><head>${head}</head><body>${filled}</body></html>`;
+  return `<!doctype html><html lang="${lang}"><head>${head}</head><body>${filled}</body></html>`;
+}
+
+const SCRIPTS: [lang: string, letters: RegExp][] = [
+  ["hi", /[\u0900-\u097F\uA8E0-\uA8FF]/g],
+  ["bn", /[\u0980-\u09FF]/g],
+  ["ta", /[\u0B80-\u0BFF]/g],
+  ["ar", /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g],
+];
+
+/**
+ * The page's language, from the script most of its letters are in (bug
+ * list HF-101): Hindi and Marathi both print as Devanagari ("hi"),
+ * which the embedded Noto font shapes. Latin text is "en". Responses
+ * don't record a language, so the text is all there is to go on.
+ */
+export function pageLang(html: string): string {
+  const text = html.replace(/<[^>]*>/g, " ");
+  const latin = text.match(/[A-Za-z\u00C0-\u024F]/g)?.length ?? 0;
+  let best: [string, number] = ["en", latin];
+  for (const [lang, letters] of SCRIPTS) {
+    const count = text.match(letters)?.length ?? 0;
+    if (count > best[1]) best = [lang, count];
+  }
+  return best[0];
 }

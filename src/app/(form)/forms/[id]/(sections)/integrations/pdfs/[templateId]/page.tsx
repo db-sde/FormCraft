@@ -93,6 +93,8 @@ export default async function FillablePdfPage({
     title: q.label || "Untitled question",
     key: keys.get(q.id) ?? "",
     options: optionsOf(q),
+    // Each part of a contact question can fill its own field (HF-104).
+    ...(q.type === "contact_info" ? { parts: q.settings.fields } : {}),
   }));
 
   return (

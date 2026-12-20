@@ -16,7 +16,7 @@ import {
   responseScope,
   signedDocumentUrl,
 } from "@/domains/doc-templates/jobs";
-import { EMAIL_LINK_SECONDS } from "@/domains/doc-templates/settings";
+import { EMAIL_LINK_SECONDS, shownDocumentError } from "@/domains/doc-templates/settings";
 import { decryptJson, encryptJson, type EncryptedPayload } from "@/lib/crypto/encryption";
 import { sheetsContext } from "@/domains/sheets/queries";
 import {
@@ -808,7 +808,9 @@ async function createDocument(step: Step, s: StepContext): Promise<StepOutcome> 
     if (row?.status === "over_limit")
       return fail("Your plan's documents for this month are used up.");
     if (row?.status === "failed")
-      return fail(row.error || "The document couldn't be made.");
+      return fail(
+        row.error ? shownDocumentError(row.error) : "The document couldn't be made.",
+      );
     return fail("The document is still being made", true, { retryAfterMs: 60_000 });
   }
   const doc = ready.find((r) => r.format === "pdf") ?? ready[0];

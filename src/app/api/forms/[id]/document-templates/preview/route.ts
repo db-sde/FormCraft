@@ -15,6 +15,7 @@ import {
   HTML_MAX_BYTES,
 } from "@/domains/doc-templates/settings";
 import { RenderError } from "@/domains/doc-templates/render";
+import { reportError } from "@/lib/observability/report";
 
 // One PDF: 60 seconds at most, and a little to start the printer.
 export const maxDuration = 90;
@@ -25,7 +26,9 @@ const Body = z.object({
   page: z.unknown().optional(),
   settings: z.unknown().optional(),
   responseId: z.string().uuid().nullable().optional(),
-  format: z.enum(["pdf", "docx"]).default("pdf"),
+  // "values": a response's tag values, for the editor's live preview
+  // pane (bug list HF-101), which fills them in as the owner types.
+  format: z.enum(["pdf", "docx", "values"]).default("pdf"),
 });
 
 const fail = (message: string, status = 400) =>
@@ -57,6 +60,27 @@ export async function POST(
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success) return fail("Invalid request.");
   const input = body.data;
+
+  if (input.format === "values") {
+    if (!input.responseId) return fail("Pick a response.");
+    const { data: response } = await admin
+      .from("responses")
+      .select("id")
+      .eq("id", input.responseId)
+      .eq("form_id", formId)
+      .eq("status", "completed")
+      .maybeSingle();
+    if (
+      !response ||
+      !(await hasPermission(access.supabase, access.workspace.id, "view_responses"))
+    ) {
+      return fail("That response isn't available.", 404);
+    }
+    return NextResponse.json(
+      { ok: true, scope: await scopeForResponse(admin, response.id, true) },
+      { headers: { "cache-control": "private, no-store" } },
+    );
+  }
 
   let template;
   if (input.templateId) {
@@ -126,7 +150,12 @@ export async function POST(
       },
     });
   } catch (error) {
-    if (error instanceof RenderError) return fail(error.message, 422);
+    if (error instanceof RenderError) {
+      // The cause goes to the log; the owner sees a plain message (HF-101).
+      if (error.detail)
+        reportError(new Error(error.detail), { operation: "documents.preview", formId });
+      return fail(error.message, 422);
+    }
     throw error;
   }
 }

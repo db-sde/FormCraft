@@ -28,6 +28,7 @@
     "bench:logic": "tsx scripts/bench-logic.ts",
     "emails:build": "tsx scripts/build-auth-emails.ts",
     "check:claims": "tsx scripts/check-claims.ts",
+    "check:printer": "node scripts/check-printer-bundle.mjs",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm run check:claims && npm run test",
     "verify": "npm run check && npm run test:integration && playwright test --project=chromium --project=mobile",
     "prepare": "git config core.hooksPath .githooks || true"

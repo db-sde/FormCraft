@@ -329,9 +329,9 @@ async function deliver(
     // owner: attached up to 10 MB, as links beyond.
     const documents = row.response_id
       ? await documentsForEmail(admin, row.response_id, "owner").catch(
-          () => ({ attachments: [], links: [] }) as DocumentDelivery,
+          () => ({ attachments: [], links: [], ids: [] }) as DocumentDelivery,
         )
-      : { attachments: [], links: [] };
+      : { attachments: [], links: [], ids: [] };
     const body = withDocumentLinks(
       { html: email.html, text: email.text },
       documents.links,

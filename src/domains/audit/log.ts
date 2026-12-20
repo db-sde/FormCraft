@@ -167,6 +167,7 @@ export type AuditAction =
   | "signature.voided"
   | "signature.email_changed"
   | "signature.resent"
+  | "signature.email_resent"
   | "signature.downloaded"
   // P3 spec 27: automations.
   | "automation.saved"

@@ -5,6 +5,8 @@ import { gameOutput } from "@/domains/gamification/output";
 import {
   documentsForEmail,
   withDocumentLinks,
+  deliverDocuments,
+  markEmailedToRespondent,
   type DocumentDelivery,
 } from "@/domains/doc-templates/jobs";
 import { z } from "zod";
@@ -294,6 +296,71 @@ export async function isMemberEmail(
   );
 }
 
+/**
+ * Who a response's confirmation goes to, and whether it may go at all:
+ * the form's setting, the plan, the address typed into the chosen email
+ * question, and a test's limits. The confirmation and a document sent
+ * on its own afterwards (bug list HF-101) both ask here.
+ */
+async function confirmationRecipient(admin: Client, responseId: string) {
+  const { data: response } = await admin
+    .from("responses")
+    .select(
+      "form_id, form_version_id, status, spam_suspected, hidden_fields, random_seed, completed_at, language, is_test, encrypted_question_ids, forms!inner(workspace_id), form_test_links(settings)",
+    )
+    .eq("id", responseId)
+    .single();
+  if (!response || response.status !== "completed")
+    return { ok: false, reason: "no_recipient" } as const;
+  if (response.spam_suspected) return { ok: false, reason: "spam" } as const;
+
+  const settings = await getConfirmationSettings(admin, response.form_id);
+  if (!settings.enabled || !settings.recipientQuestionId) {
+    return { ok: false, reason: "not_enabled" } as const;
+  }
+  const workspaceId = (response.forms as { workspace_id: string }).workspace_id;
+  const { entitlements } = await getWorkspacePlan(admin, workspaceId);
+  if (!entitlements.confirmation_emails)
+    return { ok: false, reason: "not_on_plan" } as const;
+
+  const [{ data: version }, { data: answerRows }] = await Promise.all([
+    admin
+      .from("form_versions")
+      .select("schema")
+      .eq("id", response.form_version_id)
+      .single(),
+    admin.from("answers").select("question_id, value").eq("response_id", responseId),
+  ]);
+  const schema = parseFormSchema(version!.schema);
+  const answers = Object.fromEntries(
+    (answerRows ?? []).map((a) => [a.question_id, a.value]),
+  );
+  const question = schema.questions.find((q) => q.id === settings.recipientQuestionId);
+  const to = recipientFrom(question, answers[settings.recipientQuestionId]);
+  if (!to) return { ok: false, reason: "no_recipient" } as const;
+  // A test never emails anyone outside the workspace, so a colleague
+  // typing a customer's address can't reach that customer.
+  if (response.is_test) {
+    const testSettings = readTestSettings(
+      (response.form_test_links as { settings: Json } | null)?.settings,
+    );
+    if (testSettings.confirmation === "off")
+      return { ok: false, reason: "test_off" } as const;
+    if (!(await isMemberEmail(admin, workspaceId, to)))
+      return { ok: false, reason: "test_outside_workspace" } as const;
+  }
+  return {
+    ok: true,
+    response,
+    settings,
+    workspaceId,
+    entitlements,
+    schema,
+    answers,
+    to,
+  } as const;
+}
+
 export async function sendConfirmationEmail(
   admin: Client,
   responseId: string,
@@ -314,50 +381,9 @@ export async function sendConfirmationEmail(
   } = {},
 ): Promise<ConfirmationResult> {
   try {
-    const { data: response } = await admin
-      .from("responses")
-      .select(
-        "form_id, form_version_id, status, spam_suspected, hidden_fields, random_seed, completed_at, language, is_test, encrypted_question_ids, forms!inner(workspace_id), form_test_links(settings)",
-      )
-      .eq("id", responseId)
-      .single();
-    if (!response || response.status !== "completed")
-      return { sent: false, reason: "no_recipient" };
-    if (response.spam_suspected) return { sent: false, reason: "spam" };
-
-    const settings = await getConfirmationSettings(admin, response.form_id);
-    if (!settings.enabled || !settings.recipientQuestionId) {
-      return { sent: false, reason: "not_enabled" };
-    }
-    const workspaceId = (response.forms as { workspace_id: string }).workspace_id;
-    const { entitlements } = await getWorkspacePlan(admin, workspaceId);
-    if (!entitlements.confirmation_emails) return { sent: false, reason: "not_on_plan" };
-
-    const [{ data: version }, { data: answerRows }] = await Promise.all([
-      admin
-        .from("form_versions")
-        .select("schema")
-        .eq("id", response.form_version_id)
-        .single(),
-      admin.from("answers").select("question_id, value").eq("response_id", responseId),
-    ]);
-    const schema = parseFormSchema(version!.schema);
-    const answers = Object.fromEntries(
-      (answerRows ?? []).map((a) => [a.question_id, a.value]),
-    );
-    const question = schema.questions.find((q) => q.id === settings.recipientQuestionId);
-    const to = recipientFrom(question, answers[settings.recipientQuestionId]);
-    if (!to) return { sent: false, reason: "no_recipient" };
-    // A test never emails anyone outside the workspace, so a colleague
-    // typing a customer's address can't reach that customer.
-    if (response.is_test) {
-      const testSettings = readTestSettings(
-        (response.form_test_links as { settings: Json } | null)?.settings,
-      );
-      if (testSettings.confirmation === "off") return { sent: false, reason: "test_off" };
-      if (!(await isMemberEmail(admin, workspaceId, to)))
-        return { sent: false, reason: "test_outside_workspace" };
-    }
+    const found = await confirmationRecipient(admin, responseId);
+    if (!found.ok) return { sent: false, reason: found.reason };
+    const { response, settings, workspaceId, entitlements, schema, answers, to } = found;
 
     // Haikuform's email, or the workspace's own mail server when it has
     // one on (P3 spec 39).
@@ -473,7 +499,7 @@ export async function sendConfirmationEmail(
     // Documents from the owner's templates (P3 spec 29) set to go with
     // the confirmation: attached up to 10 MB, as links beyond.
     const documents = await documentsForEmail(admin, responseId, "confirmation").catch(
-      () => ({ attachments: [], links: [] }) as DocumentDelivery,
+      () => ({ attachments: [], links: [], ids: [] }) as DocumentDelivery,
     );
     // A code won always reaches the email, {{reward.code}} or not.
     const withCode = game?.reward?.code ? withReward(email, game.reward) : email;
@@ -489,8 +515,126 @@ export async function sendConfirmationEmail(
       .from("confirmation_email_log")
       .update({ status: ok ? "sent" : "failed", error: ok ? null : "send failed" })
       .eq("response_id", responseId);
+    if (ok) await markEmailedToRespondent(admin, documents.ids);
     return ok ? { sent: true } : { sent: false, reason: "send_failed" };
   } catch {
     return { sent: false, reason: "send_failed" };
   }
+}
+
+/**
+ * A document from the owner's template that was made after the
+ * respondent's confirmation email went (bug list HF-101): sent to the
+ * same address on its own, once. The ending page tells them it will be.
+ * Nothing goes when the confirmation hasn't been sent (it will carry the
+ * document), or when the confirmation couldn't go to them at all.
+ */
+export async function sendDocumentFollowUp(
+  admin: Client,
+  responseId: string,
+  documentId: string,
+  options: {
+    send?: (message: {
+      to: string;
+      subject: string;
+      html: string;
+      text: string;
+      fromName?: string;
+      from?: string;
+      attachments?: { filename: string; content: Uint8Array }[];
+    }) => Promise<boolean>;
+  } = {},
+): Promise<{ sent: boolean; reason?: string }> {
+  const { data: log } = await admin
+    .from("confirmation_email_log")
+    .select("status")
+    .eq("response_id", responseId)
+    .maybeSingle();
+  if (log?.status !== "sent") return { sent: false, reason: "no_confirmation_yet" };
+
+  const found = await confirmationRecipient(admin, responseId);
+  if (!found.ok) return { sent: false, reason: found.reason };
+  const { schema, workspaceId, entitlements, to } = found;
+
+  // Claim it: a second run, or the confirmation itself, stops here.
+  const { data: claimed } = await admin
+    .from("generated_documents")
+    .update({ respondent_emailed_at: new Date().toISOString() })
+    .eq("id", documentId)
+    .eq("response_id", responseId)
+    .eq("status", "ready")
+    .is("respondent_emailed_at", null)
+    .select("*");
+  if (!claimed?.length) return { sent: false, reason: "already_handled" };
+
+  const routed = options.send ? null : routedSender(admin);
+  const send =
+    options.send ??
+    (routed
+      ? async (message: {
+          to: string;
+          subject: string;
+          html: string;
+          text: string;
+          fromName?: string;
+          from?: string;
+          attachments?: { filename: string; content: Uint8Array }[];
+        }) =>
+          (
+            await routed({
+              ...message,
+              to: [message.to],
+              idempotencyKey: `document/${documentId}`,
+              smtp: { workspaceId, label: emailLabel("confirmation", [message.to]) },
+            })
+          ).ok
+      : null);
+  const release = () =>
+    admin
+      .from("generated_documents")
+      .update({ respondent_emailed_at: null })
+      .eq("id", documentId);
+  if (!send) {
+    await release();
+    return { sent: false, reason: "no_api_key" };
+  }
+  if (!(await takeQuota(admin, workspaceId, "emails", 1, { entitlements }))) {
+    await release();
+    return { sent: false, reason: "email_quota" };
+  }
+
+  const delivery = await deliverDocuments(admin, claimed);
+  if (!delivery.ids.length) {
+    await release();
+    return { sent: false, reason: "missing_file" };
+  }
+  const { brand, fromName, from } = await workspaceEmailBrand(admin, workspaceId);
+  const title = schema.meta.title || "Untitled form";
+  const subject = "Your document is ready";
+  const body = `Here's the document from your response to “${title}”. It wasn't ready when we sent your confirmation.`;
+  const email = withDocumentLinks(
+    {
+      subject,
+      html: renderEmailHtml({
+        tag: "Your document",
+        tagColor: "#e3eaf3",
+        title: subject,
+        body,
+        fine: `You're getting this because you filled in “${title}”.`,
+        sentTo: to,
+        brand,
+      }),
+      text: [subject, "", body].join("\n"),
+    },
+    delivery.links,
+  );
+  const ok = await send({
+    to,
+    ...email,
+    fromName,
+    from,
+    ...(delivery.attachments.length ? { attachments: delivery.attachments } : {}),
+  });
+  if (!ok) await release();
+  return ok ? { sent: true } : { sent: false, reason: "send_failed" };
 }

@@ -8,6 +8,8 @@ import { withSentryConfig } from "@sentry/nextjs/config";
  */
 const PRINTER_FILES = [
   "./node_modules/@sparticuz/chromium/bin/**",
+  // Read by playwright-core as it loads; tracing can't see it (HF-101).
+  "./node_modules/playwright-core/browsers.json",
   "./node_modules/@fontsource/noto-sans*/files/*-normal.woff2",
 ];
 
@@ -17,10 +19,13 @@ const FILLER_FILES = ["./node_modules/@fontsource/noto-sans*/files/*-normal.woff
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@sparticuz/chromium", "playwright-core"],
+  // Keys are globs: a route's [brackets] are escaped, or "[id]" would
+  // match one letter and the files would never ship (HF-101).
+  // scripts/check-printer-bundle.mjs checks the build after CI's build.
   outputFileTracingIncludes: {
     "/api/documents/run": [...PRINTER_FILES, ...FILLER_FILES],
-    "/api/forms/[id]/document-templates/preview": PRINTER_FILES,
-    "/api/forms/[id]/pdf-templates/[templateId]/preview": FILLER_FILES,
+    "/api/forms/\\[id\\]/document-templates/preview": PRINTER_FILES,
+    "/api/forms/\\[id\\]/pdf-templates/\\[templateId\\]/preview": FILLER_FILES,
   },
   // Don't advertise the framework (X-Powered-By: Next.js).
   poweredByHeader: false,

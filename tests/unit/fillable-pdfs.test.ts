@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import {
+  answerKey,
   autoLink,
   combChars,
   formatPdfDate,
@@ -12,8 +13,10 @@ import {
   singleLine,
   titleFor,
   type LinkableQuestion,
+  type PdfField,
   type PdfLinks,
 } from "@/domains/fillable-pdfs/fields";
+import { questionForField } from "@/domains/fillable-pdfs/manage";
 import { carryLinks, readPdf, XFA_MESSAGE } from "@/domains/fillable-pdfs/read";
 import { fillPdf, type FillValue } from "@/domains/fillable-pdfs/fill";
 import { flatPdf, lockedPdf, scholarshipPdf, xfaPdf } from "../fixtures/scholarship-pdf";
@@ -323,5 +326,86 @@ describe("fillable PDFs: filling", () => {
       },
     });
     expect((await pageTexts(result.bytes))[0]).toContain("Ishita");
+  });
+});
+
+describe("fillable PDFs: contact questions (HF-104)", () => {
+  const link = (questionId: string) => ({
+    source: { kind: "question" as const, questionId },
+    fontSize: "auto" as const,
+    align: "left" as const,
+    caps: false,
+  });
+  const v = (text: string): FillValue => ({ text, truthy: text !== "" });
+  const field = (id: string, pdfName: string): PdfField => ({
+    id,
+    pdfName,
+    kind: "text",
+    page: 0,
+    rect: [90, 700, 200, 18],
+    drawn: false,
+  });
+  const contact: LinkableQuestion = {
+    id: "q_contact",
+    type: "contact_info",
+    title: "Your details",
+    key: "your_details",
+    parts: ["name", "email", "phone"],
+  };
+
+  it("auto-links common names to each part of a contact question", () => {
+    const guesses = autoLink(
+      [
+        field("a", "full_name"),
+        field("b", "e-mail"),
+        field("c", "phone"),
+        field("d", "name"),
+      ],
+      [contact],
+      {},
+    );
+    const part = (id: string) => {
+      const s = guesses[id]?.source;
+      return s?.kind === "question" ? `${s.questionId}#${s.part}` : undefined;
+    };
+    expect(part("a")).toBe("q_contact#name");
+    expect(part("b")).toBe("q_contact#email");
+    expect(part("c")).toBe("q_contact#phone");
+    // Each part fills one field: the second name field is left for the owner.
+    expect(part("d")).toBeUndefined();
+  });
+
+  it("fills a field with just one part", async () => {
+    const result = await fillPdf(await flatPdf(), {
+      fields: [{ ...field("d_mail", "Email"), rect: [90, 755, 200, 18], drawn: true }],
+      links: {
+        d_mail: {
+          ...link("q_contact"),
+          source: { kind: "question", questionId: "q_contact", part: "email" },
+        },
+      },
+      settings: { flatten: true },
+      answers: new Map([
+        ["q_contact", v("Ishita · ishita@example.com")],
+        [answerKey("q_contact", "email"), v("ishita@example.com")],
+      ]),
+      meta: {
+        "response.number": v(""),
+        "response.date": v(""),
+        "form.title": v(""),
+        "workspace.name": v(""),
+      },
+    });
+    const text = (await pageTexts(result.bytes))[0];
+    expect(text).toContain("ishita@example.com");
+    expect(text).not.toContain("Ishita ·");
+  });
+
+  it("asks an Email question for an email field when making a form", () => {
+    expect(questionForField(field("x", "applicant_email"), 0).type).toBe("email");
+    expect(questionForField(field("x", "E-mail"), 0).type).toBe("email");
+    expect(questionForField(field("x", "mobile_number"), 0).type).toBe("phone");
+    expect(questionForField(field("x", "date_of_birth"), 0).type).toBe("date");
+    expect(questionForField(field("x", "remarks"), 0).type).toBe("short_text");
   });
 });

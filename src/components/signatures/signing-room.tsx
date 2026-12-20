@@ -87,6 +87,7 @@ export function SigningRoom({
     return true;
   };
   const left = mine.filter((f) => !filled(f)).length;
+  const missing = stillToDo(left, consent);
   const initialsName = signerName;
 
   function nextField() {
@@ -436,7 +437,13 @@ export function SigningRoom({
                 <span>{consentText}</span>
               </label>
               <div className="flex items-center gap-2">
-                <Button type="button" onClick={finish} disabled={busy} className="flex-1">
+                <Button
+                  type="button"
+                  onClick={finish}
+                  disabled={busy || missing !== null}
+                  aria-describedby={missing ? "sign-missing" : undefined}
+                  className="flex-1"
+                >
                   {busy ? "Signing…" : "Finish signing"}
                 </Button>
                 <Button
@@ -448,6 +455,23 @@ export function SigningRoom({
                   Decline
                 </Button>
               </div>
+              {missing && (
+                <p
+                  id="sign-missing"
+                  className="flex flex-wrap items-center gap-x-2 text-[13px] text-[#5e626b]"
+                >
+                  {missing}
+                  {left > 0 && (
+                    <button
+                      type="button"
+                      onClick={nextField}
+                      className="font-medium underline underline-offset-2"
+                    >
+                      Go to the next field
+                    </button>
+                  )}
+                </p>
+              )}
             </>
           )}
           {problem && (
@@ -537,4 +561,17 @@ export function SigningRoom({
       )}
     </main>
   );
+}
+
+/**
+ * What's still to do before "Finish signing" works (bug list HF-102):
+ * the button stays off until every required field is filled and the
+ * consent box is ticked. The server refuses an incomplete signature too.
+ */
+export function stillToDo(left: number, consent: boolean): string | null {
+  const fields = left === 1 ? "1 more field" : `${left} more fields`;
+  if (left > 0 && !consent) return `Fill in ${fields} and tick the box to finish.`;
+  if (left > 0) return `Fill in ${fields} to finish.`;
+  if (!consent) return "Tick the box to finish.";
+  return null;
 }

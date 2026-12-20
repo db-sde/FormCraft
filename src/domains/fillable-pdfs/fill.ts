@@ -18,6 +18,7 @@ import {
 import fontkit from "@pdf-lib/fontkit";
 import { FILL_SUBSETS, FontStack } from "@/domains/documents/pdf";
 import {
+  answerKey,
   combChars,
   formatPdfDate,
   isChecked,
@@ -323,7 +324,8 @@ function valueFor(field: PdfField, input: FillInput): FillValue | null {
   if (!link) return null;
   const source = link.source;
   let value: FillValue | null = null;
-  if (source.kind === "question") value = input.answers.get(source.questionId) ?? null;
+  if (source.kind === "question")
+    value = input.answers.get(answerKey(source.questionId, source.part)) ?? null;
   else if (source.kind === "meta") value = input.meta[source.key];
   else if (source.kind === "fixed")
     value = { text: source.text, truthy: source.text.trim() !== "" };

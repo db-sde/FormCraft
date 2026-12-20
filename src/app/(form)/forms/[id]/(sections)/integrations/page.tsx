@@ -1284,7 +1284,12 @@ export default async function IntegrationsPage({
                 formId={formId}
                 initial={signingSetup}
                 questions={schema.questions
-                  .filter((q) => !["statement", "page_break"].includes(q.type as string))
+                  .filter(
+                    (q) =>
+                      !["welcome_screen", "statement", "page_break"].includes(
+                        q.type as string,
+                      ),
+                  )
                   .map((q) => ({ id: q.id, label: q.label, type: q.type }))}
                 templates={(docTemplates ?? []).map((t) => ({ id: t.id, name: t.name }))}
                 fillablePdfs={(pdfTemplates ?? []).map((t) => ({

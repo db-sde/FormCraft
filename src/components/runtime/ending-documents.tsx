@@ -1,23 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, FileText, Loader2 } from "lucide-react";
+import { Download, FileText, FileWarning, Loader2 } from "lucide-react";
 import type { EndingDocumentLink } from "@/domains/responses/after-submit";
 
 type State =
-  | { status: "preparing"; slow: boolean }
+  | { status: "preparing"; stage: "first" | "slow" | "late" }
   | { status: "ready"; url: string; fileName: string; size: string; format: string }
+  | { status: "failed" }
   | { status: "unavailable" };
 
-/** How long the ending page asks before it stops (the email still comes). */
+/** How long the ending page keeps asking (a late document still shows). */
 const GIVE_UP_MS = 120_000;
 const SLOW_MS = 20_000;
+/** After this, or once an attempt has failed, it says it couldn't make it
+ * yet and how they'll get it (bug list HF-101): never "keep this page
+ * open" for good. */
+const LATE_MS = 60_000;
 
 /**
  * On the ending (P3 spec 29, screen docs-m1): the respondent's document
  * from the owner's template. "Preparing your document…" until it's made,
- * then the download (its link works for 24 hours). Hidden when it can't
- * be made (over the month's limit, failed).
+ * then the download (its link works for 24 hours). After a minute, or
+ * once an attempt fails, it says so: emailed when it's ready if the
+ * confirmation carries it, else to reload later. Hidden when the form is
+ * over the month's limit.
  */
 export function EndingDocuments({ documents }: { documents: EndingDocumentLink[] }) {
   return (
@@ -30,12 +37,13 @@ export function EndingDocuments({ documents }: { documents: EndingDocumentLink[]
 }
 
 function EndingDocument({ doc }: { doc: EndingDocumentLink }) {
-  const [state, setState] = useState<State>({ status: "preparing", slow: false });
+  const [state, setState] = useState<State>({ status: "preparing", stage: "first" });
 
   useEffect(() => {
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const started = Date.now();
+    let late = false;
     const ask = async () => {
       try {
         const res = await fetch(
@@ -52,27 +60,34 @@ function EndingDocument({ doc }: { doc: EndingDocumentLink }) {
               size: string;
               format: string;
             }
-          | { status: "preparing" | "unavailable" }
+          | { status: "preparing"; retrying?: boolean }
+          | { status: "failed" | "unavailable" }
           | null;
         if (stopped) return;
         if (json?.status === "ready") {
           setState(json);
           return;
         }
+        if (json?.status === "failed") {
+          setState({ status: "failed" });
+          return;
+        }
         if (!json || json.status === "unavailable") {
           setState({ status: "unavailable" });
           return;
         }
+        if (json.status === "preparing" && json.retrying) late = true;
       } catch {
         // A network blip: ask again.
       }
       if (stopped) return;
       const waited = Date.now() - started;
-      if (waited > GIVE_UP_MS) {
-        setState({ status: "preparing", slow: true });
-        return;
-      }
-      setState({ status: "preparing", slow: waited >= SLOW_MS });
+      if (waited >= LATE_MS) late = true;
+      setState({
+        status: "preparing",
+        stage: late ? "late" : waited >= SLOW_MS ? "slow" : "first",
+      });
+      if (waited > GIVE_UP_MS) return;
       timer = setTimeout(ask, waited < 10_000 ? 1500 : 3000);
     };
     void ask();
@@ -110,6 +125,22 @@ function EndingDocument({ doc }: { doc: EndingDocumentLink }) {
             {doc.emailed ? " A copy is in your confirmation email." : ""}
           </p>
         </>
+      ) : state.status === "failed" || state.stage === "late" ? (
+        <div className="flex items-start gap-3" role="status" aria-live="polite">
+          <FileWarning aria-hidden className="mt-0.5 size-5 shrink-0 text-(--st-muted)" />
+          <div className="flex flex-col gap-1">
+            <span className="text-[15px] font-semibold text-(--st-text)">
+              {"We couldn't make your document."}
+            </span>
+            <span className="text-[13px] text-(--st-muted)">
+              {state.status === "failed"
+                ? "Ask whoever sent you this form for a copy."
+                : doc.emailed
+                  ? "We'll email it to you when it's ready."
+                  : "Reload this page in a few minutes to try again."}
+            </span>
+          </div>
+        </div>
       ) : (
         <div className="flex items-start gap-3" role="status" aria-live="polite">
           <Loader2
@@ -120,11 +151,9 @@ function EndingDocument({ doc }: { doc: EndingDocumentLink }) {
             <span className="text-[15px] font-semibold text-(--st-text)">
               Preparing your document…
             </span>
-            {state.slow && (
+            {state.stage === "slow" && (
               <span className="text-[13px] text-(--st-muted)">
-                {doc.emailed
-                  ? "It's taking a little longer. We'll email it to you."
-                  : "It's taking a little longer. Keep this page open."}
+                {"It's taking a little longer."}
               </span>
             )}
           </div>

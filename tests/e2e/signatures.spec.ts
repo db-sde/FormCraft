@@ -140,15 +140,20 @@ test.describe("e-signatures", () => {
       await expect(signer.getByText("Fields for you: 1")).toBeVisible({
         timeout: 30_000,
       });
+      // Off until every field is filled and consent is ticked (HF-102).
+      const finish = signer.getByRole("button", { name: "Finish signing" });
+      await expect(finish).toBeDisabled();
+      await expect(
+        signer.getByText("Fill in 1 more field and tick the box to finish."),
+      ).toBeVisible();
       await signer.getByTestId("field-signature").click();
       await draw(signer);
       await signer.getByRole("button", { name: "Use this signature" }).click();
       await expect(signer.getByTestId("fields-left")).toHaveText("All filled");
-      await signer.getByRole("button", { name: "Finish signing" }).click();
-      await expect(signer.getByTestId("sign-problem")).toHaveText(
-        "Tick the box to agree to sign electronically.",
-      );
+      await expect(finish).toBeDisabled();
+      await expect(signer.getByText("Tick the box to finish.")).toBeVisible();
       await signer.getByLabel(/I agree to sign this document electronically/).check();
+      await expect(finish).toBeEnabled();
       await signer.getByRole("button", { name: "Finish signing" }).click();
       await expect(signer.getByRole("heading", { name: "You signed it" })).toBeVisible();
       // The link again: already signed.

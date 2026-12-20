@@ -17,6 +17,7 @@ import {
   checkTemplate,
   renderHtml,
   type Problem,
+  type Scope,
 } from "@/domains/doc-templates/language";
 import {
   replaceTagPath,
@@ -25,6 +26,7 @@ import {
 } from "@/domains/doc-templates/keys";
 import {
   formatBytes,
+  wordFileProblem,
   type DocPage,
   type DocTemplateSettings,
 } from "@/domains/doc-templates/settings";
@@ -111,6 +113,12 @@ export function TemplateEditor({
   const [settings, setSettings] = useState(initial.settings);
   const [mode, setMode] = useState<"write" | "html">("write");
   const [file, setFile] = useState<File | null>(null);
+  // Known as soon as the first save comes back, before the page has moved
+  // to the template's own address: a second Save updates it rather than
+  // making a copy, and the file name stays (bug list HF-103).
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const [savedFile, setSavedFile] = useState<string | null>(null);
+  const templateId = initial.id ?? savedId;
   const [warnings, setWarnings] = useState(initial.warnings);
   const [serverProblems, setServerProblems] = useState<Problem[]>([]);
   const [saving, startSaving] = useTransition();
@@ -193,7 +201,7 @@ export function TemplateEditor({
   const save = () =>
     startSaving(async () => {
       const body = new FormData();
-      if (initial.id) body.set("id", initial.id);
+      if (templateId) body.set("id", templateId);
       body.set("name", name);
       body.set("kind", initial.kind);
       if (initial.kind === "html") body.set("html", html);
@@ -218,9 +226,11 @@ export function TemplateEditor({
       }
       setServerProblems([]);
       setWarnings(json.warnings ?? []);
+      if (file) setSavedFile(file.name);
       setFile(null);
       toast.success("Template saved.");
-      if (!initial.id && json.id) {
+      if (!templateId && json.id) {
+        setSavedId(json.id);
         router.replace(`/forms/${formId}/integrations/documents/${json.id}`);
       } else {
         router.refresh();
@@ -229,7 +239,7 @@ export function TemplateEditor({
 
   const remove = () =>
     startSaving(async () => {
-      if (!initial.id) return;
+      if (!templateId) return;
       if (
         !window.confirm(
           `Delete “${name}”? Documents already made stay on their responses.`,
@@ -237,7 +247,7 @@ export function TemplateEditor({
       )
         return;
       const res = await fetch(
-        `/api/forms/${formId}/document-templates?template=${initial.id}`,
+        `/api/forms/${formId}/document-templates?template=${templateId}`,
         { method: "DELETE" },
       );
       if (!res.ok) {
@@ -270,7 +280,7 @@ export function TemplateEditor({
         </span>
         {!allowed && <PlanBadge plan="Pro" locked />}
         <div className="ml-auto flex gap-2">
-          {initial.id && (
+          {templateId && (
             <Button variant="ghost" size="sm" onClick={remove} disabled={saving}>
               <Trash2 aria-hidden /> Delete
             </Button>
@@ -404,7 +414,7 @@ export function TemplateEditor({
             </div>
           ) : (
             <WordFile
-              docxName={file?.name ?? initial.docxName}
+              docxName={file?.name ?? savedFile ?? initial.docxName}
               warnings={warnings}
               onFile={setFile}
               page={page}
@@ -447,7 +457,7 @@ export function TemplateEditor({
 
           <Preview
             formId={formId}
-            templateId={initial.id}
+            templateId={templateId}
             kind={initial.kind}
             html={html}
             page={page}
@@ -617,8 +627,10 @@ function WordFile({
           aria-label="Word file"
           onChange={(e) => {
             const f = e.target.files?.[0] ?? null;
-            if (f && f.size > 10 * 1024 * 1024) {
-              toast.error("The file is over 10 MB.");
+            const problem = f ? wordFileProblem(f) : null;
+            if (problem) {
+              toast.error(problem);
+              e.target.value = "";
               return;
             }
             onFile(f);
@@ -825,15 +837,43 @@ function Preview({
     [pdf],
   );
 
-  // Until a PDF is made: the template with stand-in values, as you type.
+  // The picked response's own values for the live pane (bug list HF-101),
+  // fetched once per response; stand-in values until they arrive.
+  const [values, setValues] = useState<{ id: string; scope: Scope } | null>(null);
+  useEffect(() => {
+    if (kind !== "html" || responseId === SAMPLE || !allowed) return;
+    let stopped = false;
+    void fetch(`/api/forms/${formId}/document-templates/preview`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ responseId, format: "values" }),
+    })
+      .then((res) => res.json().catch(() => null))
+      .then((json: { ok?: boolean; scope?: Scope; message?: string } | null) => {
+        if (stopped) return;
+        if (json?.ok && json.scope) setValues({ id: responseId, scope: json.scope });
+        else setError(json?.message ?? "That response's answers couldn't be loaded.");
+      })
+      .catch(() => undefined);
+    return () => {
+      stopped = true;
+    };
+  }, [formId, kind, responseId, allowed]);
+
+  // Until a PDF is made: the template filled in as you type, with the
+  // picked response's answers or stand-in values.
   const live = useMemo(() => {
     if (kind !== "html") return null;
+    const scope =
+      responseId !== SAMPLE && values?.id === responseId
+        ? values.scope
+        : sampleScope(catalog);
     try {
-      return documentHtml(renderHtml(html, sampleScope(catalog)));
+      return documentHtml(renderHtml(html, scope));
     } catch {
       return null;
     }
-  }, [kind, html, catalog]);
+  }, [kind, html, catalog, responseId, values]);
 
   const make = (format: "pdf" | "docx") =>
     startTransition(async () => {
@@ -883,7 +923,14 @@ function Preview({
   return (
     <div className="bg-card flex flex-col gap-3 rounded-lg border p-3">
       <h2 className="text-sm font-semibold">Preview</h2>
-      <Select value={responseId} onValueChange={setResponseId}>
+      <Select
+        value={responseId}
+        onValueChange={(next) => {
+          setResponseId(next);
+          // A PDF made from the last pick no longer matches.
+          setPdf(null);
+        }}
+      >
         <SelectTrigger aria-label="Preview with" className="w-full">
           <SelectValue />
         </SelectTrigger>

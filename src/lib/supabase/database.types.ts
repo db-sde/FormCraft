@@ -4462,6 +4462,7 @@ export type Database = {
           next_attempt_at: string;
           pdf_template_id: string | null;
           ready_at: string | null;
+          respondent_emailed_at: string | null;
           response_id: string | null;
           sha256: string | null;
           size_bytes: number | null;
@@ -4490,6 +4491,7 @@ export type Database = {
           next_attempt_at?: string;
           pdf_template_id?: string | null;
           ready_at?: string | null;
+          respondent_emailed_at?: string | null;
           response_id?: string | null;
           sha256?: string | null;
           size_bytes?: number | null;
@@ -4517,6 +4519,7 @@ export type Database = {
           next_attempt_at?: string;
           pdf_template_id?: string | null;
           ready_at?: string | null;
+          respondent_emailed_at?: string | null;
           response_id?: string | null;
           sha256?: string | null;
           size_bytes?: number | null;
@@ -11072,6 +11075,7 @@ export type Database = {
           next_attempt_at: string;
           pdf_template_id: string | null;
           ready_at: string | null;
+          respondent_emailed_at: string | null;
           response_id: string | null;
           sha256: string | null;
           size_bytes: number | null;

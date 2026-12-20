@@ -15,6 +15,7 @@ import {
   LEGAL_NOTE,
   SOURCE_LABEL,
   SIGNER_COLORS,
+  defaultNameQuestion,
   type FieldKind,
   type FieldInput,
   type SignerInput,
@@ -54,7 +55,7 @@ export function SigningSetupEditor({
 }) {
   const router = useRouter();
   // A new setup's respondent takes their name and email from the
-  // form's first name and email questions.
+  // form's contact or name question and its email question.
   const [setup, setSetup] = useState<Setup>(() => ({
     ...initial,
     signers: initial.signers.map((s) =>
@@ -62,13 +63,15 @@ export function SigningSetupEditor({
         ? {
             ...s,
             name:
-              s.name.kind === "fixed" && !s.name.value
+              (s.name.kind === "fixed" && !s.name.value) ||
+              // A name saved from a welcome screen (HF-105) is picked again.
+              (s.name.kind === "answer" &&
+                !questions.some(
+                  (q) => s.name.kind === "answer" && q.id === s.name.questionId,
+                ))
                 ? {
                     kind: "answer",
-                    questionId:
-                      questions.find((q) => q.type === "short_text")?.id ??
-                      questions[0]?.id ??
-                      "",
+                    questionId: defaultNameQuestion(questions),
                   }
                 : s.name,
             email:

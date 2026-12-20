@@ -19,7 +19,12 @@ import {
 } from "lucide-react";
 import type { PDFDocumentProxy, PageViewport } from "pdfjs-dist";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
-import type { QuestionType } from "@/domains/forms/schema/question-types";
+import {
+  CONTACT_FIELD_LABELS,
+  CONTACT_FIELDS,
+  type ContactField,
+  type QuestionType,
+} from "@/domains/forms/schema/question-types";
 import {
   autoLink,
   DRAWN_KINDS,
@@ -62,6 +67,8 @@ export type MapperQuestion = {
   key: string;
   /** A choice question's options (Yes/No for yes/no). */
   options: string[];
+  /** A contact question's parts, each linkable on its own (HF-104). */
+  parts?: ContactField[];
 };
 
 export type MapperTemplate = {
@@ -88,7 +95,7 @@ const DRAWN_LABEL: Record<DrawnKind, string> = {
 function sourceValue(link: PdfLink | undefined): string {
   if (!link) return "none";
   const s = link.source;
-  if (s.kind === "question") return `q:${s.questionId}`;
+  if (s.kind === "question") return `q:${s.questionId}${s.part ? `#${s.part}` : ""}`;
   if (s.kind === "meta") return `m:${s.key}`;
   return s.kind;
 }
@@ -115,7 +122,17 @@ function newLink(value: string, field: PdfField, old?: PdfLink): PdfLink | null 
       ...base,
       source: { kind: "meta", key: value.slice(2) as (typeof META_SOURCES)[number] },
     };
-  return { ...base, source: { kind: "question", questionId: value.slice(2) } };
+  const [questionId, part] = value.slice(2).split("#");
+  return {
+    ...base,
+    source: {
+      kind: "question",
+      questionId,
+      ...(CONTACT_FIELDS.includes(part as ContactField)
+        ? { part: part as ContactField }
+        : {}),
+    },
+  };
 }
 
 /** Loads pdf.js on first use (it's big, and only this page needs it). */
@@ -250,7 +267,13 @@ export function PdfMapper({
   const runAutoLink = () => {
     const guesses = autoLink(
       fields,
-      questions.map((q) => ({ id: q.id, type: q.type, title: q.title, key: q.key })),
+      questions.map((q) => ({
+        id: q.id,
+        type: q.type,
+        title: q.title,
+        key: q.key,
+        parts: q.parts,
+      })),
       links,
     );
     const count = Object.keys(guesses).length;
@@ -1066,7 +1089,11 @@ function FieldPanel({
           ? "Leave empty"
           : value.startsWith("m:")
             ? `Response: ${META_LABELS[value.slice(2) as keyof typeof META_LABELS]}`
-            : `Answer: ${question?.title ?? ""}`;
+            : `Answer: ${question?.title ?? ""}${
+                link?.source.kind === "question" && link.source.part
+                  ? ` · ${CONTACT_FIELD_LABELS[link.source.part]}`
+                  : ""
+              }`;
 
   return (
     <div
@@ -1119,11 +1146,16 @@ function FieldPanel({
             {fitting.length > 0 && (
               <SelectGroup>
                 <SelectLabel>Answers</SelectLabel>
-                {fitting.map((q) => (
+                {fitting.flatMap((q) => [
                   <SelectItem key={q.id} value={`q:${q.id}`}>
                     {q.title}
-                  </SelectItem>
-                ))}
+                  </SelectItem>,
+                  ...(q.parts ?? []).map((part) => (
+                    <SelectItem key={`${q.id}#${part}`} value={`q:${q.id}#${part}`}>
+                      {q.title} · {CONTACT_FIELD_LABELS[part]}
+                    </SelectItem>
+                  )),
+                ])}
               </SelectGroup>
             )}
             {field.kind !== "signature" && (

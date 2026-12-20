@@ -1,6 +1,19 @@
 import { z } from "zod";
 import { Condition } from "@/domains/forms/schema/logic-model";
 
+/** What owners and respondents see when a document fails for a technical
+ * reason (bug list HF-101): the details go to the error log only. */
+export const DOCUMENT_FAILED = "Document failed. Try again.";
+
+/** The technical messages documents made before HF-101 stored. */
+const RAW_ERROR =
+  /^(The PDF printer didn't start|Couldn't store the document|Couldn't make the document)/;
+
+/** A document's stored error as an owner should see it. */
+export function shownDocumentError(error: string): string {
+  return RAW_ERROR.test(error) ? DOCUMENT_FAILED : error;
+}
+
 /**
  * A document template's settings (P3 spec 29). Stored as JSON on
  * document_templates; anything missing or unreadable falls back to the
@@ -100,4 +113,17 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/**
+ * Why a picked file can't be a Word template, checked as it's picked
+ * (bug list HF-103): the picker's filter is only a suggestion, so "All
+ * files" lets anything through. The server checks again on Save.
+ */
+export function wordFileProblem(file: { name: string; size: number }): string | null {
+  if (/\.docm$/i.test(file.name))
+    return "Files with macros (.docm) can't be used. Save it as .docx.";
+  if (!/\.docx$/i.test(file.name)) return "Upload a Word file (.docx).";
+  if (file.size > 10 * 1024 * 1024) return "The file is over 10 MB.";
+  return null;
 }

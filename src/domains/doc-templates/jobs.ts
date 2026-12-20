@@ -8,7 +8,7 @@ import { conditionHolds, loadResponseContext } from "@/domains/responses/context
 import { reportError } from "@/lib/observability/report";
 import { renderHtml, renderText, type Scope } from "./language";
 import { fillDocx } from "./docx";
-import { docxToHtml, printPdf, RenderError } from "./render";
+import { DOCUMENT_FAILED, docxToHtml, printPdf, RenderError } from "./render";
 import {
   ATTACH_MAX_BYTES,
   EMAIL_LINK_SECONDS,
@@ -24,6 +24,7 @@ import {
 import { buildScope } from "./values";
 import { tagKeys, type SavedKeys } from "./keys";
 import {
+  answerKey,
   parseFields,
   parseLinks,
   parsePdfSettings,
@@ -335,7 +336,11 @@ export async function responseScope(
   admin: Client,
   responseId: string,
   images: boolean,
-): Promise<{ scope: Scope; keys: Map<string, string> }> {
+): Promise<{
+  scope: Scope;
+  keys: Map<string, string>;
+  ctx: NonNullable<Awaited<ReturnType<typeof loadResponseContext>>>;
+}> {
   const ctx = await loadResponseContext(admin, responseId);
   if (!ctx) throw new RenderError("The response is no longer there.", false);
   const [{ data: form }, { data: workspace }, { data: response }, { data: number }] =
@@ -357,7 +362,7 @@ export async function responseScope(
     calculations: (response?.calculations ?? {}) as Record<string, unknown>,
     images,
   });
-  return { scope, keys: tagKeys(ctx.schema, savedKeys) };
+  return { scope, keys: tagKeys(ctx.schema, savedKeys), ctx };
 }
 
 /** What fills a PDF for a response: answers by question id, and details. */
@@ -365,11 +370,25 @@ export async function pdfValuesForResponse(
   admin: Client,
   responseId: string,
 ): Promise<{ answers: Map<string, FillValue>; meta: Record<MetaSource, FillValue> }> {
-  const { scope, keys } = await responseScope(admin, responseId, true);
+  const { scope, keys, ctx } = await responseScope(admin, responseId, true);
   const answers = new Map<string, FillValue>();
   for (const [questionId, key] of keys) {
     const value = scope[`answer.${key}`];
     if (value) answers.set(questionId, value);
+  }
+  // Each part of a contact question on its own (bug list HF-104).
+  for (const q of ctx.schema.questions) {
+    if (q.type !== "contact_info") continue;
+    const raw = ctx.answers[q.id];
+    const record =
+      raw && typeof raw === "object" && !Array.isArray(raw)
+        ? (raw as Record<string, unknown>)
+        : {};
+    for (const part of q.settings.fields) {
+      const text =
+        typeof record[part] === "string" ? (record[part] as string).trim() : "";
+      answers.set(answerKey(q.id, part), { text, truthy: text !== "" });
+    }
   }
   const blank: FillValue = { text: "", truthy: false };
   return {
@@ -584,7 +603,11 @@ async function makeDocument(admin: Client, row: DocumentRow): Promise<void> {
         upsert: true,
       });
     if (uploadError)
-      throw new RenderError(`Couldn't store the document: ${uploadError.message}`);
+      throw new RenderError(
+        DOCUMENT_FAILED,
+        true,
+        `Couldn't store the document: ${uploadError.message}`,
+      );
     await finish(admin, row.id, {
       status: "ready",
       storage_path: path,
@@ -598,6 +621,22 @@ async function makeDocument(admin: Client, row: DocumentRow): Promise<void> {
     const settings = pdfTemplate
       ? parsePdfSettings(pdfTemplate.settings)
       : parseDocSettings(template!.settings);
+    // Made after their confirmation email went: emailed on its own, once
+    // (bug list HF-101; the ending page promised it).
+    if (row.made_by === "trigger" && row.response_id && settings.attachConfirmation) {
+      const responseId = row.response_id;
+      await import("@/domains/notifications/confirmation")
+        .then(({ sendDocumentFollowUp }) =>
+          sendDocumentFollowUp(admin, responseId, row.id),
+        )
+        .catch((error) =>
+          reportError(error, {
+            operation: "documents.follow_up_email",
+            responseId,
+            formId: row.form_id,
+          }),
+        );
+    }
     if (settings.drive) {
       await queueDriveCopy(
         admin,
@@ -613,10 +652,9 @@ async function makeDocument(admin: Client, row: DocumentRow): Promise<void> {
     }
   } catch (error) {
     const retry = !(error instanceof RenderError) || error.retry;
-    const message =
-      error instanceof RenderError
-        ? error.message
-        : `Couldn't make the document: ${(error as Error).message ?? "unknown error"}`;
+    // Owners see a message they can act on, or "Document failed. Try
+    // again."; never a raw error (bug list HF-101).
+    const message = error instanceof RenderError ? error.message : DOCUMENT_FAILED;
     if (retry && row.attempts <= RETRY_MINUTES.length) {
       const minutes = RETRY_MINUTES[Math.max(0, row.attempts - 1)];
       await finish(admin, row.id, {
@@ -627,8 +665,8 @@ async function makeDocument(admin: Client, row: DocumentRow): Promise<void> {
     } else {
       await finish(admin, row.id, { status: "failed", error: message });
     }
-    if (!(error instanceof RenderError)) {
-      reportError(error, {
+    if (!(error instanceof RenderError) || error.detail) {
+      reportError(error instanceof RenderError ? new Error(error.detail) : error, {
         operation: "documents.make",
         responseId: row.response_id ?? undefined,
         formId: row.form_id,
@@ -761,7 +799,49 @@ export type DocumentDelivery = {
   attachments: { filename: string; content: Uint8Array }[];
   /** Too big to attach: links valid 7 days. */
   links: { name: string; url: string }[];
+  /** The documents it carries, to mark as emailed to the respondent. */
+  ids: string[];
 };
+
+/** Attached up to 10 MB in all, as links beyond that. */
+export async function deliverDocuments(
+  admin: Client,
+  picked: DocumentRow[],
+): Promise<DocumentDelivery> {
+  const delivery: DocumentDelivery = { attachments: [], links: [], ids: [] };
+  const total = picked.reduce((sum, r) => sum + (r.size_bytes ?? 0), 0);
+  for (const row of picked) {
+    if (total <= ATTACH_MAX_BYTES && row.storage_path) {
+      const { data } = await admin.storage
+        .from(DOCUMENTS_BUCKET)
+        .download(row.storage_path);
+      if (data) {
+        delivery.attachments.push({
+          filename: row.file_name,
+          content: new Uint8Array(await data.arrayBuffer()),
+        });
+        delivery.ids.push(row.id);
+        continue;
+      }
+    }
+    const url = await signedDocumentUrl(admin, row, EMAIL_LINK_SECONDS);
+    if (url) {
+      delivery.links.push({ name: row.file_name, url });
+      delivery.ids.push(row.id);
+    }
+  }
+  return delivery;
+}
+
+/** Records that the respondent has had these documents by email. */
+export async function markEmailedToRespondent(admin: Client, ids: string[]) {
+  if (!ids.length) return;
+  await admin
+    .from("generated_documents")
+    .update({ respondent_emailed_at: new Date().toISOString() })
+    .in("id", ids)
+    .is("respondent_emailed_at", null);
+}
 
 /**
  * The ready documents an email should carry ("confirmation" for the
@@ -773,7 +853,7 @@ export async function documentsForEmail(
   responseId: string,
   which: "confirmation" | "owner",
 ): Promise<DocumentDelivery> {
-  const delivery: DocumentDelivery = { attachments: [], links: [] };
+  const delivery: DocumentDelivery = { attachments: [], links: [], ids: [] };
   const { data: rows } = await admin
     .from("generated_documents")
     .select("*")
@@ -796,25 +876,7 @@ export async function documentsForEmail(
     const key = `${id}:${row.format}`;
     if (!newest.has(key)) newest.set(key, row);
   }
-  const picked = [...newest.values()];
-  const total = picked.reduce((sum, r) => sum + (r.size_bytes ?? 0), 0);
-  for (const row of picked) {
-    if (total <= ATTACH_MAX_BYTES && row.storage_path) {
-      const { data } = await admin.storage
-        .from(DOCUMENTS_BUCKET)
-        .download(row.storage_path);
-      if (data) {
-        delivery.attachments.push({
-          filename: row.file_name,
-          content: new Uint8Array(await data.arrayBuffer()),
-        });
-        continue;
-      }
-    }
-    const url = await signedDocumentUrl(admin, row, EMAIL_LINK_SECONDS);
-    if (url) delivery.links.push({ name: row.file_name, url });
-  }
-  return delivery;
+  return deliverDocuments(admin, [...newest.values()]);
 }
 
 // --- Google Drive ---------------------------------------------------------------

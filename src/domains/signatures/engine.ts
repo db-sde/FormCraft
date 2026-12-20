@@ -651,7 +651,7 @@ async function emailSigners(
   admin: Client,
   requestId: string,
   signerIds: string[],
-  kind: "invite" | "reminder",
+  kind: "invite" | "reminder" | "resend",
   deps: SignDeps,
 ) {
   if (signerIds.length === 0) return;
@@ -727,7 +727,11 @@ async function emailSigners(
         ].join("\n"),
         fromName,
         from,
-        idempotencyKey: `sign-${kind}:${s.id}:${s.token_version}:${s.reminders_sent}`,
+        // A resend goes once per ten minutes, so a double click sends one.
+        idempotencyKey:
+          kind === "resend"
+            ? `sign-resend:${s.id}:${s.token_version}:${Math.floor(now.getTime() / 600_000)}`
+            : `sign-${kind}:${s.id}:${s.token_version}:${s.reminders_sent}`,
       });
       if (sent.ok) messageId = sent.id ?? null;
     }
@@ -745,8 +749,12 @@ async function emailSigners(
       admin,
       requestId,
       s.id,
-      kind === "reminder" ? "reminded" : "sent",
-      kind === "reminder" ? `Reminder sent to ${s.name}` : `Sent to ${s.name}`,
+      kind === "reminder" ? "reminded" : kind === "resend" ? "resent" : "sent",
+      kind === "reminder"
+        ? `Reminder sent to ${s.name}`
+        : kind === "resend"
+          ? `Email sent again to ${s.name}`
+          : `Sent to ${s.name}`,
     );
   }
 }
@@ -1535,6 +1543,40 @@ export async function changeSignerEmail(
     await emailSigners(admin, request.id, [signer.id], "invite", deps);
   }
   await signatureUpdated(admin, request.id);
+  return { ok: true };
+}
+
+/**
+ * "Resend email" (bug list HF-105): the signing email again, with the
+ * same link, to a signer whose turn it is. Their reminders carry on as
+ * they were.
+ */
+export async function resendSignerEmail(
+  admin: Client,
+  input: { requestId: string; signerId: string; who: string },
+  deps: SignDeps = {},
+): Promise<Result> {
+  const { data: signer } = await admin
+    .from("signers")
+    .select("id, status, name")
+    .eq("id", input.signerId)
+    .eq("request_id", input.requestId)
+    .maybeSingle();
+  if (!signer) return fail(404, "That signer is gone.");
+  if (signer.status !== "sent" && signer.status !== "opened") {
+    return fail(409, "Only a signer whose turn it is can get the email again.");
+  }
+  const { data: request } = await admin
+    .from("signature_requests")
+    .select("status")
+    .eq("id", input.requestId)
+    .maybeSingle();
+  if (!request) return fail(404, "That request is gone.");
+  if (request.status !== "sent" && request.status !== "in_progress") {
+    return fail(409, "This request isn't waiting for anyone.");
+  }
+  await emailSigners(admin, input.requestId, [signer.id], "resend", deps);
+  await signatureUpdated(admin, input.requestId);
   return { ok: true };
 }
 

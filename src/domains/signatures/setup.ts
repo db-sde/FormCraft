@@ -7,6 +7,27 @@ import { z } from "zod";
  * the tests share one set of rules.
  */
 
+/**
+ * The question a respondent signer's name comes from by default (bug
+ * list HF-105): a contact question, else the first question titled like
+ * a name, else the first short text. Never a welcome or statement
+ * screen, which have no answer.
+ */
+export function defaultNameQuestion(
+  questions: { id: string; label: string; type: string }[],
+): string {
+  const answerable = questions.filter(
+    (q) => !["welcome_screen", "statement", "page_break"].includes(q.type),
+  );
+  const named = (q: { label: string }) => /\bname\b/i.test(q.label);
+  return (
+    answerable.find((q) => q.type === "contact_info")?.id ??
+    answerable.find((q) => q.type === "short_text" && named(q))?.id ??
+    answerable.find((q) => q.type === "short_text")?.id ??
+    ""
+  );
+}
+
 export const SOURCE_KINDS = [
   "generated_document",
   "pdf_template",

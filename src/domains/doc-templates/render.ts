@@ -4,7 +4,7 @@ import path from "node:path";
 import { PDFDocument } from "pdf-lib";
 import type { Browser } from "playwright-core";
 import { escapeHtml } from "./language";
-import { MAX_PAGES, RENDER_TIMEOUT_MS, type DocPage } from "./settings";
+import { DOCUMENT_FAILED, MAX_PAGES, RENDER_TIMEOUT_MS, type DocPage } from "./settings";
 
 /**
  * Prints a filled HTML document to PDF with headless Chromium (P3 spec
@@ -19,12 +19,17 @@ import { MAX_PAGES, RENDER_TIMEOUT_MS, type DocPage } from "./settings";
  * families bundled, so answers in those scripts never print as boxes.
  */
 
+export { DOCUMENT_FAILED };
+
 export class RenderError extends Error {
   /** False when trying again can't help (too many pages). */
   retry: boolean;
-  constructor(message: string, retry = true) {
+  /** The technical cause, for the error log only. */
+  detail?: string;
+  constructor(message: string, retry = true, detail?: string) {
     super(message);
     this.retry = retry;
+    this.detail = detail;
   }
 }
 
@@ -133,7 +138,11 @@ async function browser(): Promise<Browser> {
   if (!browserPromise) {
     browserPromise = launch().catch((error) => {
       browserPromise = null;
-      throw new RenderError(`The PDF printer didn't start: ${(error as Error).message}`);
+      throw new RenderError(
+        DOCUMENT_FAILED,
+        true,
+        `The PDF printer didn't start: ${(error as Error).message}`,
+      );
     });
   }
   const b = await browserPromise;
