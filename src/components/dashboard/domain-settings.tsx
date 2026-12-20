@@ -159,6 +159,12 @@ export function DomainSettings({
               >
                 {STATUS[d.status].label}
               </span>
+              {d.status === "verified" && !autoConnect && (
+                <span className="text-muted-foreground text-[12.5px]">
+                  Not serving forms yet: custom domains aren&apos;t switched on for this
+                  site, so your links use the Haikuform address.
+                </span>
+              )}
               {d.lastError && d.status !== "verified" && (
                 <span className="text-muted-foreground text-[12.5px]">{d.lastError}</span>
               )}

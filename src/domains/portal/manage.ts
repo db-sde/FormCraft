@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { encryptionConflict } from "@/domains/encryption/manage";
 import { resolveEntitlements, minimumPlan } from "@/domains/billing/entitlements";
-import { customDomainOf } from "@/domains/domains/custom-domains";
+import { customDomainStatus } from "@/domains/domains/custom-domains";
 import { effectiveWhiteLabel } from "@/domains/white-label";
 import { flowForForm } from "@/domains/approvals/engine";
 import { renderEmailHtml } from "@/domains/notifications/email-layout";
@@ -48,6 +48,8 @@ export type PortalOverview = {
   lockedPlan: string | null;
   address: string;
   onCustomDomain: boolean;
+  /** A verified domain this site doesn't serve yet (HF-114). */
+  domainWaiting: string | null;
   fallbackAddress: string;
   settings: PortalSettingsInput;
   forms: PortalFormOption[];
@@ -91,7 +93,7 @@ export async function portalOverview(workspaceId: string): Promise<PortalOvervie
       .eq("completed.status", "completed")
       .order("created_at"),
     admin.from("portal_forms").select("*").eq("workspace_id", workspaceId),
-    customDomainOf(admin, workspaceId),
+    customDomainStatus(admin, workspaceId),
     effectiveWhiteLabel(admin, workspaceId),
   ]);
   const entitlements = resolveEntitlements(
@@ -147,8 +149,10 @@ export async function portalOverview(workspaceId: string): Promise<PortalOvervie
   return {
     entitled: entitlements.respondent_portal,
     lockedPlan: entitlements.respondent_portal ? null : minimumPlan("respondent_portal"),
-    address: domain ? `https://${domain}/portal` : fallbackAddress,
-    onCustomDomain: domain !== null,
+    address:
+      domain.status === "serving" ? `https://${domain.hostname}/portal` : fallbackAddress,
+    onCustomDomain: domain.status === "serving",
+    domainWaiting: domain.status === "verified_dns" ? domain.hostname : null,
     fallbackAddress,
     settings: {
       enabled: settings?.enabled ?? false,

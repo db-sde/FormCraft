@@ -89,8 +89,17 @@ export async function loadPortal(
     | Database["public"]["Tables"]["portal_settings"]["Row"]
     | Database["public"]["Tables"]["portal_settings"]["Row"][]
     | null;
-  const row = Array.isArray(settings) ? settings[0] : settings;
-  if (!row) return null;
+  // Never set up: the same "This portal is closed." as one turned off,
+  // on every plan (HF-114), not "Page not found".
+  const row = (Array.isArray(settings) ? settings[0] : settings) ?? {
+    name: (ws.name ?? "Our portal").slice(0, 60),
+    welcome: null,
+    help_email: null,
+    session_days: 7,
+    shared_computers: false,
+    enabled: false,
+    downgrade_warned_at: null,
+  };
   const entitlements = resolveEntitlements(
     (ws.plans as unknown as { entitlements: unknown } | null)?.entitlements,
     ws.entitlement_overrides as never,

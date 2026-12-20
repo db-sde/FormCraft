@@ -606,4 +606,26 @@ describe("respondent portals", () => {
     await runPortalCron(admin, { send });
     expect((await loadPortal(admin, { slug }, later))!.open).toBe(true);
   });
+
+  it("HF-114: a portal never set up is closed, the same as one turned off", async () => {
+    const other = `agency-${runId}`;
+    const { data: ws } = await admin
+      .from("workspaces")
+      .insert({
+        name: "Agency client",
+        slug: other,
+        owner_id: ownerId,
+        plan_id: "business",
+      })
+      .select("id")
+      .single();
+    try {
+      const found = await loadPortal(admin, { slug: other });
+      expect(found).not.toBeNull();
+      expect(found!.open).toBe(false);
+      expect(found!.name).toBe("Agency client");
+    } finally {
+      await admin.from("workspaces").delete().eq("id", ws!.id);
+    }
+  });
 });

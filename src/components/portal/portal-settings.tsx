@@ -38,6 +38,8 @@ export function PortalSettings({
   workspaceName: string;
 }) {
   const [settings, setSettings] = useState(data.settings);
+  /** On as last saved: "Live" only after a successful Save (HF-114). */
+  const [liveSaved, setLiveSaved] = useState(data.settings.enabled);
   const [forms, setForms] = useState<Record<string, FormState | null>>(() =>
     Object.fromEntries(data.forms.map((f) => [f.id, f.joined])),
   );
@@ -61,6 +63,7 @@ export function PortalSettings({
           .filter(([, v]) => v)
           .map(([formId, v]) => ({ formId, ...(v as FormState) })),
       });
+      if (result.ok) setLiveSaved(settings.enabled);
       setMessage({
         ok: result.ok,
         text: result.message ?? (result.ok ? "Saved." : "That didn't save."),
@@ -89,7 +92,13 @@ export function PortalSettings({
               onCheckedChange={(on) => set("enabled", on)}
               aria-label="Portal on"
             />
-            {settings.enabled ? "Live" : "Off"}
+            {settings.enabled === liveSaved
+              ? liveSaved
+                ? "Live"
+                : "Off"
+              : settings.enabled
+                ? "On after you save"
+                : "Off after you save"}
           </label>
 
           <div className="flex flex-col gap-1.5">
@@ -121,7 +130,9 @@ export function PortalSettings({
             <p className="text-muted-foreground text-[13px]">
               {data.onCustomDomain
                 ? `Uses your custom domain. Without one it would be ${data.fallbackAddress.replace(/^https?:\/\//, "")}`
-                : "Connect a custom domain in Domains to use your own address."}
+                : data.domainWaiting
+                  ? `${data.domainWaiting} is verified, but custom domains aren't switched on for this site yet, so the portal uses this address for now.`
+                  : "Connect a custom domain in Domains to use your own address."}
             </p>
           </div>
 

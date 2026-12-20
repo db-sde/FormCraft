@@ -138,10 +138,36 @@ export async function listDomains(
   return (data ?? []).map(fromRow);
 }
 
-/** The hostname a workspace's form links use: its first verified custom
- * domain, or null for Haikuform's own address. Every verified domain
- * serves every form at /<slug>. */
+/**
+ * Where a workspace's custom domain stands (bug list HF-114): none
+ * verified ("not_set"); verified in DNS while this site doesn't attach
+ * domains to the host, so it doesn't load ("verified_dns"); or verified
+ * and served ("serving").
+ */
+export type CustomDomainStatus = "not_set" | "verified_dns" | "serving";
+
+export async function customDomainStatus(
+  supabase: Client,
+  workspaceId: string,
+): Promise<{ status: CustomDomainStatus; hostname: string | null }> {
+  const hostname = await firstVerifiedDomain(supabase, workspaceId);
+  if (!hostname) return { status: "not_set", hostname: null };
+  return { status: customDomainsServing() ? "serving" : "verified_dns", hostname };
+}
+
+/** The hostname a workspace's links use (portal, share links, QR codes,
+ * embeds, emails): its first verified custom domain while custom domains
+ * are served, otherwise null for Haikuform's own address (HF-114). Every
+ * verified domain serves every form at /<slug>. */
 export async function customDomainOf(
+  supabase: Client,
+  workspaceId: string,
+): Promise<string | null> {
+  const { status, hostname } = await customDomainStatus(supabase, workspaceId);
+  return status === "serving" ? hostname : null;
+}
+
+async function firstVerifiedDomain(
   supabase: Client,
   workspaceId: string,
 ): Promise<string | null> {
