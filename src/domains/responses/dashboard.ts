@@ -314,6 +314,9 @@ export function searchPattern(search: string): string {
 
 export type ResponseListItem = {
   id: string;
+  /** "#12": the form's count, in the order responses were completed
+   * (retest HF-45). Null until completed, and for tests. */
+  number: number | null;
   status: "in_progress" | "partial" | "completed";
   startedAt: string;
   completedAt: string | null;
@@ -494,6 +497,7 @@ function filteredResponses<Row = ResponseRow>(
 
 type ResponseRow = {
   id: string;
+  number: number | null;
   status: "in_progress" | "partial" | "completed";
   started_at: string;
   completed_at: string | null;
@@ -546,7 +550,7 @@ export async function listResponses(
     formId,
     view,
     options,
-    `id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, approval_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, started_in_email, recovered_by_email, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
+    `id, number, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, approval_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, started_in_email, recovered_by_email, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
   );
   query =
     view === "completed"
@@ -731,6 +735,7 @@ export async function listResponses(
 
     items.push({
       id: row.id,
+      number: row.number ?? null,
       status: row.status,
       startedAt: row.started_at,
       completedAt: row.completed_at,
@@ -864,6 +869,8 @@ async function getSchemaForVersion(
 }
 
 export type ResponseDetail = {
+  /** "#12" (retest HF-45). */
+  number: number | null;
   id: string;
   formId: string;
   status: "in_progress" | "partial" | "completed";
@@ -919,7 +926,7 @@ export async function getResponseDetail(
   const { data: response, error } = await supabase
     .from("responses")
     .select(
-      `id, form_id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, meta_consent, meta_consent_at, is_test, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
+      `id, number, form_id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, meta_consent, meta_consent_at, is_test, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -977,6 +984,7 @@ export async function getResponseDetail(
 
   return {
     id: response.id,
+    number: response.number ?? null,
     formId: response.form_id,
     status: response.status,
     startedAt: response.started_at,

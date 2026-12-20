@@ -99,8 +99,9 @@ function Definitions() {
           (at most 10 minutes). The median, so one tab left open doesn&apos;t skew it.
         </span>
         <span>
-          Your own visits while signed in aren&apos;t counted. Brought up to date when you
-          open this page (at most once a minute); days are in UTC.
+          Previews and test links aren&apos;t counted, the same as in the overview.
+          Brought up to date when you open this page (at most once a minute); days are in
+          UTC.
         </span>
       </span>
     </InfoTip>
@@ -505,9 +506,8 @@ export function StepsView({
       {empty ? (
         <p className="text-muted-foreground px-4 pb-5 text-sm max-md:px-0">
           No visits in this period yet. Numbers show here once people open the form, and
-          are brought up to date when you open this page. Your own team&apos;s visits
-          while signed in aren&apos;t counted, so to try it, open the form in a private
-          window.
+          are brought up to date when you open this page. Previews and test links
+          aren&apos;t counted.
         </p>
       ) : (
         <>

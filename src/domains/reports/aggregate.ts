@@ -98,6 +98,9 @@ export type ReportCard =
       kind: "text";
       /** `id` (the response's) only in the owner's copy, to hide one. */
       answers: { id?: string; text: string; hidden?: boolean }[];
+      /** On in the report, with "Show the latest answers" off: the card
+       * gives its counts only (retest N-5). */
+      countOnly?: boolean;
     });
 
 export type ReportData = {
@@ -394,7 +397,10 @@ function card(
     case "short_text":
     case "long_text": {
       const entry = config.questions.find((q) => q.questionId === question.id);
-      if (!entry?.showText) return null;
+      if (!entry) return null;
+      // Turned on without its answers: still a card, with its counts
+      // (retest N-5: the card used to be skipped).
+      if (!entry.showText) return { ...base, kind: "text", answers: [], countOnly: true };
       const hidden = new Set(entry.hiddenAnswerIds ?? []);
       const texts = answered
         .map((r) => ({ id: r.id, text: String(r.answers[question.id] ?? "").trim() }))

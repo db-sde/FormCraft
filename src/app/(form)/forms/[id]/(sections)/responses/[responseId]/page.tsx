@@ -618,6 +618,12 @@ export default async function ResponseDetailPage({
       <div className="border-ink flex flex-col gap-2.5 border-b pb-[18px] max-md:-order-2">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-heading text-[30px] leading-[1.05] font-bold tracking-[-0.015em] sm:text-[40px] sm:leading-none">
+            {/* Its number, as the list shows it (retest HF-45). */}
+            {detail.number !== null && (
+              <span className="text-muted-foreground" data-testid="response-number">
+                #{detail.number}{" "}
+              </span>
+            )}
             {completed ? <LocalTime iso={endedAt} /> : "Not submitted yet"}
           </h1>
           <span>
@@ -1167,6 +1173,7 @@ export default async function ResponseDetailPage({
           id={certificate.id}
           rows={certificateRows(certificate.body as unknown as CertificateBody, {
             formTitle: form.title,
+            version: detail.versionNumber,
           })}
           contentHash={certificate.content_hash}
           downloadBase={`/api/forms/${formId}/responses/${responseId}/consent-certificate`}

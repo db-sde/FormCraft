@@ -1,5 +1,6 @@
 "use client";
 
+import { NoticeText } from "@/components/runtime/range-consent-inputs";
 import { useState } from "react";
 import { Check, Copy, Download, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -70,7 +71,13 @@ export function ConsentCertificateCard({
                   : "font-medium break-words"
               }
             >
-              {row.value}
+              {/* Formatted as the live form shows it, not "##" and "**"
+                  (retest HF-58). */}
+              {row.label.startsWith("Consent") ? (
+                <NoticeText text={row.value} />
+              ) : (
+                row.value
+              )}
             </dd>
           </div>
         ))}

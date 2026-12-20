@@ -252,6 +252,15 @@ describe("test responses", () => {
     const counts = await getResponseCounts(admin, formId);
     expect(counts.completed).toBe(1);
     expect(counts.test).toBe(1);
+    // Numbers (retest HF-45): the live response has one (an earlier test
+    // here deleted one, so it may not be 1), a test gets none.
+    const { data: numbered } = await admin
+      .from("responses")
+      .select("id, number")
+      .in("id", [real.responseId, test.responseId]);
+    const numberOf = new Map((numbered ?? []).map((r) => [r.id, r.number]));
+    expect(numberOf.get(real.responseId)).toBeGreaterThanOrEqual(1);
+    expect(numberOf.get(test.responseId)).toBeNull();
     const ids = async (kind?: "test" | "all") =>
       (
         await listResponses(admin, formId, { page: 1, view: "completed", kind })

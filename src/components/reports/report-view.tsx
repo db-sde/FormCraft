@@ -250,7 +250,11 @@ function Card({ card, accent }: { card: ReportCard; accent: string }) {
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground text-[13px]">No answers to show.</p>
+          <p className="text-muted-foreground text-[13px]">
+            {card.countOnly
+              ? "The answers aren't shown in this report."
+              : "No answers to show."}
+          </p>
         ))}
       <p className="text-muted-foreground mt-auto text-[12px]">
         {nf.format(card.answered)} answered · {nf.format(card.skipped)} skipped

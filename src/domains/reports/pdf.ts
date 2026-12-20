@@ -299,6 +299,18 @@ async function drawCard(
       }
       break;
     case "text":
+      if (card.countOnly) {
+        y -= 13;
+        await d.text(
+          page,
+          "The answers aren't shown in this report.",
+          MARGIN,
+          y,
+          10,
+          400,
+          MUTED,
+        );
+      }
       for (const answer of card.answers) {
         const lines = await d.wrap(answer.text, WIDTH - 12, 10, 400, 3);
         if (y - lines.length * 13 - 6 < bottom + 14) break;

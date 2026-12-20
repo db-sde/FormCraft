@@ -319,7 +319,11 @@ describe("the report's numbers", () => {
       filtered: false,
       capped: false,
     });
-    expect(off.cards).toEqual([]);
+    // On in the report without its answers: a card with counts only,
+    // never skipped (retest N-5), and no answer text.
+    expect(off.cards).toHaveLength(1);
+    expect(off.cards[0]).toMatchObject({ kind: "text", answers: [], countOnly: true });
+    expect(JSON.stringify(off)).not.toContain("Parking near Kothrud is hard");
     const on = config({
       questions: [{ questionId: "q_better", showText: true, hiddenAnswerIds: [id(12)] }],
     });

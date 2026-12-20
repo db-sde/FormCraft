@@ -1662,6 +1662,7 @@ export default async function ResponsesPage({
                       stoppedAt: item.stoppedAt,
                       unfinished: !completed,
                       encrypted: (encrypted.byResponse.get(item.id)?.length ?? 0) > 0,
+                      number: item.number,
                     }))}
                   />
                 </div>
@@ -1806,6 +1807,8 @@ function buildTable(
     })),
     ...(completed
       ? [
+          // The response's number, as its page shows it (retest HF-45).
+          { key: "number", label: "No.", width: 72 },
           { key: "submitted", label: "Submitted", width: 150 },
           { key: "source", label: "Source", width: 150 },
           { key: "ending", label: "Ending", width: 170 },
@@ -1897,6 +1900,13 @@ function buildTable(
       );
     }
     const when = completed ? (item.completedAt ?? item.lastActiveAt) : item.lastActiveAt;
+    if (completed)
+      cells.number =
+        item.number !== null ? (
+          <span className="tabular-nums">#{item.number}</span>
+        ) : (
+          MUTED_DASH
+        );
     cells[completed ? "submitted" : "last_active"] = (
       <span className="text-muted-foreground inline-flex items-center gap-1.5">
         <LocalTime variant="day" iso={when} />

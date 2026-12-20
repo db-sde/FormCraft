@@ -8,7 +8,6 @@ import {
 } from "@/domains/analytics/steps-ingest";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
 import { isLikelyBot } from "@/lib/http/bots";
 import { apiError, getClientIp, readJsonBody } from "../shared";
 
@@ -96,8 +95,8 @@ async function recordReach(
  * Step events from the public form (Formflow features, stage 1): which
  * question a session saw, answered or skipped, for how long, and whether
  * it reached an ending. Ids and times only, never answers. Accepted for
- * a published version of the form and its own questions; bots and the
- * form's own members aren't counted. Stored after the reply, so the
+ * a published version of the form and its own questions; bots aren't
+ * counted. Stored after the reply, so the
  * respondent never waits, and never fails the form.
  */
 export async function POST(request: NextRequest) {
@@ -122,9 +121,9 @@ export async function POST(request: NextRequest) {
   if (!info || info.formId !== batch.formId) {
     return apiError("not_found", "Form not found.", 404);
   }
-  if (await isWorkspaceMemberVisit(admin, info.workspaceId)) {
-    return new NextResponse(null, { status: 204 });
-  }
+  // The team's own visits to the live form count, as their responses do
+  // in the overview; previews and test links never reach here (retest
+  // HF-41: the two views used to disagree).
   // A blocked repeat (P1 spec 8) isn't a drop-off: the visit is
   // forgotten. Only this browser knows its session id.
   if (batch.events.some((e) => e.k === "drop")) {

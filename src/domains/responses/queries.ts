@@ -1300,7 +1300,15 @@ export async function completeResponse(
     {
       responseId,
       formId: response.form_id,
-      formVersion: versionRow.version_number,
+      // As Version history numbers it, publish order (retest HF-44).
+      formVersion:
+        (versionRow.forms.keep_consent_certificates
+          ? await publishedVersionNumber(
+              admin,
+              response.form_id,
+              response.form_version_id,
+            )
+          : null) ?? versionRow.version_number,
       workspaceId: versionRow.forms.workspace_id,
       keep: versionRow.forms.keep_consent_certificates,
       workspace: versionRow.forms.workspaces as unknown as CertificateWorkspace,

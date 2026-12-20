@@ -3,6 +3,7 @@ import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { hasPermission } from "@/domains/workspaces/permissions";
 import { responseInForm } from "@/domains/responses/records";
 import { renderDocumentPdf } from "@/domains/documents/pdf";
+import { publishedVersionNumber } from "@/domains/forms/versions/history";
 import {
   certificateJson,
   certificateRows,
@@ -57,6 +58,17 @@ export async function GET(
     .maybeSingle();
   const body = row.body as unknown as CertificateBody;
   const origin = request.nextUrl.origin;
+  // Numbered as Version history numbers it (retest HF-44).
+  const shownVersion = async () => {
+    const { data: response } = await supabase
+      .from("responses")
+      .select("form_version_id")
+      .eq("id", responseId)
+      .maybeSingle();
+    return response
+      ? publishedVersionNumber(supabase, formId, response.form_version_id)
+      : null;
+  };
   const pdf = await renderDocumentPdf({
     kind: "summary",
     heading: "Consent certificate",
@@ -67,7 +79,11 @@ export async function GET(
     formTitle: form?.title ?? "Form",
     numberLabel: row.id,
     issuedAt: body.createdAt,
-    rows: certificateRows(body, { formTitle: form?.title ?? "Form" }),
+    rows: certificateRows(body, {
+      formTitle: form?.title ?? "Form",
+      version: await shownVersion(),
+      plainText: true,
+    }),
   });
   return new Response(Buffer.from(pdf), {
     headers: {

@@ -313,9 +313,38 @@ export function browserLabel(userAgent: string): string {
 }
 
 /** The certificate as rows of label and value, for the page and the PDF. */
+/**
+ * A notice's text without its formatting marks, for a PDF (retest
+ * HF-58): "## Heading" is "Heading", "**bold**" is "bold", "- item" is
+ * "• item", "[text](url)" is "text (url)".
+ */
+export function noticePlainText(text: string): string {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) =>
+      line
+        .replace(/^\s*#{1,3} +/, "")
+        .replace(/^\s*[-*] +/, "• ")
+        .replace(/\*\*(.+?)\*\*/g, "$1")
+        .replace(/__(.+?)__/g, "$1")
+        .replace(/(^|[^*])\*(?!\s)(.+?)\*/g, "$1$2")
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, "$1 ($2)"),
+    )
+    .join("\n");
+}
+
 export function certificateRows(
   body: CertificateBody,
-  options: { formTitle: string; timeZone?: string },
+  options: {
+    formTitle: string;
+    timeZone?: string;
+    /** The version as Version history numbers it (publish order), for
+     * certificates sealed with the raw number (retest HF-44). */
+    version?: number | null;
+    /** For a PDF: the notice without its formatting marks. */
+    plainText?: boolean;
+  },
 ): { label: string; value: string }[] {
   const when = (iso: string) =>
     new Intl.DateTimeFormat("en-GB", {
@@ -331,7 +360,10 @@ export function certificateRows(
     // the sealed file itself never changes.
     rows.push({
       label: `Consent${n}`,
-      value: uniquePieces(c.text.split("\n\n")).join("\n\n"),
+      value: (() => {
+        const text = uniquePieces(c.text.split("\n\n")).join("\n\n");
+        return options.plainText ? noticePlainText(text) : text;
+      })(),
     });
     rows.push({
       label: `Box${n}`,
@@ -344,7 +376,7 @@ export function certificateRows(
     label: "Form",
     // The version the respondent saw, which may be older than the
     // form's latest (bug list HF-44).
-    value: `${options.formTitle} · version ${body.formVersion}, the one they filled in`,
+    value: `${options.formTitle} · version ${options.version ?? body.formVersion}, the one they filled in`,
   });
   if (body.pageUrl) rows.push({ label: "Page", value: body.pageUrl });
   rows.push({ label: "IP address", value: maskIp(body.ipAddress) || "Not known" });

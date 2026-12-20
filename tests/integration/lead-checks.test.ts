@@ -2,7 +2,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
-import { completeResponse, startResponse } from "@/domains/responses";
+import {
+  buildResponsesTable,
+  completeResponse,
+  startResponse,
+} from "@/domains/responses";
 import { checkEmail, domainHasMail } from "@/domains/leads/email-checks";
 import { dnsMailLookup } from "@/domains/leads/mail-lookup";
 import { refreshDisposableList } from "@/domains/leads/disposable-list";
@@ -348,6 +352,15 @@ describe("on submit", () => {
 });
 
 describe("consent certificates", () => {
+  it("puts each certificate's link in the export (retest HF-44)", async () => {
+    const formId = await newForm(true);
+    const { responseId } = await submit(formId, good);
+    const { columns, rows } = await buildResponsesTable(admin, formId);
+    expect(columns).toContain("Consent certificate");
+    const row = rows.find((r) => r["Response ID"] === responseId) ?? rows[0]!;
+    expect(String(row["Consent certificate"])).toContain(responseId);
+  });
+
   it("seals one with the response, insert-only, and verifies it", async () => {
     const formId = await newForm(true);
     const { responseId, result } = await submit(formId, good);
@@ -359,16 +372,12 @@ describe("consent certificates", () => {
       .single();
     expect(cert!.id).toMatch(/^HKC(-[0-9A-HJKMNP-TV-Z]{4}){3}$/);
     expect(cert!.workspace_id).toBe(workspaceId);
-    const { data: live } = await admin
-      .from("form_versions")
-      .select("version_number")
-      .eq("form_id", formId)
-      .eq("status", "published")
-      .single();
+    // Numbered as Version history numbers it: the first published
+    // version is 1, though the draft before it took number 1 (retest HF-44).
     expect(cert!.body).toMatchObject({
       responseId,
       formId,
-      formVersion: live!.version_number,
+      formVersion: 1,
       pageUrl: "https://kiranrealty.in/visit",
       ipAddress: "49.36.112.18",
       consents: [

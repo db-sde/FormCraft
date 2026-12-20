@@ -3965,6 +3965,30 @@ export type Database = {
           },
         ];
       };
+      form_response_counters: {
+        Row: {
+          form_id: string;
+          last_number: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          form_id: string;
+          last_number?: number;
+        };
+        Update: {
+          form_id?: string;
+          last_number?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_response_counters_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: true;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       form_snapshots: {
         Row: {
           created_at: string;
@@ -7510,6 +7534,7 @@ export type Database = {
           meta_consent_at: string | null;
           meta_consent_text_hash: string | null;
           meta_signals: Json | null;
+          number: number | null;
           outcome_key: string | null;
           outcome_points: Json | null;
           outcome_scored_with: string | null;
@@ -7584,6 +7609,7 @@ export type Database = {
           meta_consent_at?: string | null;
           meta_consent_text_hash?: string | null;
           meta_signals?: Json | null;
+          number?: number | null;
           outcome_key?: string | null;
           outcome_points?: Json | null;
           outcome_scored_with?: string | null;
@@ -7657,6 +7683,7 @@ export type Database = {
           meta_consent_at?: string | null;
           meta_consent_text_hash?: string | null;
           meta_signals?: Json | null;
+          number?: number | null;
           outcome_key?: string | null;
           outcome_points?: Json | null;
           outcome_scored_with?: string | null;

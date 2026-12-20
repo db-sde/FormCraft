@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 import type { QuestionV1 } from "@/domains/forms/schema";
 import { answerDetailValue, previewAnswerValue } from "@/domains/responses/format";
 
@@ -38,5 +40,18 @@ describe("response page times (retest HF-38)", () => {
   it("shows a date answer as 24 Dec 2026 whatever order it was typed in", () => {
     expect(answerDetailValue(date, "2026-12-24")).toBe("24 Dec 2026");
     expect(previewAnswerValue(date, "2026-12-24")).toBe("24 Dec 2026");
+  });
+});
+
+describe("consent certificate text (retest HF-58)", () => {
+  it("drops the formatting marks for a PDF", async () => {
+    const { noticePlainText } = await import("@/domains/leads/certificates");
+    expect(
+      noticePlainText(
+        "## Your data\nWe keep **your answers** for a year.\n- Email\n- [Policy](https://x.test/p)",
+      ),
+    ).toBe(
+      "Your data\nWe keep your answers for a year.\n• Email\n• Policy (https://x.test/p)",
+    );
   });
 });

@@ -21,6 +21,8 @@ export type InboxRow = {
   unfinished: boolean;
   /** Has answers only the team's key can read (P3 spec 38, HF-107). */
   encrypted?: boolean;
+  /** "#12" (retest HF-45). */
+  number?: number | null;
 };
 
 /** Avatar colours, picked by the response id so a person keeps theirs. */
@@ -76,6 +78,11 @@ export function PhoneInboxList({ rows, base }: { rows: InboxRow[]; base: string 
                     row.isNew ? "font-bold" : "font-medium",
                   )}
                 >
+                  {row.number != null && (
+                    <span className="text-muted-foreground shrink-0 font-medium tabular-nums">
+                      #{row.number}
+                    </span>
+                  )}
                   <span className="truncate">{row.name ?? "No name given"}</span>
                   {row.starred && (
                     <Star

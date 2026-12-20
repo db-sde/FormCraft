@@ -137,7 +137,7 @@ export async function loadStepsData(
       : null;
 
   const versions = await listStepVersions(supabase, formId);
-  const version =
+  let version =
     versions.find((v) => v.id === params.version) ??
     versions.find((v) => v.live) ??
     versions[0] ??
@@ -157,15 +157,31 @@ export async function loadStepsData(
     };
   }
   await refreshStepStats(formId);
-  const questions = stepQuestions(version.schema, branchNote(version.schema));
-  const full = await getStepReport(supabase, {
-    formId,
-    versionId: version.id,
-    from,
-    to,
-    device,
-    questions,
-  });
+  const reportFor = (v: StepVersion) =>
+    getStepReport(supabase, {
+      formId,
+      versionId: v.id,
+      from,
+      to,
+      device,
+      questions: stepQuestions(v.schema, branchNote(v.schema)),
+    });
+  let full = await reportFor(version);
+  // Nobody has seen the live version yet in this range, but they did see
+  // an earlier one: open on the newest version with visits, rather than
+  // 0 / 0 / 0 beside the overview's numbers (retest HF-41). A version the
+  // address asks for is kept as it is.
+  if (!params.version && full.views === 0) {
+    // The three before it at most: each is a query.
+    for (const older of versions.filter((v) => v.id !== version!.id).slice(0, 3)) {
+      const report = await reportFor(older);
+      if (report.views > 0) {
+        version = older;
+        full = report;
+        break;
+      }
+    }
+  }
   // Starter: the form's numbers and the first two rows, decided here on
   // the server (NF26-29). The callout is kept only when it's about one of
   // those rows, so it gives nothing further away.
