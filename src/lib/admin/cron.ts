@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/time/format";
 /**
  * Schedules in words (admin handoff §5.6): "Every day at 9:00 AM" in the
  * staff member's zone instead of "30 3 * * *". The database scheduler
@@ -30,11 +31,8 @@ function localClock(hour: number, minute: number, timeZone: string, locale: stri
   const at = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hour, minute),
   );
-  const time = at.toLocaleTimeString(locale, {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone,
-  });
+  // The same clock as every other staff time (retest HF-38).
+  const time = formatDateTime(at, { timeZone, locale, style: "time" });
   const utcDay = at.toLocaleDateString("en-CA", { timeZone: "UTC" });
   const localDay = at.toLocaleDateString("en-CA", { timeZone });
   const shift = localDay > utcDay ? 1 : localDay < utcDay ? -1 : 0;

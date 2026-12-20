@@ -1,4 +1,5 @@
 import { consentCertificateUrl } from "@/domains/leads/certificate-url";
+import type { ZoneOptions } from "@/lib/time/format";
 import {
   CSV_COLUMNS as ENRICHMENT_CSV_COLUMNS,
   csvCells as enrichmentCsvCells,
@@ -912,6 +913,8 @@ export type ResponseDetail = {
 export async function getResponseDetail(
   supabase: Client,
   responseId: string,
+  /** The viewer's zone, for times written into answers (retest HF-38). */
+  zone?: ZoneOptions,
 ): Promise<ResponseDetail | null> {
   const { data: response, error } = await supabase
     .from("responses")
@@ -967,7 +970,7 @@ export async function getResponseDetail(
       formatted:
         q.type === "phone" && typeof answersByQuestion.get(q.id) === "string"
           ? displayPhone(answersByQuestion.get(q.id) as string)
-          : answerDetailValue(q, answersByQuestion.get(q.id)),
+          : answerDetailValue(q, answersByQuestion.get(q.id), { zone }),
       value: answersByQuestion.get(q.id),
       question: q,
     }));

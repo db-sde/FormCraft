@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useViewerZone } from "@/components/local-time";
-import { expiresIn, relative, zoneLabel, zoneShort } from "@/lib/admin/format";
+import { expiresIn, relative } from "@/lib/admin/format";
 import { formatDateTime, zonedStamp } from "@/lib/time/format";
 
 /** A minute-by-minute clock, so "12 min ago" and countdowns stay true. */
@@ -37,15 +37,13 @@ export function AdminTime({
   const now = useNow();
   const date = new Date(iso);
   let text: string;
-  // A clock time says its zone ("11:07 AM IST"), not only the sidebar
-  // (QA RT2-02).
-  const zone = zoneShort(timeZone, locale, date);
+  // The zone is in the hover text, not beside every clock (retest HF-38).
   if (mode === "time") {
-    text = `${formatDateTime(date, { timeZone, locale, style: "time" })} ${zone}`;
+    text = formatDateTime(date, { timeZone, locale, style: "time" });
   } else if (mode === "date") {
     text = formatDateTime(date, { timeZone, style: "date" });
   } else if (mode === "day") {
-    const time = `${formatDateTime(date, { timeZone, locale, style: "time" })} ${zone}`;
+    const time = formatDateTime(date, { timeZone, locale, style: "time" });
     const key = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone });
     const ref = now ?? date.getTime();
     const day = key(date.getTime());
@@ -80,10 +78,4 @@ export function ExpiresIn({ iso }: { iso: string }) {
       {now === null ? "Expires soon" : expiresIn(iso, now)}
     </time>
   );
-}
-
-/** "Times shown in IST (UTC+5:30)". */
-export function ZoneNote({ className }: { className?: string }) {
-  const { timeZone, locale } = useViewerZone();
-  return <span className={className}>Times shown in {zoneLabel(timeZone, locale)}</span>;
 }

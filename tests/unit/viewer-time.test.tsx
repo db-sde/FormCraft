@@ -43,38 +43,34 @@ describe("server-rendered times", () => {
     expect(html).toContain("Times in GMT+5:30");
   });
 
-  it("name the zone on each time of day in the staff portal (labelZone)", () => {
+  it("never write the zone in the text, staff portal included (retest HF-38)", () => {
     const html = renderToString(
-      <ViewerProvider value={kolkata} labelZone>
+      <ViewerProvider value={kolkata}>
         <LocalTime iso={iso} />|<LocalTime iso={iso} variant="date" />
       </ViewerProvider>,
     );
-    expect(html).toContain("2 Dec 2026, 12:37 PM GMT+5:30");
-    // A date alone has no time of day to label.
+    expect(html).toMatch(/>2 Dec 2026, 12:37 PM<\/time>/);
     expect(html).toMatch(/>2 Dec 2026<\/time>/);
-    // An Indian-English browser gets "IST".
-    expect(
-      renderToString(
-        <ViewerProvider value={{ timeZone: "Asia/Kolkata", locale: "en-IN" }} labelZone>
-          <LocalTime iso={iso} />
-        </ViewerProvider>,
-      ),
-    ).toMatch(/12:37\s?pm IST/i);
-    // Elsewhere (the customer app) the text stays unlabelled; the zone
-    // is in the hover text (bug list HF-38).
-    expect(
-      renderToString(
-        <ViewerProvider value={kolkata}>
-          <LocalTime iso={iso} />
-        </ViewerProvider>,
-      ),
-    ).toMatch(/>2 Dec 2026, 12:37 PM<\/time>/);
+    expect(html).not.toMatch(/GMT\+5:30<\/time>/);
   });
 
-  it("fall back to labelled UTC when it hasn't", () => {
+  it('use one clock for "Today" and a full date (retest HF-38)', () => {
+    const now = new Date().toISOString();
+    const html = renderToString(
+      <ViewerProvider value={kolkata}>
+        <LocalTime iso={now} />|<LocalTime iso={now} variant="day" />
+      </ViewerProvider>,
+    );
+    const [full, today] = [...html.matchAll(/>([^<]+)<\/time>/g)].map((m) => m[1]!);
+    expect(today).toMatch(/^Today, /);
+    // The same time of day in both: "8:41 AM" and "8:41 AM", never "08:41".
+    expect(full!.split(", ").at(-1)).toBe(today!.split(", ").at(-1));
+  });
+
+  it("fall back to UTC when it hasn't, the zone named on hover only", () => {
     const html = renderToString(<LocalTime iso={iso} />);
-    expect(html).toContain("2 Dec 2026, 07:07 UTC");
-    expect(html).toContain("UTC");
+    expect(html).toMatch(/>2 Dec 2026, 07:07<\/time>/);
+    expect(html).toContain(`title="2 Dec 2026, 07:07 UTC"`);
   });
 });
 

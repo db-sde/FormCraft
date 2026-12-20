@@ -1,4 +1,5 @@
 import { isChoicePick } from "@/domains/choice-lists/model";
+import { formatDateTime as formatMoment, type ZoneOptions } from "@/lib/time/format";
 import { ENCRYPTED_TEXT, isEncryptedMarker } from "@/domains/encryption/marker";
 import { formatSliderValue } from "@/domains/forms/slider";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
@@ -42,9 +43,9 @@ import {
  */
 function readableDate(question: QuestionV1, value: unknown): string | null {
   if (question.type === "date") {
-    return typeof value === "string" && isRealDate(value)
-      ? shortDate(value, question.settings.format)
-      : null;
+    // The app's own style for the team ("24 Dec 2026"), whatever order
+    // the respondent typed it in (retest HF-38).
+    return typeof value === "string" && isRealDate(value) ? shortDate(value) : null;
   }
   if (question.type === "datetime") {
     const parts = typeof value === "string" ? parseDateTime(value) : null;
@@ -58,10 +59,13 @@ function readableDate(question: QuestionV1, value: unknown): string | null {
   return null;
 }
 
-/** "6 Dec 2026, 9:40 AM UTC" for a stored instant; the input if it isn't one. */
-function readableInstant(iso: string): string {
+/** "6 Dec 2026, 9:40 AM" in the viewer's zone when it's known (the zone
+ * is theirs, so it isn't written out: retest HF-38); "… UTC" otherwise.
+ * The input if it isn't an instant. */
+function readableInstant(iso: string, zone?: ZoneOptions): string {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return iso;
+  if (zone?.timeZone) return formatMoment(at, { ...zone, style: "datetime" });
   return `${new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
@@ -557,7 +561,7 @@ export function consentTime(question: QuestionV1, value: unknown): string | null
 export function answerDetailValue(
   question: QuestionV1,
   value: unknown,
-  context: { uploadNames?: ReadonlyMap<string, string> } = {},
+  context: { uploadNames?: ReadonlyMap<string, string>; zone?: ZoneOptions } = {},
 ): string {
   if (isEncryptedMarker(value)) return ENCRYPTED_TEXT;
   if (question.type === "address") {
@@ -572,7 +576,8 @@ export function answerDetailValue(
     if (!isTicked(value)) return "";
     const record = checkboxRecord(value);
     const lines = ["Ticked", `Text: ${record?.agreed_text || checkboxText(question)}`];
-    if (record?.agreed_at) lines.push(`Recorded: ${readableInstant(record.agreed_at)}`);
+    if (record?.agreed_at)
+      lines.push(`Recorded: ${readableInstant(record.agreed_at, context.zone)}`);
     return lines.join("\n");
   }
   if (question.type === "consent") {
@@ -590,7 +595,7 @@ export function answerDetailValue(
       lines.push(`Version: ${parts.versionLabel}`);
     if (typeof parts.version === "string") lines.push(`Wording code: ${parts.version}`);
     if (typeof parts.acceptedAt === "string")
-      lines.push(`Recorded: ${readableInstant(parts.acceptedAt)}`);
+      lines.push(`Recorded: ${readableInstant(parts.acceptedAt, context.zone)}`);
     return lines.join("\n");
   }
   return readableDate(question, value) ?? formatAnswerValue(question, value, context);

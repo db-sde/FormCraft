@@ -19,7 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!adminSurfaceEnabled()) notFound();
   const viewer = parseViewer((await cookies()).get(VIEWER_COOKIE)?.value);
   return (
-    <ViewerProvider value={viewer} labelZone>
+    <ViewerProvider value={viewer}>
       <div className="bg-background min-h-dvh">{children}</div>
     </ViewerProvider>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatDateTime } from "@/lib/time/format";
 import {
   AlertTriangle,
   Calendar,
@@ -59,13 +60,10 @@ function stepsHref(base: string, state: StepsState, patch: Partial<StepsState> =
   return `${base}?${qs.toString()}`;
 }
 
-function versionLabel(v: StepVersion) {
+function versionLabel(v: StepVersion, timeZone = "UTC") {
+  // The viewer's own day, in the app's style (retest HF-38).
   const since = v.publishedAt
-    ? new Date(v.publishedAt).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        timeZone: "UTC",
-      })
+    ? formatDateTime(v.publishedAt, { timeZone, style: "dayMonth" })
     : null;
   return v.live
     ? `Live${since ? ` since ${since}` : ""}`
@@ -75,6 +73,9 @@ function versionLabel(v: StepVersion) {
 const pct = (n: number, of: number) => (of > 0 ? Math.round((n / of) * 1000) / 10 : 0);
 
 /** The definitions, behind an (i) (keep them exact: the spec's table). */
+/** "Live since 20 Dec" -> "live since 20 Dec": only the first letter. */
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
 function Definitions() {
   return (
     <InfoTip label="How these are counted">
@@ -121,9 +122,12 @@ export function StepsView({
   detail,
   exportHref,
   onAppHost = false,
+  timeZone = "UTC",
 }: {
   /** On an agency's own sign-in address: no upgrade or pricing links. */
   onAppHost?: boolean;
+  /** The viewer's zone, for the days the versions went live. */
+  timeZone?: string;
   formId: string;
   base: string;
   state: StepsState;
@@ -187,12 +191,12 @@ export function StepsView({
       {versions.length > 0 && version && (
         <FilterChip
           icon={<Layers />}
-          label={`Version: ${versionLabel(version).toLowerCase()}`}
+          label={`Version: ${lowerFirst(versionLabel(version, timeZone))}`}
           active={!version.live}
           clearHref={href({ version: null, step: null, compare: false })}
           clearLabel="Back to the live version"
           options={versions.map((v) => ({
-            label: versionLabel(v),
+            label: versionLabel(v, timeZone),
             href: href({ version: v.live ? null : v.id, step: null, compare: false }),
             selected: v.id === version.id,
           }))}
@@ -559,6 +563,7 @@ export function StepsView({
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:items-start">
           <div className="max-lg:hidden">{list}</div>
           <StepDetail
+            timeZone={timeZone}
             formId={formId}
             report={report}
             detail={detail}
@@ -613,7 +618,9 @@ function StepDetail({
   compareHref,
   comparing,
   device,
+  timeZone,
 }: {
+  timeZone: string;
   formId: string;
   report: StepReport;
   detail: NonNullable<Parameters<typeof StepsView>[0]["detail"]>;
@@ -772,7 +779,7 @@ function StepDetail({
           className="bg-accent flex flex-col gap-1 rounded-md p-3 text-[13.5px]"
         >
           <h3 id="last-version" className="font-bold">
-            {versionLabel(detail.previous.version)}
+            {versionLabel(detail.previous.version, timeZone)}
           </h3>
           {prev && prev.saw > 0 ? (
             <p className="tabular-nums">

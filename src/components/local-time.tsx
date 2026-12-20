@@ -13,25 +13,19 @@ type Variant = "datetime" | "date" | "time" | "dayMonth" | "relative" | "day" | 
  * the server reads, lib/time/viewer.ts). With it, the server renders times
  * the way the browser will, so nothing jumps from UTC to local time after
  * the page loads (QA RT2-02). Without it, the old labelled-UTC fallback.
- * With `labelZone`, every time of day carries its zone's short name
- * ("10:17 PM GMT+5:30", or "IST" in an Indian-English browser; QA RT2-02).
+ * The zone's name is in the hover text only (retest HF-38).
  */
-const ViewerContext = createContext<{ viewer: Viewer | null; labelZone: boolean }>({
-  viewer: null,
-  labelZone: false,
-});
+const ViewerContext = createContext<{ viewer: Viewer | null }>({ viewer: null });
 
 export function ViewerProvider({
   value,
-  labelZone = false,
   children,
 }: {
   value: Viewer | null;
-  labelZone?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <ViewerContext.Provider value={{ viewer: value, labelZone }}>
+    <ViewerContext.Provider value={{ viewer: value }}>
       <RememberViewer known={value} />
       {children}
     </ViewerContext.Provider>
@@ -78,20 +72,12 @@ export function LocalTime({
   variant?: Variant;
   className?: string;
 }) {
-  const { viewer, labelZone } = useContext(ViewerContext);
+  const { viewer } = useContext(ViewerContext);
   const isClient = useIsClient();
   const date = new Date(iso);
   const where = isClient ? undefined : (viewer ?? undefined);
-  let text = isClient || viewer ? format(date, variant, where) : formatUtc(date, variant);
-  // The UTC fallback is labelled already; "date" and "relative" have no time of day.
-  if (
-    labelZone &&
-    (isClient || viewer) &&
-    (variant === "datetime" || variant === "day" || variant === "time")
-  ) {
-    const zone = zoneName(date, where?.locale, where?.timeZone);
-    if (zone) text = `${text} ${zone}`;
-  }
+  const text =
+    isClient || viewer ? format(date, variant, where) : formatUtc(date, variant);
 
   return (
     <time
@@ -147,17 +133,15 @@ function zoneName(date: Date, locale?: string, timeZone?: string): string | null
 }
 
 function format(date: Date, variant: Variant, viewer?: Viewer): string {
-  const locale = viewer?.locale;
-  const timeZone = viewer?.timeZone;
+  // Every variant reads the same zone and locale, so "Today, 8:41 AM"
+  // and "20 Dec 2026, 8:41 AM" never sit side by side as 08:41 and
+  // 8:41 AM (retest HF-38).
+  const { locale, timeZone } = viewer ?? browserViewer();
   if (variant === "relative") return formatRelative(date, locale, timeZone);
   if (variant === "day") return formatDay(date, locale, timeZone);
   if (variant === "inbox") return formatInbox(date, locale, timeZone);
   // One style app-wide (bug list HF-38): "17 Dec 2026, 14:30".
-  const zone = {
-    locale: locale ?? browserViewer().locale,
-    timeZone: timeZone ?? browserViewer().timeZone,
-  };
-  return formatDateTime(date, { ...zone, style: variant });
+  return formatDateTime(date, { locale, timeZone, style: variant });
 }
 
 function formatUtc(date: Date, variant: Variant): string {
@@ -165,10 +149,9 @@ function formatUtc(date: Date, variant: Variant): string {
     variant === "time" || variant === "dayMonth" || variant === "date"
       ? variant
       : "datetime";
-  // Labelled, so the moment before the local time appears never passes
-  // for local time (QA AR1-22).
-  const text = formatDateTime(date, { timeZone: "UTC", locale: "en-GB", style });
-  return style === "datetime" || style === "time" ? `${text} UTC` : text;
+  // The zone is in the hover text, never the text itself (retest HF-38);
+  // the browser replaces this with local time straight away.
+  return formatDateTime(date, { timeZone: "UTC", locale: "en-GB", style });
 }
 
 /** The viewer's time zone, for a "times are in …" note. */

@@ -1,4 +1,5 @@
 import { EncryptedAnswers } from "@/components/encryption/encrypted-answers";
+import { getViewer } from "@/lib/time/viewer-server";
 import type { Envelope } from "@/domains/encryption/crypto";
 import { ResponseApproval } from "@/components/approvals/response-approval";
 import {
@@ -186,7 +187,7 @@ export default async function ResponseDetailPage({
     .eq("response_id", responseId)
     .maybeSingle();
 
-  const detail = await getResponseDetail(supabase, responseId);
+  const detail = await getResponseDetail(supabase, responseId, await getViewer());
   // Points, badges and the reward game (P3 spec 58), read as the member.
   const game = detail
     ? await gameOutput(supabase, formId, responseId).catch(() => null)

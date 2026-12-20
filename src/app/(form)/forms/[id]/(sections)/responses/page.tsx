@@ -1,4 +1,5 @@
 import { ChatTag } from "@/components/responses/chat-transcript";
+import { getViewer } from "@/lib/time/viewer-server";
 import { countOf } from "@/lib/format/count";
 import { shortDate } from "@/domains/surveys/schedule-rules";
 import { companyFilterChoices } from "@/domains/enrichment/list";
@@ -1483,6 +1484,7 @@ export default async function ResponsesPage({
           {tab === "steps" && steps && (
             <StepsView
               onAppHost={(await currentAppHost()).onAppHost}
+              timeZone={(await getViewer()).timeZone}
               formId={formId}
               base={base}
               state={{

@@ -14,7 +14,6 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ZoneNote } from "./admin-time";
 
 export type NavItem = {
   href: string;
@@ -130,7 +129,6 @@ function Footer({
       <span className="font-bold text-[#17181C]">
         {name} · {role}
       </span>
-      <ZoneNote />
       <form action={signOut}>
         <SignOutButton className="hk-focus mt-1 min-h-11 rounded-xs text-left font-bold text-[#17181C] underline disabled:no-underline disabled:opacity-70" />
       </form>
@@ -404,9 +402,8 @@ export function AdminShell({
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-[15px] font-bold">{name}</span>
-              {/* Wraps rather than cutting "Times shown in IST" (QA AD24-12). */}
               <span className="text-[13px] [overflow-wrap:anywhere] text-[#5E626B]">
-                {role} · <ZoneNote />
+                {role}
               </span>
             </span>
             <DialogClose
