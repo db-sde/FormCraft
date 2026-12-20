@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LocalTime } from "@/components/local-time";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { reviewPage } from "@/domains/approvals/pages";
 import { ReviewDecision } from "@/components/approvals/review-decision";
@@ -15,14 +16,6 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
   robots: { index: false, follow: false },
 };
-
-const when = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Asia/Kolkata",
-});
 
 function Notice({ title, body }: { title: string; body: string }) {
   return (
@@ -85,7 +78,7 @@ export default async function ReviewPage({
           <p className="text-[15px] font-semibold">{page.respondent}</p>
           {page.submittedAt && (
             <p className="text-muted-foreground text-[13px]">
-              Sent {when.format(new Date(page.submittedAt))}
+              Sent <LocalTime iso={page.submittedAt} />
             </p>
           )}
           <dl className="mt-3 flex flex-col gap-3" data-testid="review-answers">
@@ -122,7 +115,7 @@ export default async function ReviewPage({
                   <p className="font-medium">{h.text}</p>
                   <p className="text-muted-foreground text-[12.5px]">
                     {h.step ? `Step ${h.step} · ` : ""}
-                    {when.format(new Date(h.at))}
+                    <LocalTime iso={h.at} />
                   </p>
                   {h.comment && <p className="mt-0.5 text-[14px]">{h.comment}</p>}
                 </li>

@@ -350,16 +350,21 @@ function Detail({ portal, d }: { portal: Portal; d: SubmissionDetail }) {
               return (
                 <li key={s.position} className="flex justify-between gap-2">
                   <span>
-                    Step {s.position} of {d.steps!.length}: {s.name}
+                    {s.number
+                      ? `Step ${s.number} of ${d.steps!.filter((x) => x.number).length}: `
+                      : ""}
+                    {s.name}
                   </span>
                   <span className="text-muted-foreground">
-                    {s.state === "done"
-                      ? `Approved${at ? ` ${day(at)}` : ""}`
-                      : s.state === "current"
-                        ? d.status === "changes_requested"
-                          ? "Changes requested"
-                          : "In review"
-                        : "Not started"}
+                    {s.state === "skipped"
+                      ? "Skipped"
+                      : s.state === "done"
+                        ? `Approved${at ? ` ${day(at)}` : ""}`
+                        : s.state === "current"
+                          ? d.status === "changes_requested"
+                            ? "Changes requested"
+                            : "In review"
+                          : "Not started"}
                   </span>
                 </li>
               );

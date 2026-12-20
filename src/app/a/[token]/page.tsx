@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LocalTime } from "@/components/local-time";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { statusPage } from "@/domains/approvals/pages";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
@@ -17,15 +18,6 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
   robots: { index: false, follow: false },
 };
-
-const date = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Asia/Kolkata",
-});
 
 const TONE: Record<string, string> = {
   in_review: "bg-[#fff6d6]",
@@ -88,9 +80,27 @@ export default async function ApprovalStatusPage({
             </p>
           )}
           <p className="text-muted-foreground text-[13px]">
-            {page.submittedAt ? `Sent ${date.format(new Date(page.submittedAt))}` : ""}
-            {page.decidedAt ? ` · Decided ${date.format(new Date(page.decidedAt))}` : ""}
+            {page.submittedAt && (
+              <>
+                Sent <LocalTime iso={page.submittedAt} />
+              </>
+            )}
+            {page.decidedAt && (
+              <>
+                {" "}
+                · Decided <LocalTime iso={page.decidedAt} />
+              </>
+            )}
           </p>
+          {page.editUrl && (
+            <a
+              href={page.editUrl}
+              data-testid="approval-edit"
+              className="mt-1 w-fit rounded-md bg-[#17181c] px-3.5 py-2 text-[14px] font-semibold text-white"
+            >
+              Edit your response
+            </a>
+          )}
           {page.steps.length > 0 && (
             <ol className="mt-2 flex flex-col gap-1.5 text-[14px]">
               {page.steps.map((s) => (
@@ -105,10 +115,17 @@ export default async function ApprovalStatusPage({
                           : "bg-white"
                     }`}
                   >
-                    {s.position}
+                    {s.number ?? "–"}
                   </span>
-                  <span className={s.state === "waiting" ? "text-muted-foreground" : ""}>
+                  <span
+                    className={
+                      s.state === "waiting" || s.state === "skipped"
+                        ? "text-muted-foreground"
+                        : ""
+                    }
+                  >
                     {s.name}
+                    {s.state === "skipped" && " · Skipped"}
                   </span>
                 </li>
               ))}
@@ -126,7 +143,7 @@ export default async function ApprovalStatusPage({
                     {e.step ? ` · Step ${e.step}` : ""}
                   </p>
                   <p className="text-muted-foreground text-[12.5px]">
-                    {date.format(new Date(e.at))}
+                    <LocalTime iso={e.at} />
                   </p>
                   {e.comment && <p className="mt-0.5">{e.comment}</p>}
                 </li>

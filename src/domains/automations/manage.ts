@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import type { Entitlements } from "@/domains/billing/entitlements";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
-import { tagCatalog, type SavedKeys } from "@/domains/doc-templates/keys";
+import { tagCatalog, tagKeys, type SavedKeys } from "@/domains/doc-templates/keys";
 import { listLinks } from "@/domains/connectors/links";
 import { appInfo } from "@/domains/connectors/catalog";
 import { findConnection } from "@/domains/connectors/framework";
@@ -11,7 +11,7 @@ import { parseSetup } from "@/domains/signatures/setup";
 import { respondentLabel } from "@/domains/approvals/engine";
 import { loadResponseContext } from "@/domains/responses/context";
 import { Definition, Trigger, definitionProblems, type CheckContext } from "./definition";
-import { renumber } from "./tree";
+import { findStep, flatten, renumber } from "./tree";
 import { nextScheduleTime, safeZone } from "./schedule";
 import type { StepRecord } from "./steps";
 
@@ -88,6 +88,14 @@ export async function checkContext(
       ]),
     ),
     knownTags: new Set(tags.map((t) => t.tag)),
+    emailTags: (() => {
+      const keys = tagKeys(schema, saved);
+      return new Set(
+        schema.questions
+          .filter((q) => q.type === "email" && keys.has(q.id))
+          .map((q) => `answer.${keys.get(q.id)}`),
+      );
+    })(),
     templates: new Set(templates.map((t) => t.id)),
     webhooks: new Set(webhooks.map((w) => w.id)),
     links: linkInfo,
@@ -199,7 +207,27 @@ export async function listAutomations(
 
 export const DEFAULT_TRIGGER: Trigger = { kind: "new_response", includePartial: false };
 
-/** A new, off automation with no steps. */
+/**
+ * What would stop this builder state being turned on, without saving it
+ * (HF-111: the list clears as soon as the problem is fixed).
+ */
+export function previewProblems(
+  body: { trigger?: unknown; definition?: unknown },
+  check: CheckContext,
+): string[] {
+  const trigger = Trigger.safeParse(body.trigger ?? DEFAULT_TRIGGER);
+  if (!trigger.success) return ["The trigger isn't valid."];
+  const parsed = Definition.safeParse(body.definition ?? { condition: null, steps: [] });
+  if (!parsed.success)
+    return [parsed.error.issues[0]?.message ?? "The steps aren't valid."];
+  return definitionProblems(trigger.data, parsed.data, check);
+}
+
+/**
+ * A new automation (P3 spec 27). Bug list HF-111: it's made on the
+ * builder's first Save, with what was built (or as a copy of another,
+ * off), so pressing "New automation" and leaving makes nothing.
+ */
 export async function createAutomation(
   admin: Client,
   input: {
@@ -207,8 +235,16 @@ export async function createAutomation(
     workspaceId: string;
     userId: string;
     entitlements: Entitlements;
+    /** The builder's first Save. */
+    body?: { name?: unknown; trigger?: unknown; definition?: unknown; enabled?: unknown };
+    check?: CheckContext;
+    /** Duplicate: this automation, off, as "Copy of …". */
+    copyOf?: AutomationRow;
   },
-): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+): Promise<
+  | { ok: true; id: string; problems?: string[]; enabled?: boolean }
+  | { ok: false; message: string; problems?: string[] }
+> {
   const limit = input.entitlements.automations_per_form;
   const { count } = await admin
     .from("automations")
@@ -220,20 +256,37 @@ export async function createAutomation(
       message: `Your plan allows ${limit} automation${limit === 1 ? "" : "s"} per form.`,
     };
   }
+  const copy = input.copyOf;
+  // The first Save's own trigger and steps go in as version 1.
+  const firstTrigger = Trigger.safeParse(input.body?.trigger);
+  const firstDef = Definition.safeParse(input.body?.definition);
   const { data, error } = await admin
     .from("automations")
     .insert({
       workspace_id: input.workspaceId,
       form_id: input.formId,
-      name: `Automation ${(count ?? 0) + 1}`,
-      trigger: DEFAULT_TRIGGER as unknown as Json,
-      definition: { condition: null, steps: [] } as unknown as Json,
+      name: copy
+        ? `Copy of ${copy.name}`.slice(0, 120)
+        : `Automation ${(count ?? 0) + 1}`,
+      trigger: (copy?.trigger ??
+        (firstTrigger.success ? firstTrigger.data : DEFAULT_TRIGGER)) as unknown as Json,
+      definition: (copy?.definition ??
+        (firstDef.success
+          ? { ...firstDef.data, steps: renumber(firstDef.data.steps) }
+          : { condition: null, steps: [] })) as unknown as Json,
       created_by: input.userId,
     })
-    .select("id")
+    .select("*")
     .single();
   if (error) throw error;
-  return { ok: true, id: data.id };
+  if (!input.body || !input.check) return { ok: true, id: data.id };
+  // The first Save: refused means nothing is left behind.
+  const saved = await saveAutomation(admin, data, input.body, input.check);
+  if (!saved.ok) {
+    await admin.from("automations").delete().eq("id", data.id);
+    return saved;
+  }
+  return { ok: true, id: data.id, problems: saved.problems, enabled: saved.enabled };
 }
 
 export type SaveResult =
@@ -272,9 +325,19 @@ export async function saveAutomation(
   if (enabled && problems.length) {
     return { ok: false, message: "Fix these before turning it on.", problems };
   }
+  // Compared as parsed (defaults filled in), so turning it on or off is
+  // never a new version (HF-112).
+  const storedDef = Definition.safeParse(automation.definition);
+  const storedTrigger = Trigger.safeParse(automation.trigger);
   const changed =
-    JSON.stringify(definition) !== JSON.stringify(automation.definition) ||
-    JSON.stringify(trigger.data) !== JSON.stringify(automation.trigger);
+    JSON.stringify(definition) !==
+      JSON.stringify(
+        storedDef.success
+          ? { ...storedDef.data, steps: renumber(storedDef.data.steps) }
+          : automation.definition,
+      ) ||
+    JSON.stringify(trigger.data) !==
+      JSON.stringify(storedTrigger.success ? storedTrigger.data : automation.trigger);
   const versions = (automation.versions as unknown[] | null) ?? [];
   const patch: Database["public"]["Tables"]["automations"]["Update"] = {
     name,
@@ -308,7 +371,57 @@ export async function saveAutomation(
   }
   const { error } = await admin.from("automations").update(patch).eq("id", automation.id);
   if (error) throw error;
+  if (changed) await endRetriesOnRemovedSteps(admin, automation, definition, now);
   return { ok: true, version: patch.version ?? automation.version, problems, enabled };
+}
+
+/** The steps a run of this version has (the live one, or a kept one). */
+function stepsOfVersion(automation: AutomationRow, version: number): Definition | null {
+  const raw =
+    version === automation.version
+      ? automation.definition
+      : (
+          (automation.versions as { version?: number; definition?: unknown }[] | null) ??
+          []
+        ).find((v) => v.version === version)?.definition;
+  const parsed = Definition.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
+
+/**
+ * Bug list HF-112: a run waiting to retry a step that the new version no
+ * longer has (no step of the same kind and settings) stops, "Step
+ * removed", instead of retrying it.
+ */
+async function endRetriesOnRemovedSteps(
+  admin: Client,
+  automation: AutomationRow,
+  next: Definition,
+  now: Date,
+): Promise<void> {
+  const { data: runs } = await admin
+    .from("automation_runs")
+    .select("id, automation_version, current_step")
+    .eq("automation_id", automation.id)
+    .eq("status", "retrying");
+  const kept = new Set(
+    flatten(next.steps).map((e) => JSON.stringify([e.step.kind, e.step.config])),
+  );
+  for (const run of runs ?? []) {
+    const def = stepsOfVersion(automation, run.automation_version);
+    const step = def && run.current_step ? findStep(def.steps, run.current_step) : null;
+    if (!step || kept.has(JSON.stringify([step.kind, step.config]))) continue;
+    await admin
+      .from("automation_runs")
+      .update({
+        status: "stopped",
+        error: "Step removed",
+        ended_at: now.toISOString(),
+        resume_at: null,
+      })
+      .eq("id", run.id)
+      .eq("status", "retrying");
+  }
 }
 
 // --- the run log ---------------------------------------------------------------------

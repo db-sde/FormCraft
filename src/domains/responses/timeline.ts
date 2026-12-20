@@ -41,6 +41,14 @@ export type TimelineEntry = {
 };
 
 export type TimelineSources = {
+  /** Approval decisions and events (bug list HF-113), as the approval
+   * card's history has them. */
+  approvals?: {
+    at: string;
+    text: string;
+    step: number | null;
+    comment?: string | null;
+  }[];
   response: {
     startedAt: string;
     lastActiveAt: string;
@@ -354,6 +362,20 @@ export function buildTimeline(sources: TimelineSources): TimelineEntry[] {
       order: position,
     });
   });
+  (sources.approvals ?? []).forEach((a, i) => {
+    entries.push({
+      key: `approval-${i}`,
+      at: a.at,
+      title: `Approval: ${a.text}${a.step ? ` · Step ${a.step}` : ""}`,
+      outcome: /reject/i.test(a.text)
+        ? "failed"
+        : /changes|skipped/i.test(a.text)
+          ? "pending"
+          : "ok",
+      ...(a.comment ? { detail: a.comment } : {}),
+      rank: 3,
+    });
+  });
   for (const d of sources.deliveries) {
     entries.push({
       key: `webhook-${d.id}`,
@@ -533,6 +555,8 @@ export async function getResponseTimeline(
   response: TimelineSources["response"] & { id: string },
   /** Question labels, to list each answer as it was saved. */
   labels?: ReadonlyMap<string, string>,
+  /** The approval history (HF-113), loaded by the page. */
+  approvals: TimelineSources["approvals"] = [],
 ): Promise<TimelineEntry[]> {
   const [
     deliveries,
@@ -601,6 +625,7 @@ export async function getResponseTimeline(
   ]);
   return buildTimeline({
     response,
+    approvals,
     answersSaved: (answerRows.data ?? [])
       .filter((a) => labels?.has(a.question_id))
       // In form order (the labels come in it), for answers saved together.

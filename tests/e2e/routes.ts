@@ -209,6 +209,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/forms/[id]/document-templates": "doc-templates.spec.ts",
   "/api/forms/[id]/document-templates/keys": "doc-templates.spec.ts",
   "/api/forms/[id]/document-templates/preview": "doc-templates.spec.ts",
+  "/a/[token]/edit": "approvals.spec.ts",
   "/api/approvals/decide": "approvals.spec.ts",
   "/api/cron/approvals": "api-contract.spec.ts",
   "/api/forms/[id]/approvals": "approvals.spec.ts",

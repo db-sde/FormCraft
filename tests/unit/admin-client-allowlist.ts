@@ -24,6 +24,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "renaming a tag key for document templates (P3 spec 29): after an editor check, updates the form's keys and rewrites its templates (server-written)",
   "src/app/api/forms/[id]/document-templates/preview/route.ts":
     "a template preview (P3 spec 29): after an editor check, fills the template with a chosen response (view_responses checked) or stand-in values and prints it; nothing is stored, rate limited per member",
+  "src/app/a/[token]/edit/route.ts":
+    "Approvals (bug list HF-113): the status page's Edit your response, found by the hash of its token while changes are requested; issues a fresh edit link with the same expiry; rate limited per IP.",
   "src/app/a/[token]/page.tsx":
     "Approvals (P3 spec 26): the respondent's status page, found by the hash of its token; no session.",
   "src/app/review/[token]/page.tsx":

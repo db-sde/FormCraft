@@ -163,11 +163,48 @@ export const SigningConfig = z.object({ wait: z.boolean().default(false) });
 
 export const WAIT_MIN_MINUTES = 5;
 export const WAIT_MAX_MINUTES = 30 * 24 * 60;
+export const WAIT_TOO_SHORT = "Wait must be at least 5 minutes.";
+export const WAIT_TOO_LONG = "Wait can be 30 days at most.";
+
+/** Why a delay can't be used, or null (bug list HF-111). */
+export function waitProblem(minutes: number): string | null {
+  if (!Number.isFinite(minutes) || minutes < WAIT_MIN_MINUTES) return WAIT_TOO_SHORT;
+  if (minutes > WAIT_MAX_MINUTES) return WAIT_TOO_LONG;
+  return null;
+}
+
+const Address = z.string().email();
+const ONE_TAG = /^\{\{\s*([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)\s*\}\}$/;
+
+/**
+ * What's wrong with a "Send to" list (HF-111): each entry is an email
+ * address, or the tag of an answer that holds one (an Email question or
+ * a hidden field). `emailTags` null: tags aren't checked here.
+ */
+export function recipientProblems(list: string, emailTags: Set<string> | null): string[] {
+  const out: string[] = [];
+  for (const raw of list.split(/[,;\n]/)) {
+    const part = raw.trim();
+    if (!part) continue;
+    const tag = ONE_TAG.exec(part)?.[1];
+    if (tag) {
+      if (emailTags && !emailTags.has(tag) && !tag.startsWith("hidden."))
+        out.push(`{{${tag}}} isn't an email answer.`);
+    } else if (!Address.safeParse(part).success) {
+      out.push(`“${part.slice(0, 60)}” isn't an email address.`);
+    }
+  }
+  return out;
+}
 
 export const WaitConfig = z.discriminatedUnion("mode", [
   z.object({
     mode: z.literal("delay"),
-    minutes: z.number().int().min(WAIT_MIN_MINUTES).max(WAIT_MAX_MINUTES),
+    minutes: z
+      .number()
+      .int()
+      .min(WAIT_MIN_MINUTES, WAIT_TOO_SHORT)
+      .max(WAIT_MAX_MINUTES, WAIT_TOO_LONG),
   }),
   z.object({
     mode: z.literal("date"),
@@ -377,6 +414,8 @@ export type CheckContext = {
   sheets: { connected: boolean; spreadsheet: boolean };
   approvals: boolean;
   signing: boolean;
+  /** Tags of answers that hold an email address, for "Send to". */
+  emailTags?: Set<string>;
   entitlements: Pick<
     Entitlements,
     "automation_steps" | "automation_waits" | "approvals" | "signatures"
@@ -463,6 +502,9 @@ export function definitionProblems(
         if (!c.body.trim()) problems.push(`${label}: add a message.`);
         if (c.to === "address" && !c.address.trim())
           problems.push(`${label}: add an address to send to.`);
+        if (c.to === "address")
+          for (const p of recipientProblems(c.address, ctx.emailTags ?? null))
+            problems.push(`${label}: ${p}`);
         if (
           c.to === "respondent" &&
           ![...ctx.questions.values()].some((q) => q.type === "email")

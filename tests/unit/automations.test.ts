@@ -9,6 +9,8 @@ import {
   triggerSummary,
   type CheckContext,
   type Step,
+  recipientProblems,
+  waitProblem,
 } from "@/domains/automations/definition";
 import {
   countSteps,
@@ -335,5 +337,26 @@ describe("plans", () => {
     expect(pro.automation_waits).toBe(true);
     expect(business.automation_runs_per_month).toBe(50_000);
     expect(agency.automation_runs_per_month).toBe(100_000);
+  });
+});
+
+describe("HF-111: recipients and waits", () => {
+  it("names each address that isn't one, and tags that aren't email answers", () => {
+    const tags = new Set(["answer.email"]);
+    expect(recipientProblems("team@example.com, {{answer.email}}", tags)).toEqual([]);
+    expect(recipientProblems("{{ hidden.manager }}", tags)).toEqual([]);
+    expect(recipientProblems("not-an-email; {{answer.full_name}}", tags)).toEqual([
+      "“not-an-email” isn't an email address.",
+      "{{answer.full_name}} isn't an email answer.",
+    ]);
+    expect(recipientProblems("", tags)).toEqual([]);
+  });
+
+  it("refuses a wait under 5 minutes or over 30 days, never quietly changing it", () => {
+    expect(waitProblem(-7200)).toBe("Wait must be at least 5 minutes.");
+    expect(waitProblem(4)).toBe("Wait must be at least 5 minutes.");
+    expect(waitProblem(5)).toBeNull();
+    expect(waitProblem(30 * 24 * 60)).toBeNull();
+    expect(waitProblem(30 * 24 * 60 + 1)).toBe("Wait can be 30 days at most.");
   });
 });

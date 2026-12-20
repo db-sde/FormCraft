@@ -2,9 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { answerLines, loadResponseContext } from "@/domains/responses/context";
 import { getUploadSignedUrl } from "@/domains/uploads/queries";
-import { flowForForm, respondentLabel, stepsOf } from "./engine";
+import { applyingSteps, flowForForm, respondentLabel, stepsOf } from "./engine";
 import { STATUS_LABEL, type ApprovalStatus } from "./flow";
 import { hashToken, looksLikeToken } from "./tokens";
+import { issueApprovalEditLink } from "@/domains/responses/edits";
 
 /**
  * What the approver's page and the respondent's status page show
@@ -91,8 +92,14 @@ export async function reviewPage(admin: Client, token: string): Promise<ReviewPa
     respondent: respondentLabel(ctx),
     submittedAt: response.completed_at,
     stepName: step.name,
-    step: row.step_position,
-    steps: steps.length || row.step_position,
+    // Among the steps that apply to this response (HF-113).
+    ...(() => {
+      const { applies, numberOf } = applyingSteps(steps, ctx);
+      return {
+        step: numberOf(row.step_position) ?? row.step_position,
+        steps: applies.length || steps.length || row.step_position,
+      };
+    })(),
     mode: step.mode,
     round: row.round,
     message: live ? undefined : await doneMessage(admin, row),
@@ -260,7 +267,16 @@ export type StatusPage =
       where: string | null;
       submittedAt: string | null;
       decidedAt: string | null;
-      steps: { position: number; name: string; state: "done" | "current" | "waiting" }[];
+      /** Every step, numbered among those that apply; a step whose
+       * condition this response doesn't meet is "skipped" (HF-113). */
+      steps: {
+        position: number;
+        number: number | null;
+        name: string;
+        state: "done" | "current" | "waiting" | "skipped";
+      }[];
+      /** Changes requested: the respondent's own edit link. */
+      editUrl: string | null;
       history: TimelineEntry[];
     };
 
@@ -277,7 +293,45 @@ export async function statusPage(admin: Client, token: string): Promise<StatusPa
   const form = r.forms as unknown as { deleted_at: string | null };
   if (form.deleted_at) return { state: "invalid" };
   const summary = await respondentApproval(admin, r.id, { statusPageOnly: true });
-  return summary ? { state: "ok", ...summary } : { state: "invalid" };
+  if (!summary) return { state: "invalid" };
+  // Changes requested: the edit link is on the page too, not only in the
+  // email (HF-113), while the edit window is open.
+  const editable =
+    summary.status === "changes_requested" && (await editWindowOpen(admin, r.id));
+  return { state: "ok", ...summary, editUrl: editable ? `/a/${token}/edit` : null };
+}
+
+/** The response's edit window (from "Request changes") is still open. */
+async function editWindowOpen(admin: Client, responseId: string): Promise<boolean> {
+  const { data } = await admin
+    .from("responses")
+    .select("edit_expires_at")
+    .eq("id", responseId)
+    .maybeSingle();
+  return Boolean(data?.edit_expires_at && new Date(data.edit_expires_at) > new Date());
+}
+
+/**
+ * "Edit your response" on the status page: a fresh edit link with the
+ * same expiry as the one emailed (the emailed one stops working; edit
+ * links are kept only as hashes). Null when changes aren't requested or
+ * the window has closed.
+ */
+export async function statusPageEditLink(
+  admin: Client,
+  token: string,
+): Promise<{ token: string } | null> {
+  if (!looksLikeToken(token)) return null;
+  const { data: r } = await admin
+    .from("responses")
+    .select("id, approval_status, edit_expires_at")
+    .eq("approval_status_token_hash", hashToken(token))
+    .maybeSingle();
+  if (!r || r.approval_status !== "changes_requested" || !r.edit_expires_at) return null;
+  const left = new Date(r.edit_expires_at).getTime() - Date.now();
+  if (left <= 0) return null;
+  const issued = await issueApprovalEditLink(admin, r.id, left / 86_400_000);
+  return { token: issued.token };
 }
 
 export type RespondentApproval = Omit<Extract<StatusPage, { state: "ok" }>, "state">;
@@ -310,21 +364,28 @@ export async function respondentApproval(
   const current = r.approval_step ?? 0;
   const currentStep = steps.find((s) => s.position === current);
   const finished = status === "approved";
+  const ctx = await loadResponseContext(admin, r.id);
+  const { applies, skipped, numberOf } = ctx
+    ? applyingSteps(steps, ctx)
+    : { applies: steps, skipped: new Set<number>(), numberOf: (p: number) => p };
   return {
     formTitle: form.title || "Untitled form",
     status,
     statusLabel: STATUS_LABEL[status],
     where:
       status === "in_review" && currentStep
-        ? `Step ${current} of ${steps.length}: ${currentStep.name}`
+        ? `Step ${numberOf(current) ?? current} of ${applies.length}: ${currentStep.name}`
         : null,
     submittedAt: r.completed_at,
     decidedAt: r.approval_decided_at,
+    editUrl: null,
     steps: steps.map((s) => ({
       position: s.position,
+      number: numberOf(s.position),
       name: s.name,
-      state:
-        finished || s.position < current
+      state: skipped.has(s.position)
+        ? ("skipped" as const)
+        : finished || s.position < current
           ? "done"
           : s.position === current && status !== "cancelled" && status !== "rejected"
             ? "current"

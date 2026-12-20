@@ -604,7 +604,7 @@ function testPage(request: NextRequest, headers: Headers): NextResponse {
 /** Approvals (P3 spec 26): the respondent's status page `/a/<token>`
  * (also on a form's own domain) and an approver's `/review/<token>`.
  * Pages like a shared report: the token is the key. */
-const APPROVAL_PAGE = /^\/a\/[A-Za-z0-9_-]{43}\/?$/;
+const APPROVAL_PAGE = /^\/a\/[A-Za-z0-9_-]{43}(?:\/edit)?\/?$/;
 const REVIEW_PAGE = /^\/review\/[A-Za-z0-9_-]{43}\/?$/;
 /** A signer's signing page (P3 spec 28): private link, no Referer. */
 const SIGN_PAGE = /^\/s\/[A-Za-z0-9_-]{43}\/?$/;

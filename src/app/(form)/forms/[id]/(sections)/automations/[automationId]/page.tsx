@@ -46,16 +46,35 @@ export default async function AutomationPage({
   const query = await searchParams;
   const one = (k: string) => (typeof query[k] === "string" ? (query[k] as string) : null);
   const { supabase, workspace, form } = await loadFormForPage(formId);
-  if (!/^[0-9a-f-]{36}$/i.test(automationId)) notFound();
+  // "New automation" (HF-111): a draft, saved only on its first Save.
+  const isNew = automationId === "new";
+  if (!isNew && !/^[0-9a-f-]{36}$/i.test(automationId)) notFound();
   // The member's own client first: the automation must be their workspace's.
-  const { data: automation } = await supabase
-    .from("automations")
-    .select("*")
-    .eq("id", automationId)
-    .eq("form_id", formId)
-    .eq("workspace_id", workspace.id)
-    .maybeSingle();
-  if (!automation) notFound();
+  const { data: found } = isNew
+    ? { data: null }
+    : await supabase
+        .from("automations")
+        .select("*")
+        .eq("id", automationId)
+        .eq("form_id", formId)
+        .eq("workspace_id", workspace.id)
+        .maybeSingle();
+  if (!isNew && !found) notFound();
+  const { count: existing } = isNew
+    ? await supabase
+        .from("automations")
+        .select("id", { count: "exact", head: true })
+        .eq("form_id", formId)
+    : { count: 0 };
+  const automation = found ?? {
+    id: "new",
+    name: `Automation ${(existing ?? 0) + 1}`,
+    enabled: false,
+    paused_reason: null,
+    version: 1,
+    trigger: DEFAULT_TRIGGER,
+    definition: { condition: null, steps: [] },
+  };
   const admin = createAdminClient();
   const [{ entitlements }, { data: draft }] = await Promise.all([
     getWorkspacePlan(supabase, workspace.id),
@@ -82,15 +101,14 @@ export default async function AutomationPage({
   const tab = one("tab") === "log" ? "log" : "builder";
   const status = one("status");
   const days = Number(one("days")) || 7;
-  const log = await runLog(
-    admin,
-    automationId,
-    { status, days },
-    countSteps(definition.steps),
-  );
+  const log = isNew
+    ? { runs: [], counts: {}, monthTotal: 0 }
+    : await runLog(admin, automationId, { status, days }, countSteps(definition.steps));
   const openRun = one("run");
   const detail =
-    tab === "log" && openRun ? await runDetail(admin, automationId, openRun) : null;
+    tab === "log" && openRun && !isNew
+      ? await runDetail(admin, automationId, openRun)
+      : null;
 
   // Responses to test with: the newest completed ones.
   const { data: recent } = await admin
@@ -164,7 +182,7 @@ export default async function AutomationPage({
         testResponses={testResponses}
         tab={tab}
       >
-        {tab === "log" && (
+        {tab === "log" && !isNew && (
           <RunLogView
             formId={formId}
             automationId={automationId}

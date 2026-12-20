@@ -1,7 +1,10 @@
 import { EncryptedAnswers } from "@/components/encryption/encrypted-answers";
 import type { Envelope } from "@/domains/encryption/crypto";
 import { ResponseApproval } from "@/components/approvals/response-approval";
-import { responseApprovalPanel } from "@/domains/approvals/pages";
+import {
+  responseApprovalPanel,
+  timeline as approvalTimeline,
+} from "@/domains/approvals/pages";
 import { ResponseSignatures } from "@/components/signatures/response-signatures";
 import {
   editorSetup as signingSetupOf,
@@ -249,6 +252,8 @@ export default async function ResponseDetailPage({
         status: detail.status,
       },
       new Map(detail.answers.map((a) => [a.questionId, a.label])),
+      // Approval decisions in the main timeline too (HF-113).
+      await approvalTimeline(supabase, responseId, { names: true }).catch(() => []),
     ),
     viewOnly
       ? Promise.resolve(false)

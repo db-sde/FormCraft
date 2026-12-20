@@ -17,11 +17,18 @@ import {
   startApproval,
 } from "@/domains/approvals/engine";
 import { saveFlow, editorFlow } from "@/domains/approvals/manage";
-import { reviewPage, statusPage } from "@/domains/approvals/pages";
+import {
+  reviewPage,
+  statusPage,
+  statusPageEditLink,
+  timeline as approvalTimeline,
+} from "@/domains/approvals/pages";
 import { decisionToken, statusToken } from "@/domains/approvals/tokens";
 import { trashResponses } from "@/domains/trash";
 import { buildResponsesTable } from "@/domains/responses/dashboard";
 import { resolveEntitlements } from "@/domains/billing/entitlements";
+import { createTestLink } from "@/domains/testing/links";
+import { DEFAULT_TEST_SETTINGS } from "@/domains/testing/settings";
 
 vi.mock("server-only", () => ({}));
 
@@ -177,8 +184,12 @@ async function newForm(input = flowInput()) {
   return form.id;
 }
 
-async function submit(formId: string, answers: Record<string, unknown>) {
-  const { responseId } = await startResponse(admin, formId);
+async function submit(
+  formId: string,
+  answers: Record<string, unknown>,
+  test?: { linkId: string; target: "live" },
+) {
+  const { responseId } = await startResponse(admin, formId, test ? { test } : {});
   const done = await completeResponse(
     admin,
     responseId,
@@ -799,5 +810,57 @@ describe("approvals", () => {
       before.flow.steps.map((st) => st.name),
     );
     expect(after.flow.timeoutDays).toBe(before.flow.timeoutDays);
+  });
+
+  it("HF-112/113: tests start none; steps that don't apply are skipped; the status page offers the edit", async () => {
+    const formId = await newForm();
+    const made = await createTestLink(admin, {
+      workspaceId,
+      formId,
+      name: "Checks",
+      target: "live",
+      expiry: "24h",
+      settings: DEFAULT_TEST_SETTINGS,
+      createdBy: ownerId,
+    });
+    if (!made.ok) throw new Error(made.message);
+    const test = await submit(formId, answers(1000), { linkId: made.id, target: "live" });
+    expect(await startApproval(admin, test, deps)).toBeNull();
+    expect((await state(test)).approval_status).toBe("none");
+
+    const small = await submit(formId, answers(1000));
+    await startApproval(admin, small, deps);
+    const k = (await pendingOf(small, kabir))!;
+    const review = await reviewPage(admin, decisionToken(k.id));
+    expect(review.state === "decide" && [review.step, review.steps]).toEqual([1, 1]);
+    const status = await statusPage(admin, statusToken(small));
+    expect(status.state === "ok" && status.where).toBe("Step 1 of 1: Department head");
+    expect(status.state === "ok" && status.steps.map((s) => s.state)).toEqual([
+      "current",
+      "skipped",
+      "skipped",
+    ]);
+    expect(status.state === "ok" && status.editUrl).toBeNull();
+
+    await decide(
+      admin,
+      {
+        decisionId: k.id,
+        decision: "changes_requested",
+        comment: "Add the quote please",
+        shareComment: true,
+        actorId: null,
+      },
+      deps,
+    );
+    const asked = await statusPage(admin, statusToken(small));
+    expect(asked.state === "ok" && asked.editUrl).toBe(`/a/${statusToken(small)}/edit`);
+    const link = await statusPageEditLink(admin, statusToken(small));
+    expect(link).not.toBeNull();
+    expect((await resolveEditLink(admin, link!.token)).ok).toBe(true);
+    expect(await statusPageEditLink(admin, "x".repeat(43))).toBeNull();
+    // The decision is in the history the response's timeline shows.
+    const history = await approvalTimeline(admin, small, { names: true });
+    expect(history.some((h) => /changes/i.test(h.text))).toBe(true);
   });
 });

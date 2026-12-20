@@ -75,6 +75,29 @@ export async function flowForForm(
   return data;
 }
 
+/**
+ * The steps that apply to this response (bug list HF-113): a step whose
+ * condition its answers don't meet is skipped, so "Step 1 of 1" when the
+ * later steps don't apply. Numbered among those that apply.
+ */
+export function applyingSteps<T extends { position: number; run_when: Json | null }>(
+  steps: T[],
+  ctx: ResponseContext,
+): { applies: T[]; skipped: Set<number>; numberOf: (position: number) => number | null } {
+  const applies: T[] = [];
+  const skipped = new Set<number>();
+  for (const s of steps) {
+    const when = parseCondition(s.run_when);
+    if (when && !conditionHolds(ctx, when)) skipped.add(s.position);
+    else applies.push(s);
+  }
+  const numberOf = (position: number) => {
+    const i = applies.findIndex((s) => s.position === position);
+    return i < 0 ? null : i + 1;
+  };
+  return { applies, skipped, numberOf };
+}
+
 export async function stepsOf(
   admin: Client,
   flowId: string,
@@ -96,6 +119,7 @@ type ResponseApproval = {
   workspace_id: string;
   status: string;
   is_test: boolean;
+  is_preview: boolean;
   approval_status: ApprovalStatus;
   approval_step: number | null;
   approval_round: number;
@@ -109,7 +133,7 @@ async function responseApproval(
   const { data } = await admin
     .from("responses")
     .select(
-      "id, form_id, status, is_test, approval_status, approval_step, approval_round, approval_flow_version, forms!inner(workspace_id)",
+      "id, form_id, status, is_test, is_preview, approval_status, approval_step, approval_round, approval_flow_version, forms!inner(workspace_id)",
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -231,6 +255,9 @@ export async function startApproval(
 ): Promise<Started | null> {
   const r = await responseApproval(admin, responseId);
   if (!r || r.status !== "completed" || r.approval_status !== "none") return null;
+  // Test and preview responses never start one (HF-112): no approver is
+  // asked, and the ending page has no status link.
+  if (r.is_test || r.is_preview) return null;
   const flow = await flowForForm(admin, r.form_id);
   if (!flow?.enabled) return null;
   if (flow.start_when === "automation_only" && !options.automation) return null;

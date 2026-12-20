@@ -19,7 +19,13 @@ import {
   testRun,
 } from "@/domains/automations/engine";
 import { onApprovalDecided } from "@/domains/automations/events";
-import { saveAutomation, checkContext, runLog } from "@/domains/automations/manage";
+import {
+  saveAutomation,
+  checkContext,
+  createAutomation,
+  previewProblems,
+  runLog,
+} from "@/domains/automations/manage";
 import { PLAN_ENTITLEMENTS } from "@/domains/billing/catalog";
 import type { Step } from "@/domains/automations/definition";
 import type { StepRecord } from "@/domains/automations/steps";
@@ -730,5 +736,169 @@ describe("automations", () => {
       .single();
     expect(after!.version).toBe(2);
     expect((after!.versions as { version: number }[])[0].version).toBe(1);
+  });
+
+  it("HF-111: refuses a bad address and a short wait; a refused first save leaves nothing", async () => {
+    const formId = await newForm();
+    const check = await checkContext(admin, {
+      formId,
+      workspaceId,
+      schema,
+      entitlements: PLAN_ENTITLEMENTS.pro,
+    });
+    const base = {
+      workspaceId,
+      formId,
+      userId: ownerId,
+      entitlements: PLAN_ENTITLEMENTS.pro,
+      check,
+    };
+    const to = (address: string): Step => ({
+      ...email("step1"),
+      config: { ...email("step1").config, to: "address", address },
+    });
+    const count = async () =>
+      (
+        await admin
+          .from("automations")
+          .select("id", { count: "exact", head: true })
+          .eq("form_id", formId)
+      ).count;
+
+    const badAddress = await createAutomation(admin, {
+      ...base,
+      body: {
+        name: "Notify",
+        enabled: true,
+        definition: {
+          condition: null,
+          steps: [to("not-an-email, {{answer.full_name}}")],
+        },
+      },
+    });
+    expect(badAddress.ok).toBe(false);
+    expect(badAddress.ok ? [] : badAddress.problems).toEqual(
+      expect.arrayContaining([
+        "Step 1: “not-an-email” isn't an email address.",
+        "Step 1: {{answer.full_name}} isn't an email answer.",
+      ]),
+    );
+    const shortWait = await createAutomation(admin, {
+      ...base,
+      body: {
+        definition: {
+          condition: null,
+          steps: [
+            {
+              id: "step1",
+              kind: "wait",
+              config: { mode: "delay", minutes: -7200 },
+              onFail: "stop",
+            },
+          ],
+        },
+      },
+    });
+    expect(shortWait).toMatchObject({ ok: false });
+    expect(shortWait.ok ? "" : shortWait.message).toContain(
+      "Wait must be at least 5 minutes.",
+    );
+    expect(await count()).toBe(0);
+
+    // Fixed: the list clears, and the first Save makes version 1, on.
+    const good = { condition: null, steps: [to("team@example.com, {{answer.email}}")] };
+    expect(previewProblems({ definition: good }, check)).toEqual([]);
+    const made = await createAutomation(admin, {
+      ...base,
+      body: { name: "Notify", enabled: true, definition: good },
+    });
+    expect(made).toMatchObject({ ok: true, enabled: true });
+    expect(await count()).toBe(1);
+    const { data: row } = await admin
+      .from("automations")
+      .select("*")
+      .eq("id", made.ok ? made.id : "")
+      .single();
+    expect(row!.version).toBe(1);
+
+    // Duplicate: an off copy.
+    const copy = await createAutomation(admin, {
+      ...base,
+      check: undefined,
+      copyOf: row!,
+    });
+    const { data: copied } = await admin
+      .from("automations")
+      .select("name, enabled, definition")
+      .eq("id", copy.ok ? copy.id : "")
+      .single();
+    expect(copied).toMatchObject({ name: "Copy of Notify", enabled: false });
+    expect(copied!.definition).toEqual(row!.definition);
+  });
+
+  it("HF-112: on and off aren't new versions; a removed step's retries stop", async () => {
+    const formId = await newForm();
+    await connectFormApps(formId);
+    const a = await automation(formId, [email("step1"), hubspot("step2")]);
+    const check = await checkContext(admin, {
+      formId,
+      workspaceId,
+      schema,
+      entitlements: PLAN_ENTITLEMENTS.pro,
+    });
+    const current = async (id = a.id) =>
+      (await admin.from("automations").select("*").eq("id", id).single()).data!;
+    const plain = await automation(formId, [email("step1")], { name: "Email only" });
+    expect(
+      await saveAutomation(admin, await current(plain.id), { enabled: false }, check),
+    ).toMatchObject({ ok: true, version: 1 });
+    expect(
+      await saveAutomation(admin, await current(plain.id), { enabled: true }, check),
+    ).toMatchObject({ ok: true, version: 1 });
+    await admin.from("automations").delete().eq("id", plain.id);
+
+    hubspotMode = "down";
+    try {
+      const [id] = await fire(await submit(formId));
+      expect((await run(id)).status).toBe("retrying");
+      const saved = await saveAutomation(
+        admin,
+        await current(),
+        { definition: { condition: null, steps: [email("step1")] } },
+        check,
+      );
+      expect(saved).toMatchObject({ ok: true, version: 2 });
+      const r = await run(id);
+      expect(r.status).toBe("stopped");
+      expect(r.error).toBe("Step removed");
+    } finally {
+      hubspotMode = "ok";
+    }
+  });
+
+  it("HF-112: a test on a response that doesn't meet the condition says so", async () => {
+    const formId = await newForm();
+    const a = await automation(formId, [email("step1")], {
+      condition: {
+        type: "compare",
+        left: { type: "answer", questionId: "q_course" },
+        op: "eq",
+        right: { type: "literal", value: "Online MBA" },
+      },
+    });
+    const other = await submit(formId, "MBA");
+    const result = await testRun(
+      admin,
+      { automationId: a.id, responseId: other, testerId: ownerId, callApps: false },
+      deps,
+    );
+    expect(result?.conditionMet).toBe(false);
+    const match = await submit(formId, "Online MBA");
+    const ok = await testRun(
+      admin,
+      { automationId: a.id, responseId: match, testerId: ownerId, callApps: false },
+      deps,
+    );
+    expect(ok?.conditionMet).toBe(true);
   });
 });

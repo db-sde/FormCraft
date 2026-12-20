@@ -1,9 +1,18 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, FlaskConical, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  FlaskConical,
+  MoreHorizontal,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { confirmDialog } from "@/components/ui/confirm";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import type { Condition } from "@/domains/forms/schema/logic-model";
 import {
@@ -20,6 +29,7 @@ import {
   type Step,
   type StepKind,
   type Trigger,
+  waitProblem,
 } from "@/domains/automations/definition";
 import {
   countSteps,
@@ -257,6 +267,32 @@ export function AutomationBuilder(props: Props) {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [problems, setProblems] = useState<string[]>(props.problems);
   const [testing, setTesting] = useState(false);
+  /** "New automation" is a draft until its first Save (HF-111). */
+  const isNew = automation.id === "new";
+
+  // What would stop it being turned on, checked again as it changes, so
+  // the list clears once a problem is fixed (HF-111).
+  useEffect(() => {
+    if (!dirty || !canEdit) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/forms/${formId}/automations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ check: true, trigger, definition }),
+        signal: controller.signal,
+      })
+        .then((r) => r.json())
+        .then((d: { ok?: boolean; problems?: string[] }) => {
+          if (d.ok && d.problems) setProblems(d.problems);
+        })
+        .catch(() => {});
+    }, 500);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [dirty, canEdit, formId, trigger, definition]);
 
   const numbers = useMemo(() => numbering(definition.steps), [definition.steps]);
   const total = countSteps(definition.steps);
@@ -292,13 +328,19 @@ export function AutomationBuilder(props: Props) {
   async function save(nextEnabled = enabled): Promise<boolean> {
     setSaving(true);
     setMessage(null);
-    const res = await fetch(`/api/forms/${formId}/automations/${automation.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, trigger, definition, enabled: nextEnabled }),
-    });
+    const res = await fetch(
+      isNew
+        ? `/api/forms/${formId}/automations`
+        : `/api/forms/${formId}/automations/${automation.id}`,
+      {
+        method: isNew ? "POST" : "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, trigger, definition, enabled: nextEnabled }),
+      },
+    );
     const data = (await res.json().catch(() => ({}))) as {
       ok?: boolean;
+      id?: string;
       message?: string;
       problems?: string[];
     };
@@ -312,8 +354,48 @@ export function AutomationBuilder(props: Props) {
     setEnabled(nextEnabled);
     setDirty(false);
     setMessage({ ok: true, text: nextEnabled ? "Saved. It's on." : "Saved." });
-    router.refresh();
+    if (isNew && data.id) router.replace(`/forms/${formId}/automations/${data.id}`);
+    else router.refresh();
     return true;
+  }
+
+  async function duplicate() {
+    setSaving(true);
+    const res = await fetch(`/api/forms/${formId}/automations`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ copyOf: automation.id }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      id?: string;
+      message?: string;
+    };
+    setSaving(false);
+    if (!res.ok || !data.id) {
+      setMessage({ ok: false, text: data.message ?? "Couldn't duplicate it." });
+      return;
+    }
+    router.push(`/forms/${formId}/automations/${data.id}`);
+  }
+
+  async function remove() {
+    const ok = await confirmDialog({
+      title: `Delete “${automation.name}”?`,
+      description:
+        "Its run log goes too, and runs still in progress stop where they are. This can't be undone.",
+      destructive: true,
+    });
+    if (!ok) return;
+    setSaving(true);
+    const res = await fetch(`/api/forms/${formId}/automations/${automation.id}`, {
+      method: "DELETE",
+    });
+    setSaving(false);
+    if (!res.ok) {
+      setMessage({ ok: false, text: "Couldn't delete it. Try again." });
+      return;
+    }
+    router.push(`/forms/${formId}/integrations?section=automations`);
   }
 
   const step =
@@ -340,8 +422,9 @@ export function AutomationBuilder(props: Props) {
             className="text-muted-foreground mt-1 text-[13px]"
             data-testid="automation-meta"
           >
-            Version {automation.version} · {total} of {props.stepLimit ?? "unlimited"}{" "}
-            steps · {props.runsThisMonth.toLocaleString("en-IN")} runs this month
+            {isNew ? "Not saved yet" : `Version ${automation.version}`} · {total} of{" "}
+            {props.stepLimit ?? "unlimited"} steps ·{" "}
+            {props.runsThisMonth.toLocaleString("en-IN")} runs this month
             {props.runLimit !== null && ` of ${props.runLimit.toLocaleString("en-IN")}`}
           </p>
         </div>
@@ -354,17 +437,39 @@ export function AutomationBuilder(props: Props) {
           />
           {enabled ? "On" : "Off"}
         </label>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!editable || saving}
-          onClick={() => setTesting(true)}
-        >
-          <FlaskConical className="size-4" /> Test with a response
-        </Button>
+        {!isNew && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!editable || saving}
+            onClick={() => setTesting(true)}
+          >
+            <FlaskConical className="size-4" /> Test with a response
+          </Button>
+        )}
         <Button type="button" disabled={!editable || saving} onClick={() => void save()}>
-          {saving ? "Saving…" : dirty ? "Save" : "Saved"}
+          {saving ? "Saving…" : dirty || isNew ? "Save" : "Saved"}
         </Button>
+        {!isNew && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild disabled={!editable || saving}>
+              <Button type="button" variant="ghost" size="icon" aria-label="More actions">
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => void duplicate()}>
+                <Copy className="size-4" /> Duplicate
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => void remove()}
+                className="text-destructive focus:text-destructive"
+              >
+                <Trash2 className="size-4" /> Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </header>
 
       {automation.pausedReason && (
@@ -407,7 +512,7 @@ export function AutomationBuilder(props: Props) {
       )}
 
       <nav className="border-border flex gap-1 border-b" aria-label="Automation">
-        {(["builder", "log"] as const).map((t) => (
+        {(isNew ? (["builder"] as const) : (["builder", "log"] as const)).map((t) => (
           <Link
             key={t}
             href={`/forms/${formId}/automations/${automation.id}${t === "log" ? "?tab=log" : ""}`}
@@ -467,6 +572,7 @@ export function AutomationBuilder(props: Props) {
               onInsert={insert}
               editable={editable}
               lockedSteps={props.lockedSteps}
+              problems={problems}
               summary={(s) => stepSummary(s, options, schema)}
             />
           </div>
@@ -558,6 +664,7 @@ function Card({
   muted,
   testId,
   number,
+  problems = [],
 }: {
   label: string;
   title: string;
@@ -567,6 +674,8 @@ function Card({
   muted?: boolean;
   testId?: string;
   number?: number;
+  /** This step's own problems, shown on it (HF-111). */
+  problems?: string[];
 }) {
   return (
     <button
@@ -594,6 +703,11 @@ function Card({
       {summary && (
         <span className="text-muted-foreground mt-0.5 block text-[13px]">{summary}</span>
       )}
+      {problems.map((p) => (
+        <span key={p} className="text-destructive mt-1 block text-[12.5px]">
+          {p}
+        </span>
+      ))}
     </button>
   );
 }
@@ -656,6 +770,7 @@ function StepList({
   onInsert,
   editable,
   lockedSteps,
+  problems,
   summary,
 }: {
   steps: Step[];
@@ -667,8 +782,16 @@ function StepList({
   editable: boolean;
   /** Steps the plan doesn't include, with the plan each needs (HF-110). */
   lockedSteps: Partial<Record<StepKind, string>>;
+  /** Every problem; each card shows those that name its step. */
+  problems: string[];
   summary: (s: Step) => string;
 }) {
+  const own = (n: number | undefined) =>
+    n === undefined
+      ? []
+      : problems
+          .filter((p) => p.startsWith(`Step ${n}:`) || p.startsWith(`Step ${n} `))
+          .map((p) => p.replace(new RegExp(`^Step ${n}: `), ""));
   const inserter = (index: number) => (
     <Inserter
       key={`add-${index}`}
@@ -695,6 +818,7 @@ function StepList({
             selected={selected === s.id}
             onSelect={() => onSelect(s.id)}
             testId={`card-${s.id}`}
+            problems={own(numbers.get(s.id))}
           />
           {s.branches && (
             <div
@@ -725,6 +849,7 @@ function StepList({
                     onInsert={onInsert}
                     editable={editable}
                     lockedSteps={lockedSteps}
+                    problems={problems}
                     summary={summary}
                   />
                 </div>
@@ -1445,10 +1570,15 @@ function WaitEditor({
   const length = splitMinutes(
     Number(mode === "delay" ? c.minutes : c.offsetMinutes) || 0,
   );
+  // A delay is never quietly changed (HF-111): what's typed stays, and
+  // a delay under 5 minutes or over 30 days says so and can't be saved.
   const amount = (n: number, unit: number) =>
     mode === "delay"
-      ? set({ minutes: Math.max(5, n * unit) })
+      ? set({ minutes: n * unit })
       : set({ offsetMinutes: (Number(c.offsetMinutes) < 0 ? -1 : 1) * n * unit });
+  const tooFar = mode === "delay" ? waitProblem(Number(c.minutes)) : null;
+  // A delay keeps its sign, so "-5" days shows as typed, not as 5.
+  const shown = mode === "delay" && Number(c.minutes) < 0 ? -length.n : length.n;
   return (
     <div className="flex flex-col gap-2">
       <select
@@ -1481,17 +1611,19 @@ function WaitEditor({
         <Input
           aria-label="How long"
           type="number"
-          min={0}
+          min={mode === "delay" ? 1 : 0}
           disabled={!editable}
-          value={length.n}
-          onChange={(e) => amount(Math.max(0, Number(e.target.value) || 0), length.unit)}
+          value={shown}
+          aria-invalid={tooFar ? true : undefined}
+          aria-describedby={tooFar ? `${step.id}-wait-error` : undefined}
+          onChange={(e) => amount(Number(e.target.value) || 0, length.unit)}
         />
         <select
           aria-label="Unit"
           className={SELECT}
           disabled={!editable}
           value={length.unit}
-          onChange={(e) => amount(length.n, Number(e.target.value))}
+          onChange={(e) => amount(shown, Number(e.target.value))}
         >
           {UNITS.map(([label, v]) => (
             <option key={label} value={v}>
@@ -1500,6 +1632,15 @@ function WaitEditor({
           ))}
         </select>
       </div>
+      {tooFar && (
+        <p
+          id={`${step.id}-wait-error`}
+          role="alert"
+          className="text-destructive text-[12.5px]"
+        >
+          {tooFar}
+        </p>
+      )}
       {mode === "date" && (
         <>
           <select
@@ -1706,6 +1847,7 @@ function TestDialog({
     error: string | null;
     steps: TestStep[];
     payloads: Record<string, unknown>;
+    note?: string | null;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const numbers = numbering(steps);
@@ -1789,6 +1931,11 @@ function TestDialog({
               Result: <RunStatus status={result.status} />
               {result.error && <span className="text-destructive">{result.error}</span>}
             </div>
+            {result.note && (
+              <p className="text-muted-foreground text-[13px]" data-testid="test-note">
+                {result.note}
+              </p>
+            )}
             <ol className="flex flex-col gap-2">
               {result.steps.map((s) => (
                 <li

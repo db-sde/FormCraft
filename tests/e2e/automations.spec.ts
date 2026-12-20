@@ -85,10 +85,20 @@ test.describe("automations", () => {
       const list = page.getByTestId("automations-list");
       await expect(list).toBeVisible();
       await list.getByRole("button", { name: "New automation" }).click();
-      await expect(page).toHaveURL(/\/automations\/[0-9a-f-]{36}$/);
+      // HF-111: a draft, saved only on its first Save.
+      await expect(page).toHaveURL(/\/automations\/new$/);
       const builder = page.getByTestId("automation-builder");
       await expect(builder.getByTestId("card-trigger")).toContainText("New response");
-      await expect(builder.getByTestId("automation-meta")).toContainText("0 of 5 steps");
+      await expect(builder.getByTestId("automation-meta")).toContainText(
+        "Not saved yet · 0 of 5 steps",
+      );
+      const saved = () =>
+        adminClient()
+          .from("automations")
+          .select("id", { count: "exact", head: true })
+          .eq("form_id", formId)
+          .then((r) => r.count);
+      expect(await saved()).toBe(0);
 
       // The step picker: Wait needs Pro, and there's no SMS.
       await builder.getByRole("button", { name: "Add a step at the end" }).click();
@@ -113,6 +123,8 @@ test.describe("automations", () => {
       await panel.getByLabel("Message", { exact: true }).fill("Thanks for applying.");
       await builder.getByRole("button", { name: "Save", exact: true }).click();
       await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+      await expect(page).toHaveURL(/\/automations\/[0-9a-f-]{36}$/);
+      expect(await saved()).toBe(1);
 
       // Test with the response: the email goes only to the owner.
       await builder.getByRole("button", { name: "Test with a response" }).click();
@@ -188,6 +200,33 @@ test.describe("automations", () => {
         .eq("id", automation!.id)
         .single();
       expect(kept.data!.name).not.toBe("Hijacked");
+
+      // HF-111: a bad recipient is named on its step and can't be turned
+      // on; Duplicate makes an off copy; Delete removes it.
+      await page.goto(`/forms/${formId}/automations/${automation!.id}`);
+      await builder.getByTestId("card-step1").click();
+      await panel.getByLabel("To", { exact: true }).selectOption("address");
+      await panel.getByLabel("Address", { exact: true }).fill("not-an-email");
+      await expect(builder.getByTestId("card-step1")).toContainText(
+        "“not-an-email” isn't an email address.",
+      );
+      await builder.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(page.getByText("Fix these before turning it on.")).toBeVisible();
+      await panel.getByLabel("Address", { exact: true }).fill("team@example.com");
+      await expect(builder.getByTestId("automation-problems")).toHaveCount(0);
+      await builder.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(page.getByText("Saved. It's on.", { exact: true })).toBeVisible();
+      await builder.getByRole("button", { name: "More actions" }).click();
+      await page.getByRole("menuitem", { name: "Duplicate" }).click();
+      await expect(builder.getByLabel("Automation name")).toHaveValue(/^Copy of /);
+      await expect(
+        builder.getByRole("switch", { name: "Automation is on" }),
+      ).not.toBeChecked();
+      await builder.getByRole("button", { name: "More actions" }).click();
+      await page.getByRole("menuitem", { name: "Delete" }).click();
+      await page.getByRole("button", { name: "Delete", exact: true }).click();
+      await expect(page).toHaveURL(/section=automations/);
+      expect(await saved()).toBe(1);
     } finally {
       await deleteUser(user.userId);
     }

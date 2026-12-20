@@ -997,13 +997,29 @@ export async function testRun(
     callApps: boolean;
   },
   deps: AutomationDeps = {},
-): Promise<{ run: RunRow; payloads: Record<string, unknown> } | null> {
+): Promise<{
+  run: RunRow;
+  payloads: Record<string, unknown>;
+  /** False: the response doesn't meet the trigger's filter or the
+   * condition, and the test ran anyway (HF-112). */
+  conditionMet: boolean;
+} | null> {
   const { data: automation } = await admin
     .from("automations")
     .select("*")
     .eq("id", input.automationId)
     .maybeSingle();
   if (!automation) return null;
+  const trigger = parseTrigger(automation.trigger);
+  const def = definitionFor(automation, automation.version);
+  const ctx = await loadResponseContext(admin, input.responseId).catch(() => null);
+  const conditionMet =
+    !ctx ||
+    ((!trigger ||
+      !("filter" in trigger) ||
+      !trigger.filter ||
+      conditionHolds(ctx, trigger.filter)) &&
+      (!def?.condition || conditionHolds(ctx, def.condition)));
   const { data: row, error } = await admin
     .from("automation_runs")
     .insert({
@@ -1032,7 +1048,11 @@ export async function testRun(
     .select("*")
     .eq("id", row.id)
     .single();
-  return { run: run!, payloads: Object.fromEntries(result.payloads.get(row.id) ?? []) };
+  return {
+    run: run!,
+    payloads: Object.fromEntries(result.payloads.get(row.id) ?? []),
+    conditionMet,
+  };
 }
 
 // --- the cron -----------------------------------------------------------------------------

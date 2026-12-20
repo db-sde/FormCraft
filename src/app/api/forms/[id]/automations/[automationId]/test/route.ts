@@ -74,5 +74,6 @@ export async function POST(request: NextRequest, { params }: Params) {
     error: result.run.error,
     steps: result.run.steps,
     payloads: result.payloads,
+    note: result.conditionMet ? null : "Condition not met; ran anyway for the test.",
   });
 }

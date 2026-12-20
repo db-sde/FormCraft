@@ -39,20 +39,10 @@ export function AutomationsList({
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const atLimit = limit !== null && automations.length >= limit;
 
-  async function create() {
+  // A draft: nothing is saved until the builder's first Save (HF-111).
+  function create() {
     setBusy("new");
-    setMessage(null);
-    const res = await fetch(`/api/forms/${formId}/automations`, { method: "POST" });
-    const data = (await res.json().catch(() => ({}))) as {
-      id?: string;
-      message?: string;
-    };
-    setBusy(null);
-    if (!res.ok || !data.id) {
-      setMessage({ ok: false, text: data.message ?? "Couldn't add an automation." });
-      return;
-    }
-    router.push(`/forms/${formId}/automations/${data.id}`);
+    router.push(`/forms/${formId}/automations/new`);
   }
 
   async function toggle(a: AutomationSummary, on: boolean) {
