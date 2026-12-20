@@ -97,15 +97,16 @@ test("choose columns, tick rows, export the ticked ones, delete with undo", asyn
     );
     await expect(page.getByText(/of starts ·/)).toBeVisible();
 
-    // Shown again from Columns, and kept after a reload.
-    await page.getByRole("button", { name: /^Columns · 5 of 7$/ }).click();
+    // Shown again from Columns, and kept after a reload. The "No." column
+    // (retest HF-45) counts too.
+    await page.getByRole("button", { name: /^Columns · 6 of 8$/ }).click();
     await page.getByRole("checkbox", { name: "3 · Anything else?" }).check();
     await page.keyboard.press("Escape");
     await page.reload();
     await expect(
       page.getByRole("columnheader", { name: "3 Anything else?" }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Columns · 6 of 7$/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Columns · 7 of 8$/ })).toBeVisible();
 
     // Tick one row: the bulk bar exports just that one.
     await page

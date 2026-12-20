@@ -298,6 +298,8 @@ test.describe("respondent form fixes", () => {
       ],
     } as unknown as FormSchemaV1;
     const { liveLink } = await createPublishedForm(user, f);
+    // Unfinished answers are kept from Starter up (retest HF-10).
+    await setPlan(user.userId, "starter");
     await page.goto(`${liveLink}?name=Asha`);
     await expect(page.getByRole("textbox", { name: "Your name?" })).toHaveValue("Asha");
     await ok(page).click();

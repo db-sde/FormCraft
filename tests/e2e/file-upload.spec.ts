@@ -5,6 +5,7 @@ import {
   createConfirmedUser,
   createPublishedForm,
   deleteUser,
+  setPlan,
 } from "./helpers";
 
 /**
@@ -57,6 +58,8 @@ test("an uploaded file survives a refresh and ends up attached to the submission
   const user = await createConfirmedUser("e2e-upload");
   try {
     const { formId, liveLink } = await createPublishedForm(user, schema);
+    // Unfinished answers are kept from Starter up (retest HF-10).
+    await setPlan(user.userId, "starter");
     await page.goto(liveLink);
 
     await page

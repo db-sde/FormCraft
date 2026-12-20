@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
-import { createConfirmedUser, createPublishedForm, deleteUser } from "./helpers";
+import { createConfirmedUser, createPublishedForm, deleteUser, setPlan } from "./helpers";
 
 /**
  * Quiz secrecy (QA FC15-45): a quiz that shows a running score but
@@ -62,6 +62,8 @@ test("no points in the page; the running score comes from the server", async ({
   const user = await createConfirmedUser("e2e-quiz-scores");
   try {
     const { liveLink } = await createPublishedForm(user, schema);
+    // Unfinished answers are kept from Starter up (retest HF-10).
+    await setPlan(user.userId, "starter");
     const html = await (await request.get(liveLink)).text();
     expect(html).toContain("Capital of France?");
     expect(html).not.toMatch(/\\?"points\\?"/);

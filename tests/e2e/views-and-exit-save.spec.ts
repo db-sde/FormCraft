@@ -5,6 +5,7 @@ import {
   createConfirmedUser,
   createPublishedForm,
   deleteUser,
+  setPlan,
 } from "./helpers";
 
 /**
@@ -158,6 +159,8 @@ test("an answer typed just before leaving is still saved", async ({ browser }) =
   const user = await createConfirmedUser("e2e-exit-save");
   try {
     const { formId, liveLink } = await createPublishedForm(user, schema);
+    // Unfinished answers are kept from Starter up (retest HF-10).
+    await setPlan(user.userId, "starter");
     const context = await browser.newContext({ userAgent: BROWSER_UA });
     const page = await context.newPage();
     await page.goto(liveLink);

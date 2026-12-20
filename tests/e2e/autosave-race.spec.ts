@@ -5,6 +5,7 @@ import {
   createConfirmedUser,
   createPublishedForm,
   deleteUser,
+  setPlan,
 } from "./helpers";
 
 /**
@@ -50,6 +51,8 @@ test("overlapping slow autosaves never restart the form", async ({ page }) => {
   const user = await createConfirmedUser("e2e-autosave");
   try {
     const { liveLink } = await createPublishedForm(user, schema);
+    // Unfinished answers are kept from Starter up (retest HF-10).
+    await setPlan(user.userId, "starter");
 
     await page.route("**/api/responses/*/answers", async (route) => {
       await new Promise((r) => setTimeout(r, 1500));

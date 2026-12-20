@@ -5,6 +5,7 @@ import {
   createConfirmedUser,
   createPublishedForm,
   deleteUser,
+  setPlan,
 } from "./helpers";
 
 /**
@@ -51,6 +52,8 @@ test("a resume link continues the same response on another device", async ({
   const user = await createConfirmedUser("e2e-resume");
   try {
     const { formId, liveLink } = await createPublishedForm(user, schema);
+    // Unfinished answers are kept from Starter up (retest HF-10).
+    await setPlan(user.userId, "starter");
     await adminClient()
       .from("forms")
       .update({ resume_links_enabled: true })

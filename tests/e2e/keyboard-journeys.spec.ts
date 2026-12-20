@@ -6,6 +6,7 @@ import {
   createPublishedForm,
   deleteUser,
   loginViaUI,
+  setPlan,
 } from "./helpers";
 
 /**
@@ -229,6 +230,8 @@ test("on a phone-width NPS, 1 then 0 is 10 and no key reaches the next date ques
         },
       ],
     });
+    // Unfinished answers are kept from Starter up (retest HF-10).
+    await setPlan(user.userId, "starter");
     await page.goto(liveLink);
     await expect(page.getByRole("radio", { name: "10" })).toBeVisible();
     // Typed at a person's pace: 1, then 0 a quarter second later.

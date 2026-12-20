@@ -108,6 +108,8 @@ test.describe("roadmap v3.1", () => {
       ],
       logic: [],
     } as FormSchemaV1);
+    // Link themes are Pro and up (retest HF-11).
+    await setPlan(user.userId, "pro");
     await loginViaUI(page, user.email, user.password);
     await page.goto(`/forms/${formId}`);
     await page.getByRole("button", { name: "Design", exact: true }).click();
