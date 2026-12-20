@@ -78,7 +78,8 @@ export default async function SharePage({
     draftHasContactStep: hasLeadCapture(draft?.schema.questions ?? []),
     publishedHasContactStep: hasLeadCapture(published?.questions ?? []),
     isLive,
-    savesUnfinished: settings?.savePartialResponses ?? true,
+    savesUnfinished:
+      (settings?.savePartialResponses ?? true) && entitlements.partial_responses,
   });
 
   // A timed quiz (P3 spec 49): its extra-time links (Pro).

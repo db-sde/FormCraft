@@ -28,6 +28,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/lib/toast";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { LocalTime } from "@/components/local-time";
 
 const CODE = "bg-muted rounded px-1.5 py-0.5 font-mono text-[12.5px] wrap-anywhere";
@@ -56,7 +57,7 @@ function SsoSection({
       wide
     >
       {!allowed ? (
-        <p className="text-muted-foreground text-sm">{notOnPlanMessage("sso")}</p>
+        <PlanLockNote feature="sso" reason={notOnPlanMessage("sso")} />
       ) : !sso ? (
         <div className="flex flex-col gap-2 text-sm">
           <p>
@@ -154,7 +155,7 @@ function ScimSection({
       wide
     >
       {!allowed ? (
-        <p className="text-muted-foreground text-sm">{notOnPlanMessage("scim")}</p>
+        <PlanLockNote feature="scim" reason={notOnPlanMessage("scim")} />
       ) : (
         <div className="flex flex-col gap-3 text-sm">
           <p>
@@ -453,9 +454,11 @@ function ControlsSection({
       wide
     >
       {!allowed ? (
-        <p className="text-muted-foreground text-sm">
-          {notOnPlanMessage("security_controls")}
-        </p>
+        // Badge, reason and Upgrade, as every lock (retest HF-11).
+        <PlanLockNote
+          feature="security_controls"
+          reason={notOnPlanMessage("security_controls")}
+        />
       ) : (
         <div className="flex flex-col gap-5 text-sm">
           <div className="flex items-start gap-3">

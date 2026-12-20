@@ -28,6 +28,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { PlanBadge } from "@/components/shared/plan-badge";
+import { PlanLockNote } from "@/components/shared/plan-gate";
+import { minimumPlan } from "@/domains/billing/entitlements";
 import { cn } from "cn";
 
 /** "Skip this next time and start blank", per browser. */
@@ -115,7 +118,7 @@ export function NewFormButton({
         (phone ? (
           <NewFormSheet aiLocked={aiLocked} onClose={() => setOpen(false)} />
         ) : (
-          <NewFormDialog onClose={() => setOpen(false)} />
+          <NewFormDialog aiLocked={aiLocked} onClose={() => setOpen(false)} />
         ))}
     </>
   );
@@ -237,7 +240,14 @@ function typingIn(target: EventTarget | null) {
   return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA");
 }
 
-export function NewFormDialog({ onClose }: { onClose: () => void }) {
+export function NewFormDialog({
+  onClose,
+  aiLocked = false,
+}: {
+  onClose: () => void;
+  /** AI drafting isn't on the plan: badged, with Upgrade (retest HF-11). */
+  aiLocked?: boolean;
+}) {
   const [state, action, pending] = useActionState(startNewFormAction, null);
   const [how, setHow] = useState<How>("blank");
   const [templates, setTemplates] = useState<
@@ -262,7 +272,7 @@ export function NewFormDialog({ onClose }: { onClose: () => void }) {
   const ready =
     how === "blank" ||
     (how === "template" && !!templateId) ||
-    (how === "ai" && prompt.trim() !== "");
+    (how === "ai" && !aiLocked && prompt.trim() !== "");
 
   return (
     <Dialog open onOpenChange={(next) => !next && !pending && onClose()}>
@@ -369,6 +379,12 @@ export function NewFormDialog({ onClose }: { onClose: () => void }) {
                         Default
                       </span>
                     )}
+                    {choice.id === "ai" && aiLocked && minimumPlan("ai_form_tools") && (
+                      <PlanBadge
+                        plan={minimumPlan("ai_form_tools")!}
+                        className="mt-0.5"
+                      />
+                    )}
                   </button>
                 );
               })}
@@ -444,7 +460,8 @@ export function NewFormDialog({ onClose }: { onClose: () => void }) {
             </div>
           )}
 
-          {how === "ai" && (
+          {how === "ai" && aiLocked && <PlanLockNote feature="ai_form_tools" />}
+          {how === "ai" && !aiLocked && (
             <label className="flex flex-col gap-1.5">
               <span className="text-[13.5px] font-semibold">
                 What should the form ask?

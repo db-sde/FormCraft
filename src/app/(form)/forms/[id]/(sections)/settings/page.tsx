@@ -21,13 +21,19 @@ import {
   SETTINGS_SECTIONS,
   SettingsNav,
   isSettingsSection,
+  SECTION_FEATURES,
   type SettingsSectionKey,
 } from "@/components/forms/settings-nav";
 import { VersionHistory } from "@/components/forms/version-history";
 import { listVersions } from "@/domains/forms/versions/history";
 import { AbTestPanel } from "@/components/forms/ab-test-panel";
 import { listExperiments } from "@/domains/experiments";
-import { getWorkspacePlan, notOnPlanMessage } from "@/domains/billing/entitlements";
+import {
+  getWorkspacePlan,
+  minimumPlan,
+  notOnPlanMessage,
+  type Feature,
+} from "@/domains/billing/entitlements";
 import { hasPermission } from "@/domains/workspaces/permissions";
 import { loadFormForPage } from "../../load-form";
 import { FormAccessPanel } from "@/components/forms/form-access-panel";
@@ -367,6 +373,15 @@ export default async function FormSettingsPage({
           : undefined
       : undefined;
 
+  // Paid sections this plan doesn't have: locked in the menu (retest N-11).
+  const locks: Partial<Record<SettingsSectionKey, string>> = {};
+  for (const [key, feature] of Object.entries(SECTION_FEATURES) as [
+    SettingsSectionKey,
+    Feature,
+  ][]) {
+    const needs = plan.entitlements[feature] ? null : minimumPlan(feature);
+    if (needs) locks[key] = needs;
+  }
   const meta: Partial<Record<SettingsSectionKey, string>> = {
     open: access?.archived_at
       ? "Archived"
@@ -379,7 +394,8 @@ export default async function FormSettingsPage({
     spam: access?.captcha_required ? "On" : undefined,
     country: countryRule ? "On" : undefined,
     style: chatSection?.initial ? "Chat" : undefined,
-    unfinished: settings.savePartialResponses ? "On" : "Off",
+    unfinished:
+      settings.savePartialResponses && plan.entitlements.partial_responses ? "On" : "Off",
     duplicates: access?.duplicate_blocking ? "On" : undefined,
     edits: readEditSettings(access?.response_edits) ? "On" : undefined,
     consent: access?.keep_consent_certificates ? "On" : undefined,
@@ -447,7 +463,7 @@ export default async function FormSettingsPage({
           phoneList && "max-md:hidden",
         )}
       >
-        <SettingsNav formId={formId} current={section} meta={meta} />
+        <SettingsNav formId={formId} current={section} meta={meta} locks={locks} />
         <div className="min-w-0">
           {(section === "open" || section === "link") && access && (
             <OpenClosingEditor
@@ -528,7 +544,11 @@ export default async function FormSettingsPage({
             />
           )}
           {section === "unfinished" && (
-            <FormSettingsPanel formId={formId} initial={settings} />
+            <FormSettingsPanel
+              formId={formId}
+              initial={settings}
+              locked={!plan.entitlements.partial_responses}
+            />
           )}
           {section === "recovery" && recoverySection && (
             <RecoveryPanel

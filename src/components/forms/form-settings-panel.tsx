@@ -10,6 +10,7 @@ import type { FormSettings } from "@/domains/forms";
 import { SettingsSection } from "@/components/dashboard/account-settings";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import {
   Select,
   SelectContent,
@@ -32,12 +33,15 @@ const RETENTION_OPTIONS = [
 export function FormSettingsPanel({
   formId,
   initial,
+  locked = false,
 }: {
   formId: string;
   initial: FormSettings;
+  /** Not on this plan (retest HF-10 / D-11): off, whatever was saved. */
+  locked?: boolean;
 }) {
   const [pending, startTransition] = useTransition();
-  const [savePartial, setSavePartial] = useState(initial.savePartialResponses);
+  const [savePartial, setSavePartial] = useState(initial.savePartialResponses && !locked);
   const [retention, setRetention] = useState<number | null>(initial.partialRetentionDays);
   const [resumeLinks, setResumeLinks] = useState(initial.resumeLinksEnabled);
 
@@ -79,6 +83,7 @@ export function FormSettingsPanel({
         description="Answers from people who start but don't submit, including lead contact details."
       >
         <div className="flex flex-col gap-5">
+          {locked && <PlanLockNote feature="partial_responses" />}
           <label className="bg-background flex cursor-pointer items-start justify-between gap-4 rounded-sm px-3 py-2.5">
             <span className="flex flex-col gap-0.5">
               <b className="text-sm">Save answers as people go</b>
@@ -90,7 +95,7 @@ export function FormSettingsPanel({
             </span>
             <Switch
               checked={savePartial}
-              disabled={pending}
+              disabled={pending || locked}
               onCheckedChange={(checked) =>
                 saveUnfinished({
                   savePartialResponses: checked,

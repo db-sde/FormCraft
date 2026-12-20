@@ -3,6 +3,7 @@ import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import {
   adminClient,
   createConfirmedUser,
+  setPlan,
   createPublishedForm,
   deleteUser,
   loginViaUI,
@@ -47,6 +48,8 @@ test("turning off saving keeps unfinished answers off the server; the link can b
   const admin = adminClient();
   try {
     const { formId, liveLink } = await createPublishedForm(user, schema);
+    // Unfinished responses are Starter and up (retest HF-10).
+    await setPlan(user.userId, "starter");
     await loginViaUI(page, user.email, user.password);
     await page.goto(`/forms/${formId}/settings?section=unfinished`);
     await page.getByRole("switch", { name: "Save answers as people go" }).click();

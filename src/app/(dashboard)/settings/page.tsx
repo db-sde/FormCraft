@@ -165,7 +165,7 @@ export default async function SettingsPage({
 }) {
   const query = await searchParams;
   const {
-    tab: rawTab,
+    tab: askedTab,
     before,
     connect_error: connectError,
     checkout: checkoutReturn,
@@ -175,6 +175,8 @@ export default async function SettingsPage({
     currency: wantedCurrency,
     stripe_connect: stripeConnectResult,
   } = query;
+  // Older links say "billing" for the Plan tab (retest HF-15).
+  const rawTab = askedTab === "billing" ? "plan" : askedTab;
   // The plan, billing period and currency picked on Pricing (P0-2, P0-3).
   const wantedInterval = parseBilling(wantedBilling) === "monthly" ? "month" : "year";
   const { supabase, user, workspace, workspaces } = await getCurrentWorkspace();
@@ -646,10 +648,12 @@ export default async function SettingsPage({
             </p>
           ))}
         {tab === "audit" && auditRecords && !fullAudit && (
-          <p className="text-muted-foreground text-sm">
-            {notOnPlanMessage("audit_log")} Changes made by Haikuform support are always
-            shown here.
-          </p>
+          <div className="flex flex-col gap-1.5">
+            <PlanLockNote feature="audit_log" reason={notOnPlanMessage("audit_log")} />
+            <p className="text-muted-foreground text-sm">
+              Changes made by Haikuform support are always shown here.
+            </p>
+          </div>
         )}
         {tab === "audit" &&
           (auditRecords ? (

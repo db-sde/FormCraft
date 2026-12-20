@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import Link from "next/link";
 import { Mail, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,12 +50,8 @@ export function SendsCard({
   const [busy, start] = useTransition();
   if (locked)
     return (
-      <div className="flex flex-col items-start gap-2 text-[13.5px]">
-        <p className="text-muted-foreground">{locked}</p>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/settings?tab=billing">See plans</Link>
-        </Button>
-      </div>
+      // Badge, reason and Upgrade, as every lock (retest HF-11, HF-15).
+      <PlanLockNote feature="survey_sends" reason={locked} />
     );
   return (
     <div className="flex flex-col gap-3">

@@ -102,6 +102,12 @@ export function UpgradeRequest({
           <b>Request sent</b> on <LocalTime iso={pending.createdAt} variant="date" />:
           move to {pending.planName}. We&apos;ll email you when it&apos;s done.
         </p>
+        {/* The plan list comes back once it's withdrawn (retest HF-13). */}
+        {plans.length > 0 && (
+          <p className="text-muted-foreground text-[13px]">
+            To choose another plan, withdraw this request first.
+          </p>
+        )}
         <Button
           variant="outline"
           size="sm"
@@ -112,7 +118,7 @@ export function UpgradeRequest({
               const result = await withdrawPlanRequestAction();
               if (result.ok) {
                 setPending(null);
-                toast.success("Request withdrawn.");
+                toast.success("Request withdrawn. Choose another plan below.");
               } else toast.error(result.message);
             })
           }

@@ -56,6 +56,8 @@ test.describe("share page: lead capture status tells the truth", () => {
     const user = await createConfirmedUser("e2e-share");
     try {
       const { formId } = await createPublishedForm(user, withContact);
+      // Unfinished responses are Starter and up (retest HF-10).
+      await setPlan(user.userId, "starter");
       await loginViaUI(page, user.email, user.password);
 
       await page.goto(`/forms/${formId}/share`);

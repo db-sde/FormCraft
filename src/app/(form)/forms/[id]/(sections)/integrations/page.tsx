@@ -810,7 +810,9 @@ export default async function IntegrationsPage({
                 null,
                 2,
               )}
-              keepsUnfinished={!!tracking?.save_partial_responses}
+              keepsUnfinished={
+                !!tracking?.save_partial_responses && entitlements.partial_responses
+              }
               unfinishedOnPlan={entitlements.partial_responses}
               unfinishedPlan={minimumPlan("partial_responses") ?? "Starter"}
               canManage={mayManage}

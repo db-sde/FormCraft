@@ -41,7 +41,8 @@ export function PlanLockNote({
       )}
     >
       {plan && <PlanBadge plan={plan} />}
-      <span>{reason ?? MINIMUM_PLAN_HINT[feature]}</span>
+      {/* "": the reason is said nearby already; badge and Upgrade only. */}
+      {reason !== "" && <span>{reason ?? MINIMUM_PLAN_HINT[feature]}</span>}
       <Link
         href={upgradeHref(feature)}
         className="fc-focus text-foreground font-semibold underline underline-offset-2"

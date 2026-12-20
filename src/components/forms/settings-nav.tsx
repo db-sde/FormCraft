@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { cn } from "cn";
+import type { Feature } from "@/domains/billing/entitlements";
+import { PlanBadge } from "@/components/shared/plan-badge";
 
 /** A form's settings, one section at a time (other screens §5). */
 export const SETTINGS_SECTIONS = [
@@ -29,6 +31,25 @@ export const SETTINGS_SECTIONS = [
 
 export type SettingsSectionKey = (typeof SETTINGS_SECTIONS)[number]["key"];
 
+/** The plan feature each paid section needs, for its lock in the menu
+ * (retest N-11, as Integrations shows them). */
+export const SECTION_FEATURES: Partial<Record<SettingsSectionKey, Feature>> = {
+  country: "country_rules",
+  unfinished: "partial_responses",
+  recovery: "recovery_emails",
+  edits: "respondent_edits",
+  consent: "consent_certificates",
+  confidential: "advanced_reports",
+  prefill: "data_lookups",
+  enrichment: "lead_enrichment",
+  rewards: "reward_games",
+  encryption: "encrypted_forms",
+  seo: "custom_seo",
+  kiosk: "embed_controls",
+  code: "custom_code",
+  ab: "ab_testing",
+};
+
 export function isSettingsSection(value: unknown): value is SettingsSectionKey {
   return SETTINGS_SECTIONS.some((s) => s.key === value);
 }
@@ -39,11 +60,14 @@ export function SettingsNav({
   formId,
   current,
   meta,
+  locks,
 }: {
   formId: string;
   current: SettingsSectionKey;
   /** Short state shown after a label ("On", "Running"). */
   meta: Partial<Record<SettingsSectionKey, string>>;
+  /** Sections not on this plan: the plan they need ("Pro"). */
+  locks?: Partial<Record<SettingsSectionKey, string>>;
 }) {
   return (
     <nav aria-label="Settings" className="min-w-0 max-md:hidden">
@@ -72,15 +96,19 @@ export function SettingsNav({
                   )}
                 >
                   {s.label}
-                  {meta[s.key] && (
-                    <span
-                      className={cn(
-                        "ml-auto pl-2 text-[11px] font-semibold",
-                        on ? "text-secondary-foreground/80" : "text-muted-foreground",
-                      )}
-                    >
-                      {meta[s.key]}
-                    </span>
+                  {locks?.[s.key] ? (
+                    <PlanBadge plan={locks[s.key]!} className="ml-auto" />
+                  ) : (
+                    meta[s.key] && (
+                      <span
+                        className={cn(
+                          "ml-auto pl-2 text-[11px] font-semibold",
+                          on ? "text-secondary-foreground/80" : "text-muted-foreground",
+                        )}
+                      >
+                        {meta[s.key]}
+                      </span>
+                    )
                   )}
                 </Link>
               );

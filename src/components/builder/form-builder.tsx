@@ -33,7 +33,13 @@ import {
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { draftPlanWarning } from "@/domains/billing/schema-features";
-import type { Entitlements } from "@/domains/billing/entitlements";
+import {
+  minimumPlan,
+  notOnPlanMessage,
+  type Entitlements,
+} from "@/domains/billing/entitlements";
+import { PlanBadge } from "@/components/shared/plan-badge";
+import { upgradeHref } from "@/components/shared/plan-gate";
 import { isQuizForm } from "@/domains/quiz/timer";
 import { QuizTimerSettings } from "./quiz-timer-settings";
 import { useArchiveForm } from "@/components/forms/use-archive-form";
@@ -2176,6 +2182,23 @@ export function FormBuilder({
 
   // Limits per option (P2 spec 12): places taken on the live form, read
   // when the builder opens and when it's back in focus.
+  // Edit with AI is a Starter feature (retest HF-11): badged, and a tap
+  // says so with Upgrade instead of opening.
+  const aiEditPlan =
+    entitlements && !entitlements.ai_form_tools ? minimumPlan("ai_form_tools") : null;
+  function openAiEdit() {
+    if (aiEditPlan) {
+      toast.info(notOnPlanMessage("ai_form_tools"), {
+        action: {
+          label: "Upgrade",
+          onClick: () => window.location.assign(upgradeHref("ai_form_tools")),
+        },
+      });
+      return;
+    }
+    if (aiEnabled) setAiEditOpen(true);
+    else toast.info(notSetUpMessage("Editing with AI"));
+  }
   const [placesTaken, setPlacesTaken] = useState<PlacesTaken | null>(null);
   const hasLimits = schema.questions.some(
     (q) =>
@@ -2369,13 +2392,13 @@ export function FormBuilder({
                         {onProposeEdit && (
                           <DropdownMenuItem
                             className="min-h-11"
-                            onSelect={() =>
-                              aiEnabled
-                                ? setAiEditOpen(true)
-                                : toast.info(notSetUpMessage("Editing with AI"))
-                            }
+                            aria-disabled={aiEditPlan ? true : undefined}
+                            onSelect={openAiEdit}
                           >
                             <Sparkles /> Edit with AI
+                            {aiEditPlan && (
+                              <PlanBadge plan={aiEditPlan} className="ml-auto" />
+                            )}
                           </DropdownMenuItem>
                         )}
                         {logicCheck.count > 0 && (
@@ -2545,13 +2568,11 @@ export function FormBuilder({
                     <Button
                       variant="outline"
                       className="h-9 px-3 max-lg:hidden"
-                      onClick={() =>
-                        aiEnabled
-                          ? setAiEditOpen(true)
-                          : toast.info(notSetUpMessage("Editing with AI"))
-                      }
+                      aria-disabled={aiEditPlan ? true : undefined}
+                      onClick={openAiEdit}
                     >
                       <Sparkles /> <span className="max-xl:sr-only">Edit with AI</span>
+                      {aiEditPlan && <PlanBadge plan={aiEditPlan} />}
                     </Button>
                   )}
                   {coedit.coEditing && coedit.others.length > 0 && (
@@ -3919,6 +3940,7 @@ export function FormBuilder({
                               workspaceId={workspaceId}
                               formId={formId}
                               onChange={updateTheme}
+                              linkThemesAllowed={entitlements?.dynamic_themes ?? true}
                               linkThemes={{
                                 variants: schema.themeVariants ?? [],
                                 formUrl: formUrlOf(liveSlug),

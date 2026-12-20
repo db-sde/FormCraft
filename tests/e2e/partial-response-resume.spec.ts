@@ -1,6 +1,6 @@
 import { test, expect, type Browser } from "@playwright/test";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
-import { createConfirmedUser, createPublishedForm, deleteUser } from "./helpers";
+import { createConfirmedUser, setPlan, createPublishedForm, deleteUser } from "./helpers";
 
 /** Like the builder's starter form: a welcome screen and one question.
  * Published directly: publishing through the builder is covered by
@@ -43,6 +43,8 @@ test.describe("partial response resume", () => {
   test.beforeEach(async () => {
     user = await createConfirmedUser("e2e-resume");
     ({ liveLink } = await createPublishedForm(user, schema));
+    // Unfinished responses are Starter and up (retest HF-10).
+    await setPlan(user.userId, "starter");
   });
 
   test.afterEach(async () => {

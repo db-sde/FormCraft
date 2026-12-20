@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Contact, Download, Pencil, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -93,11 +93,7 @@ export function ContactsManager({
         icon={Contact}
         title="Email surveys to your contacts"
         description={locked}
-        actions={
-          <Button asChild>
-            <Link href="/settings?tab=billing">See plans</Link>
-          </Button>
-        }
+        actions={<PlanLockNote feature="survey_sends" reason="" />}
       />
     );
 

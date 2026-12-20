@@ -16,6 +16,7 @@ import { ImageUploadField } from "./image-upload-field";
 import { PanelField, PanelNote, SectionHead, Segmented, SwitchRow } from "./panel-ui";
 import { CustomCssEditor } from "./custom-css-editor";
 import { LinkThemes } from "./link-themes";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import {
   Select,
   SelectContent,
@@ -48,7 +49,11 @@ export function ThemeSettingsPanel({
   linkThemes,
   afterSubmit,
   branding,
+  linkThemesAllowed = true,
 }: {
+  /** The plan has link themes (Pro and up): locked otherwise, with
+   * badge and Upgrade (retest HF-11). */
+  linkThemesAllowed?: boolean;
   /** The form's "Made with Haikuform" switch, also under the ending (V-6:
    * people look for it in Design). */
   branding?: {
@@ -429,12 +434,15 @@ export function ThemeSettingsPanel({
             hint={
               branding.removable
                 ? "On every page of this form."
-                : "On every page of Free forms. Removing it starts on the Starter plan."
+                : "On every page of Free forms."
             }
             checked={!branding.removable || branding.on}
             disabled={!branding.removable}
             onCheckedChange={branding.onChange}
           />
+          {!branding.removable && (
+            <PlanLockNote feature="remove_branding" className="col-span-full" />
+          )}
         </>
       )}
       {onLayoutChange && (
@@ -549,12 +557,44 @@ export function ThemeSettingsPanel({
           )}
         </>
       )}
-      {linkThemes && <LinkThemes theme={theme} {...linkThemes} />}
+      {linkThemes &&
+        (linkThemesAllowed || linkThemes.variants.length > 0 ? (
+          <>
+            {!linkThemesAllowed && (
+              <PlanLockNote
+                feature="dynamic_themes"
+                className="col-span-full"
+                reason="Link themes aren't on your plan. Remove them to publish."
+              />
+            )}
+            <LinkThemes theme={theme} {...linkThemes} />
+          </>
+        ) : (
+          <>
+            <SectionHead>Link themes</SectionHead>
+            <PlanLockNote feature="dynamic_themes" className="col-span-full" />
+          </>
+        ))}
       <SectionHead>Custom CSS</SectionHead>
-      <CustomCssEditor
-        value={theme.customCss}
-        onChange={(customCss) => onChange((current) => ({ ...current, customCss }))}
-      />
+      {/* Custom CSS goes with custom fonts (Starter and up). Locked, it
+          shows only to be removed (retest HF-11). */}
+      {!customFonts && (
+        <PlanLockNote
+          feature="custom_fonts"
+          className="col-span-full"
+          reason={
+            theme.customCss?.trim()
+              ? "Custom CSS isn't on your plan. Remove it to publish."
+              : undefined
+          }
+        />
+      )}
+      {(customFonts || !!theme.customCss?.trim()) && (
+        <CustomCssEditor
+          value={theme.customCss}
+          onChange={(customCss) => onChange((current) => ({ ...current, customCss }))}
+        />
+      )}
     </div>
   );
 }

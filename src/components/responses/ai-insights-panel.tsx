@@ -1,5 +1,6 @@
 "use client";
 
+import { minimumPlan } from "@/domains/billing/entitlements";
 import { PlanBadge } from "@/components/shared/plan-badge";
 import { PlanLockNote } from "@/components/shared/plan-gate";
 import { useState, useTransition } from "react";
@@ -36,7 +37,7 @@ export function AiInsightsPanel({
   leadCriteria,
   allowed = true,
 }: {
-  /** The plan has AI credits (Starter and up, bug list HF-11). */
+  /** The plan has AI insights (Pro and up, retest HF-11). */
   allowed?: boolean;
   formId: string;
   /** ANTHROPIC_API_KEY is set on the server. */
@@ -86,7 +87,7 @@ export function AiInsightsPanel({
           <Sparkles className="size-4" aria-hidden />
           AI summary
         </h2>
-        {canRun && !allowed && <PlanBadge plan="Starter" />}
+        {canRun && !allowed && <PlanBadge plan={minimumPlan("ai_insights") ?? "Pro"} />}
         {canRun && (
           <fieldset disabled={!allowed} aria-disabled={!allowed} className="contents">
             <Button variant="outline" size="sm" disabled={pending} onClick={analyze}>
@@ -110,12 +111,7 @@ export function AiInsightsPanel({
           </fieldset>
         )}
       </div>
-      {canRun && !allowed && (
-        <PlanLockNote
-          feature="ai_form_tools"
-          reason="AI summaries use AI credits, which start on Starter."
-        />
-      )}
+      {canRun && !allowed && <PlanLockNote feature="ai_insights" />}
 
       {summary ? (
         <div className="flex flex-col gap-4 text-sm">

@@ -227,6 +227,8 @@ test.describe("features 49–68", () => {
       logic: [],
     } as FormSchemaV1;
     const { liveLink } = await createPublishedForm(user, form);
+    // Unfinished responses are Starter and up (retest HF-10).
+    await setPlan(user.userId, "starter");
     const visitor = await browser.newContext();
     try {
       const page = await visitor.newPage();
@@ -854,6 +856,8 @@ test.describe("F-52 / F-56 / F-60 on a phone, continued", () => {
       ],
       logic: [],
     } as FormSchemaV1);
+    // Unfinished responses are Starter and up (retest HF-10).
+    await setPlan(user.userId, "starter");
     await adminClient()
       .from("forms")
       .update({ save_partial_responses: true })

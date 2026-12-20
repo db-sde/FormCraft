@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { useState, useTransition } from "react";
 import { Info } from "lucide-react";
 import { setConsentCertificatesAction } from "@/app/(form)/forms/[id]/(sections)/settings/actions";
@@ -74,7 +75,9 @@ export function ConsentCertificatesPanel({
             onCheckedChange={save}
           />
         </div>
-        {blocked && (
+        {/* Not on the plan: badge, reason and Upgrade (retest HF-11). */}
+        {upgrade && <PlanLockNote feature="consent_certificates" reason={upgrade} />}
+        {blocked && !upgrade && (
           <p className="bg-hover-wash text-muted-foreground flex items-start gap-2 rounded-md px-3 py-2.5 text-[13px]">
             <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
             {blocked}

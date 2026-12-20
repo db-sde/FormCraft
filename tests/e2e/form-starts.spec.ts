@@ -3,6 +3,7 @@ import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import {
   adminClient,
   createConfirmedUser,
+  setPlan,
   createPublishedForm,
   deleteUser,
 } from "./helpers";
@@ -50,6 +51,8 @@ test("opening the form isn't a start; the first interaction is, with its campaig
   const admin = adminClient();
   try {
     const { formId, liveLink } = await createPublishedForm(user, schema);
+    // Unfinished responses are Starter and up (retest HF-10).
+    await setPlan(user.userId, "starter");
     const responsesFor = async () =>
       (
         await admin

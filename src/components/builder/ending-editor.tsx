@@ -137,7 +137,7 @@ export function EndingSettingsPanel({
           hint={
             brandingRemovable
               ? "On every page of this form."
-              : "On every page of Free forms. Removing it starts on the Starter plan."
+              : "On every page of Free forms."
           }
           checked={!brandingRemovable || badgeOn}
           disabled={!brandingRemovable}
@@ -153,11 +153,20 @@ export function EndingSettingsPanel({
           hint={
             brandingRemovable
               ? "Shown on Free forms only, under the thank-you message and on closed pages."
-              : "Under the thank-you message and on closed pages of Free forms. Removing it starts on the Starter plan."
+              : "Under the thank-you message and on closed pages of Free forms."
           }
           checked={!brandingRemovable}
           disabled
           onCheckedChange={() => {}}
+        />
+      )}
+      {meta && onMetaChange && !brandingRemovable && (
+        // Both switches come off on Starter: badge, reason, Upgrade
+        // (retest HF-11).
+        <PlanLockNote
+          feature="remove_branding"
+          className="col-span-full"
+          reason="Turning these off starts on Starter."
         />
       )}
 

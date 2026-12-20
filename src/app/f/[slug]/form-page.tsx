@@ -617,6 +617,10 @@ export async function renderPublicForm(
   // no right answers), on plans that include it. A timed quiz shows one
   // question at a time.
   const quizTimer = entitlements.quiz_timer ? timerOf(publicForm.compiled.schema) : null;
+  // Unfinished responses are kept only where the plan has them (retest
+  // HF-10 / D-11): a form switched on before a downgrade keeps nothing.
+  const keepsUnfinished =
+    publicForm.savePartialResponses && entitlements.partial_responses;
   // An extra-time link: its extra time on the start screen, or why it
   // can't be used, before Start is pressed (HF-116).
   const extraLink =
@@ -674,8 +678,8 @@ export async function renderPublicForm(
     },
     // A timed quiz always keeps answers as they're given (P3 spec 49):
     // the server's clock counts what it has.
-    savesProgress: publicForm.savePartialResponses || !!quizTimer,
-    recovery: publicForm.savePartialResponses ? recovery : null,
+    savesProgress: keepsUnfinished || !!quizTimer,
+    recovery: keepsUnfinished ? recovery : null,
     phoneCountryRule,
     quizTimer,
     extraLink,
@@ -686,7 +690,7 @@ export async function renderPublicForm(
       publicForm.compiled.schema,
       publicForm.duplicateBlocking,
     )?.id,
-    resumeLinks: publicForm.resumeLinksEnabled && publicForm.savePartialResponses,
+    resumeLinks: publicForm.resumeLinksEnabled && keepsUnfinished,
     // A valid resume link may write to its response from this browser.
     resume: resume?.ok
       ? {

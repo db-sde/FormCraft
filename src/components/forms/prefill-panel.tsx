@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { useEffect, useState, useTransition } from "react";
 import { Copy, Download, Lock, Plus, Trash2 } from "lucide-react";
 import {
@@ -212,9 +213,11 @@ export function PrefillPanel({
     return (
       <div className="flex flex-col gap-4">
         {header}
-        <p className="text-muted-foreground text-sm">
-          Prefill from Google Sheets or Airtable is on Pro and up.
-        </p>
+        {/* Badge, reason and Upgrade (retest HF-11). */}
+        <PlanLockNote
+          feature="data_lookups"
+          reason="Prefill from Google Sheets or Airtable isn't on your plan."
+        />
       </div>
     );
 

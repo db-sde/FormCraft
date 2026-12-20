@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { useState, useTransition } from "react";
 import { saveEmbedOriginsAction } from "@/app/(form)/forms/[id]/(sections)/share/actions";
 import { Button, ButtonSpinner } from "@/components/ui/button";
@@ -56,7 +57,8 @@ export function EmbedOriginsForm({
         </label>
       </div>
       {lockedReason && (
-        <span className="text-muted-foreground text-xs">{lockedReason}</span>
+        // Badge, reason and Upgrade (retest HF-11).
+        <PlanLockNote feature="embed_controls" reason={lockedReason} />
       )}
       {limited && (
         <div className="flex flex-col gap-1.5">

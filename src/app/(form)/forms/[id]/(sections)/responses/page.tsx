@@ -1464,7 +1464,9 @@ export default async function ResponsesPage({
               summary={ai[0]}
               totals={ai[1]}
               leadCriteria={ai[2].data?.ai_lead_criteria ?? ""}
-              allowed={entitlements.ai_credits_per_month !== 0}
+              // What the server checks: AI insights, Pro and up (retest
+              // HF-11: Starter's buttons looked live and were refused).
+              allowed={entitlements.ai_insights}
             />
           )}
 

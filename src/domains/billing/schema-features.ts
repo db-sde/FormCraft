@@ -220,7 +220,23 @@ export function planIssuesMessage(issues: PlanIssue[], ending: string): string |
       ? names[0]
       : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
   const verb = issues.length === 1 ? issues[0].verb : "aren't";
-  const hints = [...new Set(issues.map((i) => i.hint).filter(Boolean))].join(" ");
+  const distinct = [...new Set(issues.map((i) => i.hint).filter(Boolean))];
+  // One plan for all: its hint once. Different plans: which needs which
+  // (retest N-10: "Available on Pro and up. Available on Starter and up.").
+  const hints =
+    distinct.length <= 1
+      ? (distinct[0] ?? "")
+      : distinct
+          .map((hint) => {
+            const labels = issues.filter((i) => i.hint === hint).map((i) => i.label);
+            const named =
+              labels.length === 1
+                ? labels[0]
+                : `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
+            const plan = /on (?:the )?(\w+) and up/.exec(hint ?? "")?.[1];
+            return plan ? `${named}: ${plan} and up.` : `${named}: ${hint}`;
+          })
+          .join(" ");
   return `This form uses ${list}, which ${verb} included in your plan. ${hints} ${ending}`
     .replace(/\s+/g, " ")
     .trim();
