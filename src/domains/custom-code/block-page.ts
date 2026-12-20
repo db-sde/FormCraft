@@ -24,6 +24,24 @@ import { BLOCK_MAX_HEIGHT } from "./rules";
  */
 export const WAIT_FOR_ANSWERS = "#hk-answers";
 
+/** Longest answers fragment sent in the address; past it, the page waits
+ * for the message as before. */
+const MAX_FRAGMENT = 6000;
+
+/**
+ * The block's address with the answers it has when it loads, in the
+ * fragment (retest HF-77): the page reads them before the owner's code
+ * runs, so `window.haikuform.answers` is never `{}` at first. Later
+ * answers still come as messages.
+ */
+export function blockSrc(base: string, answers: Record<string, string> | null): string {
+  if (!answers) return base;
+  const encoded = encodeURIComponent(JSON.stringify(answers));
+  return encoded.length > MAX_FRAGMENT
+    ? `${base}${WAIT_FOR_ANSWERS}`
+    : `${base}${WAIT_FOR_ANSWERS}=${encoded}`;
+}
+
 const HELPER = `(function(){
 var p=window.parent;if(!p||p===window)return;
 function send(m){try{p.postMessage(m,"*")}catch(e){}}
@@ -37,7 +55,9 @@ r.observe(document.documentElement);if(document.body)r.observe(document.body)}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);else watch();
 window.addEventListener("load",measure);
 window.haikuform={answers:{}};
-var root=document.documentElement,wait=location.hash==="${WAIT_FOR_ANSWERS}";
+var root=document.documentElement,hash=location.hash,pre="${WAIT_FOR_ANSWERS}=",wait=hash==="${WAIT_FOR_ANSWERS}";
+if(hash.indexOf(pre)===0){try{var first=JSON.parse(decodeURIComponent(hash.slice(pre.length)));
+if(first&&typeof first==="object")window.haikuform.answers=first;else wait=true}catch(x){wait=true}}
 function show(){wait=false;root.style.visibility=""}
 if(wait){root.style.visibility="hidden";setTimeout(show,600)}
 window.addEventListener("message",function(e){if(e.source!==p)return;var d=e.data;

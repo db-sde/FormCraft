@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { ContentBlockV1 } from "@/domains/forms/schema/v1";
-import { BLOCK_SANDBOX, WAIT_FOR_ANSWERS } from "@/domains/custom-code/block-page";
+import { BLOCK_SANDBOX, blockSrc } from "@/domains/custom-code/block-page";
 import {
   BLOCK_ANSWERS_MESSAGE,
   BLOCK_HEIGHT_MESSAGE,
@@ -107,6 +107,9 @@ export function HtmlBlock({ block }: { block: HtmlBlockV1 }) {
     key: 0,
     revision: context.revision,
   });
+  // The answers the frame loads with, kept until it reloads.
+  const [seed, setSeed] = useState({ key: loaded.key, answers: passed });
+  if (seed.key !== loaded.key) setSeed({ key: loaded.key, answers: passed });
   if (context.revision !== loaded.revision) {
     const changed = loaded.code !== block.code;
     setLoaded({
@@ -159,7 +162,9 @@ export function HtmlBlock({ block }: { block: HtmlBlockV1 }) {
 
   const base = context.src(block.id);
   if (!base) return null;
-  const src = block.answersIn.length > 0 ? `${base}${WAIT_FOR_ANSWERS}` : base;
+  // The answers it loads with go in its address (retest HF-77); a new
+  // answer later doesn't reload it, it comes as a message.
+  const src = blockSrc(base, block.answersIn.length > 0 ? seed.answers : null);
   return (
     <iframe
       key={loaded.key}

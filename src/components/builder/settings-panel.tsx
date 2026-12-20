@@ -615,7 +615,7 @@ export function SettingsPanel({
           />
           <PanelField
             label="Default country"
-            hint="Two-letter code, like US or GB. Numbers typed without a +code are read in this country and saved as +1…; with no country set, they're kept as typed."
+            hint="Two-letter code, like US or GB. Empty: each person starts on their own country, and can change it."
           >
             <Input
               className={cn(PANEL_INPUT, "uppercase")}

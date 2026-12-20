@@ -1314,12 +1314,8 @@ export function FormBuilder({
               : kind === "summary"
                 ? summaryQuestion(schema.questions.length, schema.calculations ?? [])
                 : createQuestion(kind, schema.questions.length);
-    // A new phone question reads numbers in the creator's own country (P2
-    // spec 5; workspaces have no country): changeable in its settings.
-    if (question.type === "phone" && !question.settings.defaultCountry) {
-      const region = browserRegion();
-      if (region) question.settings = { ...question.settings, defaultCountry: region };
-    }
+    // A new phone question saves no country: each respondent starts on
+    // their own (retest HF-68; the creator's used to be saved).
     // The mail-server check starts on where the plan has it (Pro and up,
     // bug list HF-12); below it there's nothing to switch on.
     if (question.type === "email" && (entitlements?.lead_checks ?? false)) {
@@ -2192,8 +2188,17 @@ export function FormBuilder({
     if (!hasLimits) return;
     const load = () => optionPlacesAction(formId).then(setPlacesTaken, () => undefined);
     load();
+    // Back from the live form in another tab: counts as they are now
+    // (retest HF-89).
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
     window.addEventListener("focus", load);
-    return () => window.removeEventListener("focus", load);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("focus", load);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [formId, hasLimits]);
   const limitsContext = useMemo(
     () => ({ taken: placesTaken, takesPayment }),
@@ -4405,14 +4410,4 @@ function PhoneBackBar({
       <h2 className="truncate text-[16px] font-bold">{children}</h2>
     </div>
   );
-}
-
-/** The creator's country from their browser's language ("en-IN" → IN). */
-function browserRegion(): string | undefined {
-  try {
-    const region = new Intl.Locale(navigator.language).maximize().region;
-    return region && /^[A-Z]{2}$/.test(region) ? region : undefined;
-  } catch {
-    return undefined;
-  }
 }

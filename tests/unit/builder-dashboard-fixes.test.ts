@@ -8,8 +8,12 @@ import {
 } from "@/components/builder/logic/check-logic";
 import { recallChoices } from "@/domains/logic/recall";
 import { isNewKind } from "@/components/builder/question-meta";
-import { BLOCK_MIN_HEIGHT } from "@/domains/custom-code/rules";
-import { blockDocument, WAIT_FOR_ANSWERS } from "@/domains/custom-code/block-page";
+import {
+  blockDocument,
+  blockSrc,
+  WAIT_FOR_ANSWERS,
+} from "@/domains/custom-code/block-page";
+import { BLOCK_MIN_HEIGHT, heightProblem } from "@/domains/custom-code/rules";
 
 /** Bug list group 8: builder, sharing and dashboard. */
 
@@ -108,7 +112,27 @@ describe("HTML blocks (HF-77)", () => {
   });
   it("a block passed answers stays hidden until they come", () => {
     const page = blockDocument("<p>Hi</p>");
-    expect(page).toContain(`location.hash==="${WAIT_FOR_ANSWERS}"`);
+    expect(page).toContain(`wait=hash==="${WAIT_FOR_ANSWERS}"`);
     expect(page).toContain('root.style.visibility="hidden"');
+  });
+  it("a block loads with its answers in the address (retest HF-77)", () => {
+    expect(blockSrc("/b/1", null)).toBe("/b/1");
+    const src = blockSrc("/b/1", { name: "Ada & Co" });
+    expect(src.startsWith(`/b/1${WAIT_FOR_ANSWERS}=`)).toBe(true);
+    expect(
+      JSON.parse(decodeURIComponent(src.slice(`/b/1${WAIT_FOR_ANSWERS}=`.length))),
+    ).toEqual({ name: "Ada & Co" });
+    // Too long for an address: it waits for the message instead.
+    expect(blockSrc("/b/1", { long: "x".repeat(7000) })).toBe(`/b/1${WAIT_FOR_ANSWERS}`);
+    // The page reads them before the owner's code.
+    const page = blockDocument("<p>Hi</p>");
+    expect(page.indexOf("window.haikuform.answers=first")).toBeLessThan(
+      page.indexOf("<p>Hi</p>"),
+    );
+  });
+  it("a height out of range says why (retest HF-77)", () => {
+    expect(heightProblem(5)).toBe(`Minimum ${BLOCK_MIN_HEIGHT} px.`);
+    expect(heightProblem(99999)).toMatch(/^Maximum \d+ px\.$/);
+    expect(heightProblem(20.5)).toMatch(/^Use a whole number/);
   });
 });

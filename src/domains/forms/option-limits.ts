@@ -67,7 +67,7 @@ export function limitRows(schema: Pick<FormSchemaV1, "questions">) {
     const limits = activeLimits(q)!;
     const ids = new Set(q.settings.options.map((o) => o.id));
     return Object.entries(limits.max ?? {})
-      .filter(([id, max]) => ids.has(id) && Number.isInteger(max) && max >= 1)
+      .filter(([id, max]) => ids.has(id) && Number.isInteger(max) && max >= 0)
       .map(([o, max]) => ({ q: q.id, o, max, count_from: limits.countFrom ?? null }));
   });
 }

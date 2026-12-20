@@ -227,7 +227,8 @@ const otherTextSettings = {
 export const OptionLimitsV1 = z.object({
   enabled: z.boolean(),
   /** Option id → places. No entry: that option has no limit. */
-  max: z.record(stableId, z.number().int().min(1).max(1_000_000)).default({}),
+  // 0: closed for now (retest HF-89).
+  max: z.record(stableId, z.number().int().min(0).max(1_000_000)).default({}),
   /** A number question whose answer is the places this response takes
    * ("How many people?"). Unset, skipped or empty: 1. */
   countFrom: stableId.optional(),

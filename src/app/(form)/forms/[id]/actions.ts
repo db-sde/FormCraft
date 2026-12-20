@@ -619,16 +619,24 @@ export async function questionAnswerCountAction(
  * counts, never who. */
 export async function optionPlacesAction(
   formId: string,
-): Promise<Record<string, Record<string, { taken: number; held: number }>>> {
+): Promise<Record<string, Record<string, { taken: number; held: number; max: number }>>> {
   const { supabase, workspace } = await getCurrentWorkspace();
   if (!(await formInWorkspace(supabase, formId, workspace.id))) return {};
+  // The rows the live form decides by (retest HF-89), its limit included.
   const { data } = await supabase
     .from("option_limits")
-    .select("question_id, option_id, taken, held")
+    .select("question_id, option_id, taken, held, max_count")
     .eq("form_id", formId);
-  const out: Record<string, Record<string, { taken: number; held: number }>> = {};
+  const out: Record<
+    string,
+    Record<string, { taken: number; held: number; max: number }>
+  > = {};
   for (const row of data ?? []) {
-    (out[row.question_id] ??= {})[row.option_id] = { taken: row.taken, held: row.held };
+    (out[row.question_id] ??= {})[row.option_id] = {
+      taken: row.taken,
+      held: row.held,
+      max: row.max_count,
+    };
   }
   return out;
 }

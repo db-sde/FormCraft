@@ -19,6 +19,7 @@ import {
   editsUnavailableReason,
   lockedQuestions,
   readEditSettings,
+  consentChoice,
   sameAnswer,
   EditSettings,
   type LockReason,
@@ -473,9 +474,17 @@ export async function updateFromEditLink(
   }
   const schema = r.compiled.schema;
   const sent = filterAnswersToKnownQuestions(schema, input.answers);
-  const changedLocked = [...r.locked.keys()].filter(
-    (qid) => qid in sent && !sameAnswer(sent[qid], r.answers[qid]),
-  );
+  const questionById = new Map(schema.questions.map((q) => [q.id, q]));
+  const changedLocked = [...r.locked.keys()].filter((qid) => {
+    if (!(qid in sent)) return false;
+    const question = questionById.get(qid);
+    return question
+      ? !sameAnswer(
+          consentChoice(question, sent[qid]),
+          consentChoice(question, r.answers[qid]),
+        )
+      : !sameAnswer(sent[qid], r.answers[qid]);
+  });
   if (changedLocked.length > 0) {
     return {
       ok: false,

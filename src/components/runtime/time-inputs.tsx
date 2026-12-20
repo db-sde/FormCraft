@@ -184,13 +184,25 @@ export function DateTimeInput({
   // change from the full list (bug list HF-67).
   const [pickedZone, setPickedZone] = useState<string | null>(null);
   const answerZone = zone ?? pickedZone ?? (ownZone || undefined);
-  const zones = useMemo(
-    () =>
-      isClient && typeof Intl.supportedValuesOf === "function"
-        ? Intl.supportedValuesOf("timeZone")
-        : [],
-    [isClient],
-  );
+  const zones = useMemo(() => {
+    if (!isClient || typeof Intl.supportedValuesOf !== "function") return [];
+    const list = Intl.supportedValuesOf("timeZone");
+    // The browser can name its zone by an older alias the list leaves
+    // out (Asia/Calcutta for Asia/Kolkata), which left the first zone in
+    // the list showing (retest HF-67). Keep the browser's own name.
+    return ownZone && !list.includes(ownZone) ? [ownZone, ...list].sort() : list;
+  }, [isClient, ownZone]);
+  // What's typed in the zone box: the chosen zone until they type.
+  const [zoneText, setZoneText] = useState<string | null>(null);
+
+  function pickZone(next: string) {
+    setPickedZone(next);
+    if (draft.date && draft.time) {
+      const combined = dateTimeValue(draft.date, draft.time, next);
+      setGap(combined === null);
+      onChange(combined ?? undefined);
+    }
+  }
 
   function update(next: { date: string; time?: string }) {
     setDraft(next);
@@ -234,25 +246,28 @@ export function DateTimeInput({
       ) : (
         <label className="flex flex-wrap items-center gap-2 text-[13px] text-(--st-muted)">
           Your time zone
-          <select
+          {/* Typed to search the list (retest HF-67): "kol" finds Kolkata. */}
+          <input
+            type="text"
             aria-label="Your time zone"
-            value={answerZone ?? ""}
+            list={`${idPrefix}-zones`}
+            autoComplete="off"
+            spellCheck={false}
+            value={zoneText ?? (answerZone ?? "").replace(/_/g, " ")}
+            onFocus={(e) => e.target.select()}
             onChange={(e) => {
-              setPickedZone(e.target.value);
-              if (draft.date && draft.time) {
-                const combined = dateTimeValue(draft.date, draft.time, e.target.value);
-                setGap(combined === null);
-                onChange(combined ?? undefined);
-              }
+              setZoneText(e.target.value);
+              const match = zoneFromText(zones, e.target.value);
+              if (match) pickZone(match);
             }}
-            className="max-w-[260px] rounded-[6px] border border-(--st-line) bg-(--st-field) px-2 py-1 text-[13px] text-(--st-text)"
-          >
+            onBlur={() => setZoneText(null)}
+            className="w-[240px] max-w-full rounded-[6px] border border-(--st-line) bg-(--st-field) px-2 py-1 text-[13px] text-(--st-text)"
+          />
+          <datalist id={`${idPrefix}-zones`}>
             {zones.map((z) => (
-              <option key={z} value={z}>
-                {z.replace(/_/g, " ")}
-              </option>
+              <option key={z} value={z.replace(/_/g, " ")} />
             ))}
-          </select>
+          </datalist>
         </label>
       )}
       {draft.date && !draft.time && (
@@ -267,4 +282,12 @@ export function DateTimeInput({
       )}
     </div>
   );
+}
+
+/** The zone a typed name means: "asia/kolkata" or "Asia/Kolkata" for
+ * Asia/Kolkata, or null while it isn't one yet. */
+export function zoneFromText(zones: readonly string[], text: string): string | null {
+  const wanted = text.trim().replace(/\s+/g, "_").toLowerCase();
+  if (!wanted) return null;
+  return zones.find((z) => z.toLowerCase() === wanted) ?? null;
 }

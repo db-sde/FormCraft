@@ -179,6 +179,27 @@ function isCodeVerified(q: QuestionV1): boolean {
   return q.type === "email" && q.settings.verify === true;
 }
 
+/**
+ * What the respondent chose in a consent answer, without what the server
+ * added when it was sent (when, which notice, its wording). An edit page
+ * sends back only the choice, so a locked consent compares on that
+ * (retest HF-85: Update always failed on "This can't be changed.").
+ */
+export function consentChoice(question: QuestionV1, value: unknown): unknown {
+  const record =
+    value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  if (question.type === "consent") {
+    if (!record) return value;
+    return { acknowledged: record.acknowledged === true, optIn: record.optIn === true };
+  }
+  if (question.type === "checkbox" && question.settings.consent) {
+    return record ? record.value === true : value === true;
+  }
+  return value;
+}
+
 /** Whether an answer counts as the same (locked answers must be). */
 export function sameAnswer(a: unknown, b: unknown): boolean {
   return stable(a) === stable(b);

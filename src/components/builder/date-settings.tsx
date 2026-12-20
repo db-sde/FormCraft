@@ -14,16 +14,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import {
-  ChipToggles,
-  PANEL_INPUT,
-  PanelField,
-  PanelNote,
-  SectionHead,
-  Segmented,
-} from "./panel-ui";
+import { ChipToggles, PANEL_INPUT, PanelField, PanelNote, SectionHead } from "./panel-ui";
 
 type DateQuestion = Extract<QuestionV1, { type: "date" }>;
+
+/** The select's value for "no format saved". */
+const REGION = "region";
 
 const DAY_CHIPS = [1, 2, 3, 4, 5, 6, 0].map((d) => ({
   day: d,
@@ -54,8 +50,8 @@ export function DateSettingsPanel({
   const s = question.settings;
   const set = (patch: Partial<DateQuestion["settings"]>) =>
     onChange({ ...question, settings: { ...s, ...patch } });
-  // Older questions have no format; show the one their respondents get
-  // most often here, without saving it until the creator picks.
+  // No format saved: each respondent gets their own region's (retest
+  // HF-66). The samples show the creator's region for that choice.
   const format: DateFormat =
     s.format ??
     formatForLocale(typeof navigator === "undefined" ? undefined : navigator.language);
@@ -70,12 +66,29 @@ export function DateSettingsPanel({
   return (
     <>
       <SectionHead>Format</SectionHead>
-      <Segmented
-        label="Date format"
-        value={format}
-        options={DATE_FORMATS}
-        onChange={(f) => set({ format: f })}
-      />
+      <PanelField label="Date format">
+        <Select
+          value={s.format ?? REGION}
+          onValueChange={(v) =>
+            set({ format: v === REGION ? undefined : (v as DateFormat) })
+          }
+        >
+          <SelectTrigger className="h-[38px] w-full" aria-label="Date format">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={REGION}>Their region&apos;s order</SelectItem>
+            {DATE_FORMATS.map((o) => (
+              <SelectItem key={o.value} value={o.value}>
+                {o.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </PanelField>
+      {!s.format && (
+        <PanelNote>Someone in India sees DD MM YYYY, in the US MM DD YYYY.</PanelNote>
+      )}
       <PanelField label="Separator">
         <Select
           value={s.separator ?? "/"}

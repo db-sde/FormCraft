@@ -218,6 +218,24 @@ describe("limits per option", () => {
     expect((await row(formId)).taken).toBe(4);
   });
 
+  it("a limit of 0 closes an option for now (retest HF-89)", async () => {
+    const formId = await newForm(schema({ opt_am: 0, opt_pm: 2 }));
+    expect(await row(formId)).toMatchObject({ max_count: 0, taken: 0 });
+    expect((await limitCounts(admin, formId)).q_slot).toMatchObject({
+      opt_am: 0,
+      opt_pm: 2,
+    });
+    const { responseId } = await startResponse(admin, formId);
+    const refused = await holdOptionPlaces(
+      admin,
+      responseId,
+      { q_slot: "opt_am" },
+      { takesPayment: false },
+    );
+    expect(refused.ok).toBe(false);
+    expect((await submit(formId, { q_slot: "opt_pm" })).ok).toBe(true);
+  });
+
   it("closes when every option is full, unless set to stay open", async () => {
     const formId = await newForm(schema({ opt_am: 1, opt_pm: 1 }));
     await submit(formId, { q_slot: "opt_am" });

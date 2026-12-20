@@ -1,4 +1,3 @@
-import { formatForLocale } from "./date-question";
 import { nanoid } from "nanoid";
 import type { QuestionType, LogicOperator } from "./schema/question-types";
 import { backwardJumpRules } from "./schema/validate";
@@ -84,11 +83,10 @@ function defaultSettings(type: QuestionType): QuestionV1["settings"] {
     case "yes_no":
       return {};
     case "date":
-      // Boxes in the order the creator's region writes dates (there's no
-      // workspace country to go by); they can change it in the panel.
-      return typeof navigator === "undefined"
-        ? {}
-        : { format: formatForLocale(navigator.language) };
+      // No format saved: each respondent gets the order their own region
+      // writes dates in (retest HF-66: the creator's was saved, so a US
+      // browser gave everyone MM/DD/YYYY). The panel can fix one.
+      return {};
     case "rating":
       return { scale: 5 };
     case "opinion_scale":

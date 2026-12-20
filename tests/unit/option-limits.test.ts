@@ -50,8 +50,11 @@ describe("activeLimits", () => {
     expect(activeLimits(number)).toBeNull();
   });
 
-  it("rejects limits outside 1 to 1,000,000", () => {
+  it("takes 0 to 1,000,000 (0 closes an option, retest HF-89)", () => {
     expect(OptionLimitsV1.safeParse({ enabled: true, max: { opt_a: 0 } }).success).toBe(
+      true,
+    );
+    expect(OptionLimitsV1.safeParse({ enabled: true, max: { opt_a: -1 } }).success).toBe(
       false,
     );
     expect(

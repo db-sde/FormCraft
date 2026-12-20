@@ -322,6 +322,55 @@ describe("respondent edits", () => {
     });
   });
 
+  it("edits other answers on a form with a consent step (retest HF-85)", async () => {
+    const withConsent = base([
+      {
+        id: "q_notice",
+        type: "consent",
+        order: 0,
+        label: "Before you start",
+        required: true,
+        settings: {
+          content: "We keep your answers for a year.",
+          acknowledgeLabel: "I accept",
+        },
+      },
+      {
+        id: "q_name",
+        type: "short_text",
+        order: 1,
+        label: "Name",
+        required: true,
+        settings: {},
+      },
+    ]);
+    const formId = await newForm(withConsent);
+    const id = await submit(formId, {
+      q_notice: { acknowledged: true },
+      q_name: "Meera",
+    });
+    const stored = (await storedAnswers(id)) as Record<string, unknown>;
+    const link = (await issueEditLink(admin, id))!;
+    // The page sends the consent back as the person chose it, without
+    // what the server added when it was sent.
+    const ok = await updateFromEditLink(admin, link.token, {
+      version: 1,
+      answers: { q_notice: { acknowledged: true }, q_name: "Meera Rao" },
+    });
+    expect(ok.ok).toBe(true);
+    const after = (await storedAnswers(id)) as Record<string, unknown>;
+    expect(after.q_name).toBe("Meera Rao");
+    // The consent is the stored one, untouched.
+    expect(after.q_notice).toEqual(stored.q_notice);
+    // Unticking it is still refused.
+    const refused = await updateFromEditLink(admin, link.token, {
+      version: 2,
+      answers: { q_notice: { acknowledged: false }, q_name: "Meera Rao" },
+    });
+    expect(refused.ok).toBe(false);
+    if (!refused.ok) expect(refused.code).toBe("locked_changed");
+  });
+
   it("checks answers like a new submission", async () => {
     const formId = await newForm(signup);
     const id = await submit(formId, { q_name: "Tara", q_email: "t@example.com" });

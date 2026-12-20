@@ -468,10 +468,13 @@ export function FormRuntime({
   const [endingExtras, setEndingExtras] = useState<EndingExtras | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Whatever said it, an error takes focus to its field (HF-53), once
-  // the field has been drawn as invalid.
+  // the field has been drawn as invalid. OK counts each refusal, so the
+  // same message twice (a mail server check, say) still moves focus off
+  // the button (retest HF-53).
+  const [refusals, setRefusals] = useState(0);
   useEffect(() => {
     if (error) focusInvalidField(containerRef.current);
-  }, [error]);
+  }, [error, refusals]);
   const [submitting, setSubmitting] = useState(false);
   // An AI follow-up on the current question: asked at most once each.
   const [followUp, setFollowUp] = useState<{
@@ -834,6 +837,7 @@ export function FormRuntime({
       }
       if (!known.ok) {
         setError(known.message);
+        setRefusals((n) => n + 1);
         return;
       }
     }

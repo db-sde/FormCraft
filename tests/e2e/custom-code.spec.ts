@@ -33,6 +33,7 @@ try { out.push("cookie:" + document.cookie); } catch (e) { out.push("cookie:bloc
 try { out.push("parent:" + parent.document.title); } catch (e) { out.push("parent:blocked"); }
 try { localStorage.setItem("x", "1"); out.push("storage:open"); } catch (e) { out.push("storage:blocked"); }
 document.getElementById("t").setAttribute("data-checks", out.join("|"));
+document.getElementById("t").setAttribute("data-first", window.haikuform.answers.name || "none");
 function show() { document.getElementById("t").textContent = "Hello " + (window.haikuform.answers.name || "?"); }
 window.addEventListener("haikuform:answers", show);
 show();
@@ -90,6 +91,8 @@ test.describe("custom code and HTML blocks", () => {
 
       const frame = page.frameLocator('iframe[data-testid="html-block"]');
       await expect(frame.locator("#t")).toHaveText("Hello Ada");
+      // Read as the block's code first ran (retest HF-77): already there.
+      await expect(frame.locator("#t")).toHaveAttribute("data-first", "Ada");
       await expect(frame.locator("#t")).toHaveAttribute(
         "data-checks",
         "cookie:blocked|parent:blocked|storage:blocked",

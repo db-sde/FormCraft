@@ -99,6 +99,25 @@ test.describe("lead checks", () => {
     await expect(hint).toBeHidden();
   });
 
+  test("a refused address takes focus back from OK, every time (retest HF-53)", async ({
+    page,
+  }) => {
+    const { liveLink } = await createPublishedForm(user, form("conversational"));
+    await setPlan(user.userId, "pro");
+    await page.goto(liveLink);
+    const email = page.getByRole("textbox", { name: "Work email" });
+    await email.fill("x@mailinator.com");
+    const ok = page.getByRole("button", { name: "OK", exact: true });
+    for (let i = 0; i < 2; i++) {
+      await ok.click();
+      await expect(
+        page.getByText("Please use a permanent email address, not a throwaway one."),
+      ).toBeVisible();
+      await expect(email).toHaveAttribute("aria-invalid", "true");
+      await expect(email).toBeFocused();
+    }
+  });
+
   test("refuses throwaway, free, fake and landline answers; stores E.164", async ({
     page,
     request,

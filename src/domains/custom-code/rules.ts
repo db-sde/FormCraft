@@ -189,3 +189,11 @@ export const BLOCK_LOG_MESSAGE = "hk:log";
 
 /** The draft path's signed query lasts this long. */
 export const PREVIEW_TOKEN_SECONDS = 15 * 60;
+
+/** Why a typed height can't be saved. */
+export function heightProblem(value: number): string {
+  if (!Number.isFinite(value) || !Number.isInteger(value))
+    return `Use a whole number from ${BLOCK_MIN_HEIGHT} to ${BLOCK_MAX_HEIGHT}.`;
+  if (value < BLOCK_MIN_HEIGHT) return `Minimum ${BLOCK_MIN_HEIGHT} px.`;
+  return `Maximum ${BLOCK_MAX_HEIGHT} px.`;
+}

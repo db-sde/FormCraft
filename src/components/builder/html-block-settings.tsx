@@ -13,6 +13,7 @@ import type { ContentBlockV1 } from "@/domains/forms/schema/v1";
 import {
   BLOCK_MAX_HEIGHT,
   BLOCK_MIN_HEIGHT,
+  heightProblem,
   HTML_BLOCK_MAX_BYTES,
   MAX_ANSWERS_IN,
   byteLength,
@@ -319,7 +320,7 @@ function FixedHeightField({
       hint={
         valid || draft.trim() === ""
           ? `${BLOCK_MIN_HEIGHT} to ${BLOCK_MAX_HEIGHT}`
-          : `Use a whole number from ${BLOCK_MIN_HEIGHT} to ${BLOCK_MAX_HEIGHT}. Still saved: ${px}.`
+          : `${heightProblem(value)} Still saved: ${px} px.`
       }
     >
       <Input
@@ -341,8 +342,11 @@ function FixedHeightField({
           )
             onCommit(next);
         }}
+        // Left out of range, it stays as typed with the reason (retest
+        // HF-77: it used to snap back without a word). Only an empty box
+        // shows the saved height again.
         onBlur={() => {
-          if (!valid) setDraft(String(px));
+          if (draft.trim() === "") setDraft(String(px));
         }}
       />
     </PanelField>

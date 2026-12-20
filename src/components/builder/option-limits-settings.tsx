@@ -19,7 +19,13 @@ import {
 import { PanelField, SwitchRow } from "./panel-ui";
 
 /** Places taken on the live form, by question and option (P2 spec 12). */
-export type PlacesTaken = Record<string, Record<string, { taken: number; held: number }>>;
+export type PlacesTaken = Record<
+  string,
+  Record<
+    string,
+    { taken: number; held: number; /** The live form's limit. */ max: number }
+  >
+>;
 
 /** The builder's live counts and whether the form takes payment. */
 export const BuilderLimitsContext = createContext<{
@@ -122,12 +128,22 @@ export function OptionLimitsSettings({
                               "h-full rounded-full",
                               full ? "bg-[#b42318]" : "bg-foreground",
                             )}
-                            style={{ width: `${Math.min(100, (count / max) * 100)}%` }}
+                            style={{
+                              width: `${max === 0 ? 100 : Math.min(100, (count / max) * 100)}%`,
+                            }}
                           />
                         </div>
                         <span className="text-muted-foreground text-[12px]">
                           {count} of {max} taken
                           {used?.held ? ` (${used.held} waiting for payment)` : ""}
+                          {/* What the live form goes by until this is
+                              published (retest HF-89). */}
+                          {taken !== null &&
+                            (!used
+                              ? ". Not on the live form until you publish."
+                              : used.max !== max
+                                ? `. The live form allows ${used.max} until you publish.`
+                                : "")}
                         </span>
                       </>
                     )}
@@ -135,7 +151,7 @@ export function OptionLimitsSettings({
                   <input
                     type="number"
                     inputMode="numeric"
-                    min={1}
+                    min={0}
                     max={1_000_000}
                     step={1}
                     aria-label={`Limit for ${o.label || "untitled option"}`}
@@ -145,7 +161,8 @@ export function OptionLimitsSettings({
                       const raw = e.target.value.trim();
                       const next = { ...(limits.max ?? {}) };
                       const n = Math.floor(Number(raw));
-                      if (!raw || !Number.isFinite(n) || n < 1) delete next[o.id];
+                      // 0 closes the option for now (retest HF-89).
+                      if (!raw || !Number.isFinite(n) || n < 0) delete next[o.id];
                       else next[o.id] = Math.min(1_000_000, n);
                       set({ max: next });
                     }}
@@ -155,8 +172,9 @@ export function OptionLimitsSettings({
               );
             })}
             <p className="text-muted-foreground text-[12px]">
-              Empty means no limit for that option. Lowering a limit below what&apos;s
-              taken just makes it full. Counts are from the published form.
+              Empty means no limit for that option, 0 closes it for now. Lowering a limit
+              below what&apos;s taken just makes it full. Counts are from the published
+              form.
             </p>
           </div>
 
