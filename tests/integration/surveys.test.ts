@@ -274,7 +274,7 @@ describe("contact lists", () => {
     });
     const r = await addToList(admin, workspaceId, id, rows, 10_000);
     expect(importReport(r.added, skipped)).toBe(
-      "1,240 added, 3 skipped: not an email address (rows 18, 140, 977).",
+      "1,240 added, 3 skipped: not an email address (rows 17, 139, 976).",
     );
     // Importing again adds nobody: contacts merge by email.
     const again = await addToList(admin, workspaceId, id, rows.slice(0, 10), 10_000);

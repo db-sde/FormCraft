@@ -158,29 +158,36 @@ export function guessMapping(header: string[]): {
   };
 }
 
-export type SkippedRow = { row: number; reason: "email" | "duplicate" };
+export type SkippedRow =
+  | { row: number; reason: "email" | "missing" }
+  | { row: number; reason: "duplicate"; sameAs: number };
 
-/** Rows (the first is the header) as contacts. Row numbers are the
- * file's, the header being row 1. Bad addresses are skipped and named. */
+/** Rows (the first is the header) as contacts. Rows are numbered from 1
+ * under the header (HF-109). Missing and bad addresses are skipped and
+ * named; a repeated address is merged into its first row and named. */
 export function contactsFromTable(
   table: string[][],
   mapping: CsvMapping,
 ): { rows: ContactRow[]; skipped: SkippedRow[] } {
   const rows: ContactRow[] = [];
   const skipped: SkippedRow[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   const cell = (r: string[], i: number | null | undefined) =>
     i === null || i === undefined
       ? undefined
       : (r[i] ?? "").trim().slice(0, 500) || undefined;
   table.slice(1).forEach((r, index) => {
-    const number = index + 2;
+    const number = index + 1;
+    if (!(r[mapping.email] ?? "").trim())
+      return skipped.push({ row: number, reason: "missing" });
     const email = cleanEmail(r[mapping.email]);
     if (!email) return skipped.push({ row: number, reason: "email" });
     // Duplicates merge into one contact: the first row wins here, and
     // the database fills any empty fields from what it already has.
-    if (seen.has(email)) return;
-    seen.add(email);
+    const first = seen.get(email);
+    if (first !== undefined)
+      return skipped.push({ row: number, reason: "duplicate", sameAs: first });
+    seen.set(email, number);
     const fields: Record<string, string> = {};
     for (const f of mapping.fields) {
       const value = cell(r, f.column);
@@ -203,15 +210,33 @@ function rowList(rows: number[]): string {
   return rows.length > 10 ? `${shown} and ${count(rows.length - 10)} more` : shown;
 }
 
-/** "1,240 added, 3 skipped: not an email address (rows 18, 140, 977)." */
+/**
+ * "1,240 added, 3 skipped: not an email address (rows 17, 139, 976).
+ * Row 8 has the same email as row 2, so they're merged." Rows count
+ * from 1 under the header (HF-109).
+ */
 export function importReport(added: number, skipped: SkippedRow[], already = 0): string {
-  const bad = skipped.filter((s) => s.reason === "email").map((s) => s.row);
+  const rowsOf = (reason: SkippedRow["reason"]) =>
+    skipped.filter((s) => s.reason === reason).map((s) => s.row);
+  const missing = rowsOf("missing");
+  const bad = rowsOf("email");
+  const reasons = [
+    missing.length > 0 &&
+      `missing email (row${missing.length === 1 ? "" : "s"} ${rowList(missing)})`,
+    bad.length > 0 &&
+      `not an email address (row${bad.length === 1 ? "" : "s"} ${rowList(bad)})`,
+  ].filter(Boolean);
   let text = `${count(added)} added`;
   if (already > 0) text += `, ${count(already)} already on the list`;
-  if (bad.length > 0) {
-    text += `, ${count(bad.length)} skipped: not an email address (row${bad.length === 1 ? "" : "s"} ${rowList(bad)})`;
-  }
-  return `${text}.`;
+  if (reasons.length > 0)
+    text += `, ${count(missing.length + bad.length)} skipped: ${reasons.join(", ")}`;
+  text += ".";
+  const merged = skipped.flatMap((s) => (s.reason === "duplicate" ? [s] : []));
+  for (const m of merged.slice(0, 5))
+    text += ` Row ${count(m.row)} has the same email as row ${count(m.sameAs)}, so they're merged.`;
+  if (merged.length > 5)
+    text += ` ${count(merged.length - 5)} more rows repeat an email and are merged.`;
+  return text;
 }
 
 // ---- A send's settings -----------------------------------------------------
@@ -231,6 +256,9 @@ export const PrefillRule = z.object({
       kind: z.literal("question"),
       id: z.string().min(1).max(64),
       locked: z.boolean().default(false),
+      /** One part of a contact question (HF-109). Never locked: the
+       * person fills in the other parts. */
+      part: z.enum(["name", "email", "phone", "company"]).optional(),
     }),
   ]),
 });

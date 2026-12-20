@@ -586,8 +586,8 @@ function editPage(request: NextRequest, headers: Headers): NextResponse {
   return response;
 }
 
-/** A test link (P3 spec 55): `/t/<token>`. */
-const TEST_PAGE = /^\/t\/[A-Za-z0-9_-]{43}\/?$/;
+/** A test link (P3 spec 55): `/t/<token>`, and its blocked page (HF-108). */
+const TEST_PAGE = /^\/t\/[A-Za-z0-9_-]{43}(?:\/blocked)?\/?$/;
 /** A personal survey link (P3 spec 40): `/i/<token>`, a form page like a
  * test link's. Its Unsubscribe page `/u/<recipient>.<signature>`, and a
  * recovery email's opt-out page `/u/f/<email>.<signature>` (P3 spec 62). */

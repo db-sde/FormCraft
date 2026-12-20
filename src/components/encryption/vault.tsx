@@ -34,14 +34,15 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { KeyDialogs } from "./key-dialogs";
+import { forgetKeptKey, keepKey, readKeptKey } from "./kept-key";
 import { Label } from "@/components/ui/label";
 
 /**
- * Encrypted forms (P3 spec 38): the reader's unlocked key, for one form,
- * in this tab's memory only. The passphrase unlocks the personal key
- * (a non-extractable CryptoKey) and that unwraps the form's keys; nothing
- * unlocked is ever sent or stored. It locks again after the form's idle
- * time or when the tab closes.
+ * Encrypted forms (P3 spec 38): the reader's unlocked key, for one form.
+ * The passphrase unlocks the personal key (a non-extractable CryptoKey)
+ * and that unwraps the form's keys; nothing unlocked is ever sent. The
+ * personal key is kept on this device (kept-key.ts) so a reload stays
+ * unlocked (HF-106); it locks again after the form's idle time.
  */
 
 export type VaultContent = EncryptedContent | "locked" | "failed";
@@ -99,15 +100,18 @@ export function EncryptionVault({
   const [dialog, setDialog] = useState(false);
   const afterUnlock = useRef<(() => void) | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const kept = useRef<{ fingerprint: string; savedAt: number } | null>(null);
 
   const lock = useCallback(() => {
+    void forgetKeptKey(formId);
+    kept.current = null;
     memberKey.current = null;
     formKeys.current = new Map();
     setUnlocked(false);
     setContents({});
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
-  }, []);
+  }, [formId]);
 
   // Idle relock: any activity on the page starts the clock again.
   useEffect(() => {
@@ -115,6 +119,17 @@ export function EncryptionVault({
     const restart = () => {
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(lock, relockMinutes * 60_000);
+      // The kept key's lock time moves on too, at most every 30 seconds.
+      const now = Date.now();
+      const key = memberKey.current;
+      if (key && kept.current && now - kept.current.savedAt > 30_000) {
+        kept.current = { ...kept.current, savedAt: now };
+        void keepKey(formId, {
+          key,
+          fingerprint: kept.current.fingerprint,
+          expiresAt: now + relockMinutes * 60_000,
+        });
+      }
     };
     restart();
     for (const name of ACTIVITY)
@@ -123,7 +138,40 @@ export function EncryptionVault({
       for (const name of ACTIVITY) window.removeEventListener(name, restart);
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [unlocked, relockMinutes, lock]);
+  }, [unlocked, relockMinutes, lock, formId]);
+
+  // After a reload: unlocked again with the key kept on this device, if
+  // it hasn't expired and it's still the signed-in reader's key.
+  useEffect(() => {
+    if (!active) return;
+    let live = true;
+    void (async () => {
+      const saved = await readKeptKey(formId);
+      if (!saved || !live) return;
+      const result = await keyringAction(formId);
+      if (!live) return;
+      if (!result.ok || result.keyring.memberKey?.fingerprint !== saved.fingerprint) {
+        await forgetKeptKey(formId);
+        return;
+      }
+      try {
+        const keys = new Map<number, CryptoKey>();
+        for (const grant of result.keyring.grants)
+          keys.set(grant.version, await unwrapFormKey(grant, saved.key));
+        if (!live) return;
+        memberKey.current = saved.key;
+        formKeys.current = keys;
+        kept.current = { fingerprint: saved.fingerprint, savedAt: 0 };
+        setRing(result.keyring);
+        setUnlocked(true);
+      } catch {
+        await forgetKeptKey(formId);
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [active, formId]);
 
   const decrypt = useCallback(async (envelope: Envelope) => {
     const key = formKeys.current.get(envelope.kid);
@@ -209,6 +257,12 @@ export function EncryptionVault({
     }
     memberKey.current = key;
     formKeys.current = keys;
+    kept.current = { fingerprint: loaded.memberKey.fingerprint, savedAt: Date.now() };
+    await keepKey(formId, {
+      key,
+      fingerprint: loaded.memberKey.fingerprint,
+      expiresAt: Date.now() + relockMinutes * 60_000,
+    });
     setRing(loaded);
     setUnlocked(true);
   }

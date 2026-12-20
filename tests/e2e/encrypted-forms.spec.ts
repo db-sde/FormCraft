@@ -90,6 +90,12 @@ test("answers to an encrypted question are stored as ciphertext and read after u
     // A respondent on a phone.
     const phone = await browser.newContext({ viewport: { width: 375, height: 812 } });
     const respondent = await phone.newPage();
+    // HF-106: no partial save ever carries an encrypted answer.
+    const saves: string[] = [];
+    respondent.on("request", (r) => {
+      if (r.method() === "PATCH" && r.url().includes("/answers"))
+        saves.push(r.postData() ?? "");
+    });
     await respondent.goto(liveLink);
     await expect(
       respondent.getByText(
@@ -101,10 +107,16 @@ test("answers to an encrypted question are stored as ciphertext and read after u
     await expect(
       respondent.getByText("Encrypted. Only the form's team can read this answer."),
     ).toBeVisible();
+    // Encrypted answers aren't saved as you go, so it doesn't say so.
+    await expect(respondent.getByText("Your answers are saved as you go.")).toHaveCount(
+      0,
+    );
     await respondent.getByRole("textbox").first().fill("Asthma since childhood");
     await respondent.getByRole("button", { name: /submit/i }).click();
     await expect(respondent.getByText("Thanks")).toBeVisible();
     await phone.close();
+    expect(saves.length).toBeGreaterThan(0);
+    for (const body of saves) expect(body).not.toContain("Asthma");
 
     // Only ciphertext in the database.
     const admin = adminClient();
@@ -139,6 +151,35 @@ test("answers to an encrypted question are stored as ciphertext and read after u
     // Long answers start as a hidden column; the response shows it.
     await page.locator("tbody").getByRole("link", { name: "Meera Iyer" }).click();
     await expect(page.getByText("Asthma since childhood")).toBeVisible();
+
+    // HF-106: a reload stays unlocked on this device...
+    await page.reload();
+    await expect(page.getByText("Asthma since childhood")).toBeVisible();
+    // ...until the idle time has passed (moved on here, not waited for).
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const open = indexedDB.open("haikuform-vault", 1);
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const tx = open.result.transaction("unlocked", "readwrite");
+            const store = tx.objectStore("unlocked");
+            const all = store.openCursor();
+            all.onsuccess = () => {
+              const cursor = all.result;
+              if (!cursor) return;
+              cursor.update({ ...cursor.value, expiresAt: Date.now() - 1 });
+              cursor.continue();
+            };
+            tx.oncomplete = () => resolve();
+          };
+        }),
+    );
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: "Unlock", exact: true }).first(),
+    ).toBeVisible();
+    await expect(page.getByText("Asthma since childhood")).toHaveCount(0);
   } finally {
     await deleteUser(owner.userId);
   }

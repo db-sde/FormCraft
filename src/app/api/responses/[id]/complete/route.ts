@@ -376,7 +376,8 @@ async function complete(
     }
     if (!result.ok) {
       // A phone number from a country the form keeps out (P3 spec 54).
-      if (result.errors.some((e) => e.reason === "country"))
+      // A test is refused the same way but never logged (HF-108).
+      if (!guards.test && result.errors.some((e) => e.reason === "country"))
         logPhoneBlock(request, guards.formId);
       return NextResponse.json(
         {

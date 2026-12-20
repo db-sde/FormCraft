@@ -99,6 +99,21 @@ export function inviteFill(
     }
     const target = rule.target;
     const question = schema.questions.find((q) => q.id === target.id);
+    // A part of a contact question (HF-109): first and last names share
+    // its one name part, in that order.
+    if (question?.type === "contact_info" && target.part) {
+      if (!question.settings.fields.includes(target.part)) continue;
+      const record = { ...((fill.answers[question.id] as Record<string, string>) ?? {}) };
+      const text = value.trim().slice(0, 200);
+      record[target.part] =
+        target.part === "name" && record.name
+          ? rule.field === "first_name"
+            ? `${text} ${record.name}`
+            : `${record.name} ${text}`
+          : text;
+      fill.answers[question.id] = record;
+      continue;
+    }
     if (!question || !prefillable(question)) continue;
     const answer = cellAnswer(question, value);
     if (answer === undefined || answer === null) continue;

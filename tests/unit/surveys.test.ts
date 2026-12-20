@@ -50,7 +50,22 @@ describe("contacts from a CSV (P3 spec 40)", () => {
     expect(rows).toHaveLength(1240);
     expect(rows[0]).toMatchObject({ first_name: "P0", fields: { plan: "Pro" } });
     expect(importReport(rows.length, skipped)).toBe(
-      "1,240 added, 3 skipped: not an email address (rows 18, 140, 977).",
+      "1,240 added, 3 skipped: not an email address (rows 17, 139, 976).",
+    );
+  });
+
+  it("numbers rows under the header, says missing, and names merged rows (HF-109)", () => {
+    const table = csvTable(
+      "Email,Name\nasha@example.com,Asha\n,No email\nnot-an-email,Bad\nASHA@example.com,Again\n",
+    );
+    const { rows, skipped } = contactsFromTable(table, {
+      email: 0,
+      firstName: 1,
+      fields: [],
+    });
+    expect(rows).toHaveLength(1);
+    expect(importReport(rows.length, skipped)).toBe(
+      "1 added, 2 skipped: missing email (row 2), not an email address (row 3). Row 4 has the same email as row 1, so they're merged.",
     );
   });
 

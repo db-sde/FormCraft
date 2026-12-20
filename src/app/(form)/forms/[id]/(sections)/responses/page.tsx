@@ -1630,6 +1630,13 @@ export default async function ResponsesPage({
               />
             ) : (
               <>
+                {encrypted.count > 0 && (
+                  // Phones too (HF-107): Unlock is here, not only above the table.
+                  <div className="mb-3">
+                    <VaultEnvelopes envelopes={encrypted.envelopes} />
+                    <VaultBar count={encrypted.count} />
+                  </div>
+                )}
                 {/* Phone: the inbox, one row per person (P1-7). */}
                 <div className="md:hidden">
                   <PhoneInboxList
@@ -1646,16 +1653,11 @@ export default async function ResponsesPage({
                       starred: item.starred,
                       stoppedAt: item.stoppedAt,
                       unfinished: !completed,
+                      encrypted: (encrypted.byResponse.get(item.id)?.length ?? 0) > 0,
                     }))}
                   />
                 </div>
 
-                {encrypted.count > 0 && (
-                  <div className="mb-3 hidden md:block">
-                    <VaultEnvelopes envelopes={encrypted.envelopes} />
-                    <VaultBar count={encrypted.count} />
-                  </div>
-                )}
                 {table && (
                   <div className="hidden md:block">
                     <ResponsesTable

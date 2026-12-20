@@ -92,6 +92,7 @@ import {
 import type { Value } from "@/domains/forms/schema/logic-model";
 import { PIPE_LABEL_MAX, askedQuestion } from "@/domains/logic/pipes";
 import { AnswerBelow, ContentBlocks } from "./content-blocks";
+import { useEncryptedQuestions } from "./encrypted-questions";
 
 export type CompleteOutcome =
   | {
@@ -400,6 +401,8 @@ export function FormRuntime({
   const limitControls = useOptionLimitsControls();
   // Where the form opens. A fresh visit starts at the first question —
   // past any the visitor has answered before; a resumed one where it was.
+  // Encrypted answers aren't saved before submit (P3 spec 38, HF-106).
+  const encrypted = useEncryptedQuestions();
   const [opening] = useState(() => {
     // "Save" defaults (P1 spec 15) are answers from the start, under
     // anything resumed or from the link.
@@ -1820,11 +1823,14 @@ export function FormRuntime({
                     </button>
                   </p>
                 )}
-                {savesProgress && currentIndex >= 0 && !entry && (
-                  <p className="text-xs text-(--st-muted)">
-                    {question.type === "contact_info" ? t.detailsSaved : t.savedAsYouGo}
-                  </p>
-                )}
+                {savesProgress &&
+                  currentIndex >= 0 &&
+                  !entry &&
+                  !encrypted?.ids.has(question.id) && (
+                    <p className="text-xs text-(--st-muted)">
+                      {question.type === "contact_info" ? t.detailsSaved : t.savedAsYouGo}
+                    </p>
+                  )}
                 {onFinishLater && !entry && history.length > 0 && (
                   <FinishLater
                     key={question.id}

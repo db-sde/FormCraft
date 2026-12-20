@@ -290,5 +290,6 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/auth/session-ended": "workspace-security.spec.ts",
   "/b/[versionId]/[blockId]": "custom-code.spec.ts",
   "/b/draft/[formId]/[blockId]": "custom-code.spec.ts",
+  "/t/[token]/blocked": "country-rules.spec.ts",
   "/monitoring": "api-contract.spec.ts",
 };

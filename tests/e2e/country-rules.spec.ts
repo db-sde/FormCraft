@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import type { Json } from "@/lib/supabase/database.types";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
@@ -117,6 +118,36 @@ test.describe("restrict by country", () => {
       await preview.goto(`${liveLink}?country_preview=1`);
       await expect(preview.getByTestId("country-blocked")).toBeVisible();
       await preview.close();
+
+      // HF-108: a test link keeps out the same visitors, and previews.
+      const admin = adminClient();
+      const { data: form } = await admin
+        .from("forms")
+        .select("workspace_id")
+        .eq("id", formId)
+        .single();
+      const token = randomBytes(32).toString("base64url");
+      await admin.from("form_test_links").insert({
+        workspace_id: form!.workspace_id,
+        form_id: formId,
+        name: "Country checks",
+        token_hash: createHash("sha256").update(token).digest("hex"),
+        target: "live",
+        settings: {} as Json,
+        created_by: user.userId,
+      });
+      const brazilTest = await browser.newContext({
+        extraHTTPHeaders: { "x-vercel-ip-country": "BR" },
+      });
+      const tester = await brazilTest.newPage();
+      const blockedTest = await tester.goto(`/t/${token}`);
+      expect(blockedTest?.status()).toBe(403);
+      await expect(tester.getByTestId("country-blocked")).toBeVisible();
+      await brazilTest.close();
+      const previewTest = await browser.newPage();
+      await previewTest.goto(`/t/${token}?country_preview=1`);
+      await expect(previewTest.getByTestId("country-blocked")).toBeVisible();
+      await previewTest.close();
     } finally {
       await deleteUser(user.userId);
     }

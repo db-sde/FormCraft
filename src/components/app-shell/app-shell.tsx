@@ -36,6 +36,7 @@ import { MentionsBell } from "@/components/builder/coedit/mentions-bell";
 import { Dialog } from "radix-ui";
 import { NewFormButton } from "@/components/dashboard/new-form-dialog";
 import { logOutAction } from "@/app/(auth)/actions";
+import { forgetAllKeptKeys } from "@/components/encryption/kept-key";
 import type { OnboardingStep } from "@/domains/workspaces";
 import {
   DropdownMenu,
@@ -301,7 +302,7 @@ function AccountMenu({ userName, userEmail }: { userName: string; userEmail: str
           <ThemeSegment />
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <form action={logOutAction}>
+        <form action={logOutAction} onSubmit={() => void forgetAllKeptKeys()}>
           <DropdownMenuItem asChild>
             <button type="submit" className="w-full">
               <LogOut /> Log out
@@ -617,7 +618,11 @@ export function AppShell({
                 </Link>
               );
             })}
-            <form action={logOutAction} className="border-border border-t">
+            <form
+              action={logOutAction}
+              onSubmit={() => void forgetAllKeptKeys()}
+              className="border-border border-t"
+            >
               <button
                 type="submit"
                 className="fc-focus hover:bg-hover-wash flex h-[52px] w-full items-center gap-3.5 rounded-[8px] px-3.5 text-base"

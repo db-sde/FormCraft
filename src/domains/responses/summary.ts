@@ -56,6 +56,9 @@ type Base = {
   keptDefault?: number;
   /** Hidden on the live form since this time (P1 spec 10). */
   hiddenSince?: string;
+  /** Encrypted forms (P3 spec 38, HF-107): answers only the team's key
+   * can read, which the counts above leave out. */
+  encrypted?: number;
 };
 
 export type QuestionSummary =
@@ -628,6 +631,7 @@ type CompletedRow = {
   random_seed: string | null;
   outcome_key: string | null;
   outcome_points: unknown;
+  encrypted_question_ids: string[] | null;
 };
 
 function storedHidden(value: unknown): Record<string, string> {
@@ -700,11 +704,14 @@ export async function getResponseSummary(
   return {
     total,
     capped: total > ids.length,
-    questions: summarizeAnswers(
-      schema,
-      ids.map((id) => byResponse.get(id) ?? new Map()),
-      rows.map((r) => r.completed_at),
-      hidden,
+    questions: withEncryptedCounts(
+      summarizeAnswers(
+        schema,
+        ids.map((id) => byResponse.get(id) ?? new Map()),
+        rows.map((r) => r.completed_at),
+        hidden,
+      ),
+      rows,
     ),
     outcomes: summarizeOutcomes(
       schema,
@@ -713,6 +720,22 @@ export async function getResponseSummary(
     quizTimes: schema.meta.quizTimer ? await loadQuizTimes(supabase, schema, ids) : null,
     outcomeChart: summarizeOutcomeCounts(schema, rows),
   };
+}
+
+/** Each question's count of encrypted answers (HF-107): stored only as
+ * ciphertext, so the server can count them but never read them. */
+export function withEncryptedCounts(
+  questions: QuestionSummary[],
+  rows: { encrypted_question_ids: string[] | null }[],
+): QuestionSummary[] {
+  const counts = new Map<string, number>();
+  for (const row of rows)
+    for (const id of row.encrypted_question_ids ?? [])
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+  if (counts.size === 0) return questions;
+  return questions.map((q) =>
+    counts.has(q.questionId) ? { ...q, encrypted: counts.get(q.questionId) } : q,
+  );
 }
 
 /** The attempts of these responses, read as the caller (P3 spec 49). */
@@ -828,7 +851,7 @@ async function walkResponses(
 }
 
 const COMPLETED_COLUMNS =
-  "id, ending_id, form_version_id, hidden_fields, completed_at, random_seed, outcome_key, outcome_points";
+  "id, ending_id, form_version_id, hidden_fields, completed_at, random_seed, outcome_key, outcome_points, encrypted_question_ids";
 
 function completedQuery(supabase: Client, formId: string, filters: ResponseFilters) {
   const answer: AnswerFilter | undefined = filters.answer;

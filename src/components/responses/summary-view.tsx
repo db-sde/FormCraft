@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { QuizTimesSummary } from "@/domains/quiz/analytics";
-import { BarChart3, EyeOff, Star } from "lucide-react";
+import { encryptedLine } from "@/domains/responses/summary-line";
+import { BarChart3, EyeOff, Lock, Star } from "lucide-react";
 import type {
   OutcomeSummary,
   QuestionSummary,
@@ -122,7 +123,7 @@ function SummaryCard({
         <div className="text-muted-foreground flex flex-wrap items-center gap-x-2.5 text-[12.5px]">
           <span>
             {kind && `${kind} · `}
-            {q.answered.toLocaleString()} answered
+            {encryptedLine(q)}
             {q.kind === "text" &&
               q.domains !== undefined &&
               q.domains > 0 &&
@@ -150,7 +151,13 @@ function SummaryCard({
           )}
         </div>
       </div>
-      {q.answered === 0 ? (
+      {q.answered === 0 && q.encrypted ? (
+        // HF-107: encrypted answers are read on the Responses tab, unlocked.
+        <p className="text-muted-foreground inline-flex items-center gap-1.5 text-sm">
+          <Lock aria-hidden className="size-3.5" />
+          Encrypted answers aren&apos;t summarized. Unlock them on the Responses tab.
+        </p>
+      ) : q.answered === 0 ? (
         <p className="text-muted-foreground text-sm">No answers yet.</p>
       ) : (
         <Body q={q} tableHref={`${tableHref}#${responseColumnId(q.questionId)}`} />

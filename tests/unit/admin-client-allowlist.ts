@@ -322,6 +322,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "test links (P3 spec 55): written by the server after checking the member may edit the form; only a hash of the token is kept",
   "src/app/t/[token]/page.tsx":
     "test link (P3 spec 55): authorised by the link's token, not a session",
+  "src/app/t/[token]/blocked/route.ts":
+    "test link's blocked page (HF-108): authorised by the link's token, not a session",
   "src/app/f/[slug]/payment/page.tsx":
     "anonymous respondent: authorised by the response id or token, not a session",
   "src/app/invite/[token]/page.tsx":

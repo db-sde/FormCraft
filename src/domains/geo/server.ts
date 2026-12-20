@@ -27,9 +27,9 @@ export const COUNTRY_HEADER = "x-vercel-ip-country";
 
 /**
  * 403 `country_blocked` with the owner's message when the form keeps
- * this visitor's country out; null otherwise. A test, and a signed-in
- * member of the form's workspace, are never blocked. The block is
- * logged after the reply.
+ * this visitor's country out; null otherwise. A signed-in member of the
+ * form's workspace is never blocked. The block is logged after the
+ * reply, except on a test (it never counts in the form's numbers).
  */
 export async function countryRefusal(
   request: NextRequest,
@@ -38,13 +38,15 @@ export async function countryRefusal(
   kind: BlockKind = "submit",
 ): Promise<NextResponse | null> {
   const found = await countryRuleFor(admin, ref);
-  if (!found?.rule || found.isTest) return null;
+  // A test is checked like a live response (HF-108); members never are.
+  if (!found?.rule) return null;
   const country = headerCountry(request.headers.get(COUNTRY_HEADER));
   if (!isBlocked(found.rule, country)) return null;
   if (await isWorkspaceMemberVisit(admin, found.workspaceId)) return null;
   const ip = getClientIp(request);
   const userAgent = request.headers.get("user-agent");
-  after(() => logCountryBlock({ formId: found.formId, country, kind, ip, userAgent }));
+  if (!found.isTest)
+    after(() => logCountryBlock({ formId: found.formId, country, kind, ip, userAgent }));
   // The API's error shape (docs/api.md).
   return NextResponse.json(
     {

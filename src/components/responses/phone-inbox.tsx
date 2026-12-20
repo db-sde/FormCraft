@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { Star, X } from "lucide-react";
+import { Lock, Star, X } from "lucide-react";
 import { LocalTime } from "@/components/local-time";
 import { usePendingDeletes } from "./pending-delete";
 import { cn } from "cn";
@@ -19,6 +19,8 @@ export type InboxRow = {
   /** Unfinished: where they stopped. */
   stoppedAt: { number: number; total: number } | null;
   unfinished: boolean;
+  /** Has answers only the team's key can read (P3 spec 38, HF-107). */
+  encrypted?: boolean;
 };
 
 /** Avatar colours, picked by the response id so a person keeps theirs. */
@@ -108,7 +110,14 @@ export function PhoneInboxList({ rows, base }: { rows: InboxRow[]; base: string 
                   ? row.stoppedAt
                     ? `Stopped at question ${row.stoppedAt.number} of ${row.stoppedAt.total}`
                     : "Left before answering"
-                  : row.preview || "No answers to show"}
+                  : row.preview ||
+                    (row.encrypted ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Lock aria-hidden className="size-3" /> Encrypted
+                      </span>
+                    ) : (
+                      "No answers to show"
+                    ))}
               </span>
             </span>
           </Link>

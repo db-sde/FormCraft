@@ -72,6 +72,7 @@ import {
 import type { Value } from "@/domains/forms/schema/logic-model";
 import { PIPE_LABEL_MAX, askedQuestion } from "@/domains/logic/pipes";
 import { ContentBlocks } from "./content-blocks";
+import { useEncryptedQuestions } from "./encrypted-questions";
 
 const PAGE_TITLE = cn(
   stageTitleClass,
@@ -223,6 +224,9 @@ export function ClassicFormRuntime({
 
   const page = pages[pageIndex];
   const shown = page ? shownOnPage(page, onPath) : [];
+  // Encrypted answers aren't saved before submit (P3 spec 38, HF-106).
+  const encrypted = useEncryptedQuestions();
+  const encryptedOnPage = shown.some((id) => encrypted?.ids.has(id));
   const nextIndex = nextPageWithContent(pages, onPath, pageIndex + 1);
   const isLastPage = nextIndex === -1;
   const contentPages = pages.filter((p) => shownOnPage(p, onPath).length > 0);
@@ -886,7 +890,7 @@ export function ClassicFormRuntime({
                     </span>
                   )}
                 </div>
-                {savesProgress && (
+                {savesProgress && !encryptedOnPage && (
                   <p className="text-xs text-(--st-muted)">{t.savedAsYouGo}</p>
                 )}
                 {onFinishLater && anyAnswered && (

@@ -8,6 +8,7 @@ import { loadFormForPage } from "../../../../load-form";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getPublishedSchema } from "@/domains/forms/queries";
 import { prefillable } from "@/domains/sources/prefill";
+import { CONTACT_FIELD_LABELS } from "@/domains/forms/schema/question-types";
 import { listSummaries } from "@/domains/surveys/contacts";
 import {
   linkBase,
@@ -99,9 +100,17 @@ export default async function SendPage({
             fieldNames: l.fieldNames,
           }))}
           hidden={(schema?.hiddenFields ?? []).map((h) => h.name)}
-          questions={(schema?.questions ?? [])
-            .filter((q) => prefillable(q))
-            .map((q) => ({ id: q.id, label: q.label || "Untitled question" }))}
+          questions={(schema?.questions ?? []).flatMap((q) =>
+            q.type === "contact_info"
+              ? // Each part of a contact question on its own (HF-109).
+                q.settings.fields.map((part) => ({
+                  id: `${q.id}#${part}`,
+                  label: `${q.label || "Untitled question"} · ${CONTACT_FIELD_LABELS[part]}`,
+                }))
+              : prefillable(q)
+                ? [{ id: q.id, label: q.label || "Untitled question" }]
+                : [],
+          )}
           workspaceTimeZone={ctx.timeZone}
           usage={{ used, cap: ctx.cap, planName: ctx.planName }}
           canEdit={!viewOnly}

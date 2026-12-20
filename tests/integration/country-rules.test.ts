@@ -19,6 +19,7 @@ import { completeResponse, startResponse } from "@/domains/responses";
 import { countryRefusal, forgetCountryRule } from "@/domains/geo/server";
 import type { GeoRule } from "@/domains/geo/rule";
 import { createTestLink, DEFAULT_TEST_SETTINGS } from "@/domains/testing/links";
+import { testLinkBlockedPage } from "@/domains/geo/test-gate";
 
 /**
  * Restrict by country (P3 spec 54) against the real database: the rule's
@@ -229,7 +230,7 @@ describe("the server's check", () => {
     expect((await countryRefusal(request(null), admin, { formId }))?.status).toBe(403);
   });
 
-  it("never blocks a signed-in member, a test or a form without a rule", async () => {
+  it("never blocks a signed-in member or a form without a rule; a test is blocked, unlogged (HF-108)", async () => {
     member = true;
     expect(await countryRefusal(request("DE"), admin, { formId })).toBeNull();
     member = false;
@@ -246,9 +247,31 @@ describe("the server's check", () => {
     const { responseId } = await startResponse(admin, formId, {
       test: { linkId: made.id, target: "live" },
     });
-    expect(await countryRefusal(request("DE"), admin, { responseId })).toBeNull();
+    // A test link keeps the same visitors out as the live link...
+    const refused = await countryRefusal(request("DE"), admin, { responseId });
+    expect(refused?.status).toBe(403);
+    // ...but never counts in the form's log.
+    await new Promise((r) => setTimeout(r, 300));
+    const { data: logged } = await admin
+      .from("geo_blocks")
+      .select("id")
+      .eq("form_id", formId);
+    expect(logged).toEqual([]);
     await setRule(null);
     expect(await countryRefusal(request("DE"), admin, { formId })).toBeNull();
+  });
+
+  it("a test link shows the blocked page like the live link, and its preview (HF-108)", async () => {
+    const form = { slug, workspace_id: workspaceId };
+    const at = (country: string, preview = false) =>
+      testLinkBlockedPage(admin, form, { country, preview, lang: null });
+    expect(await at("IN")).toBeNull();
+    const page = await at("BR");
+    expect(page).toContain("Sorry, this form is for buyers in India and NRIs.");
+    expect(page).toContain("We think you&#39;re in Brazil.");
+    expect(await at("IN", true)).toContain("Sorry, this form is for buyers");
+    member = true;
+    expect(await at("BR")).toBeNull();
   });
 
   it("a plan without country rules blocks nobody", async () => {
@@ -303,6 +326,33 @@ describe("phone numbers", () => {
       crypto.randomUUID(),
     );
     expect(sent.ok).toBe(true);
+  });
+
+  it("refuses the same number on a test link (HF-108)", async () => {
+    const made = await createTestLink(admin, {
+      workspaceId,
+      formId,
+      name: "Phone check",
+      target: "live",
+      expiry: "24h",
+      settings: DEFAULT_TEST_SETTINGS,
+      createdBy: userId,
+    });
+    if (!made.ok) throw new Error(made.message);
+    const { responseId } = await startResponse(admin, formId, {
+      test: { linkId: made.id, target: "live" },
+    });
+    const refused = await completeResponse(
+      admin,
+      responseId,
+      1,
+      "q2",
+      { q1: "Ada", q2: "+62 812 3456 7890" },
+      crypto.randomUUID(),
+    );
+    expect(refused.ok).toBe(false);
+    if (refused.ok || !("errors" in refused)) throw new Error("expected errors");
+    expect(refused.errors[0]).toMatchObject({ questionId: "q2", reason: "country" });
   });
 
   it("a number without a code takes the question's country", async () => {

@@ -87,7 +87,8 @@ export async function phoneCountryErrors(
   if (phones.length === 0) return [];
   const found = await countryRuleFor(admin, { responseId });
   const rule = found?.rule;
-  if (!found || !rule?.check_phone || found.isTest) return [];
+  // A test is checked like a live response (HF-108).
+  if (!found || !rule?.check_phone) return [];
   const errors: { questionId: string; message: string; reason: "country" }[] = [];
   for (const q of phones) {
     const fallback = (q.settings as { defaultCountry?: string }).defaultCountry;

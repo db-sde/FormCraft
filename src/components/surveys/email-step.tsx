@@ -26,6 +26,18 @@ export const selectClass =
   "border-border bg-background h-9 rounded-md border px-2 text-sm";
 const select = selectClass;
 
+const PARTS = ["name", "email", "phone", "company"] as const;
+
+/** "q1" fills a question; "q1#email" fills one part of a contact question
+ * (HF-109), which is never locked. */
+function questionTarget(value: string) {
+  const [id, part] = value.split("#");
+  const known = PARTS.find((p) => p === part);
+  return known
+    ? { kind: "question" as const, id, locked: false, part: known }
+    : { kind: "question" as const, id, locked: false };
+}
+
 export const SAMPLE_CONTACT = {
   email: "ananya@example.com",
   first_name: "Ananya",
@@ -142,7 +154,7 @@ export function EmailSections({
           const value = rule
             ? rule.target.kind === "hidden"
               ? `hidden:${rule.target.name}`
-              : `question:${rule.target.id}`
+              : `question:${rule.target.id}${rule.target.part ? `#${rule.target.part}` : ""}`
             : "";
           return (
             <div key={f.key} className="flex flex-wrap items-center gap-2 text-sm">
@@ -162,7 +174,7 @@ export function EmailSections({
                       ? { field: f.key, target: { kind: "hidden", name: target } }
                       : {
                           field: f.key,
-                          target: { kind: "question", id: target, locked: false },
+                          target: questionTarget(target),
                         },
                   );
                 }}
@@ -187,7 +199,7 @@ export function EmailSections({
                   </optgroup>
                 )}
               </select>
-              {rule?.target.kind === "question" && (
+              {rule?.target.kind === "question" && !rule.target.part && (
                 <label className="flex items-center gap-1.5">
                   <input
                     type="checkbox"
