@@ -106,7 +106,16 @@ test.describe("agency fixes", () => {
     await page.goto(`/forms/${formId}/share`);
     await expect(page).toHaveTitle(/· Acme Forms$/);
     const slug = liveLink.split("/").pop()!;
-    await expect(page.getByText(`https://${host}/${slug}`).first()).toBeVisible();
+    // Links use the agency's domain only while custom domains are switched
+    // on for the site (HF-114: a verified domain with no certificate would
+    // hand out links that don't open). Here they aren't, so the links keep
+    // the app's own address; the serving case is a unit test.
+    await expect(
+      page.getByRole("img", {
+        name: `QR code for ${new URL(liveLink, page.url()).href}`,
+      }),
+    ).toBeVisible();
+    await expect(page.getByText(`https://${host}/${slug}`)).toHaveCount(0);
   });
 
   test("a full agency's New client dialog opens on nothing that charges (HF-20)", async ({
