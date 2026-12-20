@@ -9,6 +9,9 @@ import { planBlocks } from "@/domains/billing/entitlements";
 import { recordAudit } from "@/domains/audit/record";
 import { rateLimit } from "@/domains/abuse/limit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { effectiveWhiteLabel } from "@/domains/white-label";
+import { workspaceEmailBrand } from "@/domains/notifications/branding";
+import { getConfirmationSettings } from "@/domains/notifications/confirmation";
 import { getLatestSchema } from "@/domains/responses/dashboard";
 import { loadResponseContext } from "@/domains/responses/context";
 import { isOwnUpload } from "@/domains/forms/seo";
@@ -115,6 +118,8 @@ export type TemplateEditorData = {
   saved: SavedTemplate[];
   workspaceId: string;
   formId: string | null;
+  /** The sender name used when the template leaves it empty. */
+  senderDefault: string;
 };
 
 export async function loadTemplateEditorAction(
@@ -123,12 +128,25 @@ export async function loadTemplateEditorAction(
   const ctx = await getCurrentWorkspace();
   const r = await resolve(ctx, raw);
   if (!r) return { ok: false, message: "Not found." };
-  const [stored, planMessage, canManage, saved] = await Promise.all([
-    getTemplate(ctx.supabase, ctx.workspace.id, r.target),
-    planBlocks(ctx.supabase, ctx.workspace.id, "email_templates"),
-    hasPermission(ctx.supabase, ctx.workspace.id, "manage_integrations"),
-    listSavedTemplates(ctx.supabase, ctx.workspace.id),
-  ]);
+  const [stored, planMessage, canManage, saved, sender, confirmation] = await Promise.all(
+    [
+      getTemplate(ctx.supabase, ctx.workspace.id, r.target),
+      planBlocks(ctx.supabase, ctx.workspace.id, "email_templates"),
+      hasPermission(ctx.supabase, ctx.workspace.id, "manage_integrations"),
+      listSavedTemplates(ctx.supabase, ctx.workspace.id),
+      workspaceEmailBrand(createAdminClient(), ctx.workspace.id),
+      r.target.kind === "confirmation" && r.formId
+        ? getConfirmationSettings(ctx.supabase, r.formId)
+        : null,
+    ],
+  );
+  // A new design starts from the subject the confirmation panel saved, so
+  // there's one subject, not two (retest HF-87).
+  const starting = defaultTemplate(
+    r.target.kind,
+    nameQuestionOf(r.schema?.questions ?? []),
+  );
+  if (confirmation?.subject.trim()) starting.subject = confirmation.subject.trim();
   const questions = (r.schema?.questions ?? [])
     .filter((q) => !["welcome_screen", "statement"].includes(q.type))
     .map((q) => ({
@@ -143,9 +161,7 @@ export async function loadTemplateEditorAction(
     ok: true,
     data: {
       kind: r.target.kind,
-      template:
-        stored?.template ??
-        defaultTemplate(r.target.kind, nameQuestionOf(r.schema?.questions ?? [])),
+      template: stored?.template ?? starting,
       isCustom: Boolean(stored),
       allowed: !planMessage,
       planMessage,
@@ -157,6 +173,7 @@ export async function loadTemplateEditorAction(
       saved,
       workspaceId: ctx.workspace.id,
       formId: r.formId,
+      senderDefault: sender.fromName || "Haikuform",
     },
   };
 }
@@ -243,6 +260,8 @@ export async function saveTemplateAction(
     logoUrl: r.schema?.theme.logoUrl,
     ownerName: ctx.workspace.name,
     footerReason: "",
+    // As sent: no "via Haikuform" under white-label (retest HF-87).
+    whiteLabel: await previewWhiteLabel(ctx.workspace.id),
   });
   try {
     const id = await saveTemplate(ctx.supabase, {
@@ -314,6 +333,8 @@ export async function previewTemplateAction(
     logoUrl: r.schema?.theme.logoUrl,
     ownerName: ctx.workspace.name,
     footerReason: "This is a preview.",
+    // As sent: no "via Haikuform" under white-label (retest HF-87).
+    whiteLabel: await previewWhiteLabel(ctx.workspace.id),
   });
   return { ok: true, subject: out.subject, html: out.html, text: out.text };
 }
@@ -387,4 +408,12 @@ export async function saveWorkspaceTemplateAction(
           : "Couldn't save it.",
     };
   }
+}
+
+/** Whether this workspace's emails go out white-labelled. */
+async function previewWhiteLabel(workspaceId: string): Promise<boolean> {
+  return (
+    (await effectiveWhiteLabel(createAdminClient(), workspaceId).catch(() => null)) !==
+    null
+  );
 }

@@ -219,6 +219,49 @@ test.describe("agency fixes", () => {
     await expect(page.getByTestId("integrations-read-only")).toHaveText(
       "You don't have permission to manage integrations on this form. Ask a workspace admin.",
     );
+
+    // The form's name leads to Build, not Responses (retest HF-25).
+    await page.goto(`/forms/${formId}/share`);
+    await expect(page.getByRole("link", { name: "Locked down" }).first()).toHaveAttribute(
+      "href",
+      `/forms/${formId}`,
+    );
+
+    // The dashboard's form menu offers neither Responses nor Unpublish.
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: "Actions for “Locked down”" }).first().click();
+    const menu = page.getByRole("menu");
+    await expect(menu.getByRole("menuitem", { name: "Edit" })).toBeVisible();
+    await expect(menu.getByRole("menuitem", { name: "Responses" })).toHaveCount(0);
+    await expect(menu.getByRole("menuitem", { name: "Unpublish" })).toHaveCount(0);
+  });
+
+  test("the email design starts from the saved subject, with the sender shown (retest HF-87)", async ({
+    page,
+  }) => {
+    const owner = await createConfirmedUser("e2e-fix-subject");
+    users.push(owner);
+    const form = schema("Bookings");
+    // The confirmation goes to an Email question's address.
+    form.questions.push({
+      id: "q2",
+      type: "email",
+      order: 1,
+      label: "Your email?",
+      required: false,
+      settings: {},
+    } as unknown as (typeof form.questions)[number]);
+    const { formId } = await createPublishedForm(owner, form);
+    await setPlan(owner.userId, "starter");
+    await adminClient()
+      .from("confirmation_emails")
+      .upsert({ form_id: formId, subject: "Your booking is in" });
+
+    await loginViaUI(page, owner.email, owner.password);
+    await page.goto(`/forms/${formId}/integrations?section=confirmation`);
+    await page.getByRole("button", { name: "Customise email" }).click();
+    await expect(page.locator("#et-subject")).toHaveValue("Your booking is in");
+    await expect(page.locator("#et-sender")).toHaveAttribute("placeholder", "Haikuform");
   });
 
   test("a viewer gets no Export button (HF-25)", async ({ page }) => {

@@ -84,7 +84,7 @@ export function ConfirmationPanel({
       <div className="flex flex-wrap items-center gap-2">
         <EmailTemplateButton target={{ kind: "confirmation", formId }} />
         <span className="text-muted-foreground text-xs">
-          Design the email with blocks, your logo and answers (Starter and up).
+          Design the email with blocks, your logo and answers.
         </span>
       </div>
       {!emailConfigured && (

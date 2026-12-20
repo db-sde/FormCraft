@@ -1,5 +1,6 @@
 "use client";
 
+import { useProductBrand } from "@/components/app-shell/product-brand";
 import { useRef, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, Mail, Trash2 } from "lucide-react";
 import {
@@ -121,6 +122,8 @@ function Editor({
   onClose: () => void;
 }) {
   const [t, setT] = useState<EmailTemplate>(data.template);
+  // The agency's name under white-label (retest HF-87).
+  const product = useProductBrand().name;
   const [isCustom, setIsCustom] = useState(data.isCustom);
   const [saved, setSaved] = useState(data.saved);
   const [preview, setPreview] = useState<{ html: string; subject: string } | null>(null);
@@ -208,7 +211,7 @@ function Editor({
         <DialogDescription>
           {isCustom
             ? "This email uses your template."
-            : "This email uses Haikuform's standard email."}{" "}
+            : `This email uses ${product}'s standard email.`}{" "}
           Every send counts against the workspace&apos;s monthly emails; test sends
           don&apos;t.
         </DialogDescription>
@@ -238,7 +241,8 @@ function Editor({
               <Input
                 id="et-sender"
                 maxLength={60}
-                placeholder="Acme Events"
+                // What goes out when it's left empty (retest HF-87).
+                placeholder={data.senderDefault}
                 value={t.senderName ?? ""}
                 onChange={(e) => set({ senderName: e.target.value || undefined })}
               />
@@ -618,7 +622,7 @@ function Editor({
                 run(async () => {
                   const r = await resetTemplateAction(target);
                   if (r.ok) {
-                    toast.success("Back to Haikuform's standard email.");
+                    toast.success(`Back to ${product}'s standard email.`);
                     onClose();
                   } else toast.error(r.message);
                 })

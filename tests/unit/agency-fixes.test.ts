@@ -5,12 +5,10 @@ import { effectivePermissions } from "@/domains/workspaces/permissions";
 
 /** Bug list group 3: names, live links and permissions. */
 describe("white-label product name (HF-21)", () => {
-  it("never doubles the possessive", () => {
-    expect(defaultProductName("Acme Digital")).toBe("Acme Digital Forms");
-    expect(defaultProductName("Priya's Workspace")).toBe("Priya Forms");
-    expect(defaultProductName("Priya’s workspace")).toBe("Priya Forms");
-    expect(defaultProductName("Acme Workspace")).toBe("Acme Forms");
-    expect(defaultProductName("  ")).toBe("Our Forms");
+  it("is the workspace's name as typed (retest HF-21)", () => {
+    expect(defaultProductName("Acme Digital")).toBe("Acme Digital");
+    expect(defaultProductName("  Priya's Workspace ")).toBe("Priya's Workspace");
+    expect(defaultProductName("  ")).toBe("Our forms");
     expect(defaultProductName("x".repeat(60))).toHaveLength(40);
   });
 });

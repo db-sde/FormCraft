@@ -1,4 +1,5 @@
 import { getWorkspacePlan } from "@/domains/billing";
+import { workspaceLiveBase } from "@/lib/white-label/workspace-brand";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -105,7 +106,10 @@ export default async function SharePage({
     .eq("id", formId)
     .maybeSingle();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
-  const url = `${appUrl}/f/${form.slug}`;
+  // The same address the link above shows: the agency's domain while
+  // white-label serves it (retest HF-21: share-to links had the app's).
+  const liveBase = await workspaceLiveBase();
+  const url = liveBase ? `${liveBase}/${form.slug}` : `${appUrl}/f/${form.slug}`;
   const shareText = encodeURIComponent(`${form.title} — ${url}`);
 
   return (

@@ -1,9 +1,14 @@
+import { DocumentTitle } from "@/components/shared/document-title";
+
 /** The builder while its draft loads (Part 4 loading state): header,
  * list, canvas and panel placeholders, pulsing together. */
 export default function BuilderLoading() {
   const bar = "bg-muted rounded-sm";
   return (
     <div className="flex h-dvh flex-col" aria-busy="true" aria-label="Loading form">
+      {/* The workspace's product name from the first frame, not
+          Haikuform's (retest HF-21). */}
+      <DocumentTitle title="Loading form" branded />
       <div className="border-ink bg-card flex h-16 shrink-0 items-center gap-3 border-b px-4">
         <span className={`${bar} size-9`} />
         <span className={`${bar} h-5 w-48`} />

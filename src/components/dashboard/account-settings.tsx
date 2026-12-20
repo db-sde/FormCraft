@@ -270,7 +270,7 @@ function AppearanceSection() {
   return (
     <SettingsSection
       title="Appearance"
-      description="Only affects the Haikuform app, not your forms."
+      description="Only affects this app, not your forms."
     >
       <div
         role="radiogroup"

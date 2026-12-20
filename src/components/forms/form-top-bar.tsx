@@ -31,10 +31,17 @@ export async function FormSectionHeader({
   crumbs?: { label: string; href?: string }[];
   actions?: React.ReactNode;
 }) {
-  const trail = [{ label: title, href: `/forms/${formId}/responses` }, ...crumbs];
   const { supabase, workspace, user } = await getCurrentWorkspace();
   const viewOnly = !canEdit(workspace.role);
   const may = await myPermissions(supabase, workspace, user.id);
+  // The form's name leads where this member can go: Responses, else the
+  // builder (retest HF-25), else Share.
+  const home = may.view_responses
+    ? `/forms/${formId}/responses`
+    : viewOnly
+      ? `/forms/${formId}/share`
+      : `/forms/${formId}`;
+  const trail = [{ label: title, href: home }, ...crumbs];
   const { data: pause } = await supabase
     .from("forms")
     .select("staff_paused_at")

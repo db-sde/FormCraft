@@ -32,7 +32,7 @@ import {
   settleOptionPlaces,
 } from "@/domains/limits/server";
 import { notifyFilledOptions } from "@/domains/limits/filled";
-import { editLinkUrl, issueEditLink } from "@/domains/responses/edits";
+import { editLinkOrigin, editLinkUrl, issueEditLink } from "@/domains/responses/edits";
 import { requestOrigin } from "@/lib/http/origin";
 import { MetaSubmitSignals } from "@/domains/meta/config";
 import { visitorPlace } from "@/domains/meta/consent";
@@ -421,9 +421,15 @@ async function complete(
     const editLink =
       !result.alreadyCompleted && !parsed.data.trap
         ? await issueEditLink(admin, id)
-            .then((issued) =>
+            .then(async (issued) =>
               issued
-                ? { ...issued, url: editLinkUrl(requestOrigin(request), issued.token) }
+                ? {
+                    ...issued,
+                    url: editLinkUrl(
+                      await editLinkOrigin(admin, id, requestOrigin(request)),
+                      issued.token,
+                    ),
+                  }
                 : null,
             )
             .catch((error) => {

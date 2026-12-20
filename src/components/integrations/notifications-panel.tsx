@@ -157,9 +157,7 @@ export function NotificationsPanel({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <EmailTemplateButton target={{ kind: "owner_notification", formId }} />
-        <span className="text-muted-foreground text-xs">
-          Your own words and brand (Starter and up).
-        </span>
+        <span className="text-muted-foreground text-xs">Your own words and brand.</span>
       </div>
       {!emailConfigured && (
         <NotSetUpYet feature="Email notifications" plural>

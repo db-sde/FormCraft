@@ -101,7 +101,7 @@ export function EmailHealthPanel({
                 ? "Turn on “Email me about new responses” below to get them."
                 : health.state === "not_set_up"
                   ? "Email isn't set up on this site yet (the email provider's key is missing). Every response is still saved, and the emails go once it's fixed."
-                  : `${(health.lastError ?? "The email service refused the last one").replace(/\.$/, "")}. Every response is still saved, and Haikuform tries again.`}
+                  : `${(health.lastError ?? "The email service refused the last one").replace(/\.$/, "")}. Every response is still saved, and the email is tried again.`}
           </span>
           <span className="text-muted-foreground text-xs">
             {health.lastSentAt ? (

@@ -1,12 +1,6 @@
-/** The product name a white-label starts with: "Acme Forms" from
- * "Acme", and from "Priya's Workspace" too, never "Priya's Workspace
- * Forms" (bug list HF-21). At most 40 characters. */
+/** The product name a white-label starts with: the workspace's name as
+ * typed (retest HF-21: adding " Forms" gave "… Workspace Forms's brand").
+ * At most 40 characters. */
 export function defaultProductName(agencyName: string): string {
-  const base =
-    agencyName
-      .trim()
-      .replace(/['’]s workspace$/i, "")
-      .replace(/\s+workspace$/i, "")
-      .trim() || "Our";
-  return `${base} Forms`.slice(0, 40);
+  return (agencyName.trim() || "Our forms").slice(0, 40).trim();
 }

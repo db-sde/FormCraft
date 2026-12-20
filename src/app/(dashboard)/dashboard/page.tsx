@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { workspaceProductBrand } from "@/lib/white-label/workspace-brand";
 import { WaitingForYou } from "./waiting-for-you";
 import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import Link from "next/link";
@@ -18,8 +19,15 @@ import { referralsFor } from "@/domains/flywheel/server";
 import { ReferralsNote } from "@/components/dashboard/referrals-note";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { workspace } = await getCurrentWorkspace();
-  return { title: `Forms · ${workspace.name}` };
+  const [{ workspace }, brand] = await Promise.all([
+    getCurrentWorkspace(),
+    workspaceProductBrand(),
+  ]);
+  // The layout adds the product name; a white-label product named after
+  // the workspace would say it twice (retest N-9).
+  return {
+    title: brand?.name === workspace.name ? "Forms" : `Forms · ${workspace.name}`,
+  };
 }
 
 export default async function DashboardPage({

@@ -1,4 +1,5 @@
 import "server-only";
+import { customDomainOf } from "@/domains/domains/custom-domains";
 import { createHash, randomBytes } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -261,6 +262,25 @@ export async function issuePortalEditLink(
     .eq("id", responseId);
   if (error) throw error;
   return token;
+}
+
+/** Where a respondent's edit link points: the workspace's custom domain
+ * while it serves forms, else the address they submitted on (retest
+ * HF-21). */
+export async function editLinkOrigin(
+  admin: Client,
+  responseId: string,
+  fallback: string,
+): Promise<string> {
+  const { data } = await admin
+    .from("responses")
+    .select("forms!inner(workspace_id)")
+    .eq("id", responseId)
+    .maybeSingle();
+  const workspaceId = (data?.forms as { workspace_id: string } | null)?.workspace_id;
+  if (!workspaceId) return fallback;
+  const host = await customDomainOf(admin, workspaceId).catch(() => null);
+  return host ? `https://${host}` : fallback;
 }
 
 export function editLinkUrl(origin: string, token: string): string {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { workspaceLiveBase } from "@/lib/white-label/workspace-brand";
 import { PrefillPanel } from "@/components/forms/prefill-panel";
 import { EnrichmentPanel } from "@/components/enrichment/enrichment-panel";
 import { emailQuestions, readSettings } from "@/domains/enrichment/settings";
@@ -692,8 +693,14 @@ export default async function FormSettingsPage({
               defaultDescription={
                 draftForm ? (defaultShareDescription(draftForm) ?? "") : ""
               }
+              // Where the link goes: the agency's domain while it serves
+              // forms (retest HF-21).
               host={
-                new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://haikuform.app").host
+                new URL(
+                  (await workspaceLiveBase()) ??
+                    process.env.NEXT_PUBLIC_APP_URL ??
+                    "https://haikuform.app",
+                ).host
               }
               initial={readSeo(access.seo)}
               allowed={plan.entitlements.custom_seo}

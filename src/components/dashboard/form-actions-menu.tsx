@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemberCan } from "@/components/shared/member-permissions";
 import { createContext, useContext, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -111,6 +112,9 @@ export function FormActionsMenu({
   const [moving, setMoving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
+  // Only what this member may do (retest HF-25).
+  const seeResponses = useMemberCan("view_responses");
+  const canPublish = useMemberCan("publish");
   // Leads go with the form, so the delete dialog says how many.
   const [leadCount, setLeadCount] = useState<number | null>(null);
   const [renaming, setRenaming] = useState(false);
@@ -244,11 +248,13 @@ export function FormActionsMenu({
               </Link>
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem asChild>
-            <Link href={`/forms/${form.id}/responses`}>
-              <Inbox /> Responses
-            </Link>
-          </DropdownMenuItem>
+          {seeResponses && (
+            <DropdownMenuItem asChild>
+              <Link href={`/forms/${form.id}/responses`}>
+                <Inbox /> Responses
+              </Link>
+            </DropdownMenuItem>
+          )}
           {form.hasPublishedVersion && (
             <DropdownMenuItem onSelect={copyLink}>
               <Link2 /> Copy link
@@ -329,7 +335,7 @@ export function FormActionsMenu({
               )}
               {/* An archived form is restored first, then published (QA
                   FC15-29): Restore is the action offered for it above. */}
-              {!form.archived && (
+              {!form.archived && canPublish && (
                 <DropdownMenuItem
                   onSelect={() =>
                     form.publishState === "live"

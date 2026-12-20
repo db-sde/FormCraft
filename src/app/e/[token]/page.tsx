@@ -16,7 +16,9 @@ import { EditFormRuntime } from "./edit-form-runtime";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Change your response",
+  // No product name: a white-labelled form's respondent never sees
+  // Haikuform's (retest N-9).
+  title: { absolute: "Change your response" },
   referrer: "no-referrer",
   robots: { index: false, follow: false },
 };
