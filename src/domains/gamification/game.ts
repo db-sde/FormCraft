@@ -7,6 +7,7 @@ import {
   GameInput,
   PAYMENT_REFUSAL,
   PrizeInput,
+  chanceTotal,
   examplePrizes,
   formatChance,
   parseCodes,
@@ -726,6 +727,8 @@ export async function termsView(
     admin.from("forms").select("title").eq("id", formId).maybeSingle(),
   ]);
   if (!game?.kind || !form) return null;
+  // Not public until the chances add up to 100% (HF-120).
+  if (!chanceTotal(prizes.map((p) => ({ chanceBp: p.chance_bp }))).ok) return null;
   return {
     formTitle: form.title,
     kind: game.kind as GameKind,

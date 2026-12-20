@@ -40,6 +40,10 @@ export const NO_ANSWER_TIMED_OUT = "No answer (time ran out)";
 export const NO_PAUSE =
   "The clock keeps running if you leave this page or lock your phone.";
 export const START_QUIZ = "Start quiz";
+export const LINK_INVALID =
+  "This extra-time link isn't valid. Ask the quiz's owner for a new one.";
+export const LINK_USED =
+  "This extra-time link was already used or turned off. Ask the quiz's owner for a new one.";
 
 /** Warnings for the whole quiz: 5 minutes and 1 minute left. */
 export const WARNINGS_MS = [5 * 60_000, 60_000] as const;

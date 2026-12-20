@@ -35,6 +35,60 @@ export function emailDomain(address: string | null | undefined): string | null {
   return DOMAIN.test(domain) ? domain : null;
 }
 
+/**
+ * Public suffixes of more than one label, the common ones from the Public
+ * Suffix List: under these the company's domain has three labels
+ * (team.example.co.uk is example.co.uk). Single-label suffixes (.com,
+ * .io, .in) need no list.
+ */
+const MULTI_LABEL_SUFFIXES = new Set<string>(
+  [
+    ["uk", ["co", "org", "ac", "gov", "ltd", "plc", "me", "net", "nhs", "sch"]],
+    ["in", ["co", "net", "org", "ac", "edu", "gov", "res", "firm", "gen", "ind"]],
+    ["au", ["com", "net", "org", "edu", "gov", "asn", "id"]],
+    ["nz", ["co", "org", "net", "ac", "govt", "school"]],
+    ["za", ["co", "org", "net", "ac", "gov", "web"]],
+    ["jp", ["co", "or", "ne", "ac", "go", "ed"]],
+    ["kr", ["co", "or", "ne", "ac", "go"]],
+    ["br", ["com", "net", "org", "gov", "edu"]],
+    ["mx", ["com", "org", "gob", "edu", "net"]],
+    ["sg", ["com", "org", "edu", "gov", "net"]],
+    ["my", ["com", "org", "edu", "gov", "net"]],
+    ["cn", ["com", "net", "org", "edu", "gov"]],
+    ["hk", ["com", "org", "edu", "gov", "net"]],
+    ["tw", ["com", "org", "edu", "gov", "net"]],
+    ["id", ["co", "or", "ac", "go", "web"]],
+    ["th", ["co", "or", "ac", "go", "in"]],
+    ["ph", ["com", "org", "edu", "gov", "net"]],
+    ["pk", ["com", "org", "edu", "gov", "net"]],
+    ["bd", ["com", "org", "edu", "gov", "net"]],
+    ["lk", ["com", "org", "edu", "gov"]],
+    ["np", ["com", "org", "edu", "gov"]],
+    ["ae", ["co", "net", "org", "ac", "gov"]],
+    ["sa", ["com", "org", "edu", "gov", "net"]],
+    ["tr", ["com", "org", "edu", "gov", "net"]],
+    ["eg", ["com", "org", "edu", "gov"]],
+    ["ng", ["com", "org", "edu", "gov"]],
+    ["ke", ["co", "or", "ac", "go"]],
+    ["ar", ["com", "org", "gob", "edu"]],
+    ["co", ["com", "org", "edu", "gov"]],
+    ["il", ["co", "org", "ac", "gov"]],
+  ].flatMap(([tld, seconds]) => (seconds as string[]).map((s) => `${s}.${tld}`)),
+);
+
+/**
+ * The company's domain for an email domain (bug list HF-121): the
+ * registrable part, one label under its public suffix. mail.example.com
+ * is example.com, team.example.co.uk is example.co.uk.
+ */
+export function registrableDomain(domain: string): string {
+  const labels = domain.toLowerCase().replace(/\.$/, "").split(".");
+  if (labels.length <= 2) return labels.join(".");
+  const lastTwo = labels.slice(-2).join(".");
+  const keep = MULTI_LABEL_SUFFIXES.has(lastTwo) ? 3 : 2;
+  return labels.slice(-keep).join(".");
+}
+
 /** Whether the built-in list calls this domain (or one it sits under) a
  * free mailbox provider. */
 export function isBuiltInFree(domain: string): boolean {

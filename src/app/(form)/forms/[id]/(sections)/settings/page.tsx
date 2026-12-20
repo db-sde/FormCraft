@@ -88,6 +88,7 @@ import {
   readRewardSettings,
 } from "@/domains/gamification/game";
 import { termsHref } from "@/domains/gamification/play";
+import { chanceTotal } from "@/domains/gamification/prizes";
 import { pointsActive } from "@/domains/gamification/points";
 import type { Entitlements } from "@/domains/billing/entitlements";
 import { ChatAgentPanel } from "@/components/forms/chat-agent-panel";
@@ -748,6 +749,7 @@ export default async function FormSettingsPage({
               problems={rewards.problems}
               primary={(liveForm ?? draftForm)?.theme.primaryColor ?? "#C93A23"}
               termsHref={rewards.termsHref}
+              termsWaiting={rewards.termsWaiting}
             />
           )}
           {section === "style" && chatSection && (
@@ -894,7 +896,12 @@ async function rewardsSectionData(
     showEmails: viewResponses,
     canExport,
     problems,
-    termsHref: game?.kind ? termsHref(input.slug, game.terms_url) : null,
+    // The terms page goes up once the chances add up to 100% (HF-120).
+    termsHref:
+      game?.kind && chanceTotal(settings.game.prizes).ok
+        ? termsHref(input.slug, game.terms_url)
+        : null,
+    termsWaiting: Boolean(game?.kind) && !chanceTotal(settings.game.prizes).ok,
   };
 }
 

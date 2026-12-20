@@ -72,6 +72,12 @@ import {
 } from "@/domains/forms/prefill";
 import type { ResumeResult } from "@/domains/responses/resume";
 import type { RecoveryRuntime } from "@/domains/recovery/server";
+import type { ExtraLinkState } from "@/domains/quiz/attempts";
+import { UploadNamesContext } from "@/components/runtime/upload-names";
+import {
+  PhoneCountryRuleContext,
+  type PhoneCountryRule,
+} from "@/components/runtime/lead-inputs";
 import { EMAIL_PATTERN } from "@/domains/recovery/model";
 import { newSeed } from "@/domains/logic/random";
 import { evaluateNextStep } from "@/domains/logic/evaluate";
@@ -406,6 +412,7 @@ export function PublicFormRuntime({
   variant,
   savesProgress = true,
   recovery = null,
+  phoneCountryRule = null,
   repeatQuestionId,
   embedded = false,
   test,
@@ -436,6 +443,7 @@ export function PublicFormRuntime({
   afterSubmitCode = null,
   sheetPrefill = null,
   quizTimer = null,
+  extraLink: extraLinkInfo = null,
   rewards = null,
   chat = null,
   encryption = null,
@@ -455,6 +463,8 @@ export function PublicFormRuntime({
   /** A timed quiz (P3 spec 49), when the plan includes the timer. The
    * schema the browser gets has no right answers, so the server says. */
   quizTimer?: QuizTimer | null;
+  /** The extra-time link in the address, as the server found it. */
+  extraLink?: ExtraLinkState | null;
   /** Prefill from a sheet (P2 spec 11): where the link's key is. Null:
    * the form has none. */
   sheetPrefill?: { from: "signed" | "param" | "hidden"; name: string } | null;
@@ -541,6 +551,9 @@ export function PublicFormRuntime({
   /** Recovery emails (P3 spec 62): the notice or tickbox shown under the
    * email question once it holds an address. */
   recovery?: RecoveryRuntime | null;
+  /** The country rule's countries when it checks phone numbers too: the
+   * phone question offers only those (HF-115). */
+  phoneCountryRule?: PhoneCountryRule | null;
   /** Duplicate blocking, "Same answer" (P1 spec 8): the matched
    * question, checked once they move past it. */
   repeatQuestionId?: string;
@@ -816,6 +829,9 @@ export function PublicFormRuntime({
 
   const theme = compiled.schema.theme;
 
+  // File names chosen in this visit, shared by the chat and the classic
+  // form, so switching shows the file's own name (HF-119).
+  const [pageUploadNames] = useState(() => new Map<string, string>());
   const ensureSessionRef = useRef(ensureSession);
   ensureSessionRef.current = ensureSession;
 
@@ -828,10 +844,13 @@ export function PublicFormRuntime({
   });
   useEffect(() => {
     if (!extraLink) return;
+    // A link is for a new attempt: an old one kept in this browser (say
+    // one whose time ran out) doesn't stand in its way (HF-116).
+    store.clear(formId);
     const url = new URL(window.location.href);
     url.searchParams.delete("xt");
     window.history.replaceState(window.history.state, "", url);
-  }, [extraLink]);
+  }, [extraLink, store, formId]);
   const showRepeatRef = useRef<(message: string) => void>(() => {});
   showRepeatRef.current = (message) => showRepeat(message);
   const flushNowRef = useRef<() => Promise<void>>(async () => {});
@@ -862,6 +881,7 @@ export function PublicFormRuntime({
     timer: quizTimer,
     schema: shown.schema,
     linkToken: extraLink,
+    linkInfo: extraLinkInfo,
     ...quizCalls,
   });
   const quizRef = useRef(quiz);
@@ -2147,139 +2167,158 @@ export function PublicFormRuntime({
                     onRedirect={(url) => paying.resolve({ redirect: url })}
                   />
                 )}
-                <EncryptedQuestionsContext.Provider value={encryptedQuestions}>
-                  <LeadChecksContext.Provider value={leadChecker}>
-                    <AddressLookupContext.Provider value={{ formId, language }}>
-                      {chat && !chatOn && !chatGone && (
-                        <button
-                          type="button"
-                          data-testid="back-to-chat"
-                          onClick={backToChat}
-                          className="fc-focus absolute top-3 right-4 z-[2] rounded-full border border-neutral-300 bg-white/90 px-3 py-1.5 text-[13px] font-semibold text-neutral-900 shadow-sm"
-                        >
-                          Switch back to the chat
-                        </button>
-                      )}
-                      {chatOn ? (
-                        <ChatRuntime
-                          key={`chat-${classicKey}`}
-                          compiled={shown}
-                          agentName={chat.agentName}
-                          initials={chat.initials}
-                          transport={chatTransport}
-                          session={chatStored}
-                          resumeAnswers={chatResume}
-                          onView={keepChatProgress}
-                          onSwitchToClassic={openClassic}
-                          onSubmit={completeAndRunCode}
-                          getResponseId={() => ensureSession().then((s) => s.responseId)}
-                          className={embedded ? "h-[620px]" : "h-dvh"}
-                        />
-                      ) : (
-                        <FormRenderer
-                          key={`classic-${classicKey}`}
-                          compiled={shown}
-                          choices={{ formId, version: formVersionId }}
-                          language={language}
-                          // A value from the link wins over a saved partial answer, which
-                          // wins over a default (P1 spec 15).
-                          initialAnswers={
-                            sheet
-                              ? {
-                                  // From the sheet (P2 spec 11): editable ones
-                                  // give way to what they already changed;
-                                  // locked ones never do.
-                                  ...sheet.answers,
-                                  ...resumed?.answers,
-                                  ...prefilled,
-                                  ...lockedValues(sheet),
-                                }
-                              : resumed
-                                ? { ...resumed.answers, ...prefilled }
-                                : opening
-                                  ? { ...prefilled, ...opening.answers }
-                                  : Object.keys(prefilled).length
-                                    ? prefilled
-                                    : undefined
-                          }
-                          locked={sheetLocked.size ? sheetLocked : undefined}
-                          lockedNote="From your records"
-                          answerNotes={
-                            encryptedNotes
-                              ? { ...encryptedNotes, ...sheetNotes }
-                              : sheetNotes
-                          }
-                          answerAddons={recoveryAddons}
-                          initialQuestionId={
-                            resumed?.lastQuestionId ?? opening?.lastQuestionId
-                          }
-                          initialHistory={resumed?.history ?? opening?.history}
-                          welcomeBack={!arrived && !!resumed && !!resumed.lastQuestionId}
-                          // Not for a resume link: that reopens the same answers anyway.
-                          onStartOver={resume ? undefined : startOver}
-                          hidden={shownHidden}
-                          seed={resumed?.seed ?? freshSeed}
-                          madeWith={lookOnly ? null : madeWith}
-                          schedulingAllowed={schedulingAllowed}
-                          redirectOnEnding
-                          onAnswerChange={handleAnswerChange}
-                          onComplete={completeAndRunCode}
-                          getResponseId={() => ensureSession().then((s) => s.responseId)}
-                          savesProgress={savesProgress}
-                          timer={quiz.runtime}
-                          onStepEvent={sendStepEvent}
-                          followUps={followUps}
-                          known={resumed ? known : knownForRuntime}
-                          lookups={lookups}
-                          scores={scores}
-                          onFinishLater={
-                            resumeLinks && savesProgress && !kiosk
-                              ? finishLater
-                              : undefined
-                          }
-                          notice={
-                            resume && !resume.ok
-                              ? RESUME_NOTICE[resume.reason]
-                              : inmail && (arrived || "invalid" in inmail.arrival)
-                                ? inmail.notice
-                                : (pdfNote ??
-                                  (encryption ? ENCRYPTION_NOTICE : undefined))
-                          }
-                          noticeOnArrival={arrived}
-                          submitNote={
-                            meta?.askConsent || privacyLine || rewards?.game?.ageCheck ? (
-                              <>
-                                {meta?.askConsent && (
-                                  <MetaConsentLine
-                                    text={meta.consentText}
-                                    privacyUrl={meta.privacyUrl}
-                                    checked={metaConsent}
-                                    onChange={setMetaConsent}
-                                  />
-                                )}
-                                {privacyLine && (
-                                  <p
-                                    className="fc-enrichment-note max-w-[560px] text-[13px] leading-[1.45] text-(--st-muted)"
-                                    data-testid="enrichment-privacy-line"
-                                  >
-                                    {privacyLine}
-                                  </p>
-                                )}
-                                {rewards?.game?.ageCheck && (
-                                  <RewardAgeLine checked={ageOk} onChange={setAgeOk} />
-                                )}
-                              </>
-                            ) : undefined
-                          }
-                          // Embedded: natural height, reported to the host page so its
-                          // iframe grows/shrinks to fit (full-viewport height would pin the
-                          // iframe at whatever size it started with).
-                          className={embedded ? "min-h-[480px]" : "min-h-dvh"}
-                        />
-                      )}
-                    </AddressLookupContext.Provider>
-                  </LeadChecksContext.Provider>
-                </EncryptedQuestionsContext.Provider>
+                <UploadNamesContext.Provider value={pageUploadNames}>
+                  <EncryptedQuestionsContext.Provider value={encryptedQuestions}>
+                    <LeadChecksContext.Provider value={leadChecker}>
+                      <PhoneCountryRuleContext.Provider value={phoneCountryRule}>
+                        <AddressLookupContext.Provider value={{ formId, language }}>
+                          {chat && !chatOn && !chatGone && (
+                            <button
+                              type="button"
+                              data-testid="back-to-chat"
+                              onClick={backToChat}
+                              className="fc-focus absolute top-3 right-4 z-[2] rounded-full border border-neutral-300 bg-white/90 px-3 py-1.5 text-[13px] font-semibold text-neutral-900 shadow-sm"
+                            >
+                              Switch back to the chat
+                            </button>
+                          )}
+                          {chatOn ? (
+                            <ChatRuntime
+                              key={`chat-${classicKey}`}
+                              compiled={shown}
+                              agentName={chat.agentName}
+                              initials={chat.initials}
+                              transport={chatTransport}
+                              session={chatStored}
+                              resumeAnswers={chatResume}
+                              onView={keepChatProgress}
+                              onSwitchToClassic={openClassic}
+                              onSubmit={completeAndRunCode}
+                              getResponseId={() =>
+                                ensureSession().then((s) => s.responseId)
+                              }
+                              className={embedded ? "h-[620px]" : "h-dvh"}
+                            />
+                          ) : (
+                            <FormRenderer
+                              key={`classic-${classicKey}`}
+                              compiled={shown}
+                              choices={{
+                                formId,
+                                version: formVersionId,
+                                test: test?.token ?? null,
+                              }}
+                              language={language}
+                              // A value from the link wins over a saved partial answer, which
+                              // wins over a default (P1 spec 15).
+                              initialAnswers={
+                                sheet
+                                  ? {
+                                      // From the sheet (P2 spec 11): editable ones
+                                      // give way to what they already changed;
+                                      // locked ones never do.
+                                      ...sheet.answers,
+                                      ...resumed?.answers,
+                                      ...prefilled,
+                                      ...lockedValues(sheet),
+                                    }
+                                  : resumed
+                                    ? { ...resumed.answers, ...prefilled }
+                                    : opening
+                                      ? { ...prefilled, ...opening.answers }
+                                      : Object.keys(prefilled).length
+                                        ? prefilled
+                                        : undefined
+                              }
+                              locked={sheetLocked.size ? sheetLocked : undefined}
+                              lockedNote="From your records"
+                              answerNotes={
+                                encryptedNotes
+                                  ? { ...encryptedNotes, ...sheetNotes }
+                                  : sheetNotes
+                              }
+                              answerAddons={recoveryAddons}
+                              initialQuestionId={
+                                resumed?.lastQuestionId ?? opening?.lastQuestionId
+                              }
+                              initialHistory={resumed?.history ?? opening?.history}
+                              welcomeBack={
+                                !arrived && !!resumed && !!resumed.lastQuestionId
+                              }
+                              // Not for a resume link: that reopens the same answers anyway.
+                              onStartOver={resume ? undefined : startOver}
+                              hidden={shownHidden}
+                              seed={resumed?.seed ?? freshSeed}
+                              madeWith={lookOnly ? null : madeWith}
+                              schedulingAllowed={schedulingAllowed}
+                              redirectOnEnding
+                              onAnswerChange={handleAnswerChange}
+                              onComplete={completeAndRunCode}
+                              getResponseId={() =>
+                                ensureSession().then((s) => s.responseId)
+                              }
+                              savesProgress={savesProgress}
+                              timer={quiz.runtime}
+                              onStepEvent={sendStepEvent}
+                              followUps={followUps}
+                              known={resumed ? known : knownForRuntime}
+                              lookups={lookups}
+                              scores={scores}
+                              onFinishLater={
+                                resumeLinks && savesProgress && !kiosk
+                                  ? finishLater
+                                  : undefined
+                              }
+                              notice={
+                                resume && !resume.ok
+                                  ? RESUME_NOTICE[resume.reason]
+                                  : inmail && (arrived || "invalid" in inmail.arrival)
+                                    ? inmail.notice
+                                    : (pdfNote ??
+                                      (encryption ? ENCRYPTION_NOTICE : undefined))
+                              }
+                              noticeOnArrival={arrived}
+                              submitNote={
+                                meta?.askConsent ||
+                                privacyLine ||
+                                rewards?.game?.ageCheck ? (
+                                  <>
+                                    {meta?.askConsent && (
+                                      <MetaConsentLine
+                                        text={meta.consentText}
+                                        privacyUrl={meta.privacyUrl}
+                                        checked={metaConsent}
+                                        onChange={setMetaConsent}
+                                      />
+                                    )}
+                                    {privacyLine && (
+                                      <p
+                                        className="fc-enrichment-note max-w-[560px] text-[13px] leading-[1.45] text-(--st-muted)"
+                                        data-testid="enrichment-privacy-line"
+                                      >
+                                        {privacyLine}
+                                      </p>
+                                    )}
+                                    {rewards?.game?.ageCheck && (
+                                      <RewardAgeLine
+                                        checked={ageOk}
+                                        onChange={setAgeOk}
+                                      />
+                                    )}
+                                  </>
+                                ) : undefined
+                              }
+                              // Embedded: natural height, reported to the host page so its
+                              // iframe grows/shrinks to fit (full-viewport height would pin the
+                              // iframe at whatever size it started with).
+                              className={embedded ? "min-h-[480px]" : "min-h-dvh"}
+                            />
+                          )}
+                        </AddressLookupContext.Provider>
+                      </PhoneCountryRuleContext.Provider>
+                    </LeadChecksContext.Provider>
+                  </EncryptedQuestionsContext.Provider>
+                </UploadNamesContext.Provider>
               </div>
             </Direction.Provider>
           </HtmlBlockContext.Provider>

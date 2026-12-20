@@ -12,6 +12,7 @@ import {
   startAttempt,
   type AttemptJson,
 } from "@/domains/quiz/attempts";
+import { LINK_INVALID, LINK_USED } from "@/domains/quiz/timer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkRepeatAtStart } from "@/domains/responses/queries";
 import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
@@ -121,12 +122,9 @@ export async function POST(
       askedExtra: parsed.data.extra,
       linkToken: parsed.data.link,
     });
-    if (state.outcome === "link_used")
-      return apiError(
-        "link_used",
-        "This extra-time link was already used or turned off. Ask the quiz's owner for a new one.",
-        409,
-      );
+    if (state.outcome === "link_invalid")
+      return apiError("link_invalid", LINK_INVALID, 409);
+    if (state.outcome === "link_used") return apiError("link_used", LINK_USED, 409);
   } else if (parsed.data.action === "enter") {
     state = await enterQuestion(
       admin,

@@ -242,6 +242,31 @@ export async function choicesFor(
   return { choices: await listChildren(admin, list.id, path), places: false };
 }
 
+/**
+ * Required levels left blank that have nothing to choose under the pick
+ * above (HF-118: Antarctica has no states). They may stay blank; the
+ * server looks, never the browser's word.
+ */
+export async function emptyDependentLevels(
+  admin: Client,
+  workspaceId: string,
+  schema: Pick<FormSchemaV1, "questions">,
+  answers: Record<string, unknown>,
+): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (const q of schema.questions) {
+    const dep = dependentOf(q);
+    if (!dep || dep.level === 1 || !q.required || isChoicePick(answers[q.id])) continue;
+    const path = parentPathFor(schema, q.id, answers);
+    if (!path || path.length !== dep.level - 1) continue;
+    const found = await choicesFor(admin, workspaceId, schema, q.id, path).catch(
+      () => null,
+    );
+    if (found && found.choices.length === 0) out.add(q.id);
+  }
+  return out;
+}
+
 export type DependentCheck =
   | { ok: true; answers: Record<string, unknown> }
   | { ok: false; questionId: string; message: string };

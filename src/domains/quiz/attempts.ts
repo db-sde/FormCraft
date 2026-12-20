@@ -26,7 +26,8 @@ export type AttemptJson = {
     | "submitted"
     | "not_found"
     | "not_started"
-    | "link_used";
+    | "link_used"
+    | "link_invalid";
   status?: "running" | "submitted";
   server_now?: number;
   started_at?: number;
@@ -73,6 +74,35 @@ export async function extraLinksAllowed(admin: Client, workspaceId: string) {
   return hasFeature(entitlements, "quiz_extra_time_links");
 }
 
+/**
+ * An extra-time link as the start screen needs it (bug list HF-116):
+ * its extra time while it can still be used, "used" once used or turned
+ * off, "invalid" when no such link exists for this form.
+ */
+export type ExtraLinkState =
+  { state: "ok"; factor: number } | { state: "used" } | { state: "invalid" };
+
+export async function extraLinkState(
+  admin: Client,
+  input: { formId: string; workspaceId: string; token: string },
+): Promise<ExtraLinkState> {
+  if (!EXTRA_TOKEN_PATTERN.test(input.token)) return { state: "invalid" };
+  const { data, error } = await admin
+    .from("quiz_extra_time_links")
+    .select("factor, used_at, revoked_at, form_id")
+    .eq("token_hash", hashExtraTimeToken(input.token))
+    .maybeSingle();
+  if (error) throw error;
+  if (!data || data.form_id !== input.formId) return { state: "invalid" };
+  if (
+    data.used_at ||
+    data.revoked_at ||
+    !(await extraLinksAllowed(admin, input.workspaceId))
+  )
+    return { state: "used" };
+  return { state: "ok", factor: Number(data.factor) };
+}
+
 export async function attemptExists(admin: Client, responseId: string) {
   const { data, error } = await admin
     .from("quiz_attempts")
@@ -113,13 +143,17 @@ export async function startAttempt(
 ): Promise<AttemptJson> {
   let linkHash: string | null = null;
   if (input.linkToken) {
-    if (
-      !EXTRA_TOKEN_PATTERN.test(input.linkToken) ||
-      !input.timer.extra.links ||
-      !(await extraLinksAllowed(admin, input.workspaceId))
-    )
-      return { outcome: "link_used" };
+    if (!EXTRA_TOKEN_PATTERN.test(input.linkToken)) return { outcome: "link_invalid" };
     linkHash = hashExtraTimeToken(input.linkToken);
+    // A code that never existed says so, not "already used" (HF-116).
+    const { data: link } = await admin
+      .from("quiz_extra_time_links")
+      .select("id")
+      .eq("token_hash", linkHash)
+      .maybeSingle();
+    if (!link) return { outcome: "link_invalid" };
+    if (!input.timer.extra.links || !(await extraLinksAllowed(admin, input.workspaceId)))
+      return { outcome: "link_used" };
   }
   const asked = !linkHash && !!input.askedExtra && input.timer.extra.ask;
   const { data, error } = await admin.rpc("quiz_start", {

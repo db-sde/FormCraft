@@ -115,6 +115,7 @@ export function RewardsPanel({
   problems,
   primary,
   termsHref,
+  termsWaiting = false,
 }: {
   formId: string;
   tab: Tab;
@@ -133,6 +134,8 @@ export function RewardsPanel({
   problems: string[];
   primary: string;
   termsHref: string | null;
+  /** A game is set up but its chances don't add up to 100% yet. */
+  termsWaiting?: boolean;
 }) {
   const base = `/forms/${formId}/settings?section=rewards`;
   return (
@@ -196,6 +199,7 @@ export function RewardsPanel({
           canManage={canManage}
           takesPayment={takesPayment}
           termsHref={termsHref}
+          termsWaiting={termsWaiting}
         />
       )}
     </div>
@@ -946,6 +950,7 @@ function PrizesTab({
   canManage,
   takesPayment,
   termsHref,
+  termsWaiting = false,
 }: {
   formId: string;
   initial: RewardSettings;
@@ -958,6 +963,8 @@ function PrizesTab({
   canManage: boolean;
   takesPayment: boolean;
   termsHref: string | null;
+  /** A game is set up but its chances don't add up to 100% yet. */
+  termsWaiting?: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -1293,6 +1300,11 @@ function PrizesTab({
               </Button>
             </div>
           </fieldset>
+          {termsWaiting && (
+            <p className="text-muted-foreground text-[13px]" data-testid="terms-waiting">
+              The terms page goes up once the chances add up to 100%.
+            </p>
+          )}
           {termsHref && (
             <div className="flex items-center gap-2 text-[13px]">
               <span className="grow">Terms page lists prizes, chances and stock</span>

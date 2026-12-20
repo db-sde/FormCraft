@@ -2,7 +2,7 @@
 import { DescriptionText } from "./range-consent-inputs";
 
 import { clearDependents, withDependentRequired } from "@/domains/choice-lists/model";
-import { useDependentNotes } from "./dependent-dropdown";
+import { useDependentNotes, useEmptyLevels } from "./dependent-dropdown";
 import { endingOutcome } from "@/domains/quiz/outcomes";
 import { LeadProblemContext, useLeadChecks } from "./lead-checks";
 import { MadeWithBadge } from "./made-with";
@@ -47,7 +47,7 @@ import { cn } from "cn";
 import { useRuntimeStrings } from "./runtime-strings";
 import { usePendingSaves } from "./pending-saves";
 import { RuntimeStringsContext } from "./runtime-strings";
-import { UploadNamesContext } from "./upload-names";
+import { UploadNamesContext, useUploadNames } from "./upload-names";
 import { RuntimeQuestionInput } from "./runtime-question-input";
 import { suggestedAnswer, withSavedDefaults } from "@/domains/forms/defaults";
 import { ReviewScreen } from "./review-screen";
@@ -138,6 +138,7 @@ export function ClassicFormRuntime({
   // Answers this visitor gave on another form ("ask once") are filled in
   // here — shown and editable — rather than skipped as one at a time.
   const dependentNotes = useDependentNotes();
+  const emptyLevels = useEmptyLevels();
   const [answers, setAnswers] = useState<AnswerMap>(() => {
     const filled: AnswerMap = {};
     for (const [id, value] of Object.entries(known ?? {})) {
@@ -168,10 +169,11 @@ export function ClassicFormRuntime({
             compiled.schema,
             withRuleRequired(q, walk.required),
             answers,
+            emptyLevels,
           ),
         ]),
       ),
-    [formById, walk, compiled.schema, answers],
+    [formById, walk, compiled.schema, answers, emptyLevels],
   );
 
   // Resumed: back on the page they were on, with the pages before it to
@@ -211,7 +213,9 @@ export function ClassicFormRuntime({
   const [editingFromReview, setEditingFromReview] = useState(false);
   const reviewShownRef = useRef<Set<string>>(new Set());
   // Names of files uploaded in this visit, for the review (F-60).
-  const [uploadNames] = useState(() => new Map<string, string>());
+  const outerUploadNames = useUploadNames();
+  const [ownUploadNames] = useState(() => new Map<string, string>());
+  const uploadNames = outerUploadNames ?? ownUploadNames;
   const reviewHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const [endingRecall, setEndingRecall] = useState<RecallSource | null>(null);
   const [endingExtras, setEndingExtras] = useState<EndingExtras | null>(null);

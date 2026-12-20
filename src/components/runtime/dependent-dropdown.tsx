@@ -42,7 +42,12 @@ type Ctx = {
   formId: string | null;
   /** The version's id, or "draft" (the builder's Preview). */
   version: string | null;
+  /** A test link's token, so a draft test link loads its draft. */
+  test?: string | null;
   schema: Pick<FormSchemaV1, "questions">;
+  /** Levels with nothing under the pick above (HF-118). */
+  empty: ReadonlySet<string>;
+  setEmpty: (questionId: string, isEmpty: boolean) => void;
   /** Why an answer was cleared, by question ("Cleared because you
    * changed the state."), until they answer it again. */
   notes: Map<string, string>;
@@ -53,21 +58,39 @@ const DependentContext = createContext<Ctx | null>(null);
 export function DependentChoicesProvider({
   formId,
   version,
+  test = null,
   schema,
   children,
 }: {
   formId: string | null;
   version: string | null;
+  test?: string | null;
   schema: Pick<FormSchemaV1, "questions">;
   children: ReactNode;
 }) {
   // One map for the page's life; written when answers are cleared.
   const [notes] = useState(() => new Map<string, string>());
+  const [empty, setEmptySet] = useState<ReadonlySet<string>>(() => new Set());
+  const setEmpty = useCallback((questionId: string, isEmpty: boolean) => {
+    setEmptySet((current) => {
+      if (current.has(questionId) === isEmpty) return current;
+      const next = new Set(current);
+      if (isEmpty) next.add(questionId);
+      else next.delete(questionId);
+      return next;
+    });
+  }, []);
   const value = useMemo(
-    () => ({ formId, version, schema, notes }),
-    [formId, version, schema, notes],
+    () => ({ formId, version, test, schema, notes, empty, setEmpty }),
+    [formId, version, test, schema, notes, empty, setEmpty],
   );
   return <DependentContext.Provider value={value}>{children}</DependentContext.Provider>;
+}
+
+/** For the runtimes: the levels with nothing to choose (HF-118). */
+const NO_EMPTY: ReadonlySet<string> = new Set();
+export function useEmptyLevels(): ReadonlySet<string> {
+  return useContext(DependentContext)?.empty ?? NO_EMPTY;
 }
 
 /** For the runtimes: say why these answers were cleared. */
@@ -143,7 +166,9 @@ export function DependentDropdown({
     !inline && path !== null && ctx?.formId && ctx.version
       ? `/api/f/${ctx.formId}/choices/${encodeURIComponent(question.id)}?version=${encodeURIComponent(
           ctx.version,
-        )}${path.map((v) => `&parent=${encodeURIComponent(v)}`).join("")}`
+        )}${path.map((v) => `&parent=${encodeURIComponent(v)}`).join("")}${
+          ctx.test ? `&test=${encodeURIComponent(ctx.test)}` : ""
+        }`
       : null;
   useEffect(() => {
     if (!url) return;
@@ -159,6 +184,14 @@ export function DependentDropdown({
 
   const choices: Choice[] | null = inline ?? (loaded.key === key ? loaded.choices : null);
   const loading = !locked && !typedAbove && !inline && choices === null && !loaded.failed;
+  // Nothing under the pick above (Antarctica has no states): said, and
+  // they can move on (HF-118).
+  const emptyLevel =
+    !locked && !typedAbove && path !== null && choices !== null && choices.length === 0;
+  const setEmpty = ctx?.setEmpty;
+  useEffect(() => {
+    setEmpty?.(question.id, emptyLevel);
+  }, [setEmpty, question.id, emptyLevel]);
 
   // A level with one choice is picked for them (and stays changeable).
   const only = choices?.length === 1 ? choices[0] : null;
@@ -238,6 +271,17 @@ export function DependentDropdown({
           onChange={(text) => onChange(text ? notListed(text) : null)}
           autoFocus
         />
+      )}
+      {emptyLevel && (
+        <p
+          role="status"
+          className="text-sm text-(--st-muted)"
+          data-testid="dependent-empty"
+        >
+          {`There are no ${pluralNoun(levelWord(question), 2)} to choose for ${
+            (parent && answerLabel(answers[parent.id])) || "this choice"
+          }.`}
+        </p>
       )}
       {note && !pick && (
         <p

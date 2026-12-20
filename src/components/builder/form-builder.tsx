@@ -3426,6 +3426,7 @@ export function FormBuilder({
                     <OutcomesEditor
                       schema={schema}
                       allowed={entitlements?.outcome_quiz ?? true}
+                      timerAllowed={entitlements?.quiz_timer ?? true}
                       usedKeys={usedOutcomeKeys}
                       onChange={(next, message) => {
                         const before = schema;

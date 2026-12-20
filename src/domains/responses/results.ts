@@ -32,6 +32,9 @@ type ResultsInput = {
   completedAt: string | null;
   /** The response's random seed (question pools). */
   seed?: string | null;
+  /** Outcome quizzes: the saved outcome, so "You're {{outcome}}" reads
+   * as the respondent saw it (HF-117). */
+  outcome?: { key: string | null; label: string; points: Record<string, number> } | null;
 };
 
 function hiddenOf(raw: unknown): Record<string, string> {
@@ -86,7 +89,13 @@ export function computeResponseResults(input: ResultsInput): ResponseResults {
 export function renderForResponse(text: string, input: ResultsInput): string {
   if (!hasRecall(text)) return text;
   const { schema, hidden, variables } = replay(input);
-  return renderRecall(text, { schema, answers: input.answers, variables, hidden });
+  return renderRecall(text, {
+    schema,
+    answers: input.answers,
+    variables,
+    hidden,
+    outcome: input.outcome ? { ...input.outcome, tie: false } : null,
+  });
 }
 
 /**

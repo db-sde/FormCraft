@@ -165,9 +165,14 @@ export function withDependentRequired<Q extends QuestionV1>(
   _schema: Pick<FormSchemaV1, "questions">,
   question: Q,
   answers: Record<string, unknown>,
+  /** Levels with nothing to choose under the pick above (HF-118):
+   * "There are no states to choose for Antarctica", and they move on. */
+  empty?: ReadonlySet<string>,
 ): Q {
   const dep = dependentOf(question);
   if (!question.required || !dep?.parentQuestionId) return question;
+  if (empty?.has(question.id) && !isChoicePick(answers[question.id]))
+    return { ...question, required: false };
   const above = answers[dep.parentQuestionId];
   const usable = isChoicePick(above) && (!above.notListed || dep.notListed === true);
   return usable ? question : { ...question, required: false };
@@ -361,7 +366,7 @@ function extraCells(r: string[], cols: (number | null)[], valueCols: (number | n
   return r.filter((cell, i) => !used.has(i) && cell.trim() !== "");
 }
 
-const plural = (word: string, n: number) => {
+export const plural = (word: string, n: number) => {
   const w = word.trim().toLowerCase();
   if (n === 1) return w;
   if (/[^aeiou]y$/.test(w)) return `${w.slice(0, -1)}ies`;
@@ -389,6 +394,14 @@ export function parseList(
     rows = parsed.rows;
   } else {
     rows = pastedRows(text).map((cells, i) => ({ cells, number: i + 1 }));
+    // A pasted header row naming the levels isn't a choice (HF-118).
+    const first = rows[0]?.cells.map((c) => c.trim().toLowerCase());
+    if (
+      first &&
+      first.length >= levels.length &&
+      levels.every((name, i) => first[i] === name.trim().toLowerCase())
+    )
+      rows = rows.slice(1);
   }
   return buildItems(rows, levels);
 }
@@ -410,7 +423,10 @@ export function buildItems(rows: Row[], levels: string[]): ParsedList {
   const items: ListItem[] = [];
   const known = new Map<string, ListItem>();
   const children = new Map<string, number>();
-  const keyOf = (path: string[], value: string) => JSON.stringify([...path, value]);
+  // "sales" and "Sales" are the same parent (HF-118): matched without
+  // case; the first spelling is kept.
+  const keyOf = (path: string[], value: string) =>
+    JSON.stringify([...path, value].map((v) => v.toLocaleLowerCase()));
   let position = 0;
 
   for (const row of filled) {
@@ -427,6 +443,14 @@ export function buildItems(rows: Row[], levels: string[]): ParsedList {
     }
     const gap = used.findIndex((c) => c === "");
     const path = gap === -1 ? used : used.slice(0, gap);
+    // A choice with nothing above it: said, not dropped quietly (HF-118).
+    if (gap !== -1) {
+      problems.push(
+        `Row ${row.number}: no ${(levels[gap] ?? "parent").trim().toLowerCase()}, skipped.`,
+      );
+      skipped += 1;
+      continue;
+    }
     if (!path.length) continue;
     if (path.some((c) => c.length > MAX_VALUE)) {
       problems.push(`Row ${row.number} has a value over ${MAX_VALUE} characters.`);
@@ -437,6 +461,11 @@ export function buildItems(rows: Row[], levels: string[]): ParsedList {
       const v = row.values?.[i];
       return v && v.length <= MAX_VALUE ? v : label;
     });
+    // Under a parent already seen in another spelling: its own value.
+    for (let i = 0; i < values.length - 1; i += 1) {
+      const seen = known.get(keyOf(values.slice(0, i), values[i]));
+      if (seen) values[i] = seen.value;
+    }
     const leafKey = keyOf(values.slice(0, -1), values[values.length - 1]);
     if (known.has(leafKey) && path.length === levels.length) {
       const under = path.length > 1 ? ` under ${path[path.length - 2]}` : "";
@@ -472,6 +501,18 @@ export function buildItems(rows: Row[], levels: string[]): ParsedList {
       known.set(key, item);
       items.push(item);
     }
+  }
+  // A choice above the last level with nothing under it (HF-118):
+  // "Ops has no teams." It's kept; the form lets people move on.
+  for (const it of items) {
+    if (it.level >= levels.length) continue;
+    const path = JSON.stringify([...it.parentPath, it.value]);
+    if (
+      !items.some(
+        (c) => c.level === it.level + 1 && JSON.stringify(c.parentPath) === path,
+      )
+    )
+      problems.push(`${it.label} has no ${plural(levels[it.level] ?? "choice", 2)}.`);
   }
   return { items, problems, skipped, error: null };
 }

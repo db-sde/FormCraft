@@ -13,6 +13,7 @@ import { Timer } from "lucide-react";
 import { cn } from "cn";
 import { StageButton, stageTitleClass } from "./stage";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
+import type { ExtraLinkState } from "@/domains/quiz/attempts";
 import {
   countdownVisible,
   factorText,
@@ -28,6 +29,8 @@ import {
   remaining,
   secondsText,
   START_QUIZ,
+  LINK_INVALID,
+  LINK_USED,
   TIME_UP_SUBMITTED,
   timeLeftText,
   timesQuestions,
@@ -157,6 +160,7 @@ export function useQuizTimer({
   ensureResponse,
   flush,
   linkToken,
+  linkInfo = null,
   onFinished,
   onRepeat,
 }: {
@@ -170,6 +174,8 @@ export function useQuizTimer({
   flush: () => Promise<void>;
   /** An extra-time link's token (`?xt=`), already out of the address bar. */
   linkToken: string | null;
+  /** What the server found for that link, before Start (HF-116). */
+  linkInfo?: ExtraLinkState | null;
   /** The quiz is over without this window submitting it. */
   onFinished: () => void;
   /** Duplicate blocking refused a second attempt: the form's message. */
@@ -185,9 +191,18 @@ export function useQuizTimer({
   }, [attempt]);
   const [now, setNow] = useState(() => Date.now());
   const [askedExtra, setAskedExtra] = useState(false);
-  const [startProblem, setStartProblem] = useState<string | null>(null);
-  const linkRef = useRef(linkToken);
-  const [linkActive, setLinkActive] = useState(!!linkToken);
+  // A link that can't be used says why at once, and Start goes ahead
+  // without it (HF-116).
+  const linkUsable = !!linkToken && (!linkInfo || linkInfo.state === "ok");
+  const linkRef = useRef(linkUsable ? linkToken : null);
+  const [linkActive, setLinkActive] = useState(linkUsable);
+  const [startProblem, setStartProblem] = useState<string | null>(() =>
+    linkToken && linkInfo?.state === "invalid"
+      ? `${LINK_INVALID} You can start without it.`
+      : linkToken && linkInfo?.state === "used"
+        ? `${LINK_USED} You can start without it.`
+        : null,
+  );
   const [screen, setScreen] = useState<"elsewhere" | "moved" | "over" | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
@@ -358,7 +373,10 @@ export function useQuizTimer({
         onRepeat(json.error.message ?? "");
         return false;
       }
-      if (res.status === 409 && json.error?.code === "link_used") {
+      if (
+        res.status === 409 &&
+        (json.error?.code === "link_used" || json.error?.code === "link_invalid")
+      ) {
         // Without the link from now on: pressing again starts normally.
         linkRef.current = null;
         setLinkActive(false);
@@ -437,7 +455,13 @@ export function useQuizTimer({
 
   const runtime = useMemo<RuntimeTimer | undefined>(() => {
     if (!timer) return undefined;
-    const factor = askedExtra ? timer.extra.factor : 1;
+    // On an extra-time link, the link's time (HF-116).
+    const factor =
+      linkActive && linkInfo?.state === "ok"
+        ? linkInfo.factor
+        : askedExtra
+          ? timer.extra.factor
+          : 1;
     const parts: string[] = [];
     if (timesQuiz(timer))
       parts.push(`You have ${minutesText(timer.quizMinutes * factor)}.`);
@@ -504,6 +528,7 @@ export function useQuizTimer({
     };
   }, [
     timer,
+    linkInfo,
     askedExtra,
     startProblem,
     linkActive,

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { ChevronDown, Sparkles } from "lucide-react";
 import { cn } from "cn";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -146,15 +153,29 @@ function useCountries(only: string[], fallback?: string): CountryChoice[] | null
       live = false;
     };
   }, []);
+  const rule = useContext(PhoneCountryRuleContext);
   return useMemo(() => {
     if (!all) return null;
-    const list = only.length > 0 ? all.filter((c) => only.includes(c.code)) : all;
+    // The form's country rule, when it checks phone numbers too, leaves
+    // only the countries it takes (HF-115).
+    const usable = rule ? all.filter((c) => phoneCountryAllowed(rule, c.code)) : all;
+    const list = only.length > 0 ? usable.filter((c) => only.includes(c.code)) : usable;
+    if (fallback && rule && !phoneCountryAllowed(rule, fallback)) return list;
     if (fallback && !list.some((c) => c.code === fallback)) {
       const extra = all.find((c) => c.code === fallback);
       if (extra) return [extra, ...list];
     }
     return list;
-  }, [all, only, fallback]);
+  }, [all, only, fallback, rule]);
+}
+
+/** The form's country rule when it also checks phone numbers. */
+export type PhoneCountryRule = { mode: "allow" | "block"; countries: string[] };
+export const PhoneCountryRuleContext = createContext<PhoneCountryRule | null>(null);
+
+export function phoneCountryAllowed(rule: PhoneCountryRule, code: string): boolean {
+  const listed = rule.countries.includes(code);
+  return rule.mode === "allow" ? listed : !listed;
 }
 
 /** "+91 98220 12345" → the number after the country's code, if it's that

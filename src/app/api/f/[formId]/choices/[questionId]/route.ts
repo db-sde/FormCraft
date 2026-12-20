@@ -5,6 +5,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { hitRateLimit } from "@/domains/abuse";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { choicesFor } from "@/domains/choice-lists/queries";
+import { resolveTestToken } from "@/domains/testing/links";
 import { MAX_CHOICES_PER_CALL } from "@/domains/choice-lists/model";
 import { apiError, getClientIp } from "../../../../responses/shared";
 
@@ -16,6 +17,8 @@ const Query = z.object({
   /** A version's id, or "draft" (the builder's Preview: members only). */
   version: z.union([z.string().uuid(), z.literal("draft")]),
   parent: z.array(z.string().min(1).max(200)).max(3),
+  /** A test link's token: its draft version by id (HF-118). */
+  test: z.string().max(64).optional(),
 });
 
 /**
@@ -34,6 +37,7 @@ export async function GET(
   const q = Query.safeParse({
     version: request.nextUrl.searchParams.get("version"),
     parent: request.nextUrl.searchParams.getAll("parent"),
+    test: request.nextUrl.searchParams.get("test") ?? undefined,
   });
   if (!p.success || !q.success) return apiError("invalid_query", "Invalid request.", 400);
 
@@ -46,6 +50,17 @@ export async function GET(
   );
   if (!limited.allowed) return apiError("rate_limited", "Too many requests.", 429);
 
+  // A draft test link (HF-118): the draft version it serves, by id, for
+  // anyone holding a working link to this form.
+  const testLink =
+    q.data.test && q.data.version !== "draft"
+      ? await resolveTestToken(admin, q.data.test).catch(() => null)
+      : null;
+  const draftByTest =
+    testLink !== null &&
+    testLink.form_id === p.data.formId &&
+    testLink.target === "draft";
+
   // The draft by name only for the form's members (RLS decides).
   const reader = q.data.version === "draft" ? await createServerSupabaseClient() : admin;
   let query = reader
@@ -57,8 +72,14 @@ export async function GET(
     q.data.version === "draft"
       ? query.eq("status", "draft")
       : // A version respondents were served: the live one, or an older
-        // one someone is still filling in. Never a draft by its id.
-        query.eq("id", q.data.version).in("status", ["published", "archived"]);
+        // one someone is still filling in. A draft by its id only on a
+        // draft test link.
+        query
+          .eq("id", q.data.version)
+          .in(
+            "status",
+            draftByTest ? ["draft", "published", "archived"] : ["published", "archived"],
+          );
   const { data: version } = await query.maybeSingle();
   if (!version) return apiError("not_found", "Form not found.", 404);
 

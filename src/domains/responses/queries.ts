@@ -5,7 +5,10 @@ import {
   limitedQuestions,
 } from "@/domains/forms/option-limits";
 import { withChoiceSnapshots } from "@/domains/sources/serve";
-import { checkDependentAnswers } from "@/domains/choice-lists/queries";
+import {
+  checkDependentAnswers,
+  emptyDependentLevels,
+} from "@/domains/choice-lists/queries";
 import { withDependentRequired } from "@/domains/choice-lists/model";
 import {
   ensureAttempt,
@@ -860,6 +863,9 @@ export async function checkAnswers(
     /** Limits per option (bug list HF-89): questions whose every option
      * is full on a form kept open; they may be left blank. */
     noPlaces?: ReadonlySet<string>;
+    /** Dependent dropdowns (HF-118): required levels with nothing to
+     * choose under the pick above; they may be left blank. */
+    emptyLevels?: ReadonlySet<string>;
   },
 ): Promise<CheckedAnswers> {
   const walk = walkForm(compiled, knownAnswers, {
@@ -876,7 +882,9 @@ export async function checkAnswers(
     .filter((q) => reached.has(q.id))
     .map((q) => withRuleRequired(q, walk.required))
     // Dependent dropdowns (P3 spec 57): nothing to pick under a blank level.
-    .map((q) => withDependentRequired(compiled.schema, q, knownAnswers));
+    .map((q) =>
+      withDependentRequired(compiled.schema, q, knownAnswers, context.emptyLevels),
+    );
   const ranOut = (q: QuestionV1) =>
     (!!context.timedOut?.(q.id) || !!context.noPlaces?.has(q.id)) &&
     !hasAnswer(q, knownAnswers[q.id]);
@@ -1236,9 +1244,16 @@ export async function completeResponse(
   const noPlaces = new Set(
     keptOpen.filter((q) => blankForPlaces(q, counts, knownAnswers)).map((q) => q.id),
   );
+  const emptyLevels = await emptyDependentLevels(
+    admin,
+    versionRow.forms.workspace_id,
+    compiled.schema,
+    knownAnswers,
+  );
   const checked = await checkAnswers(admin, responseId, compiled, knownAnswers, answers, {
     hidden: storedHidden(response.hidden_fields),
     noPlaces,
+    emptyLevels,
     seed: response.random_seed ?? undefined,
     ...(quiz ? { timedOut: (id: string) => timeUp || ranOut.has(id) } : {}),
     ...(encryption

@@ -6,7 +6,14 @@ import { cn } from "cn";
 import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import type { AnswerMap } from "@/domains/logic/engine";
-import { AI_NOTICE, chatModeOf, chipsFor, type Chip } from "@/domains/chat-forms/engine";
+import { EndingDocuments } from "./ending-documents";
+import type { EndingDocumentLink } from "@/domains/responses/after-submit";
+import {
+  chatModeOf,
+  chipsFor,
+  greetingText,
+  type Chip,
+} from "@/domains/chat-forms/engine";
 import { MESSAGE_MAX } from "@/domains/chat-forms/settings";
 import type { ChatMessage, ChatView } from "@/domains/chat-forms/service";
 import { RuntimeQuestionInput } from "./runtime-question-input";
@@ -92,9 +99,11 @@ export function ChatRuntime({
   const [picked, setPicked] = useState<string[]>([]);
   const [cardValue, setCardValue] = useState<unknown>(undefined);
   const [editing, setEditing] = useState<string | null>(null);
-  const [ending, setEnding] = useState<{ title: string; description?: string } | null>(
-    null,
-  );
+  const [ending, setEnding] = useState<{
+    title: string;
+    description?: string;
+    documents?: EndingDocumentLink[];
+  } | null>(null);
   const sessionRef = useRef<ChatSession | null>(initialSession);
   const listRef = useRef<HTMLDivElement | null>(null);
   const resumedRef = useRef(false);
@@ -109,7 +118,7 @@ export function ChatRuntime({
         {
           seq: 1,
           role: "agent",
-          body: `Hi, I'm ${agentName}. ${AI_NOTICE} ${first.label}`,
+          body: greetingText(agentName, first.label, true),
         },
       ]
     : [];
@@ -224,6 +233,8 @@ export function ChatRuntime({
       setEnding({
         title: end?.title || "Thanks! Your answers were sent.",
         description: end?.description,
+        // The same downloads as the classic ending (HF-119).
+        documents: outcome.extras?.documents,
       });
     } finally {
       setBusy(false);
@@ -251,13 +262,17 @@ export function ChatRuntime({
         : undefined;
   const canType =
     status === "open" && phase === "asking" && !cardQuestion && !busy && !ending;
-  const progress = view?.progress ?? {
+  const shownProgress = view?.progress ?? {
     done: 0,
     total: compiled.orderedQuestionIds.filter((id) => {
       const q = byId.get(id);
       return q && chatModeOf(q) !== "skip";
     }).length,
   };
+  // Submitted: complete (HF-119).
+  const progress = ending
+    ? { done: shownProgress.total, total: shownProgress.total }
+    : shownProgress;
 
   return (
     <div
@@ -484,6 +499,9 @@ export function ChatRuntime({
             <p className="text-lg font-bold">{ending.title}</p>
             {ending.description && (
               <p className="text-sm text-(--st-muted)">{ending.description}</p>
+            )}
+            {ending.documents && ending.documents.length > 0 && (
+              <EndingDocuments documents={ending.documents} />
             )}
           </div>
         )}

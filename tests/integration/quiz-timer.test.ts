@@ -17,6 +17,7 @@ import {
   QuizMovedError,
   QuizTimeOverError,
   startAttempt,
+  extraLinkState,
 } from "@/domains/quiz/attempts";
 import { timerOf } from "@/domains/quiz/timer";
 import {
@@ -260,6 +261,16 @@ describe("starting", () => {
 
     const again = await begin({ link: token });
     expect(again.state.outcome).toBe("link_used");
+    // HF-116: the start screen knows before Start; a code that never
+    // existed isn't "already used".
+    expect(await extraLinkState(admin, { formId, workspaceId, token })).toEqual({
+      state: "used",
+    });
+    const madeUp = newExtraTimeToken();
+    expect(await extraLinkState(admin, { formId, workspaceId, token: madeUp })).toEqual({
+      state: "invalid",
+    });
+    expect((await begin({ link: madeUp })).state.outcome).toBe("link_invalid");
 
     // Below Pro the link doesn't work.
     await admin.from("workspaces").update({ plan_id: "starter" }).eq("id", workspaceId);

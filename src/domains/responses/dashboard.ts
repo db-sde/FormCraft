@@ -669,6 +669,7 @@ export async function listResponses(
             hidden: row.hidden_fields,
             completedAt: row.completed_at,
             seed: row.random_seed,
+            outcome: outcomeOutput(row, schema),
           })
         : rawEnding;
 
@@ -904,6 +905,8 @@ export type ResponseDetail = {
   quiz: QuizOutput | null;
   /** An outcome quiz's outcome (P3 spec 56). */
   outcome: OutcomeOutput | null;
+  /** Each outcome's name by key, for its points (HF-117). */
+  outcomeNames: Record<string, string>;
 };
 
 export async function getResponseDetail(
@@ -985,6 +988,7 @@ export async function getResponseDetail(
         hidden: response.hidden_fields,
         completedAt: response.completed_at,
         seed: response.random_seed,
+        outcome: outcomeOutput(response as OutcomeRow, schema),
       });
     })(),
     lastQuestionLabel: (() => {
@@ -1001,6 +1005,9 @@ export async function getResponseDetail(
     metaConsentAt: response.meta_consent_at,
     quiz: quizOutput(response as QuizResponseRow),
     outcome: outcomeOutput(response as OutcomeRow, schema),
+    outcomeNames: Object.fromEntries(
+      (schema.outcomes?.list ?? []).map((o) => [o.key, o.label]),
+    ),
     answers,
     // In publish order, as Version history numbers it (QA FC15-24).
     versionNumber:
@@ -1011,13 +1018,16 @@ export async function getResponseDetail(
       )) ?? versionRow.version_number,
     results:
       response.status === "completed"
-        ? computeResponseResults({
-            schema: versionRow.schema,
-            answers: Object.fromEntries(answersByQuestion),
-            hidden: response.hidden_fields,
-            completedAt: response.completed_at,
-            seed: response.random_seed,
-          })
+        ? withoutUnusedScores(
+            computeResponseResults({
+              schema: versionRow.schema,
+              answers: Object.fromEntries(answersByQuestion),
+              hidden: response.hidden_fields,
+              completedAt: response.completed_at,
+              seed: response.random_seed,
+            }),
+            schema,
+          )
         : NO_RESULTS,
     isTest: response.is_test,
     test: response.is_test
@@ -1941,4 +1951,30 @@ function exportTime(iso: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? iso : `${d.toISOString().slice(0, 19)}Z`;
+}
+
+/**
+ * An outcome quiz's views leave out a score nothing adds to (HF-117):
+ * "score 0" from a template, when no option, rule or text uses it.
+ */
+export function withoutUnusedScores(
+  results: ResponseResults,
+  schema: FormSchemaV1,
+): ResponseResults {
+  if (!schema.outcomes?.on) return results;
+  const rest = JSON.stringify({ ...schema, variables: [] });
+  const unused = new Set(
+    (schema.variables ?? [])
+      .filter((v) => !rest.includes(v.id) && !rest.includes(`{{${v.name}}}`))
+      .map((v) => v.name),
+  );
+  if (unused.size === 0) return results;
+  return {
+    ...results,
+    variables: Object.fromEntries(
+      Object.entries(results.variables).filter(
+        ([name, value]) => !unused.has(name) || (value !== 0 && value !== null),
+      ),
+    ),
+  };
 }

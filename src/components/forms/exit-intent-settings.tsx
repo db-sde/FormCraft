@@ -84,6 +84,12 @@ export function ExitIntentSettings({
   const [onlySome, setOnlySome] = useState(initial.include.length > 0);
   const [testUrl, setTestUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // A rule's error goes once the rules change (HF-122): Save checks again.
+  const [rulesSeen, setRulesSeen] = useState({ include, exclude });
+  if (rulesSeen.include !== include || rulesSeen.exclude !== exclude) {
+    setRulesSeen({ include, exclude });
+    if (error) setError(null);
+  }
   const [saving, start] = useTransition();
   const disabled = !!locked || !canEdit;
 

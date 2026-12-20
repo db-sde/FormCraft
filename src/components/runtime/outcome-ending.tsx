@@ -16,6 +16,13 @@ function own(schema: FormSchemaV1, outcome: EndingOutcome) {
 }
 
 /** Above the ending's title. */
+/** The outcome has a picture or emoji of its own: it stands in for the
+ * ending's icon, live and on a test alike (HF-117). */
+export function outcomeHasArt(schema: FormSchemaV1, outcome: EndingOutcome): boolean {
+  const mine = own(schema, outcome);
+  return !!(mine?.imageUrl || mine?.emoji);
+}
+
 export function OutcomeBadge({
   schema,
   outcome,

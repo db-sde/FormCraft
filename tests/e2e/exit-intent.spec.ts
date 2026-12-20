@@ -117,10 +117,12 @@ test.describe("exit-intent popups", () => {
     await panel.getByLabel("Don't show on: path 1").fill("/checkout");
     await panel.getByLabel("Test a URL").fill("/checkout/pay");
     await expect(panel.getByTestId("exit-test-result")).toHaveText(
-      "Wouldn't show: matches /checkout*",
+      "Wouldn't show: matches starts with /checkout",
     );
     await panel.getByLabel("Test a URL").fill("/pricing/team");
-    await expect(panel.getByTestId("exit-test-result")).toHaveText("Would show");
+    await expect(panel.getByTestId("exit-test-result")).toHaveText(
+      "Would show: matches starts with /pricing",
+    );
     await expect(panel.getByText(`trigger="exit"]`)).toBeVisible();
     await panel.getByRole("button", { name: "Save exit settings" }).click();
     await expect(

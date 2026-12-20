@@ -17,6 +17,8 @@ import {
   POINTS_TYPES,
   prunedPoints,
 } from "./outcomes";
+import { canDeleteEnding, removeEnding } from "@/domains/forms/builder";
+import { removeEndingReferences } from "@/domains/forms/references";
 
 /**
  * Editing an outcome quiz in the builder (P3 spec 56): pure changes to
@@ -75,8 +77,17 @@ export function setOutcomesOn(
   const current = schema.outcomes;
   if (!on) {
     if (!current?.on) return schema;
+    // The endings it made go too, unless edited (HF-117); switching back
+    // makes them again.
+    let next: FormSchemaV1 = schema;
+    for (const o of current.list) {
+      const e = next.endings.find((x) => x.id === o.endingId);
+      if (!untouchedOutcomeEnding(e) || !canDeleteEnding(next.endings, e!.id)) continue;
+      next = removeEndingReferences(next, e!.id);
+      next = { ...next, endings: removeEnding(next.endings, e!.id) };
+    }
     return {
-      ...schema,
+      ...next,
       outcomes: { ...current, on: false, offSince: now.toISOString() },
     };
   }
@@ -88,7 +99,17 @@ export function setOutcomesOn(
   ) {
     const { offSince: _offSince, ...rest } = current;
     void _offSince;
-    return { ...schema, outcomes: { ...rest, on: true } };
+    const missing = current.list.filter(
+      (o) => o.endingId && !schema.endings.some((e) => e.id === o.endingId),
+    );
+    return {
+      ...schema,
+      endings: [
+        ...schema.endings,
+        ...missing.map((o) => ({ ...outcomeEnding(), id: o.endingId! })),
+      ],
+      outcomes: { ...rest, on: true },
+    };
   }
   let next: FormSchemaV1 = {
     ...schema,
@@ -138,13 +159,64 @@ export function moveOutcome(schema: FormSchemaV1, id: string, by: -1 | 1): FormS
   return { ...schema, outcomes: { ...outcomes, list } };
 }
 
-/** Deletes an outcome and its points. Its ending stays (it may be
- * shared, or have been edited). Callers check it has no responses. */
-export function removeOutcome(schema: FormSchemaV1, id: string): FormSchemaV1 {
+/** An ending made for outcomes and not edited since. */
+function untouchedOutcomeEnding(ending: EndingV1 | undefined): boolean {
+  return (
+    !!ending &&
+    !ending.isDefault &&
+    ending.title === OUTCOME_ENDING_TITLE &&
+    (ending.description ?? "") === OUTCOME_ENDING_TEXT
+  );
+}
+
+/** "You're {{outcome}}" with the outcome written in, for an ending kept
+ * after its outcome is gone (HF-117): never "You're" with nothing. */
+function writtenIn(text: string, outcome: OutcomeV1): string {
+  return text
+    .replaceAll("{{outcome}}", outcome.label)
+    .replaceAll("{{outcome.description}}", outcome.description ?? "")
+    .replace(/\{\{outcome\.points\.[^}]+\}\}/g, "")
+    .trim();
+}
+
+/**
+ * Deletes an outcome and its points. Its ending (HF-117) is deleted
+ * ("delete", unless another outcome uses it) or kept with the outcome's
+ * name written in ("keep"). Callers check it has no responses.
+ */
+export function removeOutcome(
+  schema: FormSchemaV1,
+  id: string,
+  ending: "delete" | "keep" = "keep",
+): FormSchemaV1 {
   const outcomes = schema.outcomes;
   if (!outcomes) return schema;
+  const gone = outcomes.list.find((o) => o.id === id);
   const list = outcomes.list.filter((o) => o.id !== id);
   const ids = new Set(list.map((o) => o.id));
+  const endingId = gone?.endingId;
+  const shared = !!endingId && list.some((o) => o.endingId === endingId);
+  if (gone && endingId && !shared) {
+    if (ending === "delete" && canDeleteEnding(schema.endings, endingId)) {
+      schema = removeEndingReferences(schema, endingId);
+      schema = { ...schema, endings: removeEnding(schema.endings, endingId) };
+    } else {
+      schema = {
+        ...schema,
+        endings: schema.endings.map((e) =>
+          e.id === endingId
+            ? {
+                ...e,
+                title: writtenIn(e.title, gone),
+                ...(e.description !== undefined
+                  ? { description: writtenIn(e.description, gone) }
+                  : {}),
+              }
+            : e,
+        ),
+      };
+    }
+  }
   return {
     ...schema,
     questions: schema.questions.map((q) =>

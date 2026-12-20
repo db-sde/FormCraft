@@ -121,7 +121,7 @@ export function pathMatches(rule: string, path: string): boolean {
 }
 
 export type PageVerdict =
-  | { show: true }
+  | { show: true; rule?: string }
   | { show: false; reason: "excluded"; rule: string }
   | { show: false; reason: "not_included" };
 
@@ -133,15 +133,26 @@ export function pageVerdict(
 ): PageVerdict {
   const excluded = config.exclude.find((r) => pathMatches(r, path));
   if (excluded) return { show: false, reason: "excluded", rule: excluded };
-  if (config.include.length > 0 && !config.include.some((r) => pathMatches(r, path)))
-    return { show: false, reason: "not_included" };
-  return { show: true };
+  if (config.include.length === 0) return { show: true };
+  const included = config.include.find((r) => pathMatches(r, path));
+  if (!included) return { show: false, reason: "not_included" };
+  return { show: true, rule: included };
 }
 
+/** A rule as the panel says it: "starts with /pricing". */
+function ruleWords(rule: string): string {
+  const { kind, value } = ruleKind(rule);
+  return kind === "is" ? `is ${value}` : `${RULE_KIND_LABEL[kind]} ${value}`;
+}
+
+/** Says why (HF-122): "Would show: matches starts with /pricing". */
 export function verdictText(verdict: PageVerdict): string {
-  if (verdict.show) return "Would show";
+  if (verdict.show)
+    return verdict.rule
+      ? `Would show: matches ${ruleWords(verdict.rule)}`
+      : "Would show: it shows on all pages";
   return verdict.reason === "excluded"
-    ? `Wouldn't show: matches ${verdict.rule}`
+    ? `Wouldn't show: matches ${ruleWords(verdict.rule)}`
     : "Wouldn't show: not one of the pages it shows on";
 }
 

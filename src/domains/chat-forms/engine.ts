@@ -96,6 +96,20 @@ export const INLINE_MESSAGE = "Let's use the regular answer box for this one.";
 export const AI_NOTICE =
   "I'm an AI assistant. Your answers are read by AI to fill in this form.";
 
+/**
+ * The chat's first message (bug list HF-119): the greeting, then the
+ * first question asked as a question, not the bare title run on after
+ * the notice ("…fill in this form. Full name").
+ */
+export function greetingText(agentName: string, ask: string, asking: boolean): string {
+  const hello = `Hi, I'm ${agentName}. ${AI_NOTICE}`;
+  const text = ask.trim();
+  if (!text) return hello;
+  if (!asking) return `${hello} ${text}`;
+  const question = /[?.!:]$/.test(text) ? text : `${text}?`;
+  return `${hello} Let's start. ${question}`;
+}
+
 /** Text types whose values must be in the respondent's own words. */
 const EVIDENCE_TYPES = new Set([
   "short_text",

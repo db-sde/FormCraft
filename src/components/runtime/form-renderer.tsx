@@ -17,12 +17,13 @@ export function FormRenderer({
 }: FormRuntimeProps & {
   /** Where dependent dropdowns (P3 spec 57) load their choices: the form
    * and its version's id ("draft" in the builder's Preview). */
-  choices?: { formId: string; version: string };
+  choices?: { formId: string; version: string; test?: string | null };
 }) {
   return (
     <DependentChoicesProvider
       formId={choices?.formId ?? null}
       version={choices?.version ?? null}
+      test={choices?.test ?? null}
       schema={props.compiled.schema}
     >
       {props.compiled.schema.meta.layout === "classic" ? (

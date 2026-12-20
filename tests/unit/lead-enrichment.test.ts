@@ -22,7 +22,12 @@ import {
   companyValue,
   type CompanyData,
 } from "@/domains/enrichment/settings";
-import { emailDomain, isBuiltInFree, kindFromRows } from "@/domains/enrichment/domains";
+import {
+  emailDomain,
+  isBuiltInFree,
+  kindFromRows,
+  registrableDomain,
+} from "@/domains/enrichment/domains";
 import {
   keyEnding,
   keyProblem,
@@ -323,5 +328,17 @@ describe("free website reader", () => {
     );
     expect(svg).not.toMatch(/script|onload|image|https:\/\/x/);
     expect(svg).toContain("<path");
+  });
+});
+
+describe("HF-121: the company domain, not a mail subdomain", () => {
+  it("keeps one label under the public suffix", () => {
+    expect(registrableDomain("mail.example.com")).toBe("example.com");
+    expect(registrableDomain("team.example.co.uk")).toBe("example.co.uk");
+    expect(registrableDomain("hr.infosys.co.in")).toBe("infosys.co.in");
+    expect(registrableDomain("a.b.example.com.au")).toBe("example.com.au");
+    expect(registrableDomain("example.com")).toBe("example.com");
+    expect(registrableDomain("example.co.uk")).toBe("example.co.uk");
+    expect(registrableDomain("eu.mail.acme.io")).toBe("acme.io");
   });
 });

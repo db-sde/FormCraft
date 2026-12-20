@@ -434,6 +434,28 @@ describe("editing", () => {
     expect(fresh.outcomes?.list.map((o) => o.label)).not.toContain("The Foodie");
   });
 
+  it("HF-117: switching back removes the endings it made; switching on makes them again", () => {
+    const on = setOutcomesOn(blank(), true);
+    const off = setOutcomesOn(on, false, new Date("2026-12-01T00:00:00Z"));
+    expect(off.endings).toHaveLength(1);
+    expect(off.endings.some((e) => e.title.includes("{{outcome"))).toBe(false);
+    const back = setOutcomesOn(off, true, new Date("2026-12-10T00:00:00Z"));
+    expect(back.endings).toHaveLength(3);
+    for (const o of back.outcomes!.list)
+      expect(back.endings.some((e) => e.id === o.endingId)).toBe(true);
+  });
+
+  it("HF-117: deleting an outcome deletes its ending, or keeps it with the name written in", () => {
+    const schema = setOutcomesOn(blank(), true);
+    const [a] = schema.outcomes!.list;
+    const gone = removeOutcome(schema, a.id, "delete");
+    expect(gone.endings.some((e) => e.id === a.endingId)).toBe(false);
+    const kept = removeOutcome(schema, a.id, "keep");
+    const ending = kept.endings.find((e) => e.id === a.endingId)!;
+    expect(ending.title).toBe(`You're ${a.label}`);
+    expect(ending.title).not.toContain("{{");
+  });
+
   it("sets points, gives each option to one outcome, reorders and removes", () => {
     const schema = setOutcomesOn(blank(), true);
     const [a, b] = schema.outcomes!.list;

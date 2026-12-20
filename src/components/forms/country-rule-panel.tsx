@@ -288,6 +288,14 @@ export function CountryRulePanel({
               onValueChange={(value) => {
                 setMode(value as Mode);
                 setError(null);
+                // A phone message left at the old mode's default follows
+                // the new mode; one the owner wrote stays (HF-115).
+                const defaults = Object.values(DEFAULT_PHONE_MESSAGE);
+                setPhoneText((t) =>
+                  Object.fromEntries(
+                    Object.entries(t).filter(([, v]) => !defaults.includes(v.trim())),
+                  ),
+                );
               }}
               className="grid gap-2 lg:grid-cols-3"
               aria-label="Restrict by country"

@@ -58,15 +58,22 @@ describe("page rules", () => {
 
   it("lets a Don't show rule win, and says why in Test a URL", () => {
     const rules = { include: ["/pricing*", "/checkout*"], exclude: ["/checkout*"] };
-    expect(pageVerdict(rules, "/pricing/team")).toEqual({ show: true });
+    expect(pageVerdict(rules, "/pricing/team")).toEqual({
+      show: true,
+      rule: "/pricing*",
+    });
+    // HF-122: it says which rule, in the panel's words.
+    expect(verdictText(pageVerdict(rules, "/pricing/team"))).toBe(
+      "Would show: matches starts with /pricing",
+    );
     expect(verdictText(pageVerdict(rules, "/checkout/pay"))).toBe(
-      "Wouldn't show: matches /checkout*",
+      "Wouldn't show: matches starts with /checkout",
     );
     expect(verdictText(pageVerdict(rules, "https://brightdesk.io/blog?x=1"))).toBe(
       "Wouldn't show: not one of the pages it shows on",
     );
     expect(verdictText(pageVerdict({ include: [], exclude: [] }, "/anything"))).toBe(
-      "Would show",
+      "Would show: it shows on all pages",
     );
     for (const path of ["/pricing/team", "/checkout/pay", "/blog"])
       expect(jsAllowed(rules, path)).toBe(pageVerdict(rules, path).show);

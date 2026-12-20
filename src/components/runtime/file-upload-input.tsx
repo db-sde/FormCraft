@@ -321,7 +321,11 @@ export function FileUploadInput({
             </span>
           )}
           <span className="flex min-w-0 flex-1 flex-col">
-            <b className="truncate text-[14.5px]">{chosen?.name ?? "File uploaded"}</b>
+            <b className="truncate text-[14.5px]">
+              {chosen?.name ??
+                (value ? uploadNames?.get(String(value)) : undefined) ??
+                "File uploaded"}
+            </b>
             <span className="text-[12.5px] text-(--st-muted)">
               {chosen ? (
                 <>

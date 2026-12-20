@@ -661,15 +661,10 @@ export default async function ResponseDetailPage({
           {detail.outcome && (
             <span data-testid="response-outcome">
               Outcome: <b className="text-foreground">{detail.outcome.label}</b>
-              {Object.keys(detail.outcome.points).length > 0 && (
+              {outcomePointsText(detail.outcome.points, detail.outcomeNames) && (
                 <span className="tabular-nums">
                   {" "}
-                  (
-                  {Object.entries(detail.outcome.points)
-                    .sort(([, a], [, b]) => b - a)
-                    .map(([key, points]) => `${key} ${points}`)
-                    .join(", ")}
-                  )
+                  ({outcomePointsText(detail.outcome.points, detail.outcomeNames)})
                 </span>
               )}
             </span>
@@ -1247,4 +1242,15 @@ export default async function ResponseDetailPage({
       )}
     </div>
   );
+}
+
+/** "Explorer 5, Foodie 2": by outcome name, not key (HF-117). */
+function outcomePointsText(
+  points: Record<string, number>,
+  names: Record<string, string>,
+): string {
+  return Object.entries(points)
+    .sort(([, a], [, b]) => b - a)
+    .map(([key, n]) => `${names[key] ?? key} ${n}`)
+    .join(", ");
 }

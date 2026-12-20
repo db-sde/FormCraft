@@ -162,11 +162,14 @@ function NumberBox({
 }) {
   const [draft, setDraft] = useState(String(value));
   const [shown, setShown] = useState(value);
+  const [problem, setProblem] = useState<string | null>(null);
   // A change from elsewhere (undo) replaces what's typed.
   if (shown !== value) {
     setShown(value);
     setDraft(String(value));
+    setProblem(null);
   }
+  const rangeText = `Enter ${range[0]} to ${range[1]} ${unit === "s" ? "seconds" : "minutes"}`;
   return (
     <PanelField label={label} hint={hint} half>
       <div className="relative">
@@ -177,13 +180,21 @@ function NumberBox({
           max={range[1]}
           value={draft}
           aria-label={`${label}, in ${unit === "s" ? "seconds" : "minutes"}`}
-          onChange={(e) => setDraft(e.target.value)}
+          aria-invalid={problem !== null}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            setProblem(null);
+          }}
           onBlur={() => {
             const n = Number(draft);
-            const next =
-              Number.isFinite(n) && draft.trim() !== "" ? within(n, range) : value;
-            setDraft(String(next));
-            if (next !== value) onCommit(next);
+            // Refused, not quietly changed (HF-116): 0, negatives and
+            // anything over the top say so and keep what was saved.
+            if (draft.trim() === "" || !Number.isFinite(n) || within(n, range) !== n) {
+              setProblem(rangeText);
+              return;
+            }
+            setProblem(null);
+            if (n !== value) onCommit(n);
           }}
           className={`${PANEL_INPUT} pr-10`}
         />
@@ -191,6 +202,11 @@ function NumberBox({
           {unit}
         </span>
       </div>
+      {problem && (
+        <p role="alert" className="text-destructive mt-1 text-[12.5px]">
+          {problem}
+        </p>
+      )}
     </PanelField>
   );
 }

@@ -2,7 +2,7 @@
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 
 import { clearDependents, withDependentRequired } from "@/domains/choice-lists/model";
-import { useDependentNotes } from "./dependent-dropdown";
+import { useDependentNotes, useEmptyLevels } from "./dependent-dropdown";
 import type { RuntimeTimer } from "./quiz-timer";
 import { questionsLeftOut, seededShuffle } from "@/domains/logic/random";
 import { availableOptionIds } from "@/domains/forms/options";
@@ -14,7 +14,7 @@ import { blankForPlaces } from "@/domains/forms/option-limits";
 import { autoAdvances } from "@/domains/forms/auto-advance";
 import { uiStrings } from "@/domains/forms/i18n";
 import { RuntimeStringsContext } from "./runtime-strings";
-import { UploadNamesContext } from "./upload-names";
+import { UploadNamesContext, useUploadNames } from "./upload-names";
 import { SummaryCard } from "./summary-card";
 import { calculationsOnPath } from "@/domains/logic/calculations";
 import { contactFromAnswers, schedulerEmbedUrl } from "@/domains/forms/scheduler";
@@ -75,6 +75,7 @@ import {
   namesOutcome,
   OutcomeBadge,
   OutcomeExtras,
+  outcomeHasArt,
   OutcomeSummary,
 } from "./outcome-ending";
 import { endingOutcome } from "@/domains/quiz/outcomes";
@@ -448,6 +449,7 @@ export function FormRuntime({
   const advanceWhenSavedRef = useRef(false);
   const [answers, setAnswers] = useState<AnswerMap>(opening.answers);
   const dependentNotes = useDependentNotes();
+  const emptyLevels = useEmptyLevels();
   const [history, setHistory] = useState<string[]>(opening.history);
   // "Welcome back" shows on the question a resumed response reopens at,
   // until they move. Not only when no history was stored: someone who'd
@@ -503,7 +505,9 @@ export function FormRuntime({
   const [editingFromReview, setEditingFromReview] = useState(false);
   const reviewShownRef = useRef<Set<string>>(new Set());
   // Names of files uploaded in this visit, for the review (F-60).
-  const [uploadNames] = useState(() => new Map<string, string>());
+  const outerUploadNames = useUploadNames();
+  const [ownUploadNames] = useState(() => new Map<string, string>());
+  const uploadNames = outerUploadNames ?? ownUploadNames;
   const reviewHeadingRef = useRef<HTMLHeadingElement | null>(null);
   // Which way the last step moved, for the slide direction.
   const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -539,6 +543,7 @@ export function FormRuntime({
       compiled.schema,
       withRuleRequired(formQuestion, ruleRequired),
       answers,
+      emptyLevels,
     );
   const requiredByRule = !!question?.required && !formQuestion?.required;
   // Video or GIF on the question (P1 spec 2). "Hold Next until the video
@@ -2069,7 +2074,13 @@ export function EndingScreen({
               Your changes are saved
             </p>
           )}
-          {(!media || media.layout === "background") && !extras?.changesSaved ? (
+          {(!media || media.layout === "background") &&
+          !extras?.changesSaved &&
+          !(
+            extras?.outcome &&
+            recallSource &&
+            outcomeHasArt(recallSource.schema, extras.outcome)
+          ) ? (
             <EndingCelebration
               key={ending.id}
               celebration={celebration}

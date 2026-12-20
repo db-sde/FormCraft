@@ -58,6 +58,8 @@ import { FormClosedScreen } from "@/components/runtime/form-closed";
 import { recoveryRuntime } from "@/domains/recovery/server";
 import { headerCountry } from "@/domains/geo/countries";
 import { COUNTRY_HEADER } from "@/domains/geo/server";
+import { countryRuleFor } from "@/domains/geo/lookup";
+import { extraLinkState } from "@/domains/quiz/attempts";
 import {
   ALL_FULL_MESSAGE,
   closedByLimits,
@@ -134,6 +136,8 @@ export type PublicQuery = {
   [RESUME_PARAM]?: string;
   /** An answer tapped in a survey email, by its index (P3 spec 41). */
   a?: string;
+  /** An extra-time link's token (P3 spec 49). */
+  xt?: string;
 };
 
 /** An answer tapped in a survey email (P3 spec 41): from a personal
@@ -574,6 +578,16 @@ export async function renderPublicForm(
         ).catch(() => null)
       : null;
 
+  // The country rule, when it checks phone numbers too: the phone
+  // question offers only the countries it takes (HF-115).
+  const geo = await countryRuleFor(createAdminClient(), {
+    formId: publicForm.formId,
+  }).catch(() => null);
+  const phoneCountryRule =
+    geo?.rule?.check_phone && geo.rule.countries.length > 0
+      ? { mode: geo.rule.mode, countries: geo.rule.countries }
+      : null;
+
   // Encrypted forms (P3 spec 38): the form's public key and the
   // questions to encrypt in this browser. Such a page loads no
   // third-party scripts and no custom code. Fails closed: a read that
@@ -603,6 +617,16 @@ export async function renderPublicForm(
   // no right answers), on plans that include it. A timed quiz shows one
   // question at a time.
   const quizTimer = entitlements.quiz_timer ? timerOf(publicForm.compiled.schema) : null;
+  // An extra-time link: its extra time on the start screen, or why it
+  // can't be used, before Start is pressed (HF-116).
+  const extraLink =
+    quizTimer && typeof query.xt === "string" && query.xt
+      ? await extraLinkState(createAdminClient(), {
+          formId: publicForm.formId,
+          workspaceId: publicForm.workspaceId,
+          token: query.xt,
+        }).catch(() => null)
+      : null;
   // AI chat-agent forms (P3 spec 51): a plain visit to a chat-style form
   // opens the chat when the plan, AI credits and the form's own monthly
   // credits allow; anyone else gets the classic form, with no message.
@@ -652,7 +676,9 @@ export async function renderPublicForm(
     // the server's clock counts what it has.
     savesProgress: publicForm.savePartialResponses || !!quizTimer,
     recovery: publicForm.savePartialResponses ? recovery : null,
+    phoneCountryRule,
     quizTimer,
+    extraLink,
     chat,
     // "Same answer" (P1 spec 8): checked once they move past the
     // question too, so they learn early. The submit's check counts.

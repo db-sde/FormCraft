@@ -249,6 +249,16 @@ describe("respondents", () => {
     expect(parentPathFor(schema, "city", { country: india })).toBeNull();
   });
 
+  it("HF-118: a level with nothing under the pick above may be left blank", () => {
+    const schema = placesForm();
+    const city = schema.questions.find((q) => q.id === "city")!;
+    const answers = { state: maharashtra };
+    expect(withDependentRequired(schema, city, answers, new Set()).required).toBe(true);
+    expect(withDependentRequired(schema, city, answers, new Set(["city"])).required).toBe(
+      false,
+    );
+  });
+
   it("hides a level under a typed-in answer that takes no text, and under a hidden parent", () => {
     const schema = placesForm();
     const typed = {
@@ -357,6 +367,26 @@ describe("the owner's own lists", () => {
     );
     const parsed = parseList(rows.join("\n"), ["Product", "Model"], "paste");
     expect(listCounts(parsed.items, ["Product", "Model"])).toBe("3 products · 21 models");
+  });
+
+  it("HF-118: reports rows with no parent, matches parents without case, names empty parents", () => {
+    const rows = [
+      "Department, Team",
+      "Sales, North",
+      "sales, South",
+      ", Orphans",
+      "Ops",
+    ].join("\n");
+    const parsed = parseList(rows, ["Department", "Team"], "paste");
+    expect(parsed.error).toBeNull();
+    const departments = parsed.items.filter((i) => i.level === 1).map((i) => i.label);
+    expect(departments).toContain("Sales");
+    expect(departments).not.toContain("sales");
+    const teams = parsed.items.filter((i) => i.level === 2);
+    expect(teams.map((t) => t.parentPath[0])).toEqual(["Sales", "Sales"]);
+    expect(parsed.problems).toContain("Row 4: no department, skipped.");
+    expect(parsed.problems).toContain("Ops has no teams.");
+    expect(listCounts(parsed.items, ["Department", "Team"])).toMatch(/2 teams$/);
   });
 
   it("reads a CSV with a header and value columns", () => {

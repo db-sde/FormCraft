@@ -27,6 +27,7 @@ import {
   MAX_LEVELS,
   MIN_LEVELS,
   parseList,
+  plural,
   previewTree,
   type ListItem,
 } from "@/domains/choice-lists/model";
@@ -488,7 +489,9 @@ function Preview({
           <li key={node.label}>
             <span className="font-semibold">{node.label}</span>{" "}
             <span className="text-muted-foreground text-xs">
-              {node.count} {levels[1]?.toLowerCase()}
+              {node.count === 0
+                ? `no ${plural(levels[1] ?? "choice", 2)}`
+                : `${node.count} ${plural(levels[1] ?? "choice", node.count)}`}
             </span>
             {node.first.length > 0 && (
               <div className="text-muted-foreground text-xs">
@@ -502,11 +505,13 @@ function Preview({
           <li className="text-muted-foreground text-xs">and {tree.length - 8} more</li>
         )}
       </ul>
-      {parsed.skipped > 0 && (
+      {(parsed.skipped > 0 || parsed.problems.length > 0) && (
         <div className="flex flex-col gap-1" data-testid="list-problems">
-          <b className="text-xs">
-            {parsed.skipped} {parsed.skipped === 1 ? "row" : "rows"} skipped
-          </b>
+          {parsed.skipped > 0 && (
+            <b className="text-xs">
+              {parsed.skipped} {parsed.skipped === 1 ? "row" : "rows"} skipped
+            </b>
+          )}
           {parsed.problems.slice(0, 20).map((p) => (
             <span key={p} className="text-xs">
               {p}

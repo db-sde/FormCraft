@@ -11,7 +11,7 @@ import { defaultSender, type Send } from "@/domains/notifications/mailer";
 import { renderEmailHtml } from "@/domains/notifications/email-layout";
 import { reportError } from "@/lib/observability/report";
 import { SQL_NULL } from "@/lib/supabase/sql-null";
-import { emailDomain, kindFromRows } from "./domains";
+import { emailDomain, kindFromRows, registrableDomain } from "./domains";
 import {
   checkBalance,
   lookupCompany,
@@ -159,7 +159,9 @@ export async function startEnrichment(
       .maybeSingle();
     email = emailFromAnswer(question, answer?.value);
   }
-  const domain = emailDomain(email);
+  // The company's own domain, not a mail subdomain (HF-121).
+  const address = emailDomain(email);
+  const domain = address ? registrableDomain(address) : null;
   const now = new Date().toISOString();
   const base = {
     response_id: responseId,

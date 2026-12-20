@@ -17,7 +17,7 @@ import { saveResponseAnswers } from "@/domains/responses/queries";
 import { timerOf } from "@/domains/quiz/timer";
 import { creditsInfo } from "@/domains/translation/jobs";
 import {
-  AI_NOTICE,
+  greetingText,
   FAILURE_LIMIT,
   SWITCH_MESSAGE,
   applyDirectAnswer,
@@ -556,7 +556,7 @@ export async function chatForVisit(
 function greeting(loaded: Pick<Loaded, "ctx">, state: ChatState): string {
   const name = loaded.ctx.settings.agentName;
   const ask = askNow(loaded, state);
-  return `Hi, I'm ${name}. ${AI_NOTICE} ${ask}`.trim();
+  return greetingText(name, ask, state.phase === "asking" && !!state.current);
 }
 
 function askNow(loaded: Pick<Loaded, "ctx">, state: ChatState): string {

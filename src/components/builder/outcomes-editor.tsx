@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { confirmDialog } from "@/components/ui/confirm";
+import { isQuizForm, MODE_LABEL, QUIZ_TIMER_LOCKED } from "@/domains/quiz/timer";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Sparkles, X } from "lucide-react";
 import type { FormSchemaV1, OutcomesV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import {
@@ -64,12 +66,15 @@ export function OutcomesEditor({
   schema,
   onChange,
   allowed,
+  timerAllowed = true,
   usedKeys,
 }: {
   schema: FormSchemaV1;
   onChange: (next: FormSchemaV1, message?: string) => void;
   /** Starter and up. Free can build and preview, not publish. */
   allowed: boolean;
+  /** The quiz timer: Starter and up. */
+  timerAllowed?: boolean;
   /** Outcome keys saved on responses: fixed, and can't be deleted. */
   usedKeys: readonly string[];
 }) {
@@ -102,6 +107,9 @@ export function OutcomesEditor({
       {!allowed && (
         <PanelNote>{`${OUTCOME_QUIZ_LOCKED} You can build and preview it now.`}</PanelNote>
       )}
+      <p className="text-muted-foreground text-[13px]" data-testid="quiz-timer-where">
+        {quizTimerWhere(schema, timerAllowed)}
+      </p>
 
       <div className="grid grid-cols-2 gap-3">
         <Segmented
@@ -116,7 +124,7 @@ export function OutcomesEditor({
               setOutcomesOn(schema, value === "outcomes"),
               value === "outcomes"
                 ? "Outcome scoring on. Set the points on each question."
-                : `Outcomes kept for ${OUTCOMES_KEPT_DAYS} days in case you switch back.`,
+                : `Outcomes kept for ${OUTCOMES_KEPT_DAYS} days in case you switch back. Their endings were removed.`,
             )
           }
         />
@@ -242,9 +250,27 @@ export function OutcomesEditor({
                               ? `${o.label} has responses, so it can't be deleted. Hide it instead.`
                               : undefined
                           }
-                          onClick={() =>
-                            onChange(removeOutcome(schema, o.id), `${o.label} deleted.`)
-                          }
+                          onClick={async () => {
+                            // Its ending goes too, or stays with the name
+                            // written in (HF-117). Undo brings both back.
+                            const deleteEnding = await confirmDialog({
+                              title: `Delete ${o.label || "this outcome"}'s ending too?`,
+                              description: `Its ending, “You're ${o.label || "…"}”, has no outcome left to show. Keep it to reuse it yourself; it then says “You're ${o.label || "…"}” for anyone who reaches it.`,
+                              confirmLabel: "Delete ending too",
+                              cancelLabel: "Keep ending",
+                              destructive: true,
+                            });
+                            onChange(
+                              removeOutcome(
+                                schema,
+                                o.id,
+                                deleteEnding ? "delete" : "keep",
+                              ),
+                              deleteEnding
+                                ? `${o.label} and its ending deleted.`
+                                : `${o.label} deleted. Its ending was kept.`,
+                            );
+                          }}
                         >
                           <X />
                         </IconButton>
@@ -635,4 +661,16 @@ function TestAnswer({
       </select>
     </label>
   );
+}
+
+/** Where the quiz timer is set (bug list HF-116): it shows in a
+ * question's panel once the form scores, which wasn't easy to find. */
+export function quizTimerWhere(schema: FormSchemaV1, allowed: boolean): string {
+  if (!allowed) return `${QUIZ_TIMER_LOCKED} It's set in any question's panel.`;
+  const timer = schema.meta.quizTimer;
+  if (timer)
+    return `Quiz timer: ${MODE_LABEL[timer.mode]}. Change it in any question's panel.`;
+  if (!isQuizForm(schema))
+    return "Quiz timer: mark a right answer or turn on Outcomes, then set a time limit in any question's panel.";
+  return "Quiz timer: off. Set a time limit in any question's panel.";
 }

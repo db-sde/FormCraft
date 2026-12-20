@@ -58,7 +58,7 @@ export function OutcomeChartCard({
                   <Link
                     href={filterHrefs[bar.key ?? "none"]}
                     className="min-w-0 hover:underline"
-                    aria-label={`See the ${bar.count.toLocaleString()} responses with ${bar.label}`}
+                    aria-label={`See the ${bar.count.toLocaleString()} ${bar.count === 1 ? "response" : "responses"} with ${bar.label}`}
                   >
                     {name}
                   </Link>
