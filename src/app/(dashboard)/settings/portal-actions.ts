@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { recordAudit } from "@/domains/audit/record";
 import { canAdmin } from "@/domains/workspaces";
 import { getWorkspacePlan } from "@/domains/billing";
+import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import { savePortal, signEveryoneOut } from "@/domains/portal/manage";
 
 type Result = { ok: true; message?: string } | { ok: false; message: string };
@@ -41,8 +42,12 @@ export async function savePortalAction(input: {
 
 /** "Sign everyone out": ends every open portal session. */
 export async function signEveryoneOutAction(): Promise<Result> {
-  const { user, workspace } = await getCurrentWorkspace();
+  const { supabase, user, workspace } = await getCurrentWorkspace();
   if (!canAdmin(workspace.role)) return ADMINS_ONLY;
+  // A plan without the portal has nothing to sign out of (HF-110).
+  const { entitlements } = await getWorkspacePlan(supabase, workspace.id);
+  if (!entitlements.respondent_portal)
+    return { ok: false, message: notOnPlanMessage("respondent_portal") };
   const ended = await signEveryoneOut(createAdminClient(), workspace.id);
   await recordAudit({
     workspaceId: workspace.id,

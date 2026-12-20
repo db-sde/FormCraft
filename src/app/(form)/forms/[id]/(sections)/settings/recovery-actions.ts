@@ -126,6 +126,10 @@ export async function testRecoveryAction(
 ): Promise<{ ok: true; to: string } | { ok: false; message: string }> {
   const ctx = await formFor(formId, "edit");
   if (!ctx || !ctx.user.email) return fail("You don't have permission to do this.");
+  // Not on the plan: no test either (HF-110).
+  const plan = await getWorkspacePlan(ctx.admin, ctx.workspace.id);
+  if (!plan.entitlements.recovery_emails)
+    return fail(notOnPlanMessage("recovery_emails"));
   const limit = await hitRateLimit(
     ctx.admin,
     `recovery-test:${ctx.user.id}`,

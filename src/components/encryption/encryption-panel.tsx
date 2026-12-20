@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Info, KeyRound, Lock, RotateCw, ShieldAlert } from "lucide-react";
@@ -268,11 +269,7 @@ export function EncryptionPanel({
               }}
             />
           </div>
-          {upgrade && (
-            <p className="bg-hover-wash text-muted-foreground flex items-start gap-2 rounded-md px-3 py-2.5 text-[13px]">
-              <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" /> {upgrade}
-            </p>
-          )}
+          {upgrade && <PlanLockNote feature="encrypted_forms" reason={upgrade} />}
           {enabled && (
             <>
               <fieldset className="flex flex-col gap-2">
@@ -490,6 +487,7 @@ export function EncryptionPanel({
               <Button
                 size="sm"
                 onClick={() => setDialog("setup")}
+                disabled={locked}
                 data-testid="set-up-key"
               >
                 Set up your key

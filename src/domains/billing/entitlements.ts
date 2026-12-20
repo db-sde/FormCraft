@@ -291,7 +291,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   email_otp: "Email verification codes",
   lead_checks: "Mail-server, throwaway and team-address checks",
   shared_reports: "Shareable results reports",
-  country_rules: "Restrict by country",
+  country_rules: "Restricting by country",
   exit_intent: "Exit-intent popups",
   quiz_timer: "Quiz timer",
   quiz_extra_time_links: "Extra-time links for quizzes",
@@ -366,6 +366,16 @@ const SINGULAR_FEATURES = new Set<Feature>([
   "auto_deletion",
   "sso",
   "scim",
+  // P3 (bug list HF-110): "Restricting by country isn't included…"
+  "country_rules",
+  "quiz_timer",
+  "co_editing",
+  "lead_enrichment",
+  "custom_smtp",
+  "respondent_portal",
+  "import_responses",
+  "import_sync",
+  "white_label",
 ]);
 
 /** "isn't" or "aren't", for a feature's name. */

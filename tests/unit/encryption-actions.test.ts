@@ -15,6 +15,9 @@ const state = vi.hoisted(() => ({
   permissions: {} as Record<string, boolean>,
   exported: 0,
   rotated: 0,
+  encryptionOnPlan: true,
+  formKeys: 0,
+  keysSaved: 0,
 }));
 
 const ring = {
@@ -27,6 +30,9 @@ function chain(result: unknown) {
   for (const name of ["select", "eq", "is", "in", "order", "limit"])
     self[name] = () => self;
   self.maybeSingle = async () => ({ data: result, error: null });
+  // A count query (the form's keys) is awaited directly.
+  self.then = (resolve: (v: unknown) => void) =>
+    resolve({ data: null, count: state.formKeys, error: null });
   return self;
 }
 
@@ -47,10 +53,16 @@ vi.mock("@/domains/workspaces/team", () => ({
   canEdit: (role: string) => role !== "viewer",
   canAdmin: (role: string) => role === "owner" || role === "admin",
 }));
-vi.mock("@/domains/billing/entitlements", () => ({
-  EntitlementError: class extends Error {},
-  requireFeature: async () => undefined,
-}));
+vi.mock("@/domains/billing/entitlements", () => {
+  class EntitlementError extends Error {}
+  return {
+    EntitlementError,
+    requireFeature: async () => {
+      if (!state.encryptionOnPlan)
+        throw new EntitlementError("Encrypted forms are available on Business and up.");
+    },
+  };
+});
 vi.mock("@/domains/abuse", () => ({ hitRateLimit: async () => ({ allowed: true }) }));
 vi.mock("@/domains/notifications/mailer", () => ({ defaultSender: () => null }));
 vi.mock("@/domains/encryption/server", () => ({ keyring: async () => ring }));
@@ -65,7 +77,10 @@ vi.mock("@/domains/encryption/manage", () => ({
     return { version: 2 };
   },
   remove: vi.fn(),
-  saveOwnKey: vi.fn(),
+  saveOwnKey: async () => {
+    state.keysSaved += 1;
+    return { fingerprint: "AAAA BBBB CCCC DDDD" };
+  },
   saveSettings: vi.fn(),
   share: vi.fn(),
   turnOn: vi.fn(),
@@ -80,9 +95,28 @@ beforeEach(() => {
   state.permissions = {};
   state.exported = 0;
   state.rotated = 0;
+  state.encryptionOnPlan = true;
+  state.formKeys = 0;
+  state.keysSaved = 0;
 });
 
 describe("encryption actions", () => {
+  it("sets up no key on a plan without encryption (HF-110)", async () => {
+    state.encryptionOnPlan = false;
+    expect(await actions.setUpKeyAction(FORM, {})).toEqual({
+      ok: false,
+      message: "Encrypted forms are available on Business and up.",
+    });
+    expect(state.keysSaved).toBe(0);
+    // A form that already has encrypted answers still lets a reader in.
+    state.formKeys = 1;
+    expect(await actions.setUpKeyAction(FORM, {})).toMatchObject({ ok: true });
+    state.formKeys = 0;
+    state.encryptionOnPlan = true;
+    expect(await actions.setUpKeyAction(FORM, {})).toMatchObject({ ok: true });
+    expect(state.keysSaved).toBe(2);
+  });
+
   it("the decrypted export needs Export responses, like the CSV export", async () => {
     state.permissions = { export_responses: false };
     expect(await actions.encryptedExportAction(FORM)).toEqual({

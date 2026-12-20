@@ -307,494 +307,509 @@ export function SigningSetupEditor({
         </p>
       )}
 
-      <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="sign-source">Document</Label>
-              <select
-                id="sign-source"
-                className="border-input bg-background h-9 rounded-md border px-2 text-sm"
-                value={`${setup.source.kind}:${setup.source.kind === "upload" ? "" : (setup.source.ref ?? "")}`}
-                onChange={(e) => {
-                  const [k, ref] = e.target.value.split(":") as [SourceKind, string];
-                  const list = k === "generated_document" ? templates : fillablePdfs;
-                  setSource(
-                    k,
-                    ref || null,
-                    ref ? (list.find((d) => d.id === ref)?.name ?? null) : null,
-                  );
-                }}
-              >
-                <option value="response_pdf:">{SOURCE_LABEL.response_pdf}</option>
-                {templates.map((t) => (
-                  <option key={t.id} value={`generated_document:${t.id}`}>
-                    {t.name} (template)
-                  </option>
-                ))}
-                {fillablePdfs.map((t) => (
-                  <option key={t.id} value={`pdf_template:${t.id}`}>
-                    {t.name} (fillable PDF)
-                  </option>
-                ))}
-                <option value="upload:">
-                  {setup.source.kind === "upload" && setup.source.name
-                    ? `${setup.source.name} (uploaded)`
-                    : SOURCE_LABEL.upload}
-                </option>
-              </select>
-            </div>
-            {setup.source.kind === "upload" && (
-              <label className="border-input hover:bg-muted inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm font-medium">
-                <Upload className="size-4" />
-                {uploading
-                  ? "Uploading…"
-                  : setup.source.ref
-                    ? "Replace PDF"
-                    : "Upload a PDF"}
-                <input
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  className="sr-only"
-                  aria-label="PDF to sign"
-                  onChange={(e) => uploadPdf(e.target.files?.[0])}
-                />
-              </label>
-            )}
-            <div className="flex min-w-[200px] flex-1 flex-col gap-1">
-              <Label htmlFor="sign-title">Title</Label>
-              <Input
-                id="sign-title"
-                placeholder="Offer letter"
-                value={setup.title}
-                maxLength={120}
-                onChange={(e) => update({ title: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div className="bg-muted/50 flex flex-col gap-2 rounded-xl border p-3">
-            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Field">
-              {FIELD_KINDS.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="radio"
-                  aria-checked={kind === k}
-                  draggable
-                  onDragStart={(e) => {
-                    setKind(k);
-                    e.dataTransfer.setData("text/x-sign-field", k);
-                  }}
-                  onClick={() => {
-                    setKind(k);
-                    setPlacing(true);
-                  }}
-                  className={cn(
-                    "bg-background rounded-full border px-3 py-1 text-[13px] font-medium",
-                    kind === k && placing && "border-foreground ring-foreground ring-1",
-                  )}
-                >
-                  {FIELD_LABEL[k]}
-                </button>
-              ))}
-            </div>
-            <div
-              className="flex flex-wrap items-center gap-1.5"
-              role="radiogroup"
-              aria-label="For signer"
-            >
-              {slots.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  role="radio"
-                  aria-checked={slot === n}
-                  onClick={() => setSlot(n)}
-                  className={cn(
-                    "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-semibold",
-                    slot === n ? "bg-background border-foreground" : "border-transparent",
-                  )}
-                >
-                  <span
-                    className="size-2.5 rounded-full"
-                    style={{ background: color(n) }}
-                  />
-                  Signer {n}
-                </button>
-              ))}
-              <span className="text-muted-foreground ml-auto text-[12px]">
-                {placing
-                  ? `Click the page to place ${FIELD_LABEL[kind].toLowerCase()}`
-                  : "Drag a field onto the page"}
-                {pages
-                  ? ` · ${pages} ${pages === 1 ? "page" : "pages"} · ${setup.fields.length + tagFields.length} fields`
-                  : ""}
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-muted/40 max-h-[900px] overflow-auto rounded-xl border p-3">
-            {sampleUrl ? (
-              <PdfPages
-                url={sampleUrl}
-                maxWidth={720}
-                onLoad={(n, response) => {
-                  setPages(n);
-                  try {
-                    const raw = response.headers.get("x-tag-fields");
-                    setTagFields(
-                      raw ? (JSON.parse(decodeURIComponent(raw)) as FieldInput[]) : [],
+      {/* A plan without e-signatures can't edit the setup (HF-110). */}
+      <fieldset disabled={!allowed} className="contents">
+        <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="sign-source">Document</Label>
+                <select
+                  id="sign-source"
+                  className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+                  value={`${setup.source.kind}:${setup.source.kind === "upload" ? "" : (setup.source.ref ?? "")}`}
+                  onChange={(e) => {
+                    const [k, ref] = e.target.value.split(":") as [SourceKind, string];
+                    const list = k === "generated_document" ? templates : fillablePdfs;
+                    setSource(
+                      k,
+                      ref || null,
+                      ref ? (list.find((d) => d.id === ref)?.name ?? null) : null,
                     );
-                  } catch {
-                    setTagFields([]);
-                  }
-                }}
-                overlay={(page, tools) => (
-                  <div
-                    className={cn("absolute inset-0", placing && "cursor-crosshair")}
-                    data-testid={`setup-page-${page}`}
-                    onClick={(e) => {
-                      if (!placing) return;
-                      const r = e.currentTarget.getBoundingClientRect();
-                      place(page, tools.toPdf(e.clientX - r.left, e.clientY - r.top));
-                    }}
-                    onDragOver={(e) => {
-                      if (
-                        e.dataTransfer.types.includes("text/x-sign-field") ||
-                        dragging.current
-                      )
-                        e.preventDefault();
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const r = e.currentTarget.getBoundingClientRect();
-                      const x = e.clientX - r.left;
-                      const y = e.clientY - r.top;
-                      if (dragging.current) {
-                        const { id, dx, dy } = dragging.current;
-                        dragging.current = null;
-                        const [px, py] = tools.toPdf(x - dx, y - dy);
-                        update({
-                          fields: setup.fields.map((f) =>
-                            f.id === id
-                              ? {
-                                  ...f,
-                                  page,
-                                  rect: [
-                                    Math.round(px),
-                                    Math.round(py - f.rect[3]),
-                                    f.rect[2],
-                                    f.rect[3],
-                                  ],
-                                }
-                              : f,
-                          ),
-                        });
-                        return;
-                      }
-                      const k = e.dataTransfer.getData("text/x-sign-field") as FieldKind;
-                      if (FIELD_KINDS.includes(k)) {
-                        setKind(k);
-                        const [w, h] = FIELD_SIZE[k];
-                        const [px, py] = tools.toPdf(x, y);
-                        update({
-                          fields: [
-                            ...setup.fields,
-                            {
-                              id: newId(),
-                              slot,
-                              kind: k,
-                              page,
-                              rect: [Math.round(px), Math.round(py - h), w, h],
-                              required: true,
-                            },
-                          ],
-                        });
-                      }
-                    }}
-                  >
-                    {tagFields
-                      .filter((f) => f.page === page)
-                      .map((f) => {
-                        const b = tools.toBox(f.rect);
-                        return (
-                          <div
-                            key={f.id}
-                            className="pointer-events-none absolute flex items-center rounded-[3px] border-2 border-dashed px-1 text-[10px] font-semibold"
-                            style={{
-                              ...b,
-                              borderColor: color(f.slot),
-                              color: color(f.slot),
-                              background: `${color(f.slot)}14`,
-                            }}
-                          >
-                            {FIELD_LABEL[f.kind]} · signer {f.slot} (tag)
-                          </div>
-                        );
-                      })}
-                    {setup.fields
-                      .filter((f) => f.page === page)
-                      .map((f) => {
-                        const b = tools.toBox(f.rect);
-                        return (
-                          <div
-                            key={f.id}
-                            draggable
-                            data-testid="placed-field"
-                            onDragStart={(e) => {
-                              const r = e.currentTarget.getBoundingClientRect();
-                              dragging.current = {
-                                id: f.id,
-                                dx: e.clientX - r.left,
-                                dy: e.clientY - r.top,
-                              };
-                              e.dataTransfer.effectAllowed = "move";
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="group absolute flex cursor-move items-center justify-between rounded-[3px] border-2 px-1 text-[10px] font-semibold"
-                            style={{
-                              ...b,
-                              borderColor: color(f.slot),
-                              color: color(f.slot),
-                              background: `${color(f.slot)}1f`,
-                            }}
-                          >
-                            <span className="truncate">
-                              {f.kind === "text" && f.label
-                                ? f.label
-                                : FIELD_LABEL[f.kind]}{" "}
-                              · signer {f.slot}
-                            </span>
-                            <button
-                              type="button"
-                              aria-label={`Remove ${FIELD_LABEL[f.kind]} for signer ${f.slot}`}
-                              onClick={() =>
-                                update({
-                                  fields: setup.fields.filter((x) => x.id !== f.id),
-                                })
-                              }
-                              className="hidden shrink-0 group-hover:block"
-                            >
-                              <X className="size-3" />
-                            </button>
-                          </div>
-                        );
-                      })}
-                  </div>
-                )}
-              />
-            ) : (
-              <p className="text-muted-foreground py-16 text-center text-sm">
-                {setup.source.kind === "upload"
-                  ? "Upload the PDF to sign."
-                  : "Pick a document."}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="grid content-start gap-4 lg:grid-cols-2 2xl:grid-cols-1">
-          <section className="flex flex-col gap-3 rounded-xl border p-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">Signers</h3>
-              <span className="text-muted-foreground text-xs">
-                Same number signs at the same time
-              </span>
-            </div>
-            {setup.signers.map((s, i) => (
-              <div
-                key={s.slot}
-                className="flex flex-col gap-2 rounded-lg border p-3"
-                data-testid="signer-row"
-              >
-                <div className="flex items-center gap-2">
-                  <select
-                    aria-label="Order"
-                    className="border-input bg-background h-8 rounded-md border px-1.5 text-sm"
-                    value={s.position}
-                    onChange={(e) =>
-                      changeSigner(i, { position: Number(e.target.value) })
-                    }
-                  >
-                    {Array.from({ length: setup.signers.length }, (_, n) => (
-                      <option key={n} value={n + 1}>
-                        {n + 1}
-                      </option>
-                    ))}
-                  </select>
-                  <span
-                    className="size-3 rounded-full"
-                    style={{ background: color(s.slot) }}
-                  />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                    {whoLabel(s)}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={`Remove signer ${s.slot}`}
-                    onClick={() => removeSigner(i)}
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
-                <label className="flex items-center gap-2 text-xs">
+                  }}
+                >
+                  <option value="response_pdf:">{SOURCE_LABEL.response_pdf}</option>
+                  {templates.map((t) => (
+                    <option key={t.id} value={`generated_document:${t.id}`}>
+                      {t.name} (template)
+                    </option>
+                  ))}
+                  {fillablePdfs.map((t) => (
+                    <option key={t.id} value={`pdf_template:${t.id}`}>
+                      {t.name} (fillable PDF)
+                    </option>
+                  ))}
+                  <option value="upload:">
+                    {setup.source.kind === "upload" && setup.source.name
+                      ? `${setup.source.name} (uploaded)`
+                      : SOURCE_LABEL.upload}
+                  </option>
+                </select>
+              </div>
+              {setup.source.kind === "upload" && (
+                <label className="border-input hover:bg-muted inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm font-medium">
+                  <Upload className="size-4" />
+                  {uploading
+                    ? "Uploading…"
+                    : setup.source.ref
+                      ? "Replace PDF"
+                      : "Upload a PDF"}
                   <input
-                    type="checkbox"
-                    checked={s.respondent}
-                    onChange={(e) =>
-                      changeSigner(i, {
-                        respondent: e.target.checked,
-                        ...(e.target.checked
-                          ? {
-                              email: {
-                                kind: "answer",
-                                questionId: emailQuestions[0]?.id ?? "",
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    className="sr-only"
+                    aria-label="PDF to sign"
+                    onChange={(e) => uploadPdf(e.target.files?.[0])}
+                  />
+                </label>
+              )}
+              <div className="flex min-w-[200px] flex-1 flex-col gap-1">
+                <Label htmlFor="sign-title">Title</Label>
+                <Input
+                  id="sign-title"
+                  placeholder="Offer letter"
+                  value={setup.title}
+                  maxLength={120}
+                  onChange={(e) => update({ title: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="bg-muted/50 flex flex-col gap-2 rounded-xl border p-3">
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="radiogroup"
+                aria-label="Field"
+              >
+                {FIELD_KINDS.map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="radio"
+                    aria-checked={kind === k}
+                    draggable
+                    onDragStart={(e) => {
+                      setKind(k);
+                      e.dataTransfer.setData("text/x-sign-field", k);
+                    }}
+                    onClick={() => {
+                      setKind(k);
+                      setPlacing(true);
+                    }}
+                    className={cn(
+                      "bg-background rounded-full border px-3 py-1 text-[13px] font-medium",
+                      kind === k && placing && "border-foreground ring-foreground ring-1",
+                    )}
+                  >
+                    {FIELD_LABEL[k]}
+                  </button>
+                ))}
+              </div>
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="radiogroup"
+                aria-label="For signer"
+              >
+                {slots.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    role="radio"
+                    aria-checked={slot === n}
+                    onClick={() => setSlot(n)}
+                    className={cn(
+                      "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-semibold",
+                      slot === n
+                        ? "bg-background border-foreground"
+                        : "border-transparent",
+                    )}
+                  >
+                    <span
+                      className="size-2.5 rounded-full"
+                      style={{ background: color(n) }}
+                    />
+                    Signer {n}
+                  </button>
+                ))}
+                <span className="text-muted-foreground ml-auto text-[12px]">
+                  {placing
+                    ? `Click the page to place ${FIELD_LABEL[kind].toLowerCase()}`
+                    : "Drag a field onto the page"}
+                  {pages
+                    ? ` · ${pages} ${pages === 1 ? "page" : "pages"} · ${setup.fields.length + tagFields.length} fields`
+                    : ""}
+                </span>
+              </div>
+            </div>
+
+            <div className="bg-muted/40 max-h-[900px] overflow-auto rounded-xl border p-3">
+              {sampleUrl ? (
+                <PdfPages
+                  url={sampleUrl}
+                  maxWidth={720}
+                  onLoad={(n, response) => {
+                    setPages(n);
+                    try {
+                      const raw = response.headers.get("x-tag-fields");
+                      setTagFields(
+                        raw ? (JSON.parse(decodeURIComponent(raw)) as FieldInput[]) : [],
+                      );
+                    } catch {
+                      setTagFields([]);
+                    }
+                  }}
+                  overlay={(page, tools) => (
+                    <div
+                      className={cn("absolute inset-0", placing && "cursor-crosshair")}
+                      data-testid={`setup-page-${page}`}
+                      onClick={(e) => {
+                        if (!placing) return;
+                        const r = e.currentTarget.getBoundingClientRect();
+                        place(page, tools.toPdf(e.clientX - r.left, e.clientY - r.top));
+                      }}
+                      onDragOver={(e) => {
+                        if (
+                          e.dataTransfer.types.includes("text/x-sign-field") ||
+                          dragging.current
+                        )
+                          e.preventDefault();
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const r = e.currentTarget.getBoundingClientRect();
+                        const x = e.clientX - r.left;
+                        const y = e.clientY - r.top;
+                        if (dragging.current) {
+                          const { id, dx, dy } = dragging.current;
+                          dragging.current = null;
+                          const [px, py] = tools.toPdf(x - dx, y - dy);
+                          update({
+                            fields: setup.fields.map((f) =>
+                              f.id === id
+                                ? {
+                                    ...f,
+                                    page,
+                                    rect: [
+                                      Math.round(px),
+                                      Math.round(py - f.rect[3]),
+                                      f.rect[2],
+                                      f.rect[3],
+                                    ],
+                                  }
+                                : f,
+                            ),
+                          });
+                          return;
+                        }
+                        const k = e.dataTransfer.getData(
+                          "text/x-sign-field",
+                        ) as FieldKind;
+                        if (FIELD_KINDS.includes(k)) {
+                          setKind(k);
+                          const [w, h] = FIELD_SIZE[k];
+                          const [px, py] = tools.toPdf(x, y);
+                          update({
+                            fields: [
+                              ...setup.fields,
+                              {
+                                id: newId(),
+                                slot,
+                                kind: k,
+                                page,
+                                rect: [Math.round(px), Math.round(py - h), w, h],
+                                required: true,
                               },
-                              name: s.name,
-                            }
-                          : {}),
+                            ],
+                          });
+                        }
+                      }}
+                    >
+                      {tagFields
+                        .filter((f) => f.page === page)
+                        .map((f) => {
+                          const b = tools.toBox(f.rect);
+                          return (
+                            <div
+                              key={f.id}
+                              className="pointer-events-none absolute flex items-center rounded-[3px] border-2 border-dashed px-1 text-[10px] font-semibold"
+                              style={{
+                                ...b,
+                                borderColor: color(f.slot),
+                                color: color(f.slot),
+                                background: `${color(f.slot)}14`,
+                              }}
+                            >
+                              {FIELD_LABEL[f.kind]} · signer {f.slot} (tag)
+                            </div>
+                          );
+                        })}
+                      {setup.fields
+                        .filter((f) => f.page === page)
+                        .map((f) => {
+                          const b = tools.toBox(f.rect);
+                          return (
+                            <div
+                              key={f.id}
+                              draggable
+                              data-testid="placed-field"
+                              onDragStart={(e) => {
+                                const r = e.currentTarget.getBoundingClientRect();
+                                dragging.current = {
+                                  id: f.id,
+                                  dx: e.clientX - r.left,
+                                  dy: e.clientY - r.top,
+                                };
+                                e.dataTransfer.effectAllowed = "move";
+                              }}
+                              onClick={(e) => e.stopPropagation()}
+                              className="group absolute flex cursor-move items-center justify-between rounded-[3px] border-2 px-1 text-[10px] font-semibold"
+                              style={{
+                                ...b,
+                                borderColor: color(f.slot),
+                                color: color(f.slot),
+                                background: `${color(f.slot)}1f`,
+                              }}
+                            >
+                              <span className="truncate">
+                                {f.kind === "text" && f.label
+                                  ? f.label
+                                  : FIELD_LABEL[f.kind]}{" "}
+                                · signer {f.slot}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={`Remove ${FIELD_LABEL[f.kind]} for signer ${f.slot}`}
+                                onClick={() =>
+                                  update({
+                                    fields: setup.fields.filter((x) => x.id !== f.id),
+                                  })
+                                }
+                                className="hidden shrink-0 group-hover:block"
+                              >
+                                <X className="size-3" />
+                              </button>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  )}
+                />
+              ) : (
+                <p className="text-muted-foreground py-16 text-center text-sm">
+                  {setup.source.kind === "upload"
+                    ? "Upload the PDF to sign."
+                    : "Pick a document."}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid content-start gap-4 lg:grid-cols-2 2xl:grid-cols-1">
+            <section className="flex flex-col gap-3 rounded-xl border p-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold">Signers</h3>
+                <span className="text-muted-foreground text-xs">
+                  Same number signs at the same time
+                </span>
+              </div>
+              {setup.signers.map((s, i) => (
+                <div
+                  key={s.slot}
+                  className="flex flex-col gap-2 rounded-lg border p-3"
+                  data-testid="signer-row"
+                >
+                  <div className="flex items-center gap-2">
+                    <select
+                      aria-label="Order"
+                      className="border-input bg-background h-8 rounded-md border px-1.5 text-sm"
+                      value={s.position}
+                      onChange={(e) =>
+                        changeSigner(i, { position: Number(e.target.value) })
+                      }
+                    >
+                      {Array.from({ length: setup.signers.length }, (_, n) => (
+                        <option key={n} value={n + 1}>
+                          {n + 1}
+                        </option>
+                      ))}
+                    </select>
+                    <span
+                      className="size-3 rounded-full"
+                      style={{ background: color(s.slot) }}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                      {whoLabel(s)}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Remove signer ${s.slot}`}
+                      onClick={() => removeSigner(i)}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                  <label className="flex items-center gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={s.respondent}
+                      onChange={(e) =>
+                        changeSigner(i, {
+                          respondent: e.target.checked,
+                          ...(e.target.checked
+                            ? {
+                                email: {
+                                  kind: "answer",
+                                  questionId: emailQuestions[0]?.id ?? "",
+                                },
+                                name: s.name,
+                              }
+                            : {}),
+                        })
+                      }
+                    />
+                    The respondent (name and email from answers)
+                  </label>
+                  {fromPicker(s.name, (v) => changeSigner(i, { name: v }), "name", false)}
+                  {fromPicker(
+                    s.email,
+                    (v) => changeSigner(i, { email: v }),
+                    "email",
+                    s.respondent,
+                  )}
+                  {!s.respondent && (
+                    <Input
+                      aria-label="Role"
+                      placeholder="Role, like Admissions head"
+                      value={s.label}
+                      maxLength={80}
+                      onChange={(e) => changeSigner(i, { label: e.target.value })}
+                    />
+                  )}
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={addSigner}
+                disabled={setup.signers.length >= Math.min(10, signerLimit)}
+              >
+                <Plus className="size-4" /> Add signer
+                {allowed ? ` (your plan: up to ${signerLimit})` : ""}
+              </Button>
+            </section>
+
+            <section className="flex flex-col gap-3 rounded-xl border p-4 text-sm">
+              <h3 className="font-semibold">Settings</h3>
+              <label className="flex items-center justify-between gap-2">
+                Start
+                <select
+                  className="border-input bg-background h-8 rounded-md border px-2"
+                  value={setup.startWhen}
+                  onChange={(e) =>
+                    update({ startWhen: e.target.value as Setup["startWhen"] })
+                  }
+                >
+                  <option value="every_response">On every new response</option>
+                  <option value="automation">When an automation asks</option>
+                  <option value="manual">Only when I send it</option>
+                </select>
+              </label>
+              <label className="flex items-center justify-between gap-2">
+                Expires after
+                <span className="flex items-center gap-1">
+                  <Input
+                    type="number"
+                    min={1}
+                    max={90}
+                    className="h-8 w-16"
+                    value={setup.expiryDays}
+                    onChange={(e) =>
+                      update({
+                        expiryDays: Math.max(
+                          1,
+                          Math.min(90, Number(e.target.value) || 30),
+                        ),
                       })
                     }
                   />
-                  The respondent (name and email from answers)
-                </label>
-                {fromPicker(s.name, (v) => changeSigner(i, { name: v }), "name", false)}
-                {fromPicker(
-                  s.email,
-                  (v) => changeSigner(i, { email: v }),
-                  "email",
-                  s.respondent,
-                )}
-                {!s.respondent && (
-                  <Input
-                    aria-label="Role"
-                    placeholder="Role, like Admissions head"
-                    value={s.label}
-                    maxLength={80}
-                    onChange={(e) => changeSigner(i, { label: e.target.value })}
-                  />
-                )}
-              </div>
-            ))}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={addSigner}
-              disabled={setup.signers.length >= Math.min(10, signerLimit)}
-            >
-              <Plus className="size-4" /> Add signer (your plan: up to {signerLimit})
-            </Button>
-          </section>
-
-          <section className="flex flex-col gap-3 rounded-xl border p-4 text-sm">
-            <h3 className="font-semibold">Settings</h3>
-            <label className="flex items-center justify-between gap-2">
-              Start
-              <select
-                className="border-input bg-background h-8 rounded-md border px-2"
-                value={setup.startWhen}
-                onChange={(e) =>
-                  update({ startWhen: e.target.value as Setup["startWhen"] })
-                }
-              >
-                <option value="every_response">On every new response</option>
-                <option value="automation">When an automation asks</option>
-                <option value="manual">Only when I send it</option>
-              </select>
-            </label>
-            <label className="flex items-center justify-between gap-2">
-              Expires after
-              <span className="flex items-center gap-1">
-                <Input
-                  type="number"
-                  min={1}
-                  max={90}
-                  className="h-8 w-16"
-                  value={setup.expiryDays}
-                  onChange={(e) =>
-                    update({
-                      expiryDays: Math.max(1, Math.min(90, Number(e.target.value) || 30)),
-                    })
-                  }
-                />
-                days
-              </span>
-            </label>
-            <label className="flex items-center justify-between gap-2">
-              Reminders, up to
-              <select
-                className="border-input bg-background h-8 rounded-md border px-2"
-                value={setup.reminderMax}
-                onChange={(e) => update({ reminderMax: Number(e.target.value) })}
-              >
-                {[0, 1, 2, 3, 4, 5].map((n) => (
-                  <option key={n} value={n}>
-                    {n === 0 ? "None" : n}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex items-center justify-between gap-2">
-              Every
-              <span className="flex items-center gap-1">
+                  days
+                </span>
+              </label>
+              <label className="flex items-center justify-between gap-2">
+                Reminders, up to
                 <select
                   className="border-input bg-background h-8 rounded-md border px-2"
-                  value={setup.reminderDays}
-                  onChange={(e) => update({ reminderDays: Number(e.target.value) })}
+                  value={setup.reminderMax}
+                  onChange={(e) => update({ reminderMax: Number(e.target.value) })}
                 >
-                  {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                  {[0, 1, 2, 3, 4, 5].map((n) => (
                     <option key={n} value={n}>
-                      {n}
+                      {n === 0 ? "None" : n}
                     </option>
                   ))}
                 </select>
-                days
-              </span>
-            </label>
-            <label className="flex items-center justify-between gap-2">
-              Signatures
-              <select
-                className="border-input bg-background h-8 rounded-md border px-2"
-                value={setup.signatureTypes}
-                onChange={(e) =>
-                  update({ signatureTypes: e.target.value as Setup["signatureTypes"] })
-                }
-              >
-                <option value="both">Drawn or typed</option>
-                <option value="drawn">Drawn only</option>
-                <option value="typed">Typed only</option>
-              </select>
-            </label>
-            {(
-              [
-                ["respondentOnEnding", "The respondent signs on the ending page"],
-                ["requireCode", "Ask for a code by email before signing"],
-                ["sendCopies", "Send everyone the signed PDF"],
-                ["drive", "Save the signed PDF to Google Drive"],
-              ] as const
-            ).map(([key, text]) => (
-              <label key={key} className="flex items-center justify-between gap-3">
-                {text}
-                <Switch
-                  checked={setup[key]}
-                  onCheckedChange={(on) => update({ [key]: on } as Partial<Setup>)}
-                  aria-label={text}
-                />
               </label>
-            ))}
-          </section>
+              <label className="flex items-center justify-between gap-2">
+                Every
+                <span className="flex items-center gap-1">
+                  <select
+                    className="border-input bg-background h-8 rounded-md border px-2"
+                    value={setup.reminderDays}
+                    onChange={(e) => update({ reminderDays: Number(e.target.value) })}
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                  days
+                </span>
+              </label>
+              <label className="flex items-center justify-between gap-2">
+                Signatures
+                <select
+                  className="border-input bg-background h-8 rounded-md border px-2"
+                  value={setup.signatureTypes}
+                  onChange={(e) =>
+                    update({ signatureTypes: e.target.value as Setup["signatureTypes"] })
+                  }
+                >
+                  <option value="both">Drawn or typed</option>
+                  <option value="drawn">Drawn only</option>
+                  <option value="typed">Typed only</option>
+                </select>
+              </label>
+              {(
+                [
+                  ["respondentOnEnding", "The respondent signs on the ending page"],
+                  ["requireCode", "Ask for a code by email before signing"],
+                  ["sendCopies", "Send everyone the signed PDF"],
+                  ["drive", "Save the signed PDF to Google Drive"],
+                ] as const
+              ).map(([key, text]) => (
+                <label key={key} className="flex items-center justify-between gap-3">
+                  {text}
+                  <Switch
+                    checked={setup[key]}
+                    onCheckedChange={(on) => update({ [key]: on } as Partial<Setup>)}
+                    aria-label={text}
+                  />
+                </label>
+              ))}
+            </section>
 
-          <p
-            className="text-muted-foreground rounded-xl border border-dashed p-3 text-xs leading-relaxed lg:col-span-2 2xl:col-span-1"
-            data-testid="legal-note"
-          >
-            {LEGAL_NOTE}
-          </p>
+            <p
+              className="text-muted-foreground rounded-xl border border-dashed p-3 text-xs leading-relaxed lg:col-span-2 2xl:col-span-1"
+              data-testid="legal-note"
+            >
+              {LEGAL_NOTE}
+            </p>
+          </div>
         </div>
-      </div>
+      </fieldset>
     </div>
   );
 }

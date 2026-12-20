@@ -6,6 +6,8 @@ import { Check, KeyRound, Link2, Lock, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { PlanBadge } from "@/components/shared/plan-badge";
+import { minimumPlan } from "@/domains/billing/entitlements";
 import { cn } from "@/lib/utils";
 import { IMPORT_TOOLS, TOOLS, type ImportTool } from "@/domains/importers/tools";
 import { MAX_FORMS_PER_IMPORT } from "@/domains/importers/rules";
@@ -203,8 +205,11 @@ export function ImportChooser({
                 <Check className="size-3.5" /> {label}
               </span>
             ))}
-            <span className="border-input text-muted-foreground inline-flex items-center rounded-full border px-2.5 py-1 text-[12.5px]">
-              Past responses: API tools only, Starter and up
+            <span className="border-input text-muted-foreground inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12.5px]">
+              Past responses: API tools only
+              {!allowResponses && (
+                <PlanBadge plan={minimumPlan("import_responses") ?? "Starter"} />
+              )}
             </span>
           </div>
           <p className="text-muted-foreground text-[13px]">

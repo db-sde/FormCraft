@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { useState, useTransition } from "react";
 import { Info, Mail, Server, X } from "lucide-react";
 import {
@@ -125,10 +126,11 @@ export function RecoveryPanel({
             onCheckedChange={toggle}
           />
         </div>
-        {(upgrade || noEmail) && (
+        {upgrade && <PlanLockNote feature="recovery_emails" reason={upgrade} />}
+        {!upgrade && noEmail && (
           <p className="bg-hover-wash text-muted-foreground flex items-start gap-2 rounded-md px-3 py-2.5 text-[13px]">
             <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-            {upgrade ?? "Add an email question so we know where to send the reminder."}
+            Add an email question so we know where to send the reminder.
           </p>
         )}
 
@@ -443,7 +445,7 @@ export function RecoveryPanel({
           <Button
             type="button"
             variant="outline"
-            disabled={!canManage || pending}
+            disabled={disabled}
             onClick={() =>
               start(async () => {
                 const r = await testRecoveryAction(formId);

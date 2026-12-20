@@ -134,7 +134,12 @@ const check = (over: Partial<CheckContext> = {}): CheckContext => ({
   sheets: { connected: true, spreadsheet: true },
   approvals: true,
   signing: true,
-  entitlements: { automation_steps: 25, automation_waits: true },
+  entitlements: {
+    automation_steps: 25,
+    automation_waits: true,
+    approvals: true,
+    signatures: true,
+  },
   ...over,
 });
 const email = (id: string, subject: string) =>
@@ -182,10 +187,20 @@ describe("save checks", () => {
       entitlements: {
         automation_steps: PLAN_ENTITLEMENTS.starter.automation_steps,
         automation_waits: PLAN_ENTITLEMENTS.starter.automation_waits,
+        approvals: PLAN_ENTITLEMENTS.starter.approvals,
+        signatures: PLAN_ENTITLEMENTS.starter.signatures,
       },
     });
     const problems = definitionProblems(trigger, def, starter);
     expect(problems).toContain("Wait steps are available on Pro and up.");
+    // HF-110: Pro-only steps are refused on Starter.
+    const proSteps = definitionProblems(
+      trigger,
+      Definition.parse({ steps: chain }),
+      starter,
+    );
+    expect(proSteps).toContain("Start approval steps are available on Pro and up.");
+    expect(proSteps).toContain("Ask for signatures steps are available on Pro and up.");
     expect(problems).toContain("Your plan allows 5 steps in an automation.");
     const schedule = Trigger.parse({
       kind: "schedule",

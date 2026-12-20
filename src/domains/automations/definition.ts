@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Condition } from "@/domains/forms/schema/logic-model";
-import type { Entitlements } from "@/domains/billing/entitlements";
+import { MINIMUM_PLAN_HINT, type Entitlements } from "@/domains/billing/entitlements";
 import { countSteps, flatten, nesting, numbering, stepsAbove } from "./tree";
 
 /**
@@ -377,7 +377,10 @@ export type CheckContext = {
   sheets: { connected: boolean; spreadsheet: boolean };
   approvals: boolean;
   signing: boolean;
-  entitlements: Pick<Entitlements, "automation_steps" | "automation_waits">;
+  entitlements: Pick<
+    Entitlements,
+    "automation_steps" | "automation_waits" | "approvals" | "signatures"
+  >;
   /** The form's time zone, for schedules. */
   timeZone?: string;
 };
@@ -414,6 +417,15 @@ export function definitionProblems(
       problems.push("Wait steps are available on Pro and up.");
     }
   }
+  // Steps for features the plan doesn't include (HF-110).
+  if (!ctx.entitlements.approvals && all.some((s) => s.kind === "start_approval"))
+    problems.push(
+      `Start approval steps are ${MINIMUM_PLAN_HINT.approvals.replace(/^Available/, "available")}`,
+    );
+  if (!ctx.entitlements.signatures && all.some((s) => s.kind === "ask_signatures"))
+    problems.push(
+      `Ask for signatures steps are ${MINIMUM_PLAN_HINT.signatures.replace(/^Available/, "available")}`,
+    );
   if (trigger.kind === "response_edited") {
     for (const q of trigger.questions) {
       if (!ctx.questions.has(q))

@@ -80,7 +80,8 @@ type Props = {
   options: BuilderOptions;
   canEdit: boolean;
   lockedPlan: string | null;
-  waitsPlan: string | null;
+  /** Steps the plan doesn't include, with the plan each needs (HF-110). */
+  lockedSteps: Partial<Record<StepKind, string>>;
   stepLimit: number | null;
   runsThisMonth: number;
   runLimit: number | null;
@@ -465,7 +466,7 @@ export function AutomationBuilder(props: Props) {
               onSelect={setSelected}
               onInsert={insert}
               editable={editable}
-              waitsPlan={props.waitsPlan}
+              lockedSteps={props.lockedSteps}
               summary={(s) => stepSummary(s, options, schema)}
             />
           </div>
@@ -480,7 +481,7 @@ export function AutomationBuilder(props: Props) {
                 schema={schema}
                 options={options}
                 editable={editable}
-                waitsPlan={props.waitsPlan}
+                lockedSteps={props.lockedSteps}
                 onChange={(t) => {
                   setTrigger(t);
                   setDirty(true);
@@ -600,12 +601,13 @@ function Card({
 function Inserter({
   onInsert,
   editable,
-  waitsPlan,
+  lockedSteps,
   label,
 }: {
   onInsert: (kind: StepKind) => void;
   editable: boolean;
-  waitsPlan: string | null;
+  /** Steps the plan doesn't include, with the plan each needs (HF-110). */
+  lockedSteps: Partial<Record<StepKind, string>>;
   label: string;
 }) {
   return (
@@ -623,7 +625,7 @@ function Inserter({
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-72" data-testid="step-picker">
           {STEP_KINDS.map((kind) => {
-            const locked = kind === "wait" && waitsPlan;
+            const locked = lockedSteps[kind];
             return (
               <DropdownMenuItem
                 key={kind}
@@ -632,7 +634,7 @@ function Inserter({
                 className="flex flex-col items-start gap-0"
               >
                 <span className="flex items-center gap-2 font-semibold">
-                  {STEP_LABELS[kind]} {locked && <PlanBadge plan={waitsPlan!} />}
+                  {STEP_LABELS[kind]} {locked && <PlanBadge plan={locked} />}
                 </span>
                 <span className="text-muted-foreground text-xs">{STEP_HINTS[kind]}</span>
               </DropdownMenuItem>
@@ -653,7 +655,7 @@ function StepList({
   onSelect,
   onInsert,
   editable,
-  waitsPlan,
+  lockedSteps,
   summary,
 }: {
   steps: Step[];
@@ -663,14 +665,15 @@ function StepList({
   onSelect: (id: string) => void;
   onInsert: (place: Place, kind: StepKind) => void;
   editable: boolean;
-  waitsPlan: string | null;
+  /** Steps the plan doesn't include, with the plan each needs (HF-110). */
+  lockedSteps: Partial<Record<StepKind, string>>;
   summary: (s: Step) => string;
 }) {
   const inserter = (index: number) => (
     <Inserter
       key={`add-${index}`}
       editable={editable}
-      waitsPlan={waitsPlan}
+      lockedSteps={lockedSteps}
       label={
         index === steps.length
           ? "Add a step at the end"
@@ -721,7 +724,7 @@ function StepList({
                     onSelect={onSelect}
                     onInsert={onInsert}
                     editable={editable}
-                    waitsPlan={waitsPlan}
+                    lockedSteps={lockedSteps}
                     summary={summary}
                   />
                 </div>
@@ -742,14 +745,15 @@ function TriggerPanel({
   schema,
   options,
   editable,
-  waitsPlan,
+  lockedSteps,
   onChange,
 }: {
   trigger: Trigger;
   schema: FormSchemaV1;
   options: BuilderOptions;
   editable: boolean;
-  waitsPlan: string | null;
+  /** Steps the plan doesn't include, with the plan each needs (HF-110). */
+  lockedSteps: Partial<Record<StepKind, string>>;
   onChange: (t: Trigger) => void;
 }) {
   const defaults: Record<Trigger["kind"], Trigger> = {
@@ -782,9 +786,13 @@ function TriggerPanel({
         onChange={(e) => onChange(defaults[e.target.value as Trigger["kind"]])}
       >
         {TRIGGER_KINDS.map((k) => (
-          <option key={k} value={k} disabled={k === "schedule" && Boolean(waitsPlan)}>
+          <option
+            key={k}
+            value={k}
+            disabled={k === "schedule" && Boolean(lockedSteps.wait)}
+          >
             {TRIGGER_LABELS[k]}
-            {k === "schedule" && waitsPlan ? ` (${waitsPlan})` : ""}
+            {k === "schedule" && lockedSteps.wait ? ` (${lockedSteps.wait})` : ""}
           </option>
         ))}
       </select>

@@ -366,6 +366,13 @@ export function ListEditor({
                   role="tab"
                   aria-selected={source === key}
                   disabled={!!list && (list.source === "sheet") !== (key === "sheet")}
+                  title={
+                    list && (list.source === "sheet") !== (key === "sheet")
+                      ? list.source === "sheet"
+                        ? "This list comes from a Google Sheet. Make a new list to paste or upload."
+                        : "This list was pasted or uploaded. Make a new list to use a Google Sheet."
+                      : undefined
+                  }
                   onClick={() => setSource(key)}
                   className={cn(
                     "rounded-full border px-3 py-1 text-sm font-semibold disabled:opacity-40",
@@ -376,6 +383,11 @@ export function ListEditor({
                 </button>
               ))}
             </div>
+            {list && list.source !== "sheet" && (
+              <p className="text-muted-foreground text-xs">
+                To use a Google Sheet, make a new list: an existing list keeps its source.
+              </p>
+            )}
             {source === "paste" && (
               <label className="flex flex-col gap-1.5 text-sm">
                 <span className="text-muted-foreground">
@@ -553,7 +565,8 @@ function SheetSource({
   if (!setup.connections.length)
     return (
       <p className="text-sm">
-        Connect Google Sheets in a form&apos;s Integrations first, then come back here.
+        Connect a Google account first: in any form, open Integrations, then Google
+        Sheets. Then come back here.
       </p>
     );
 

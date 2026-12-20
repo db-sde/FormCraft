@@ -767,4 +767,37 @@ describe("approvals", () => {
     expect(page.state === "decide" && page.stepName).toBe("Department head");
     await advance(admin, id, deps);
   });
+
+  it("lets Starter turn a flow off, but not edit or turn it on (HF-110)", async () => {
+    const formId = await newForm();
+    const ctx = async (id: string) => ({
+      workspaceId,
+      formId,
+      userId: ownerId,
+      entitlements: await plan(id),
+      questionIds: new Set(schema.questions.map((q) => q.id)),
+      memberIds: new Set([ownerId, kabirId]),
+    });
+    const on = flowInput();
+    const enabled = await saveFlow(admin, await ctx("starter"), on);
+    expect(enabled).toEqual({
+      ok: false,
+      message: "Approvals aren't included in your plan. Available on Pro and up.",
+    });
+    // Saved on Pro, then the plan drops to Starter.
+    expect(await saveFlow(admin, await ctx("pro"), on)).toMatchObject({ ok: true });
+    const before = await editorFlow(admin, formId);
+    const edited = flowInput({ enabled: false, timeoutDays: 30 });
+    edited.steps[0].name = "Renamed on Starter";
+    expect(await saveFlow(admin, await ctx("starter"), edited)).toMatchObject({
+      ok: true,
+      newVersion: false,
+    });
+    const after = await editorFlow(admin, formId);
+    expect(after.flow.enabled).toBe(false);
+    expect(after.flow.steps.map((st) => st.name)).toEqual(
+      before.flow.steps.map((st) => st.name),
+    );
+    expect(after.flow.timeoutDays).toBe(before.flow.timeoutDays);
+  });
 });

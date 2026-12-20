@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { Copy, ExternalLink } from "lucide-react";
 import type { PortalOverview } from "@/domains/portal/manage";
 import type { PortalFormInput } from "@/domains/portal/settings";
@@ -10,7 +9,7 @@ import {
   signEveryoneOutAction,
 } from "@/app/(dashboard)/settings/portal-actions";
 import { SettingsSection } from "@/components/dashboard/account-settings";
-import { PlanBadge } from "@/components/shared/plan-badge";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,17 +75,7 @@ export function PortalSettings({
         description="Respondents sign in with a code sent to their email and see what they sent you, where it stands and their documents."
       >
         <div className="flex flex-col gap-4">
-          {!data.entitled && (
-            <div className="flex flex-wrap items-center gap-3 rounded-md border px-3 py-2 text-sm">
-              <PlanBadge plan={data.lockedPlan ?? "Business"} />
-              <span className="flex-1">
-                The respondent portal is available on Business and up.
-              </span>
-              <Button asChild size="sm">
-                <Link href="/settings?tab=plan">Upgrade to Business</Link>
-              </Button>
-            </div>
-          )}
+          {!data.entitled && <PlanLockNote feature="respondent_portal" />}
           {data.closesOn && (
             <p className="text-destructive text-sm">
               Your plan no longer includes the portal. It closes on{" "}
@@ -358,7 +347,7 @@ export function PortalSettings({
           <Button
             type="button"
             variant="outline"
-            disabled={!canManage || pending}
+            disabled={!editable || pending}
             onClick={() =>
               start(async () => {
                 const result = await signEveryoneOutAction();

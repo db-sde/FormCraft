@@ -2519,6 +2519,8 @@ export function FormBuilder({
                         title={currentTitle}
                         description={schema.meta.description}
                         primaryColor={schema.theme.primaryColor}
+                        popupEmbeds={entitlements?.popup_embeds ?? true}
+                        exitIntent={entitlements?.exit_intent ?? false}
                       />
                     </>
                   )}

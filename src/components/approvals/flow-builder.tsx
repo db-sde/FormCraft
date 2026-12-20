@@ -13,7 +13,10 @@ import {
 } from "@/domains/approvals/flow";
 import { ConditionEditor } from "@/components/builder/logic/condition-editor";
 import { Toggle } from "@/components/doc-templates/delivery-settings";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { PlanLockNote, upgradeHref } from "@/components/shared/plan-gate";
+import { approvalLimitsLine, BUSINESS } from "@/domains/approvals/limits-line";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -157,314 +160,334 @@ export function ApprovalFlowBuilder({
           </Button>
         </div>
       </div>
+      {!allowed && <PlanLockNote feature="approvals" />}
 
-      <div className="bg-card flex flex-col gap-2 rounded-lg border p-3">
-        <Label htmlFor="appr-start">Start when</Label>
-        <Select
-          value={flow.startWhen}
-          onValueChange={(v) => set({ startWhen: v as FlowInput["startWhen"] })}
-        >
-          <SelectTrigger id="appr-start" className="w-full sm:w-80">
-            <SelectValue>{START_LABEL[flow.startWhen]}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {Object.entries(START_LABEL).map(([k, v]) => (
-              <SelectItem key={k} value={k}>
-                {v}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {flow.startWhen === "matching" && (
-          <ConditionEditor
-            schema={schema}
-            value={flow.startFilter ?? undefined}
-            onChange={(startFilter) => set({ startFilter: startFilter ?? null })}
-            label="Only when"
-          />
-        )}
-        <p className="text-muted-foreground text-xs">
-          Steps run one after the other. One rejection always rejects.
-        </p>
-      </div>
-
-      <ol className="flex flex-col gap-3">
-        {flow.steps.map((step, i) => (
-          <li
-            key={i}
-            className="bg-card flex flex-col gap-3 rounded-lg border p-3"
-            data-testid="approval-step"
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="bg-foreground text-background grid size-6 place-items-center rounded-full text-xs font-bold">
-                {i + 1}
-              </span>
-              <Input
-                aria-label={`Step ${i + 1} name`}
-                value={step.name}
-                maxLength={60}
-                onChange={(e) => setStep(i, { name: e.target.value })}
-                className="h-9 w-48"
-              />
-              <Select
-                value={step.mode}
-                onValueChange={(v) => setStep(i, { mode: v as StepInput["mode"] })}
-              >
-                <SelectTrigger aria-label={`Step ${i + 1} decides`} className="h-9 w-48">
-                  <SelectValue>
-                    {step.mode === "all" ? "Everyone approves" : "Any one approves"}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="any">Any one approves</SelectItem>
-                  <SelectItem value="all">Everyone approves</SelectItem>
-                </SelectContent>
-              </Select>
-              <div className="ml-auto flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Move up"
-                  disabled={i === 0}
-                  onClick={() => {
-                    const steps = [...flow.steps];
-                    [steps[i - 1], steps[i]] = [steps[i], steps[i - 1]];
-                    set({ steps });
-                  }}
-                >
-                  <ArrowUp className="size-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Move down"
-                  disabled={i === flow.steps.length - 1}
-                  onClick={() => {
-                    const steps = [...flow.steps];
-                    [steps[i + 1], steps[i]] = [steps[i], steps[i + 1]];
-                    set({ steps });
-                  }}
-                >
-                  <ArrowDown className="size-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Remove step ${i + 1}`}
-                  disabled={flow.steps.length === 1}
-                  onClick={() => set({ steps: flow.steps.filter((_, j) => j !== i) })}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </div>
-            </div>
-
-            <ConditionEditor
-              schema={schema}
-              value={step.runWhen ?? undefined}
-              onChange={(runWhen) => setStep(i, { runWhen: runWhen ?? null })}
-              label="Run this step only when"
-            />
-
-            <ApproverList
-              step={step}
-              members={members}
-              choices={choices}
-              limit={limits.approvers}
-              onChange={(approvers) => setStep(i, { approvers })}
-            />
-
-            <div className="flex flex-col gap-1">
-              <Label htmlFor={`appr-backup-${i}`}>Backup approver</Label>
-              <Input
-                id={`appr-backup-${i}`}
-                type="email"
-                placeholder="Used when nobody else can decide"
-                value={step.backupEmail ?? ""}
-                onChange={(e) =>
-                  setStep(i, { backupEmail: e.target.value.trim() || null })
-                }
-                className="sm:w-80"
-              />
-            </div>
-          </li>
-        ))}
-      </ol>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="outline"
-          disabled={!canAddStep}
-          onClick={() =>
-            set({
-              steps: [
-                ...flow.steps,
-                { name: `Step ${flow.steps.length + 1}`, mode: "any", approvers: [] },
-              ],
-            })
-          }
-        >
-          <Plus className="size-4" /> Add step
-        </Button>
-        <span className="text-muted-foreground text-xs">
-          {stepLimit === null
-            ? "Up to 10 steps."
-            : stepLimit <= 3
-              ? `Pro allows ${stepLimit} steps and ${limits.approvers} approvers per step. Business allows 10 and 20.`
-              : `Up to ${stepLimit} steps and ${limits.approvers} approvers per step.`}
-        </span>
-      </div>
-
-      <div className="bg-card flex flex-col gap-3 rounded-lg border p-3">
-        <h2 className="text-sm font-semibold">Flow settings</h2>
-        <Toggle
-          label="Don't let people approve their own response"
-          hint="An approver who gave the response is skipped, and the timeline says why."
-          checked={flow.blockSelfApproval}
-          onChange={(blockSelfApproval) => set({ blockSelfApproval })}
-        />
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="appr-restart">After “Ask for changes”</Label>
+      {/* A plan without approvals can't edit the flow (HF-110). */}
+      <fieldset disabled={!allowed} className="contents">
+        <div className="bg-card flex flex-col gap-2 rounded-lg border p-3">
+          <Label htmlFor="appr-start">Start when</Label>
           <Select
-            value={flow.restartOnChanges}
-            onValueChange={(v) =>
-              set({ restartOnChanges: v as FlowInput["restartOnChanges"] })
-            }
+            value={flow.startWhen}
+            onValueChange={(v) => set({ startWhen: v as FlowInput["startWhen"] })}
           >
-            <SelectTrigger id="appr-restart" className="sm:w-80">
-              <SelectValue>
-                {flow.restartOnChanges === "same_step"
-                  ? "Restart at the same step"
-                  : "Restart from step 1"}
-              </SelectValue>
+            <SelectTrigger id="appr-start" className="w-full sm:w-80">
+              <SelectValue>{START_LABEL[flow.startWhen]}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="same_step">Restart at the same step</SelectItem>
-              <SelectItem value="first_step">Restart from step 1</SelectItem>
-            </SelectContent>
-          </Select>
-          <span className="text-muted-foreground text-xs">Up to {MAX_ROUNDS} rounds</span>
-        </div>
-        <fieldset className="flex flex-col gap-1">
-          <legend className="text-sm font-medium">Reminders</legend>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            After
-            <NumberBox
-              label="Hours before the first reminder"
-              value={flow.reminderFirstHours}
-              min={4}
-              max={72}
-              onChange={(reminderFirstHours) => set({ reminderFirstHours })}
-            />
-            hours, then every
-            <NumberBox
-              label="Hours between reminders"
-              value={flow.reminderRepeatHours}
-              min={24}
-              max={168}
-              onChange={(reminderRepeatHours) => set({ reminderRepeatHours })}
-            />
-            hours, up to
-            <NumberBox
-              label="Reminders in all"
-              value={flow.reminderMax}
-              min={0}
-              max={5}
-              onChange={(reminderMax) => set({ reminderMax })}
-            />
-            in all
-          </div>
-        </fieldset>
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          If no decision after
-          <NumberBox
-            label="Days before the timeout"
-            value={flow.timeoutDays}
-            min={1}
-            max={30}
-            onChange={(timeoutDays) => set({ timeoutDays })}
-          />
-          days
-          <Select
-            value={flow.timeoutAction}
-            onValueChange={(v) => set({ timeoutAction: v as FlowInput["timeoutAction"] })}
-          >
-            <SelectTrigger aria-label="What happens then" className="h-9 w-64">
-              <SelectValue>{TIMEOUT_LABEL[flow.timeoutAction]}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(TIMEOUT_LABEL).map(([k, v]) => (
+              {Object.entries(START_LABEL).map(([k, v]) => (
                 <SelectItem key={k} value={k}>
                   {v}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+          {flow.startWhen === "matching" && (
+            <ConditionEditor
+              schema={schema}
+              value={flow.startFilter ?? undefined}
+              onChange={(startFilter) => set({ startFilter: startFilter ?? null })}
+              label="Only when"
+            />
+          )}
+          <p className="text-muted-foreground text-xs">
+            Steps run one after the other. One rejection always rejects.
+          </p>
         </div>
-        <Toggle
-          label="Respondent status page"
-          hint="A link on the ending page and in status emails."
-          checked={flow.statusPage}
-          onChange={(statusPage) => set({ statusPage })}
-        />
-        <Toggle
-          label="Show approver names to the respondent"
-          hint="Off shows step names only, such as Finance."
-          checked={flow.showApproverNames}
-          onChange={(showApproverNames) => set({ showApproverNames })}
-        />
-        <div className="flex flex-col gap-1">
-          <span className="text-sm font-medium">Answers in the approvers’ email</span>
-          <span className="text-muted-foreground text-xs">
-            Up to {MAX_SUMMARY_ANSWERS}; none picked shows the first {MAX_SUMMARY_ANSWERS}
-            . The page shows every answer.
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {answerQuestions.map((q) => {
-              const on = flow.summaryQuestionIds.includes(q.id);
-              return (
-                <button
-                  key={q.id}
-                  type="button"
-                  aria-pressed={on}
-                  disabled={!on && flow.summaryQuestionIds.length >= MAX_SUMMARY_ANSWERS}
-                  onClick={() =>
-                    set({
-                      summaryQuestionIds: on
-                        ? flow.summaryQuestionIds.filter((x) => x !== q.id)
-                        : [...flow.summaryQuestionIds, q.id],
-                    })
-                  }
-                  className={`rounded-full border px-2.5 py-0.5 text-xs disabled:opacity-50 ${on ? "bg-foreground text-background" : ""}`}
+
+        <ol className="flex flex-col gap-3">
+          {flow.steps.map((step, i) => (
+            <li
+              key={i}
+              className="bg-card flex flex-col gap-3 rounded-lg border p-3"
+              data-testid="approval-step"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="bg-foreground text-background grid size-6 place-items-center rounded-full text-xs font-bold">
+                  {i + 1}
+                </span>
+                <Input
+                  aria-label={`Step ${i + 1} name`}
+                  value={step.name}
+                  maxLength={60}
+                  onChange={(e) => setStep(i, { name: e.target.value })}
+                  className="h-9 w-48"
+                />
+                <Select
+                  value={step.mode}
+                  onValueChange={(v) => setStep(i, { mode: v as StepInput["mode"] })}
                 >
-                  {q.label.trim() || "Untitled"}
-                </button>
-              );
-            })}
-          </div>
+                  <SelectTrigger
+                    aria-label={`Step ${i + 1} decides`}
+                    className="h-9 w-48"
+                  >
+                    <SelectValue>
+                      {step.mode === "all" ? "Everyone approves" : "Any one approves"}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="any">Any one approves</SelectItem>
+                    <SelectItem value="all">Everyone approves</SelectItem>
+                  </SelectContent>
+                </Select>
+                <div className="ml-auto flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Move up"
+                    disabled={i === 0}
+                    onClick={() => {
+                      const steps = [...flow.steps];
+                      [steps[i - 1], steps[i]] = [steps[i], steps[i - 1]];
+                      set({ steps });
+                    }}
+                  >
+                    <ArrowUp className="size-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Move down"
+                    disabled={i === flow.steps.length - 1}
+                    onClick={() => {
+                      const steps = [...flow.steps];
+                      [steps[i + 1], steps[i]] = [steps[i], steps[i + 1]];
+                      set({ steps });
+                    }}
+                  >
+                    <ArrowDown className="size-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Remove step ${i + 1}`}
+                    disabled={flow.steps.length === 1}
+                    onClick={() => set({ steps: flow.steps.filter((_, j) => j !== i) })}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <ConditionEditor
+                schema={schema}
+                value={step.runWhen ?? undefined}
+                onChange={(runWhen) => setStep(i, { runWhen: runWhen ?? null })}
+                label="Run this step only when"
+              />
+
+              <ApproverList
+                step={step}
+                members={members}
+                choices={choices}
+                limit={limits.approvers}
+                onChange={(approvers) => setStep(i, { approvers })}
+              />
+
+              <div className="flex flex-col gap-1">
+                <Label htmlFor={`appr-backup-${i}`}>Backup approver</Label>
+                <Input
+                  id={`appr-backup-${i}`}
+                  type="email"
+                  placeholder="Used when nobody else can decide"
+                  value={step.backupEmail ?? ""}
+                  onChange={(e) =>
+                    setStep(i, { backupEmail: e.target.value.trim() || null })
+                  }
+                  className="sm:w-80"
+                />
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="outline"
+            disabled={!canAddStep}
+            onClick={() =>
+              set({
+                steps: [
+                  ...flow.steps,
+                  { name: `Step ${flow.steps.length + 1}`, mode: "any", approvers: [] },
+                ],
+              })
+            }
+          >
+            <Plus className="size-4" /> Add step
+          </Button>
+          <span className="text-muted-foreground text-xs">
+            {approvalLimitsLine(stepLimit, limits.approvers, allowed)}
+            {allowed && stepLimit !== null && stepLimit < BUSINESS.approval_steps! && (
+              <>
+                {" "}
+                <Link
+                  href={upgradeHref("approvals").replace("plan=pro", "plan=business")}
+                  className="text-foreground font-semibold underline underline-offset-2"
+                >
+                  Upgrade
+                </Link>
+              </>
+            )}
+          </span>
         </div>
-        <EmailWords
-          title="Email when changes are asked for"
-          value={flow.changesEmail}
-          placeholders={{
-            subject: "Changes requested: {form}",
-            body: "Your response to {form} needs a few changes before it can be approved.",
-          }}
-          onChange={(changesEmail) => set({ changesEmail })}
-        />
-        <EmailWords
-          title="Email with the final decision"
-          value={flow.decisionEmail}
-          placeholders={{
-            subject: "{status}: {form}",
-            body: "Your response to {form} has been {status}.",
-          }}
-          onChange={(decisionEmail) => set({ decisionEmail })}
-        />
-        <p className="text-muted-foreground text-xs">
-          Approvers get an email with a “Review and decide” button. Opening the link never
-          decides anything.
-        </p>
-      </div>
+
+        <div className="bg-card flex flex-col gap-3 rounded-lg border p-3">
+          <h2 className="text-sm font-semibold">Flow settings</h2>
+          <Toggle
+            label="Don't let people approve their own response"
+            hint="An approver who gave the response is skipped, and the timeline says why."
+            checked={flow.blockSelfApproval}
+            onChange={(blockSelfApproval) => set({ blockSelfApproval })}
+          />
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="appr-restart">After “Ask for changes”</Label>
+            <Select
+              value={flow.restartOnChanges}
+              onValueChange={(v) =>
+                set({ restartOnChanges: v as FlowInput["restartOnChanges"] })
+              }
+            >
+              <SelectTrigger id="appr-restart" className="sm:w-80">
+                <SelectValue>
+                  {flow.restartOnChanges === "same_step"
+                    ? "Restart at the same step"
+                    : "Restart from step 1"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="same_step">Restart at the same step</SelectItem>
+                <SelectItem value="first_step">Restart from step 1</SelectItem>
+              </SelectContent>
+            </Select>
+            <span className="text-muted-foreground text-xs">
+              Up to {MAX_ROUNDS} rounds
+            </span>
+          </div>
+          <fieldset className="flex flex-col gap-1">
+            <legend className="text-sm font-medium">Reminders</legend>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              After
+              <NumberBox
+                label="Hours before the first reminder"
+                value={flow.reminderFirstHours}
+                min={4}
+                max={72}
+                onChange={(reminderFirstHours) => set({ reminderFirstHours })}
+              />
+              hours, then every
+              <NumberBox
+                label="Hours between reminders"
+                value={flow.reminderRepeatHours}
+                min={24}
+                max={168}
+                onChange={(reminderRepeatHours) => set({ reminderRepeatHours })}
+              />
+              hours, up to
+              <NumberBox
+                label="Reminders in all"
+                value={flow.reminderMax}
+                min={0}
+                max={5}
+                onChange={(reminderMax) => set({ reminderMax })}
+              />
+              in all
+            </div>
+          </fieldset>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            If no decision after
+            <NumberBox
+              label="Days before the timeout"
+              value={flow.timeoutDays}
+              min={1}
+              max={30}
+              onChange={(timeoutDays) => set({ timeoutDays })}
+            />
+            days
+            <Select
+              value={flow.timeoutAction}
+              onValueChange={(v) =>
+                set({ timeoutAction: v as FlowInput["timeoutAction"] })
+              }
+            >
+              <SelectTrigger aria-label="What happens then" className="h-9 w-64">
+                <SelectValue>{TIMEOUT_LABEL[flow.timeoutAction]}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(TIMEOUT_LABEL).map(([k, v]) => (
+                  <SelectItem key={k} value={k}>
+                    {v}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Toggle
+            label="Respondent status page"
+            hint="A link on the ending page and in status emails."
+            checked={flow.statusPage}
+            onChange={(statusPage) => set({ statusPage })}
+          />
+          <Toggle
+            label="Show approver names to the respondent"
+            hint="Off shows step names only, such as Finance."
+            checked={flow.showApproverNames}
+            onChange={(showApproverNames) => set({ showApproverNames })}
+          />
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-medium">Answers in the approvers’ email</span>
+            <span className="text-muted-foreground text-xs">
+              Up to {MAX_SUMMARY_ANSWERS}; none picked shows the first{" "}
+              {MAX_SUMMARY_ANSWERS}. The page shows every answer.
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {answerQuestions.map((q) => {
+                const on = flow.summaryQuestionIds.includes(q.id);
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={
+                      !on && flow.summaryQuestionIds.length >= MAX_SUMMARY_ANSWERS
+                    }
+                    onClick={() =>
+                      set({
+                        summaryQuestionIds: on
+                          ? flow.summaryQuestionIds.filter((x) => x !== q.id)
+                          : [...flow.summaryQuestionIds, q.id],
+                      })
+                    }
+                    className={`rounded-full border px-2.5 py-0.5 text-xs disabled:opacity-50 ${on ? "bg-foreground text-background" : ""}`}
+                  >
+                    {q.label.trim() || "Untitled"}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <EmailWords
+            title="Email when changes are asked for"
+            value={flow.changesEmail}
+            placeholders={{
+              subject: "Changes requested: {form}",
+              body: "Your response to {form} needs a few changes before it can be approved.",
+            }}
+            onChange={(changesEmail) => set({ changesEmail })}
+          />
+          <EmailWords
+            title="Email with the final decision"
+            value={flow.decisionEmail}
+            placeholders={{
+              subject: "{status}: {form}",
+              body: "Your response to {form} has been {status}.",
+            }}
+            onChange={(decisionEmail) => set({ decisionEmail })}
+          />
+          <p className="text-muted-foreground text-xs">
+            Approvers get an email with a “Review and decide” button. Opening the link
+            never decides anything.
+          </p>
+        </div>
+      </fieldset>
     </div>
   );
 }

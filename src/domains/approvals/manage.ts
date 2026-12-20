@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
-import type { Entitlements } from "@/domains/billing/entitlements";
+import { notOnPlanMessage, type Entitlements } from "@/domains/billing/entitlements";
 import { Condition } from "@/domains/forms/schema/logic-model";
 import {
   Approver,
@@ -133,7 +133,23 @@ export async function saveFlow(
   }
   const flow = parsed.data;
   if (flow.enabled && !input.entitlements.approvals) {
-    return { ok: false, message: "Approvals are available on Pro and up." };
+    return { ok: false, message: notOnPlanMessage("approvals") };
+  }
+  // A plan without approvals can only turn a flow off, not edit it
+  // (HF-110): that changes nothing else.
+  if (!input.entitlements.approvals) {
+    const { data: off, error } = await admin
+      .from("approval_flows")
+      .update({
+        enabled: false,
+        updated_by: input.userId,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("form_id", input.formId)
+      .select("id, version");
+    if (error) throw error;
+    if (!off?.length) return { ok: false, message: notOnPlanMessage("approvals") };
+    return { ok: true, version: off[0].version, newVersion: false };
   }
   const limit = limitProblem(flow, {
     steps: input.entitlements.approval_steps,

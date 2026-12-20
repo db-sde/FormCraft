@@ -24,7 +24,8 @@ import {
 } from "@/domains/forms/embed-sdk";
 import { CopyLinkField } from "./copy-link-field";
 import { cn } from "cn";
-import { notOnPlanMessage } from "@/domains/billing/entitlements";
+import { minimumPlan, notOnPlanMessage } from "@/domains/billing/entitlements";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import type { ExitConfig } from "@/domains/forms/exit-intent";
 import { ExitIntentSettings, type ExitStats } from "./exit-intent-settings";
 
@@ -40,6 +41,7 @@ export function SharePopover({
   description,
   primaryColor,
   popupEmbeds = true,
+  exitIntent = false,
 }: {
   formId: string;
   slug: string;
@@ -50,6 +52,8 @@ export function SharePopover({
   /** Popup and button embeds: on every plan (pricing doc), so on unless
    * the plan says otherwise (QA FC17-15). */
   popupEmbeds?: boolean;
+  /** The plan includes exit-intent popups (HF-110). */
+  exitIntent?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("link");
@@ -119,6 +123,7 @@ export function SharePopover({
               formId={formId}
               title={title}
               popupEmbeds={popupEmbeds}
+              exitIntent={exitIntent}
               color={primaryColor}
             />
           )}
@@ -284,6 +289,7 @@ export function ShareEmbed({
   formUrl,
   neutral = false,
   exit,
+  exitIntent = exit ? !exit.locked : false,
 }: {
   slug: string;
   formId: string;
@@ -296,6 +302,9 @@ export function ShareEmbed({
   themes?: { id: string; name: string }[];
   /** The plan includes popup / slide-in / side-tab / button embeds. */
   popupEmbeds?: boolean;
+  /** The plan includes exit-intent popups (P3 spec 52, HF-110): when it
+   * doesn't, the option is locked and no code with it is given. */
+  exitIntent?: boolean;
   /** The form's button colour, for the launcher. */
   color?: string;
   /** Exit-intent settings (P3 spec 52), on the Share page only. */
@@ -325,7 +334,17 @@ export function ShareEmbed({
       ? buildEmbedSnippet({ formUrl: url, formId, title, theme, neutral })
       : mode === "full"
         ? `<iframe src="${url}?embed=1${theme ? `&theme=${theme}` : ""}" title="${title.replace(/"/g, "&quot;")}" allow="microphone; camera" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>`
-        : buildSdkSnippet({ origin, slug, mode, trigger, label, color, theme, neutral });
+        : buildSdkSnippet({
+            origin,
+            slug,
+            mode,
+            // Never an exit trigger the plan doesn't include (HF-110).
+            trigger: trigger.kind === "exit" && !exitIntent ? { kind: "click" } : trigger,
+            label,
+            color,
+            theme,
+            neutral,
+          });
   const sdkModes: EmbedSdkMode[] = popupEmbeds
     ? ["popup", "slide-in", "side-tab", "full-page", "button"]
     : [];
@@ -413,7 +432,11 @@ export function ShareEmbed({
             <option value="click">when the button is clicked</option>
             <option value="delay">after a delay</option>
             <option value="scroll">when the visitor scrolls</option>
-            <option value="exit">when they&apos;re about to leave</option>
+            <option value="exit" disabled={!exitIntent}>
+              {exitIntent
+                ? "when they're about to leave"
+                : `when they're about to leave (${minimumPlan("exit_intent") ?? "paid"} plan)`}
+            </option>
           </select>
           {(trigger.kind === "delay" || trigger.kind === "scroll") && (
             <>
@@ -442,7 +465,14 @@ export function ShareEmbed({
           It opens on its own at most once per visit.
         </p>
       )}
+      {canAutoOpen && !exitIntent && (
+        <PlanLockNote
+          feature="exit_intent"
+          reason="Opening when they're about to leave needs a bigger plan."
+        />
+      )}
       {canAutoOpen &&
+        exitIntent &&
         trigger.kind === "exit" &&
         (exit ? (
           <ExitIntentSettings

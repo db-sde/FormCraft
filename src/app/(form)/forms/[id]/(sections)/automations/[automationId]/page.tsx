@@ -147,7 +147,17 @@ export default async function AutomationPage({
         options={check.options}
         canEdit={canEdit(workspace.role) && entitlements.automations}
         lockedPlan={entitlements.automations ? null : minimumPlan("automations")}
-        waitsPlan={entitlements.automation_waits ? null : minimumPlan("automation_waits")}
+        lockedSteps={Object.fromEntries(
+          (
+            [
+              ["wait", "automation_waits"],
+              ["start_approval", "approvals"],
+              ["ask_signatures", "signatures"],
+            ] as const
+          ).flatMap(([kind, feature]) =>
+            entitlements[feature] ? [] : [[kind, minimumPlan(feature) ?? "a paid plan"]],
+          ),
+        )}
         stepLimit={entitlements.automation_steps}
         runsThisMonth={log.monthTotal}
         runLimit={entitlements.automation_runs_per_month}

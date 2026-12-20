@@ -1,4 +1,5 @@
 import { ApprovalFlowBuilder } from "@/components/approvals/flow-builder";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { templateForSend } from "@/domains/email-templates/queries";
 import {
   COMPANY_SOURCES,
@@ -1274,11 +1275,7 @@ export default async function IntegrationsPage({
             title="E-signatures"
             description="After a response, have a document signed: the respondent first, then the people you list, in order. Everyone gets the sealed PDF with its audit trail."
           >
-            {!entitlements.signatures && (
-              <p className="text-muted-foreground text-sm">
-                {notOnPlanMessage("signatures")}
-              </p>
-            )}
+            {!entitlements.signatures && <PlanLockNote feature="signatures" />}
             {schema && (
               <SigningSetupEditor
                 formId={formId}

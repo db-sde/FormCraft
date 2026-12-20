@@ -130,6 +130,13 @@ export async function setUpKeyAction(
   const ctx = await memberOfForm(formId);
   if (!ctx) return NO_ACCESS;
   try {
+    // A plan without encryption sets up no key (HF-110), unless this
+    // form already has encrypted answers that someone needs to read.
+    const { count } = await ctx.supabase
+      .from("form_keys")
+      .select("id", { count: "exact", head: true })
+      .eq("form_id", formId);
+    if (!count) await requireFeature(ctx.supabase, ctx.workspace.id, "encrypted_forms");
     const saved = await saveOwnKey(createAdminClient(), {
       workspaceId: ctx.workspace.id,
       memberId: ctx.userId,

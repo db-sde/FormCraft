@@ -22,6 +22,7 @@ import {
   startGameAction,
   stopGameAction,
 } from "@/app/(form)/forms/[id]/(sections)/settings/reward-actions";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -383,7 +384,7 @@ function SetupTab({
               onCheckedChange={(on) => setPoints((c) => ({ ...c, on }))}
             />
           </div>
-          {upgrade.points && <Note tone="info">{upgrade.points}</Note>}
+          {upgrade.points && <PlanLockNote feature="game_points" />}
           <fieldset
             disabled={pointsLocked}
             className="grid grid-cols-1 gap-3 sm:grid-cols-3"
@@ -540,7 +541,7 @@ function SetupTab({
               ))}
             </div>
           </div>
-          {upgrade.game && <Note tone="info">{upgrade.game}</Note>}
+          {upgrade.game && <PlanLockNote feature="reward_games" />}
           {takesPayment && (
             <Note tone="bad">
               Reward games can&apos;t be used on a form that takes a payment. Playing must
@@ -888,7 +889,12 @@ function SetupTab({
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={save} disabled={!canManage || pending}>
+            <Button
+              type="button"
+              onClick={save}
+              // Nothing to save when the plan has neither (HF-110).
+              disabled={!canManage || pending || (!!upgrade.points && !!upgrade.game)}
+            >
               {pending && <ButtonSpinner />}
               Save
             </Button>

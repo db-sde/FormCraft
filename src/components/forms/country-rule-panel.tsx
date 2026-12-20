@@ -1,5 +1,8 @@
 "use client";
 
+import { PlanLockNote } from "@/components/shared/plan-gate";
+import { PlanBadge } from "@/components/shared/plan-badge";
+import { minimumPlan } from "@/domains/billing/entitlements";
 import { useMemo, useState, useTransition } from "react";
 import { ExternalLink, Info, Search, X } from "lucide-react";
 import { cn } from "cn";
@@ -259,10 +262,12 @@ export function CountryRulePanel({
       >
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="bg-hover-wash rounded-full px-2 py-0.5 text-[11px] font-bold tracking-[0.06em]">
-              PRO
-            </span>
-            {previewUrl && (
+            <PlanBadge
+              plan={minimumPlan("country_rules") ?? "Pro"}
+              locked={upgrade !== null}
+            />
+            {/* Locked: there's no rule to preview (HF-110). */}
+            {previewUrl && !upgrade && (
               <a
                 href={previewUrl}
                 target="_blank"
@@ -275,12 +280,7 @@ export function CountryRulePanel({
             )}
           </div>
 
-          {upgrade && (
-            <p className="bg-hover-wash text-muted-foreground flex items-start gap-2 rounded-md px-3 py-2.5 text-[13px]">
-              <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-              {upgrade}
-            </p>
-          )}
+          {upgrade && <PlanLockNote feature="country_rules" reason={upgrade} />}
 
           <fieldset disabled={locked} className="flex flex-col gap-5">
             <RadioGroup
