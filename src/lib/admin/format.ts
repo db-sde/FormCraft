@@ -149,3 +149,25 @@ export function zoneLabel(timeZone: string, locale = "en-US", at = new Date()): 
   const name = names.find((n) => n && !/^(GMT|UTC)/.test(n));
   return name ? `${name} (${shown})` : shown;
 }
+
+/** "2 live, 1 closed, 1 draft": the Forms list's states, so the tile and
+ * the list agree (retest N-12). Paused or closed ones are left out of
+ * "live", and a part with none isn't said. */
+export function formsBreakdown(c: {
+  forms: number;
+  live_forms: number;
+  paused_forms?: number;
+  closed_forms?: number;
+}): string {
+  const paused = c.paused_forms ?? 0;
+  const closed = c.closed_forms ?? 0;
+  const live = Math.max(0, c.live_forms - paused - closed);
+  const drafts = Math.max(0, c.forms - c.live_forms);
+  const parts = [
+    `${count(live)} live`,
+    closed ? `${count(closed)} closed` : null,
+    paused ? `${count(paused)} paused` : null,
+    drafts ? `${count(drafts)} ${drafts === 1 ? "draft" : "drafts"}` : null,
+  ].filter(Boolean);
+  return parts.join(", ");
+}

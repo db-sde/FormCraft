@@ -503,9 +503,16 @@ function FormPanel({
   const facts: [string, React.ReactNode][] = [
     [
       "Public link",
-      <span key="l" className="font-mono text-[13px] [overflow-wrap:anywhere]">
+      // A real link, in a new tab (retest HF-96).
+      <a
+        key="l"
+        href={`/f/${form.slug}`}
+        target="_blank"
+        rel="noreferrer"
+        className="font-mono text-[13px] [overflow-wrap:anywhere] underline underline-offset-2"
+      >
         /f/{form.slug}
-      </span>,
+      </a>,
     ],
     ["Responses", `${count(detail.responses)} (${count(detail.responses_7d)} this week)`],
     [

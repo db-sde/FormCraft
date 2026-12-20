@@ -1,24 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHead } from "@/components/admin/ui";
 
 export const metadata: Metadata = { title: "Not found" };
 
 /** A missing page or record inside the portal: the staff menu stays, so
- * the way back is one click (QA AR1-27). */
+ * the way back is one click (QA AR1-27), with a breadcrumb like every
+ * staff page (retest HF-96). */
 export default function PortalNotFound() {
   return (
-    // The portal's shell has the page's <main>; this is inside it.
-    <div className="flex flex-col items-start gap-3 py-6">
-      <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-[#17181C] max-sm:text-[26px]">
-        Not found
-      </h1>
-      <p className="text-muted-foreground max-w-[60ch]">
-        There&apos;s no staff page or record at this address. It may have been removed, or
-        the link is mistyped.
-      </p>
+    <>
+      <PageHead
+        crumbs={[{ label: "Staff home", href: "/admin" }, { label: "Not found" }]}
+        title="Not found"
+        subtitle="There's no staff page or record at this address. It may have been removed, or the link is mistyped."
+      />
       <Link className="text-sm font-semibold underline" href="/admin">
-        Staff home
+        Go to staff home
       </Link>
-    </div>
+    </>
   );
 }

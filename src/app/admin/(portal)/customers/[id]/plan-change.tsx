@@ -315,8 +315,8 @@ export function PlanChange({
         )}
       >
         <p className={cn("text-[13px] text-[#5E626B]", pinned && "max-[820px]:sr-only")}>
-          A second staff member approves it, then you confirm with your authenticator
-          code.
+          {/* One code: approving applies it (decided D-6; retest D-6). */}A second staff
+          member approves it with their authenticator code, and it applies then.
         </p>
         <span className="flex gap-2.5 max-[820px]:w-full max-[820px]:[&>button]:flex-1">
           <button

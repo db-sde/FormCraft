@@ -431,4 +431,76 @@ describeLocal("Super Admin Phase 1: customers, status, plans", () => {
       sso: true,
     });
   });
+
+  it("counts workspaces and forms one way, sorts history by the shown date (migration 175)", async () => {
+    // N-12: the Forms tile splits live forms as the Forms list does.
+    const before = await call(owner, "admin_customer_profile", {
+      p_workspace_id: workspaceId,
+    });
+    expect(before.counts).toMatchObject({
+      forms: 1,
+      live_forms: 1,
+      closed_forms: 0,
+      paused_forms: 0,
+    });
+    sql(
+      `update public.forms set closes_at = now() - interval '1 hour' where id = '${formId}'`,
+    );
+    const closed = await call(owner, "admin_customer_profile", {
+      p_workspace_id: workspaceId,
+    });
+    expect(closed.counts).toMatchObject({
+      live_forms: 1,
+      closed_forms: 1,
+      paused_forms: 0,
+    });
+    sql(`update public.forms set closes_at = null where id = '${formId}'`);
+
+    // HF-92: plan tiles and "by status" leave client workspaces out, as
+    // "by plan" does.
+    const plans = await call(owner, "admin_list_plans");
+    const free = (plans.plans as { id: string; workspaces: number }[]).find(
+      (p) => p.id === "free",
+    )!;
+    expect(String(free.workspaces)).toBe(
+      sql(
+        "select count(*) from public.workspaces where plan_id = 'free' and kind <> 'client'",
+      ),
+    );
+    const usage = await call(owner, "admin_usage_overview");
+    const statuses = usage.statuses as Record<string, number>;
+    expect(String(Object.values(statuses).reduce((a, b) => a + b, 0))).toBe(
+      sql("select count(*) from public.workspaces where kind <> 'client'"),
+    );
+
+    // HF-95: history in the order of the date each row shows.
+    const history = await call(owner, "admin_list_change_requests", {
+      p_status: "history",
+      p_limit: 100,
+    });
+    const shown = (
+      history.requests as {
+        status: string;
+        executed_at?: string | null;
+        decided_at?: string | null;
+        requested_at: string;
+        expires_at: string;
+      }[]
+    ).map((r) =>
+      Date.parse(
+        r.executed_at ??
+          r.decided_at ??
+          (r.status === "expired" ? r.expires_at : r.requested_at),
+      ),
+    );
+    expect(shown.length).toBeGreaterThan(1);
+    expect(shown).toEqual([...shown].sort((a, b) => b - a));
+
+    // N-15: a Usage visit is one audit entry, not two.
+    await call(owner, "admin_resource_usage", { p_sort: "responses", p_limit: 5 });
+    const trail = await call(owner, "admin_read_audit", { p_limit: 20 });
+    const actions = (trail.entries as { action: string }[]).map((e) => e.action);
+    expect(actions).toContain("reports.usage_viewed");
+    expect(actions).not.toContain("reports.resources_viewed");
+  });
 });

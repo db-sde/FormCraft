@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Cookie, type Page } from "@playwright/test";
 import {
   adminClient,
   createConfirmedUser,
@@ -189,7 +189,40 @@ test.describe("Super Admin portal", () => {
     );
   }
 
-  async function signIn(page: Page, user: { email: string; password: string }) {
+  /** Signed-in sessions by email. Each code sign-in spends one of the
+   * account's 10 tries in 10 minutes (admin actions ATTEMPTS), and this
+   * suite signs the owner in for nearly every test, so a later test was
+   * locked out. Reusing the session spends none; the sign-in flow itself
+   * is covered by the tests that drive it. */
+  const sessions = new Map<string, Cookie[]>();
+
+  async function signIn(
+    page: Page,
+    user: { email: string; password: string },
+    { fresh = false }: { fresh?: boolean } = {},
+  ) {
+    const saved = fresh ? undefined : sessions.get(user.email);
+    if (saved) {
+      await page.context().addCookies(saved);
+      await page.goto(`${ADMIN}/admin`);
+      if (
+        !/\/admin\/login/.test(page.url()) &&
+        (await portalNav(page)
+          .waitFor({ timeout: 5_000 })
+          .then(() => true)
+          .catch(() => false))
+      ) {
+        return;
+      }
+      sessions.delete(user.email);
+      await page.context().clearCookies();
+    }
+    await signInWithCode(page, user);
+    await expect(portalNav(page)).toBeVisible();
+    sessions.set(user.email, await page.context().cookies());
+  }
+
+  async function signInWithCode(page: Page, user: { email: string; password: string }) {
     await page.goto(`${ADMIN}/admin`);
     await expect(page).toHaveURL(/\/admin\/login$/);
     await page.getByLabel("Email").fill(user.email);
@@ -373,9 +406,13 @@ test.describe("Super Admin portal", () => {
     // A real 404, not "Not found" served as a 200 (QA AD24-06).
     expect(missing?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
+    // In a breadcrumb, like every staff page (retest HF-96).
     await expect(
-      page.getByRole("link", { name: "Staff home", exact: true }),
-    ).toBeVisible();
+      page
+        .getByRole("navigation", { name: "Breadcrumb" })
+        .getByRole("link", { name: "Staff home", exact: true }),
+    ).toHaveAttribute("href", "/admin");
+    await expect(page.getByRole("link", { name: "Go to staff home" })).toBeVisible();
     // Inside the portal, with its menu (retest AR1-27).
     await expect(portalNav(page)).toBeVisible();
   });
@@ -532,7 +569,7 @@ test.describe("Super Admin portal", () => {
     // The new password works for signing in.
     newcomer.password = password;
     const again = await (await browser.newContext()).newPage();
-    await signIn(again, newcomer);
+    await signIn(again, newcomer, { fresh: true });
     await expect(again.getByRole("heading", { name: GREETING })).toBeVisible();
     await again.context().close();
   });
@@ -675,6 +712,12 @@ test.describe("Super Admin portal", () => {
     await page.getByRole("link", { name: "Plan and limits" }).click();
     await expect(page.getByRole("heading", { name: "Change plan" })).toBeVisible();
     await expect(page.getByText("Nothing changed yet.")).toBeVisible();
+    // One code: approving applies it (retest D-6).
+    await expect(
+      page.getByText(
+        "A second staff member approves it with their authenticator code, and it applies then.",
+      ),
+    ).toBeVisible();
     await page.getByLabel("Team members").fill("7");
     await expect(page.getByText("1 change will be sent for approval")).toBeVisible();
     await expect(page.getByRole("button", { name: "Send for approval" })).toBeDisabled();
@@ -730,8 +773,25 @@ test.describe("Super Admin portal", () => {
     await page.locator(`a[data-form-row="${customerForm.formId}"]`).click();
     await expect(page.getByRole("heading", { name: "Customer survey" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Go to workspace" })).toBeVisible();
+    // The public link opens the form (retest HF-96).
+    const publicLink = page.getByRole("link", { name: /^\/f\// });
+    await expect(publicLink).toHaveAttribute("target", "_blank");
+    expect(await publicLink.getAttribute("href")).toMatch(/^\/f\/[\w-]+$/);
 
+    // The last restore drill was 100 days ago: overdue, and an alert
+    // (retest HF-95).
+    sql(
+      `insert into private.restore_tests (tested_at, restored_to, checks, succeeded, recorded_by)
+       select now() - interval '100 days', 'Old spare', 'Row counts', true, user_id
+         from private.staff_members where role = 'owner' limit 1;`,
+    );
     await nav.getByRole("link", { name: "Operations", exact: true }).click();
+    await expect(page.getByText(/Overdue since/)).toBeVisible();
+    await expect(
+      page
+        .getByText("The restore drill is overdue. Run one and record it under Backups.")
+        .first(),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Alerts", exact: true }),
     ).toBeVisible();
@@ -752,6 +812,8 @@ test.describe("Super Admin portal", () => {
     await expect(page.getByText("Drill recorded.")).toBeVisible();
     await page.getByText("Past drills").click();
     await expect(page.getByText(/Into Spare project for the drill/)).toBeVisible();
+    await expect(page.getByText(/Next one due/)).toBeVisible();
+    await expect(page.getByText(/The restore drill is overdue/)).toHaveCount(0);
 
     // The Sentry test error: with a DSN (E2E_SENTRY_INGEST, a stand-in
     // Sentry) the event is sent and arrives; without one, it says so.
@@ -948,6 +1010,10 @@ test.describe("Super Admin portal", () => {
     await expect(page.getByText("Outcome:")).toBeVisible();
     // A closed request reads "Done on <date>" (QA RT2-02).
     await expect(page.getByText(/^Done on \d+ \w{3} \d{4}/)).toBeVisible();
+    // The download step stays, saying why it's off (retest HF-96).
+    await expect(
+      page.getByText("This request is closed, so its download is off."),
+    ).toBeVisible();
     await expect(page.getByText("[object Object]")).toHaveCount(0);
 
     // A correction request, through the step that used to fail (QA RT2-01).
@@ -1018,8 +1084,14 @@ test.describe("Super Admin portal", () => {
       .getByRole("button", { name: "Cancel notice" })
       .click();
     await expect(page.getByText("Cancelled").first()).toBeVisible();
-    // Notice times say their zone (QA RT2-02).
-    await expect(page.getByText(/Today, \d+:\d\d [AP]M \S+/).first()).toBeVisible();
+    // Notice times read "Today, 8:23 PM", the zone on hover only
+    // (retest HF-38; was QA RT2-02).
+    const when = page
+      .locator("time")
+      .filter({ hasText: /^Today, \d+:\d\d [AP]M$/ })
+      .first();
+    await expect(when).toBeVisible();
+    await expect(when).toHaveAttribute("title", /\d+:\d\d [AP]M \S+$/);
 
     // The trail names the notice, and finds it by its subject, by the
     // word "notice" and by a reason (QA AD24-07, AD24-08).

@@ -186,3 +186,30 @@ export function healthChecks(
 export function isOneOff(kind: string): boolean {
   return /^(staff_new_ip|emergency_approval|change_executed):/.test(kind);
 }
+
+const DAY_MS = 86_400_000;
+
+/** When the next restore drill is due: 90 days after the last, or 7
+ * after a failed one (bug list HF-95), and whether that has passed. */
+export function restoreDrillDue(
+  last: { tested_at: string; succeeded: boolean } | undefined,
+  now: number = Date.now(),
+): { due: string | null; overdue: boolean } {
+  if (!last) return { due: null, overdue: false };
+  const due = new Date(last.tested_at).getTime() + (last.succeeded ? 90 : 7) * DAY_MS;
+  return { due: new Date(due).toISOString(), overdue: due < now };
+}
+
+/** The alert an overdue drill raises (retest HF-95): it goes once a
+ * drill is recorded. Not stored, so it has no id of its own. */
+export function overdueDrillAlert(due: string, now: number = Date.now()): Alert {
+  return {
+    id: -1,
+    kind: "restore_drill_overdue",
+    severity: "warning",
+    message: "The restore drill is overdue. Run one and record it under Backups.",
+    first_seen_at: due,
+    last_seen_at: new Date(now).toISOString(),
+    seen: 1,
+  };
+}

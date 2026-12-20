@@ -255,16 +255,22 @@ test.describe("growth flywheel v1", () => {
       const wrong = first.startsWith("0")
         ? "1".repeat(first.length)
         : "0".repeat(first.length);
-      // Five wrong tries lock that code (HF-02); a new code works at once.
-      for (let i = 0; i < 5; i++) {
+      // Five wrong tries lock that code, and the fifth says so (HF-02);
+      // even the right code is refused after; a new code works at once.
+      for (let i = 0; i < 4; i++) {
         await dialog.getByLabel("Code from the email").fill(wrong);
         await dialog.getByRole("button", { name: "Publish my form" }).click();
         await expect(dialog.getByRole("alert")).toContainText("That code didn't work.");
       }
+      await dialog.getByLabel("Code from the email").fill(wrong);
+      await dialog.getByRole("button", { name: "Publish my form" }).click();
+      await expect(dialog.getByRole("alert")).toContainText(
+        "Too many tries. Ask for a new code.",
+      );
       await dialog.getByLabel("Code from the email").fill(first);
       await dialog.getByRole("button", { name: "Publish my form" }).click();
       await expect(dialog.getByRole("alert")).toContainText(
-        "Too many wrong codes. Ask for a new code to try again.",
+        "Too many tries. Ask for a new code.",
       );
       await dialog.getByRole("button", { name: "Send a new code" }).click();
       await expect(dialog.getByRole("button", { name: "New code sent" })).toBeVisible();

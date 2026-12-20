@@ -171,8 +171,9 @@ export default async function PlansPage() {
                           </a>
                         </th>
                         <td className={td}>
-                          {a.plan_id}
-                          {a.trial_ends_at ? " (trial)" : ""}
+                          {/* The plan's name, "Agency trial" (retest HF-92). */}
+                          {plans.find((p) => p.id === a.plan_id)?.name ?? a.plan_id}
+                          {a.trial_ends_at ? " trial" : ""}
                         </td>
                         <td className={cn(td, "tabular-nums")}>
                           {a.allowed === null

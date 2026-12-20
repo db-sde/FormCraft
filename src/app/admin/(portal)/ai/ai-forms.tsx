@@ -127,6 +127,10 @@ export function AiChangeForm({
     !(platform && ceilingMode === "number" && ceiling === "") &&
     reason.trim().length >= 5;
 
+  // Something to throw away: Discard stays off until then (retest N-14).
+  const touched =
+    tokensMode !== "keep" || ceilingMode !== "keep" || anything || reason !== "";
+
   function reset() {
     setEnabled("keep");
     setModel("keep");
@@ -261,7 +265,7 @@ export function AiChangeForm({
         <button
           type="button"
           className={buttonClass()}
-          disabled={pending}
+          disabled={pending || !touched}
           onClick={reset}
         >
           Discard

@@ -125,7 +125,7 @@ describe("requests in words", () => {
         payload: { role: "admin" },
         context: { target_name: "Priya" },
       }),
-    ).toBe("Make Priya an Admin");
+    ).toBe("Change Priya's role to Admin");
   });
 
   it("shows a plan change as before and after", () => {

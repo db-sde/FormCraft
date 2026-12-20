@@ -89,6 +89,8 @@ export type CodeResult = { ok: true } | { ok: false; message: string };
  * list HF-02), so asking for a new one after a lock-out works at once. */
 const CODE_COOKIE = "hf_make_code";
 
+const TOO_MANY_TRIES = "Too many tries. Ask for a new code.";
+
 function addressTag(email: string): string {
   return createHash("sha256").update(email).digest("hex").slice(0, 16);
 }
@@ -150,10 +152,7 @@ export async function verifyMakeCodeAction(
   // Five wrong tries per code; right ones always get through.
   const budget = `make-verify:${parsed.data}:${sentAt}`;
   if (await rateLimitUsedUp(budget, 5, EMAIL_CODE_TTL_MS)) {
-    return {
-      ok: false,
-      message: "Too many wrong codes. Ask for a new code to try again.",
-    };
+    return { ok: false, message: TOO_MANY_TRIES };
   }
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase.auth.verifyOtp({
@@ -163,6 +162,11 @@ export async function verifyMakeCodeAction(
   });
   if (error || !data.user) {
     await rateLimit(budget, 5, EMAIL_CODE_TTL_MS);
+    // The fifth wrong one says so, not only the sixth (retest HF-02:
+    // five wrong codes never showed the lock).
+    if (await rateLimitUsedUp(budget, 5, EMAIL_CODE_TTL_MS)) {
+      return { ok: false, message: TOO_MANY_TRIES };
+    }
     return {
       ok: false,
       message: "That code didn't work. Check it, or ask for a new one.",

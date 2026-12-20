@@ -5,7 +5,13 @@ import { notFound } from "next/navigation";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
 import { requestNow } from "@/lib/time/now";
 import { trialDaysLeft, trialLeft } from "@/lib/admin/format";
-import { count, planName, planTone, workspaceStatus } from "@/lib/admin/format";
+import {
+  count,
+  formsBreakdown,
+  planName,
+  planTone,
+  workspaceStatus,
+} from "@/lib/admin/format";
 import { megabytes, type Values } from "@/lib/admin/entitlements";
 import { customerSentence, type CustomerEvent } from "@/lib/admin/customer-events";
 import { actionLabel, outcome, requestDiff, requestTitle } from "@/lib/admin/requests";
@@ -54,6 +60,9 @@ type Profile = {
   counts: {
     forms: number;
     live_forms: number;
+    /** Of live_forms (migration 175); missing before it runs. */
+    paused_forms?: number;
+    closed_forms?: number;
     responses: number;
     responses_30d: number;
     storage_bytes: number;
@@ -365,7 +374,7 @@ export default async function CustomerPage({
         <StatTile
           label="Forms"
           value={count(counts.forms)}
-          sub={`${count(counts.live_forms)} live, ${count(counts.forms - counts.live_forms)} drafts`}
+          sub={formsBreakdown(counts)}
         />
         <StatTile
           label="Responses this month"

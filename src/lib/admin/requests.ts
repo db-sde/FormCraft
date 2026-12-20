@@ -85,7 +85,7 @@ function aiValue(key: string, value: unknown): string {
   return String(value);
 }
 
-/** "Change Northwind Studio to Business", "Make Priya an Admin". */
+/** "Change Northwind Studio to Business", "Change Priya's role to Admin". */
 export function requestTitle(r: RequestLike): string {
   const name = targetName(r);
   const p = r.payload;
@@ -103,8 +103,8 @@ export function requestTitle(r: RequestLike): string {
     case "workspace.status":
       return `${STATUS_VERB[String(p.status)] ?? "Change"} ${name}`;
     case "staff.set_role": {
-      const role = roleLabel(p.role);
-      return `Make ${name} ${/^[AEIOU]/.test(role) ? "an" : "a"} ${role}`;
+      // "Make Test 2 a Support" read wrong (retest N-13).
+      return `Change ${name}'s role to ${roleLabel(p.role)}`;
     }
     case "staff.add":
       return `Add ${String(p.display_name ?? name)} as ${roleLabel(p.role)}`;

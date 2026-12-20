@@ -221,6 +221,18 @@ export default async function PrivacyRequestPage({
         </section>
       )}
 
+      {/* Closed, the step still shows, and why there's no download now
+          (retest HF-96: it disappeared). */}
+      {!open && r.type === "access" && (
+        <section className="flex flex-col gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]">
+          <h2 className="font-semibold">3. Download their data and send it</h2>
+          <p className="text-muted-foreground text-sm">
+            This request is closed, so its download is off. If they ask again, log a new
+            request.
+          </p>
+        </section>
+      )}
+
       {open && verified && scope && r.type === "rectification" && (
         // QA AR1-11: corrections are made by whoever collected the data.
         <section className="flex flex-col gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]">

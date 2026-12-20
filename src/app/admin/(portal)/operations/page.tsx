@@ -9,6 +9,8 @@ import { cronInWords, jobName } from "@/lib/admin/cron";
 import {
   healthChecks,
   isOneOff,
+  overdueDrillAlert,
+  restoreDrillDue,
   type Alert,
   type OpsHealth,
   type OpsJobs,
@@ -64,8 +66,6 @@ type Drill = {
   recorded_by: string | null;
 };
 
-const DAY = 86_400_000;
-
 function duration(ms: number | null): string {
   if (ms === null) return "";
   if (ms < 1000) return `${Math.max(1, Math.round(ms))} ms`;
@@ -90,17 +90,15 @@ export default async function OperationsPage() {
     adminCall<{ drills: Drill[] }>("admin_list_drills"),
     adminCall<{ flags: FlagRow[]; overrides: OverrideRow[] }>("admin_list_feature_flags"),
   ]);
-  const alerts = alertData.ok ? alertData.alerts : [];
+  const lastRestore = health.ok ? health.restore_tests[0] : undefined;
+  // Past due: said, and raised with the alerts (retest HF-95).
+  const { due: nextDrillDue, overdue: drillOverdue } = restoreDrillDue(lastRestore);
+  const alerts: Alert[] = [
+    ...(drillOverdue ? [overdueDrillAlert(nextDrillDue!)] : []),
+    ...(alertData.ok ? alertData.alerts : []),
+  ];
   const checks = healthChecks(health.ok ? health : null, jobs.ok ? jobs : null, alerts);
   const toCheck = checks.filter((c) => c.degraded).length + alerts.length;
-  const lastRestore = health.ok ? health.restore_tests[0] : undefined;
-  // Every 90 days; a failed drill is due again within 7 (bug list HF-95).
-  const nextDrillDue = lastRestore
-    ? new Date(
-        new Date(lastRestore.tested_at).getTime() +
-          (lastRestore.succeeded ? 90 : 7) * DAY,
-      ).toISOString()
-    : null;
 
   return (
     <>
@@ -364,7 +362,8 @@ export default async function OperationsPage() {
               {lastRestore ? (
                 <>
                   Last restore drill <AdminTime iso={lastRestore.tested_at} mode="date" />
-                  {lastRestore.succeeded ? "" : " (it failed)"}. Next one due{" "}
+                  {lastRestore.succeeded ? "" : " (it failed)"}.{" "}
+                  {drillOverdue ? "Overdue since " : "Next one due "}
                   {nextDrillDue && <AdminTime iso={nextDrillDue} mode="date" />}.
                 </>
               ) : (
