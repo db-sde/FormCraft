@@ -151,7 +151,22 @@ export default async function PrivacyRequestPage({
         </dd>
       </dl>
 
-      {open && !verified && <VerifyForm id={r.id} />}
+      {open && !verified ? (
+        <VerifyForm id={r.id} />
+      ) : (
+        // Step 1 stays in the list once done (or closed), so the steps
+        // read 1, 2, 3 rather than starting at "2." (round-two retest).
+        <section className="flex flex-col gap-1 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]">
+          <h2 className="font-semibold">1. Check it&apos;s really them</h2>
+          <p className="text-sm text-[#3D4048]">
+            {verified ? (
+              <>Done {when(r.identity_verified_at)}.</>
+            ) : (
+              "Not checked: the request was closed first."
+            )}
+          </p>
+        </section>
+      )}
 
       <section className="flex flex-col gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]">
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -113,6 +113,7 @@ export const PAGE_ROUTES = [
   "/brand-kit",
   "/handover/[token]",
   "/handover/complete",
+  "/make",
   "/make/[slug]",
   "/make/finish",
   "/made-with/welcome",

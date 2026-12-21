@@ -469,6 +469,11 @@ test.describe("smoke: every page renders cleanly", () => {
       await expect(page.getByText("This link doesn't work")).toBeVisible();
       visited.add("/handover/[token]");
 
+      // /make on its own goes to the template gallery (round-two retest).
+      await expectHealthy(page, "/make", problems);
+      await expect(page).toHaveURL(/\/templates$/);
+      visited.add("/make");
+
       // An edit link that doesn't work (P2 spec 6) shows no form.
       await expectHealthy(page, `/e/${"x".repeat(43)}`, problems);
       await expect(

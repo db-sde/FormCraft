@@ -58,6 +58,8 @@ type Heavy = {
   name: string;
   plan_id: string;
   status: string;
+  /** "client": an agency's client workspace (migration 177). */
+  kind?: string;
   responses: number;
   ai_credits: number;
   storage: number;
@@ -321,6 +323,13 @@ export default async function UsagePage({
                       </td>
                       <td className={cn(td, stack.cell)}>
                         <Pill tone={planTone(w.plan_id)}>{planName(w.plan_id)}</Pill>
+                        {/* Counted apart in the totals; said here too
+                            (round-two retest). */}
+                        {w.kind === "client" && (
+                          <Pill tone="neutral" className="ml-1.5">
+                            Agency client
+                          </Pill>
+                        )}
                       </td>
                       <td
                         className={cn(

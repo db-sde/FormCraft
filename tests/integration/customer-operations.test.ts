@@ -226,12 +226,31 @@ describeLocal("Super Admin Phase 1: customers, status, plans", () => {
       member.email,
     ]);
     expect(JSON.stringify(profile)).not.toContain('"answers"');
+    // Read again at once (the title, a refresh): still one "opened"
+    // (round-two retest: one open logged four).
+    await call(owner, "admin_customer_profile", { p_workspace_id: workspaceId });
+    await call(owner, "admin_customer_profile", { p_workspace_id: workspaceId });
     const trail = await call(owner, "admin_read_audit", { p_limit: 20 });
     expect(
-      (trail.entries as { action: string; target_id: string }[]).some(
+      (trail.entries as { action: string; target_id: string }[]).filter(
         (e) => e.action === "customer.viewed" && e.target_id === workspaceId,
       ),
-    ).toBe(true);
+    ).toHaveLength(1);
+  });
+
+  it("counts an overdue restore drill with the alerts (round-two retest)", async () => {
+    sql("delete from private.restore_tests;");
+    const none = await call(owner, "admin_portal_counts", {});
+    expect(none).toMatchObject({ ok: true, drill_overdue: false });
+    // A good drill 100 days ago: due after 90, so overdue now.
+    sql(
+      `insert into private.restore_tests (tested_at, restored_to, checks, succeeded, recorded_by)
+       values (now() - interval '100 days', 'staging', 'Row counts match', true, '${owner.id}');`,
+    );
+    const overdue = await call(owner, "admin_portal_counts", {});
+    expect(overdue).toMatchObject({ ok: true, drill_overdue: true });
+    expect(overdue.alerts).toBe(Number(none.alerts) + 1);
+    sql("delete from private.restore_tests;");
   });
 
   it("changes nothing without an approved request", async () => {

@@ -6,6 +6,7 @@ import { VIEWER_COOKIE, parseViewer } from "@/lib/time/viewer";
 import { count, planName, planTone, plural, usd } from "@/lib/admin/format";
 import {
   healthChecks,
+  overdueDrillAlert,
   type Alert,
   type OpsHealth,
   type OpsJobs,
@@ -112,12 +113,27 @@ export default async function StaffHome({
     can("ops.read") ? adminCall<OpsJobs>("admin_ops_jobs") : null,
     can("ops.read") ? adminCall<{ alerts: Alert[] }>("admin_open_alerts") : null,
   ]);
+  // A load that failed says so, with a retry, instead of empty defaults
+  // reading as "Nothing needs you" and "Not set up" (round-two retest).
+  const failedLoad = [countsResult, home, pending, health, jobs, alerts].some(
+    (r) => r !== null && !r.ok && r.code === "error",
+  );
+  const healthFailed = [health, jobs, alerts].some(
+    (r) => r !== null && !r.ok && r.code === "error",
+  );
   const counts: PortalCounts = countsResult.ok ? countsResult : {};
   const h: Home = home.ok ? home : {};
   const waiting = pending?.ok
     ? pending.requests.filter((r) => r.can_decide && !r.mine)
     : [];
-  const openAlerts = alerts?.ok ? alerts.alerts.filter((a) => a.severity !== "info") : [];
+  // An overdue restore drill counts as Operations counts it (round-two
+  // retest: Home said nothing while Operations raised it).
+  const openAlerts = [
+    ...(counts.drill_overdue && counts.drill_due
+      ? [overdueDrillAlert(counts.drill_due)]
+      : []),
+    ...(alerts?.ok ? alerts.alerts.filter((a) => a.severity !== "info") : []),
+  ];
   const checks = can("ops.read")
     ? healthChecks(health?.ok ? health : null, jobs?.ok ? jobs : null, openAlerts)
     : [];
@@ -216,9 +232,11 @@ export default async function StaffHome({
           </h1>
           <p className="text-[15px] text-[#5E626B]">
             {today} ·{" "}
-            {need === 0
-              ? "Nothing needs you right now"
-              : `${plural(need, "thing")} ${need === 1 ? "needs" : "need"} you today`}
+            {failedLoad && need === 0
+              ? "Some of today's checks didn't load"
+              : need === 0
+                ? "Nothing needs you right now"
+                : `${plural(need, "thing")} ${need === 1 ? "needs" : "need"} you today`}
           </p>
         </div>
         {waiting.length > 0 && (
@@ -239,6 +257,22 @@ export default async function StaffHome({
         </Banner>
       )}
 
+      {failedLoad && (
+        <Banner
+          tone="bad"
+          title="Some of this page didn't load."
+          // Loads the page again (dynamic, so every check runs again).
+          action={
+            <Link href="/admin" prefetch={false}>
+              Retry
+            </Link>
+          }
+        >
+          What&apos;s shown may be missing items. Nothing has changed on the service
+          because of this.
+        </Banner>
+      )}
+
       {soleOwner && (
         <Banner
           title="You're the only owner."
@@ -254,7 +288,11 @@ export default async function StaffHome({
       <section aria-labelledby="attention" className="flex flex-col gap-3">
         <SectionTitle id="attention">Needs your attention</SectionTitle>
         {cards.length === 0 ? (
-          <Card className="p-5 text-sm text-[#3D4048]">Nothing needs you right now.</Card>
+          <Card className="p-5 text-sm text-[#3D4048]">
+            {failedLoad
+              ? "Couldn't check what needs you. Retry above."
+              : "Nothing needs you right now."}
+          </Card>
         ) : (
           // As many columns as cards (up to four), so one card fills the
           // row rather than leaving it mostly empty (phone fixes P2-10).
@@ -352,6 +390,14 @@ export default async function StaffHome({
             <SectionTitle id="health" className="mb-2 text-base">
               System health
             </SectionTitle>
+            {healthFailed && (
+              <p className="pb-2 text-sm text-[#B42318]">
+                Couldn&apos;t load the checks, so these may be wrong.{" "}
+                <Link href="/admin" prefetch={false} className="font-bold underline">
+                  Retry
+                </Link>
+              </p>
+            )}
             <ul className="flex flex-col">
               {checks.map((c) => (
                 <li

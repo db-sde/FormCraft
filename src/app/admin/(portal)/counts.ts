@@ -5,7 +5,10 @@ export type PortalCounts = {
   owners?: number;
   approvals?: number;
   approvals_next_expiry?: string | null;
+  /** Open alerts, an overdue restore drill included (migration 177). */
   alerts?: number;
+  drill_overdue?: boolean;
+  drill_due?: string | null;
   privacy?: number;
   privacy_oldest?: string | null;
   privacy_next_due?: string | null;
