@@ -1,5 +1,7 @@
 "use client";
 
+import { endingListName } from "./logic/logic-ui";
+
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import {
   checkLogic,
@@ -1029,7 +1031,7 @@ function LogicMap({
                 className="border-ink flex items-center gap-2 rounded-[8px] border bg-[var(--qt-screens-bg)] px-3 py-2 text-[13.5px] font-semibold"
               >
                 <Flag className="size-[13px] text-[var(--qt-screens-fg)]" />
-                {e.title || "Untitled ending"}
+                {endingListName(schema, e)}
                 {e.isDefault && " (default)"}
                 {into && (
                   <span className="bg-secondary text-primary rounded-full px-[7px] py-px text-[10.5px] font-bold">

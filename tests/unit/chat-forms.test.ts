@@ -393,3 +393,42 @@ describe("the agent's replies", () => {
     expect(user).toContain("id: q_email");
   });
 });
+
+describe("the counter (round two)", () => {
+  it("counts only the questions this respondent will see", async () => {
+    const { progressOf } = await import("@/domains/chat-forms/engine");
+    // Only NEET takers get the marks question.
+    const branched = {
+      ...chatForm,
+      questions: chatForm.questions.map((x) =>
+        x.id === "q_marks"
+          ? {
+              ...x,
+              visibleIf: {
+                type: "compare",
+                left: { type: "answer", questionId: "q_exam" },
+                op: "eq",
+                right: { type: "literal", value: "o_neet" },
+              },
+            }
+          : x,
+      ),
+    } as typeof chatForm;
+    const bctx: ChatContext = { ...ctx, compiled: compileFormSchema(branched) };
+    const all = chatForm.questions.length;
+    const first = advance(bctx, initialState()).state;
+    expect(progressOf(bctx, first)).toEqual({ done: 0, total: all - 1 });
+    // Answer along the way; picking NEET shows it again.
+    let state = first;
+    for (const [id, value] of [
+      ["q_name", "Priya Shah"],
+      ["q_email", "priya@mail.com"],
+      ["q_exam", "o_neet"],
+    ] as const) {
+      const next = applyDirectAnswer(bctx, state, id, value);
+      if ("error" in next) throw new Error(next.error);
+      state = next.state;
+    }
+    expect(progressOf(bctx, state)).toEqual({ done: 3, total: all });
+  });
+});

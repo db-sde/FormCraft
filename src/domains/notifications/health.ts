@@ -49,7 +49,7 @@ export async function getOwnerEmailHealth(
       .maybeSingle(),
     supabase
       .from("owner_email_log")
-      .select("response_id, status, last_error, created_at")
+      .select("response_id, status, last_error, created_at, responses(is_test)")
       .eq("form_id", formId)
       .eq("kind", "response")
       .in("status", [...UNSENT])
@@ -59,6 +59,8 @@ export async function getOwnerEmailHealth(
   const skipped: SkippedNotification[] = [];
   for (const r of rows ?? []) {
     if (!r.response_id || skipped.some((s) => s.responseId === r.response_id)) continue;
+    // A test response's email isn't the form's (round-two retest).
+    if (r.responses?.is_test) continue;
     skipped.push({
       responseId: r.response_id,
       at: r.created_at,

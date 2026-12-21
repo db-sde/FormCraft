@@ -20,6 +20,21 @@ describe("time zone box (HF-67)", () => {
     expect(zoneFromText(zones, "Asia/Kol")).toBeNull();
     expect(zoneFromText(zones, "  ")).toBeNull();
   });
+
+  it("takes a city alone, any spacing, or a country (round two)", async () => {
+    const { zoneFromText, countryOfZone } = await import("@/lib/time/zone-search");
+    const zones = ["America/New_York", "Asia/Calcutta", "Asia/Kolkata", "Europe/London"];
+    expect(zoneFromText(zones, "Asia / Kolkata")).toBe("Asia/Kolkata");
+    expect(zoneFromText(zones, "kolkata")).toBe("Asia/Kolkata");
+    expect(zoneFromText(zones, "new york")).toBe("America/New_York");
+    expect(zoneFromText(zones, "India")).toBe("Asia/Kolkata");
+    expect(zoneFromText(["Asia/Calcutta"], "india")).toBe("Asia/Kolkata");
+    expect(zoneFromText(zones, "United Kingdom")).toBe("Europe/London");
+    // Several zones (the US): a city is needed.
+    expect(zoneFromText(zones, "United States")).toBeNull();
+    expect(zoneFromText(zones, "Kol")).toBeNull();
+    expect(countryOfZone("Asia/Kolkata")).toBe("India");
+  });
 });
 
 describe("slider on a narrow track (N-7)", () => {
@@ -46,5 +61,52 @@ describe("slider on a narrow track (N-7)", () => {
     // Wide enough, or not measured yet: every one.
     expect(labelledTicks(labels, 2000).size).toBe(11);
     expect(labelledTicks(labels, 0).size).toBe(11);
+  });
+});
+
+describe("phone box's first country (round two)", () => {
+  it("stays inside the question's countries and the form's rule", async () => {
+    const { phoneFallback } = await import("@/components/runtime/lead-inputs");
+    // India only, browser in the US: India, not "type the code yourself".
+    expect(phoneFallback(undefined, ["IN"], "US")).toBe("IN");
+    expect(phoneFallback(undefined, ["IN", "AE"], "AE")).toBe("AE");
+    expect(phoneFallback("GB", ["IN"], "US")).toBe("IN");
+    expect(phoneFallback("in", [], "US")).toBe("IN");
+    expect(phoneFallback(undefined, [], "US")).toBe("US");
+    // Only the form's country rule (checking phones too).
+    const india = { mode: "allow" as const, countries: ["IN"] };
+    expect(phoneFallback(undefined, [], "US", india)).toBe("IN");
+    expect(phoneFallback("US", [], undefined, india)).toBe("IN");
+    expect(
+      phoneFallback(undefined, [], "BR", { mode: "block", countries: ["BR"] }),
+    ).toBeUndefined();
+  });
+});
+
+describe("places left on an edit link (round two)", () => {
+  it("counts the response's own places as free for it", async () => {
+    const { countsForEdit } = await import("@/domains/forms/option-limits");
+    const schema = {
+      questions: [
+        {
+          id: "slot",
+          type: "single_select",
+          order: 0,
+          label: "Slot",
+          required: true,
+          settings: {
+            options: [
+              { id: "am", label: "Morning" },
+              { id: "pm", label: "Evening" },
+            ],
+            limits: { enabled: true, max: { am: 10, pm: 10 } },
+          },
+        },
+      ],
+    } as never;
+    expect(countsForEdit(schema, { slot: { am: 0, pm: 3 } }, { slot: "am" })).toEqual({
+      slot: { am: 1, pm: 3 },
+    });
+    expect(countsForEdit(schema, { slot: { am: 0 } }, {})).toEqual({ slot: { am: 0 } });
   });
 });

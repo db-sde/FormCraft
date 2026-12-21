@@ -1,5 +1,6 @@
 "use client";
 
+import { endingTitleFor } from "@/domains/quiz/outcomes";
 import { useState } from "react";
 import { confirmDialog } from "@/components/ui/confirm";
 import { isQuizForm, MODE_LABEL, QUIZ_TIMER_LOCKED } from "@/domains/quiz/timer";
@@ -45,7 +46,7 @@ const TIES: { value: OutcomesV1["tie"]; label: string; hint: string }[] = [
   {
     value: "all",
     label: "Show all tied outcomes",
-    hint: "“You're also a Foodie.” The first one is saved",
+    hint: "Each tied outcome is shown. The first one is saved",
   },
   {
     value: "random",
@@ -53,6 +54,16 @@ const TIES: { value: OutcomesV1["tie"]; label: string; hint: string }[] = [
     hint: "The same respondent always gets the same one",
   },
 ];
+
+/** The "show all" example names one of this quiz's own outcomes, never
+ * one that was deleted or never existed (round-two retest HF-117). */
+export function tiedHint(list: readonly { label: string; hidden?: boolean }[]): string {
+  const named = list.filter((o) => !o.hidden && o.label.trim());
+  const other = (named[1] ?? named[0])?.label.trim();
+  return other
+    ? `“You're also ${other}.” The first one is saved`
+    : "Each tied outcome is shown. The first one is saved";
+}
 
 const SELECT =
   "fc-focus border-input bg-field h-[38px] rounded-sm border px-2.5 text-sm disabled:opacity-60";
@@ -90,7 +101,9 @@ export function OutcomesEditor({
   );
   const endingName = (id: string) => {
     const e = schema.endings.find((x) => x.id === id);
-    return e ? readableRecall(e.title, schema.questions) || "Untitled ending" : "";
+    return e
+      ? readableRecall(endingTitleFor(schema, e), schema.questions) || "Untitled ending"
+      : "";
   };
 
   return (
@@ -131,7 +144,9 @@ export function OutcomesEditor({
       </div>
       {outcomes && !outcomes.on && outcomes.list.length > 0 && (
         <PanelNote>
-          {`Your ${outcomes.list.length} outcomes are kept for ${OUTCOMES_KEPT_DAYS} days in case you switch back.`}
+          {outcomes.list.length === 1
+            ? `Your outcome is kept for ${OUTCOMES_KEPT_DAYS} days in case you switch back.`
+            : `Your ${outcomes.list.length} outcomes are kept for ${OUTCOMES_KEPT_DAYS} days in case you switch back.`}
         </PanelNote>
       )}
 
@@ -244,11 +259,15 @@ export function OutcomesEditor({
                         </IconButton>
                         <IconButton
                           label={`Delete ${o.label || "outcome"}`}
-                          disabled={locked}
+                          // The last one stays: a quiz with outcomes needs
+                          // one to give (round-two retest HF-117).
+                          disabled={locked || outcomes.list.length <= 1}
                           title={
                             locked
                               ? `${o.label} has responses, so it can't be deleted. Hide it instead.`
-                              : undefined
+                              : outcomes.list.length <= 1
+                                ? "An outcome quiz needs at least one outcome. Add another first, or turn outcome scoring off."
+                                : undefined
                           }
                           onClick={async () => {
                             // Its ending goes too, or stays with the name
@@ -363,7 +382,9 @@ export function OutcomesEditor({
                   />
                   <span className="flex flex-col">
                     <b className="text-sm">{t.label}</b>
-                    <span className="text-muted-foreground text-[12.5px]">{t.hint}</span>
+                    <span className="text-muted-foreground text-[12.5px]">
+                      {t.value === "all" ? tiedHint(outcomes.list) : t.hint}
+                    </span>
                   </span>
                 </label>
               ))}

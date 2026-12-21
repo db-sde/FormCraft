@@ -1,5 +1,7 @@
 "use client";
 
+import { endingListName } from "./logic/logic-ui";
+
 import { useEffect, useRef, useState } from "react";
 import { CornerDownRight, Flag, GitBranch, MoreHorizontal, X } from "lucide-react";
 import { createOption } from "@/domains/forms/builder";
@@ -656,7 +658,7 @@ function RuleEditor({
               <SelectContent>
                 {schema.endings.map((e) => (
                   <SelectItem key={e.id} value={e.id}>
-                    {e.title.trim() || "Untitled ending"}
+                    {endingListName(schema, e)}
                   </SelectItem>
                 ))}
               </SelectContent>

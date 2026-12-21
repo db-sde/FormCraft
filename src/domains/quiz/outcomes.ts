@@ -45,6 +45,31 @@ export function outcomesOf(
   return outcomes?.on && outcomes.list.length > 0 ? outcomes : null;
 }
 
+/** The outcome whose ending this is, while outcome scoring is on. */
+export function outcomeOfEnding(
+  schema: Pick<FormSchemaV1, "outcomes">,
+  endingId: string,
+): OutcomeV1 | null {
+  return outcomesOf(schema)?.list.find((o) => o.endingId === endingId) ?? null;
+}
+
+/**
+ * An ending's title as the builder lists it: an outcome's ending says
+ * which outcome it is ("You're Outcome A"), so two outcome endings never
+ * read the same "You're [outcome]" (round-two retest).
+ */
+export function endingTitleFor(
+  schema: Pick<FormSchemaV1, "outcomes">,
+  ending: { id: string; title: string },
+): string {
+  const outcome = outcomeOfEnding(schema, ending.id);
+  if (!outcome) return ending.title;
+  return ending.title.replace(
+    /\{\{\s*outcome\s*\}\}/g,
+    outcome.label.trim() || "this outcome",
+  );
+}
+
 /** Outcomes that take part in scoring (hidden ones only keep old responses). */
 export function activeOutcomes(outcomes: Pick<OutcomesV1, "list">): OutcomeV1[] {
   return outcomes.list.filter((o) => !o.hidden);

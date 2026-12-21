@@ -17,8 +17,11 @@ import {
 import { MESSAGE_MAX } from "@/domains/chat-forms/settings";
 import type { ChatMessage, ChatView } from "@/domains/chat-forms/service";
 import { RuntimeQuestionInput } from "./runtime-question-input";
+import { LimitAnswersContext } from "./option-limits";
 import { stageVars } from "./stage-theme";
 import type { CompleteOutcome } from "./form-runtime";
+
+const NO_ANSWERS: Record<string, unknown> = {};
 
 /**
  * AI chat-agent forms (P3 spec 51): the respondent's chat (screen
@@ -401,18 +404,23 @@ export function ChatRuntime({
             className="ml-9 flex flex-col gap-3 rounded-xl border border-(--st-line) bg-(--st-field) p-3.5"
           >
             <p className="text-sm font-semibold">{cardQuestion.label}</p>
-            <RuntimeQuestionInput
-              question={cardQuestion}
-              value={cardValue ?? view?.answers[cardQuestion.id]}
-              onChange={setCardValue}
-              autoFocus={false}
-              idPrefix={`chat-${cardQuestion.id}`}
-              getResponseId={getResponseId}
-              preview={
-                test &&
-                (cardQuestion.type === "file_upload" || cardQuestion.type === "signature")
-              }
-            />
+            {/* The answers so far: a dependent list's level above, and
+                option limits, read them. */}
+            <LimitAnswersContext.Provider value={view?.answers ?? NO_ANSWERS}>
+              <RuntimeQuestionInput
+                question={cardQuestion}
+                value={cardValue ?? view?.answers[cardQuestion.id]}
+                onChange={setCardValue}
+                autoFocus={false}
+                idPrefix={`chat-${cardQuestion.id}`}
+                getResponseId={getResponseId}
+                preview={
+                  test &&
+                  (cardQuestion.type === "file_upload" ||
+                    cardQuestion.type === "signature")
+                }
+              />
+            </LimitAnswersContext.Provider>
             <div className="flex gap-2">
               <button
                 type="button"

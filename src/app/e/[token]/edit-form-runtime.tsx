@@ -7,6 +7,8 @@ import type { EndingExtras } from "@/domains/responses/after-submit";
 import { FormRenderer } from "@/components/runtime/form-renderer";
 import { LeadChecksContext, createLeadChecker } from "@/components/runtime/lead-checks";
 import type { CompleteOutcome } from "@/components/runtime/form-runtime";
+import { OptionLimitsProvider } from "@/components/runtime/option-limits";
+import type { LimitCounts } from "@/domains/forms/option-limits";
 
 const WHEN = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
@@ -23,6 +25,9 @@ const WHEN = new Intl.DateTimeFormat(undefined, {
  */
 export function EditFormRuntime({
   token,
+  formId,
+  versionId,
+  limitCounts,
   compiled,
   answers,
   hidden,
@@ -32,6 +37,10 @@ export function EditFormRuntime({
   locked,
 }: {
   token: string;
+  /** For dependent dropdowns' choices and places left (round two). */
+  formId: string;
+  versionId: string;
+  limitCounts: LimitCounts | null;
   compiled: CompiledFormV1;
   answers: AnswerMap;
   hidden: Record<string, string>;
@@ -97,18 +106,25 @@ export function EditFormRuntime({
     // Phone checks run here as on the form (P2 spec 5); email checks run
     // when the update is sent.
     <LeadChecksContext.Provider value={leadChecker}>
-      <FormRenderer
-        compiled={compiled}
-        initialAnswers={answers}
-        hidden={hidden}
-        seed={seed}
-        locked={lockedSet}
-        submitLabel="Update response"
-        notice={notice}
-        onComplete={update}
-        redirectOnEnding={false}
-        schedulingAllowed={false}
-      />
+      {/* Places left on limited options, as the page read them with this
+          response's own counted as theirs: not read again (the plain
+          counts would show their pick as full). The update checks again
+          (round-two retest). */}
+      <OptionLimitsProvider formId={null} initialCounts={limitCounts}>
+        <FormRenderer
+          compiled={compiled}
+          choices={{ formId, version: versionId }}
+          initialAnswers={answers}
+          hidden={hidden}
+          seed={seed}
+          locked={lockedSet}
+          submitLabel="Update response"
+          notice={notice}
+          onComplete={update}
+          redirectOnEnding={false}
+          schedulingAllowed={false}
+        />
+      </OptionLimitsProvider>
     </LeadChecksContext.Provider>
   );
 }

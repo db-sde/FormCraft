@@ -1,3 +1,4 @@
+import { endingTitleFor, outcomeOfEnding } from "@/domains/quiz/outcomes";
 import type { ActionV1, Condition, RuleV1 } from "@/domains/forms/schema/logic-model";
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
@@ -431,10 +432,17 @@ export function buildFlowGraph(schema: FormSchemaV1): FlowGraph {
       kind: "ending",
       id: e.id,
       title:
-        readableRecall(e.title.replace(/\s+/g, " ").trim(), schema.questions) ||
-        "Untitled ending",
+        readableRecall(
+          endingTitleFor(schema, e).replace(/\s+/g, " ").trim(),
+          schema.questions,
+        ) || "Untitled ending",
       isDefault: e.id === defaultEnding.id,
-      unused: e.id !== defaultEnding.id && !incoming.has(e.id),
+      // An outcome's ending is reached by the scoring, not by a rule
+      // (round-two retest: Logic check called it never used).
+      unused:
+        e.id !== defaultEnding.id &&
+        !incoming.has(e.id) &&
+        !outcomeOfEnding(schema, e.id),
     });
   }
   nodes.push(...nowhere);

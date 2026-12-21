@@ -219,12 +219,31 @@ export function PhoneLeadInput({
   // they are (bug list HF-68), never the US by default.
   const allowed = checks?.allowedCountries ?? [];
   const region = useRespondentRegion();
-  const fallback =
-    question.settings.defaultCountry?.toUpperCase() ??
-    (region && (allowed.length === 0 || allowed.includes(region)) ? region : undefined);
+  const formRule = useContext(PhoneCountryRuleContext);
+  const fallback = phoneFallback(
+    question.settings.defaultCountry,
+    allowed,
+    region,
+    formRule,
+  );
   const countries = useCountries(allowed, fallback);
   // What they picked; until then, the fallback (known only in the browser).
   const [picked, setPicked] = useState<string | null | undefined>(undefined);
+  // A number already there (an edit link, a saved partial) starts on its
+  // own country, not the default (round-two retest).
+  const [initialText] = useState(text);
+  useEffect(() => {
+    if (!initialText.trim().startsWith("+")) return;
+    let live = true;
+    void import("libphonenumber-js/max").then(({ parsePhoneNumberFromString }) => {
+      const found = parsePhoneNumberFromString(initialText.trim())?.country;
+      if (live && found)
+        setPicked((current) => (current === undefined ? found : current));
+    });
+    return () => {
+      live = false;
+    };
+  }, [initialText]);
   const country = picked === undefined ? fallback : (picked ?? undefined);
   const setCountry = (next: string | undefined) => setPicked(next ?? null);
   const shownPlaceholder = placeholder ?? placeholderFor?.(country) ?? "Phone number";
@@ -297,6 +316,38 @@ export function PhoneLeadInput({
 }
 
 const noSubscribe = () => () => {};
+
+/**
+ * The country the phone box starts on: the question's own, else the
+ * respondent's, inside the countries it accepts. With a country rule it
+ * is always one of those (round-two retest: India only showed "+" and
+ * "Type the country code yourself" to a browser outside India).
+ */
+export function phoneFallback(
+  defaultCountry: string | undefined,
+  allowed: readonly string[],
+  region: string | undefined,
+  /** The form's country rule, when it checks phone numbers too. */
+  formRule: PhoneCountryRule | null = null,
+): string | undefined {
+  const own = defaultCountry?.toUpperCase();
+  const inside = (code: string | undefined): code is string =>
+    !!code &&
+    (allowed.length === 0 || allowed.includes(code)) &&
+    (!formRule || phoneCountryAllowed(formRule, code));
+  if (inside(own)) return own;
+  if (inside(region)) return region;
+  const first = allowed.find((c) => inside(c));
+  if (first) return first;
+  // Only the form's rule: the one country it lets in.
+  if (
+    allowed.length === 0 &&
+    formRule?.mode === "allow" &&
+    formRule.countries.length === 1
+  )
+    return formRule.countries[0];
+  return undefined;
+}
 
 /** The country a browser's language names ("en-IN" is IN), or none. */
 export function regionOfLanguage(language: string | undefined): string | undefined {

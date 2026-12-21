@@ -1,5 +1,6 @@
 "use client";
 
+import { DependentChoicesProvider } from "@/components/runtime/dependent-dropdown";
 import { COUNTRY_BLOCKED } from "@/domains/geo/rule";
 import { HtmlBlockContext, createAnswersStore } from "@/components/runtime/html-block";
 import { publishedBlockPath } from "@/domains/custom-code/block-page";
@@ -2183,22 +2184,31 @@ export function PublicFormRuntime({
                             </button>
                           )}
                           {chatOn ? (
-                            <ChatRuntime
-                              key={`chat-${classicKey}`}
-                              compiled={shown}
-                              agentName={chat.agentName}
-                              initials={chat.initials}
-                              transport={chatTransport}
-                              session={chatStored}
-                              resumeAnswers={chatResume}
-                              onView={keepChatProgress}
-                              onSwitchToClassic={openClassic}
-                              onSubmit={completeAndRunCode}
-                              getResponseId={() =>
-                                ensureSession().then((s) => s.responseId)
-                              }
-                              className={embedded ? "h-[620px]" : "h-dvh"}
-                            />
+                            // Dependent dropdowns load their choices in a
+                            // chat card too (round-two retest).
+                            <DependentChoicesProvider
+                              formId={formId}
+                              version={formVersionId}
+                              test={test?.token ?? null}
+                              schema={shown.schema}
+                            >
+                              <ChatRuntime
+                                key={`chat-${classicKey}`}
+                                compiled={shown}
+                                agentName={chat.agentName}
+                                initials={chat.initials}
+                                transport={chatTransport}
+                                session={chatStored}
+                                resumeAnswers={chatResume}
+                                onView={keepChatProgress}
+                                onSwitchToClassic={openClassic}
+                                onSubmit={completeAndRunCode}
+                                getResponseId={() =>
+                                  ensureSession().then((s) => s.responseId)
+                                }
+                                className={embedded ? "h-[620px]" : "h-dvh"}
+                              />
+                            </DependentChoicesProvider>
                           ) : (
                             <FormRenderer
                               key={`classic-${classicKey}`}

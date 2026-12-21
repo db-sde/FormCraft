@@ -1,3 +1,4 @@
+import { endingTitleFor } from "@/domains/quiz/outcomes";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import {
@@ -222,8 +223,25 @@ export function questionName(schema: FormSchemaV1, id: string, max = 32): string
   return entry.number ? `${entry.number} · ${short}` : short;
 }
 
+/**
+ * One way to name an ending in every builder list (round-two retest N-1):
+ * recall written as words, an outcome's ending named after its outcome.
+ */
+export function endingListName(
+  schema: FormSchemaV1,
+  ending: { id: string; title: string },
+): string {
+  return (
+    readableRecall(
+      endingTitleFor(schema, ending).replace(/\s+/g, " ").trim(),
+      schema.questions,
+    ) || "Untitled ending"
+  );
+}
+
 export function endingName(schema: FormSchemaV1, id: string): string {
-  const title = schema.endings.find((e) => e.id === id)?.title.trim() ?? "";
+  const ending = schema.endings.find((e) => e.id === id);
+  const title = ending ? endingTitleFor(schema, ending).trim() : "";
   return readableRecall(title, schema.questions) || "an ending";
 }
 

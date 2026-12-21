@@ -1,3 +1,4 @@
+import { endingTitleFor } from "@/domains/quiz/outcomes";
 import { nanoid } from "nanoid";
 import type { ActionV1, Condition, RuleV1 } from "./schema/logic-model";
 import type { FormSchemaV1, QuestionV1 } from "./schema/v1";
@@ -236,7 +237,8 @@ export function optionLabel(schema: FormSchemaV1, questionId: string, optionId: 
 }
 
 export function endingTitle(schema: FormSchemaV1, endingId: string): string {
-  return schema.endings.find((e) => e.id === endingId)?.title.trim() || "an ending";
+  const ending = schema.endings.find((e) => e.id === endingId);
+  return (ending && endingTitleFor(schema, ending).trim()) || "an ending";
 }
 
 /** What the jump does, in a few words: "go to 5 · Rate us", "end with

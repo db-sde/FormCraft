@@ -1,3 +1,5 @@
+import { countsForEdit, limitedQuestions } from "@/domains/forms/option-limits";
+import { limitCounts } from "@/domains/limits/server";
 import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolveEditLink } from "@/domains/responses/edits";
@@ -74,9 +76,20 @@ export default async function EditResponsePage({
       ),
     },
   };
+  // Limits per option (P2 spec 12) on the edit too (round-two retest):
+  // places left, with this response's own counted as theirs.
+  const placesLeft =
+    limitedQuestions(compiled.schema).length > 0
+      ? await limitCounts(admin, r.formId)
+          .then((counts) => countsForEdit(compiled.schema, counts, r.answers))
+          .catch(() => null)
+      : null;
   return (
     <EditFormRuntime
       token={token}
+      formId={r.formId}
+      versionId={r.formVersionId}
+      limitCounts={placesLeft}
       compiled={compiled}
       answers={r.answers}
       hidden={r.hidden}

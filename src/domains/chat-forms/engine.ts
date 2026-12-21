@@ -23,6 +23,7 @@ import {
   validateContactField,
 } from "@/domains/logic/validate-answer";
 import { renderRecall } from "@/domains/logic/recall";
+import { formProgress } from "@/domains/logic/progress";
 import { formatAnswerValue } from "@/domains/responses/format";
 import type { ChatAgentSettings } from "./settings";
 import { REPLY_MAX } from "./settings";
@@ -106,8 +107,25 @@ export function greetingText(agentName: string, ask: string, asking: boolean): s
   const text = ask.trim();
   if (!text) return hello;
   if (!asking) return `${hello} ${text}`;
-  const question = /[?.!:]$/.test(text) ? text : `${text}?`;
-  return `${hello} Let's start. ${question}`;
+  return `${hello} ${askedAsQuestion(text)}`;
+}
+
+/**
+ * A title asked in a sentence: "What's your name?" stays as it is, and a
+ * short title such as "Country" or "Full name" becomes "First, what's
+ * your country?" rather than "Let's start. Country?" (round-two retest
+ * HF-119). A longer one that isn't a question is said as it is.
+ */
+export function askedAsQuestion(text: string): string {
+  if (/[?.!:]$/.test(text)) return `Let's start. ${text}`;
+  const words = text.split(/\s+/);
+  if (words.length <= 5) {
+    const noun = text.replace(/^your\s+/i, "");
+    // "Country" → "country"; "PAN number", "MBA program" keep their case.
+    const lower = /^[A-Z][a-z]/.test(noun) ? noun[0].toLowerCase() + noun.slice(1) : noun;
+    return `First, what's your ${lower}?`;
+  }
+  return `Let's start: ${text}.`;
 }
 
 /** Text types whose values must be in the respondent's own words. */
@@ -1002,22 +1020,32 @@ export function progressOf(
   state: ChatState,
 ): { done: number; total: number } {
   const byId = questionMap(ctx.compiled);
-  const walk = walkForm(ctx.compiled, state.answers, ctx.options);
-  const counted = walk.visitedQuestionIds.filter((id) => {
-    const q = byId.get(id);
-    return q && chatModeOf(q) !== "skip";
-  });
-  // Questions after the current one aren't on the walk yet when they
-  // have no answers: count the rest of the form's answerable ones.
-  const total = Math.max(
-    counted.length,
+  const counted = new Set(
     ctx.compiled.orderedQuestionIds.filter((id) => {
       const q = byId.get(id);
       return q && chatModeOf(q) !== "skip";
-    }).length,
+    }),
   );
-  const done = counted.filter((id) => hasAnswer(byId.get(id)!, state.answers[id])).length;
-  return { done: Math.min(done, total), total };
+  // Asking: the questions behind, and those the logic will still show
+  // from here, as the classic form counts them. Not every answerable
+  // question in the form: one that logic hides or skips isn't one to go
+  // (round-two retest: "1 of 5" with 3 to answer).
+  if (state.phase === "asking" && state.current) {
+    const history = state.path.filter((id) => id !== state.current);
+    const progress = formProgress(
+      ctx.compiled,
+      { currentId: state.current, answers: state.answers, history, counted },
+      ctx.options,
+    );
+    const done = history.filter(
+      (id) => counted.has(id) && hasAnswer(byId.get(id)!, state.answers[id]),
+    ).length;
+    return { done: Math.min(done, progress.total), total: progress.total };
+  }
+  const walk = walkForm(ctx.compiled, state.answers, ctx.options);
+  const visited = walk.visitedQuestionIds.filter((id) => counted.has(id));
+  const done = visited.filter((id) => hasAnswer(byId.get(id)!, state.answers[id])).length;
+  return { done, total: Math.max(visited.length, 1) };
 }
 
 /** The current question and the next few, for the model. */

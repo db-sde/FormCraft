@@ -54,6 +54,14 @@ const live = {
       label: "Phone",
       settings: { defaultCountry: "IN" },
     },
+    {
+      id: "q3",
+      type: "contact_info",
+      order: 2,
+      label: "Your details",
+      required: false,
+      settings: { fields: ["email", "phone"], requiredFields: [] },
+    },
   ],
   logic: [],
 } as unknown as Json;
@@ -353,6 +361,32 @@ describe("phone numbers", () => {
     expect(refused.ok).toBe(false);
     if (refused.ok || !("errors" in refused)) throw new Error("expected errors");
     expect(refused.errors[0]).toMatchObject({ questionId: "q2", reason: "country" });
+  });
+
+  it("checks the phone in a contact-info question too (round two)", async () => {
+    const first = await startResponse(admin, formId, {});
+    const refused = await completeResponse(
+      admin,
+      first.responseId,
+      1,
+      "q3",
+      { q1: "Ada", q2: "+91 98220 12345", q3: { phone: "+62 812 3456 7890" } },
+      crypto.randomUUID(),
+    );
+    expect(refused.ok).toBe(false);
+    if (refused.ok || !("errors" in refused)) throw new Error("expected errors");
+    expect(refused.errors[0]).toMatchObject({ questionId: "q3", reason: "country" });
+
+    const second = await startResponse(admin, formId, {});
+    const sent = await completeResponse(
+      admin,
+      second.responseId,
+      1,
+      "q3",
+      { q1: "Ada", q2: "+91 98220 12345", q3: { phone: "+91 98220 12345" } },
+      crypto.randomUUID(),
+    );
+    expect(sent.ok).toBe(true);
   });
 
   it("a number without a code takes the question's country", async () => {

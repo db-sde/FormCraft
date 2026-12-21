@@ -15,7 +15,15 @@ describe("HF-119: the chat's first message", () => {
   it("asks the first question as a question", () => {
     const text = greetingText("Ava", "Full name", true);
     expect(text).toMatch(/^Hi, I'm Ava\. /);
-    expect(text).toMatch(/Let's start\. Full name\?$/);
+    // Round two: a short title becomes a question, not "Country?".
+    expect(text).toMatch(/First, what's your full name\?$/);
+    expect(greetingText("Ava", "Country", true)).toMatch(/First, what's your country\?$/);
+    expect(greetingText("Ava", "Your PAN number", true)).toMatch(
+      /First, what's your PAN number\?$/,
+    );
+    expect(
+      greetingText("Ava", "Tell us a little about the course you want", true),
+    ).toMatch(/Let's start: Tell us a little about the course you want\.$/);
     expect(greetingText("Ava", "What's your name?", true)).toMatch(
       /Let's start\. What's your name\?$/,
     );

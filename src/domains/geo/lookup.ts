@@ -78,22 +78,30 @@ export async function phoneCountryErrors(
   questions: QuestionV1[],
   answers: Record<string, unknown>,
 ): Promise<{ questionId: string; message: string; reason: "country" }[]> {
-  const phones = questions.filter(
-    (q) =>
-      q.type === "phone" &&
-      typeof answers[q.id] === "string" &&
-      String(answers[q.id]).trim() !== "",
-  );
+  // Phone questions, and the phone in a contact-info question (round-two
+  // retest: it went through whatever its country).
+  const phones = questions.flatMap((q) => {
+    const value = answers[q.id];
+    const number =
+      q.type === "phone"
+        ? value
+        : q.type === "contact_info" && value && typeof value === "object"
+          ? (value as Record<string, unknown>).phone
+          : undefined;
+    return typeof number === "string" && number.trim() !== ""
+      ? [{ q, number: number.trim() }]
+      : [];
+  });
   if (phones.length === 0) return [];
   const found = await countryRuleFor(admin, { responseId });
   const rule = found?.rule;
   // A test is checked like a live response (HF-108).
   if (!found || !rule?.check_phone) return [];
   const errors: { questionId: string; message: string; reason: "country" }[] = [];
-  for (const q of phones) {
+  for (const { q, number } of phones) {
     const fallback = (q.settings as { defaultCountry?: string }).defaultCountry;
     const parsed = parsePhoneNumberFromString(
-      String(answers[q.id]).trim(),
+      number,
       fallback?.toUpperCase() as CountryCode | undefined,
     );
     if (phoneRefused(rule, parsed?.country)) {

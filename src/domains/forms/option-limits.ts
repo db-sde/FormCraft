@@ -210,3 +210,23 @@ export function filledMessage(label: string, left: number, needed: number): stri
   }
   return `${name} just filled up. Please pick another. Your other answers are kept.`;
 }
+
+/**
+ * Places left as one respondent editing their response sees them: the
+ * places their own answer holds count as free for them, so the option
+ * they already have never shows as full (round-two retest).
+ */
+export function countsForEdit(
+  schema: Pick<FormSchemaV1, "questions">,
+  counts: LimitCounts,
+  answers: Record<string, unknown>,
+): LimitCounts {
+  const out: LimitCounts = { ...counts };
+  const all = new Set(schema.questions.map((q) => q.id));
+  for (const { q, o, n } of placesWanted(schema, answers, all)) {
+    const left = out[q]?.[o];
+    if (left === undefined) continue;
+    out[q] = { ...out[q], [o]: left + n };
+  }
+  return out;
+}

@@ -230,6 +230,51 @@ describe("new-response emails to the owner (P0-8)", () => {
       .upsert({ form_id: formId, enabled: true }, { onConflict: "form_id" });
   });
 
+  it("a test response's email leaves the form's status alone (round two)", async () => {
+    const status = async () =>
+      (
+        await admin
+          .from("form_email_status")
+          .select("last_success_at, consecutive_failures")
+          .eq("form_id", formId)
+          .maybeSingle()
+      ).data;
+    const before = await status();
+    const { createTestLink, DEFAULT_TEST_SETTINGS } =
+      await import("@/domains/testing/links");
+    const link = await createTestLink(admin, {
+      workspaceId,
+      formId,
+      name: "Email check",
+      target: "live",
+      expiry: "24h",
+      settings: DEFAULT_TEST_SETTINGS,
+      createdBy: userId,
+    });
+    if (!link.ok) throw new Error(link.message);
+    const { responseId } = await startResponse(admin, formId, {
+      test: { linkId: link.id, target: "live" },
+    });
+    const { data: row, error } = await admin
+      .from("owner_email_log")
+      .insert({
+        response_id: responseId,
+        form_id: formId,
+        workspace_id: workspaceId,
+        recipient: ownerEmail,
+        idempotency_key: `test-${runId}`,
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    await admin
+      .from("owner_email_log")
+      .update({ status: "failed", last_error: "test" })
+      .eq("id", row!.id);
+    await admin.from("owner_email_log").update({ status: "sent" }).eq("id", row!.id);
+    expect(await status()).toEqual(before);
+  });
+
   it("keeps the log away from other workspaces and the public", async () => {
     const anon = createClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,

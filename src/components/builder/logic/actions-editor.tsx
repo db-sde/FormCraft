@@ -1,5 +1,7 @@
 "use client";
 
+import { endingListName } from "./logic-ui";
+
 import { useState } from "react";
 import {
   Calculator,
@@ -528,7 +530,7 @@ function ActionFields({
         <SelectContent position="popper">
           {schema.endings.map((e) => (
             <SelectItem key={e.id} value={e.id}>
-              {e.title.trim() || "Untitled ending"}
+              {endingListName(schema, e)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -645,7 +647,7 @@ function ActionFields({
             <SelectContent position="popper">
               {schema.endings.map((e) => (
                 <SelectItem key={e.id} value={e.id}>
-                  {e.title.trim() || "Untitled ending"}
+                  {endingListName(schema, e)}
                 </SelectItem>
               ))}
             </SelectContent>

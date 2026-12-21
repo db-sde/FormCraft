@@ -1,5 +1,7 @@
 "use client";
 
+import { endingListName } from "./logic/logic-ui";
+
 import { checkLogic } from "./logic/check-logic";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 
@@ -1524,7 +1526,7 @@ export function FormBuilder({
       setPendingDelete({
         kind: "ending",
         id,
-        label: ending.title,
+        label: endingListName(schema, ending),
         ruleIds,
         questionIds: [],
       });
@@ -3056,9 +3058,7 @@ export function FormBuilder({
                           {schema.endings.map((ending) => {
                             const on =
                               selection.kind === "ending" && selection.id === ending.id;
-                            const label =
-                              readableRecall(ending.title, schema.questions) ||
-                              "Untitled ending";
+                            const label = endingListName(schema, ending);
                             return (
                               <li
                                 key={ending.id}

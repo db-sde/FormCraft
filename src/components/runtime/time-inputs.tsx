@@ -1,5 +1,6 @@
 "use client";
 
+import { countryOfZone, zoneFromText } from "@/lib/time/zone-search";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import {
@@ -194,6 +195,8 @@ export function DateTimeInput({
   }, [isClient, ownZone]);
   // What's typed in the zone box: the chosen zone until they type.
   const [zoneText, setZoneText] = useState<string | null>(null);
+  // Typed, left, and not a zone: said, rather than quietly put back.
+  const [zoneMiss, setZoneMiss] = useState<string | null>(null);
 
   function pickZone(next: string) {
     setPickedZone(next);
@@ -255,20 +258,40 @@ export function DateTimeInput({
             spellCheck={false}
             value={zoneText ?? (answerZone ?? "").replace(/_/g, " ")}
             onFocus={(e) => e.target.select()}
+            aria-describedby={zoneMiss ? `${idPrefix}-zone-miss` : undefined}
             onChange={(e) => {
               setZoneText(e.target.value);
+              setZoneMiss(null);
               const match = zoneFromText(zones, e.target.value);
               if (match) pickZone(match);
             }}
-            onBlur={() => setZoneText(null)}
+            onBlur={(e) => {
+              const typed = e.target.value.trim();
+              setZoneMiss(typed && !zoneFromText(zones, typed) ? typed : null);
+              setZoneText(null);
+            }}
             className="w-[240px] max-w-full rounded-[6px] border border-(--st-line) bg-(--st-field) px-2 py-1 text-[13px] text-(--st-text)"
           />
           <datalist id={`${idPrefix}-zones`}>
             {zones.map((z) => (
-              <option key={z} value={z.replace(/_/g, " ")} />
+              <option
+                key={z}
+                value={z.replace(/_/g, " ")}
+                label={countryOfZone(z) ?? undefined}
+              />
             ))}
           </datalist>
         </label>
+      )}
+      {zoneMiss && (
+        <p
+          id={`${idPrefix}-zone-miss`}
+          role="status"
+          className="text-[13px] font-semibold text-(--st-text)"
+        >
+          No time zone matches &ldquo;{zoneMiss}&rdquo;. Try a city, such as Kolkata, or a
+          country. Still using {(answerZone ?? "").replace(/_/g, " ")}.
+        </p>
       )}
       {draft.date && !draft.time && (
         <p className="text-[13.5px] font-semibold text-(--st-text)">
@@ -284,10 +307,4 @@ export function DateTimeInput({
   );
 }
 
-/** The zone a typed name means: "asia/kolkata" or "Asia/Kolkata" for
- * Asia/Kolkata, or null while it isn't one yet. */
-export function zoneFromText(zones: readonly string[], text: string): string | null {
-  const wanted = text.trim().replace(/\s+/g, "_").toLowerCase();
-  if (!wanted) return null;
-  return zones.find((z) => z.toLowerCase() === wanted) ?? null;
-}
+export { zoneFromText };
