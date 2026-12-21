@@ -62,7 +62,7 @@ export function SharePopover({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" className={cn("h-9 px-3", open && "bg-accent")}>
-          <Share2 /> <span className="max-xl:sr-only">Share</span>
+          <Share2 /> <span className="max-2xl:sr-only">Share</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent

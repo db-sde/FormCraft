@@ -18,6 +18,7 @@ import {
 } from "@/domains/approvals/engine";
 import { saveFlow, editorFlow } from "@/domains/approvals/manage";
 import {
+  responseApprovalPanel,
   reviewPage,
   statusPage,
   statusPageEditLink,
@@ -841,6 +842,14 @@ describe("approvals", () => {
       "skipped",
     ]);
     expect(status.state === "ok" && status.editUrl).toBeNull();
+    // The owner's box counts the same way and lists the skipped steps
+    // (round-two retest HF-113).
+    const panel = await responseApprovalPanel(admin, small, {
+      userId: ownerId,
+      email: "owner-not-an-approver@example.com",
+    });
+    expect(panel?.where).toBe("Step 1 of 1: Department head");
+    expect(panel?.skippedSteps).toHaveLength(2);
 
     await decide(
       admin,

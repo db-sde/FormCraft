@@ -16,7 +16,8 @@ import {
   MAX_PAGE_RULES,
   pageVerdict,
   RULE_KIND_LABEL,
-  ruleError,
+  newRuleError,
+  pageRulesError,
   ruleFrom,
   ruleKind,
   verdictText,
@@ -104,16 +105,15 @@ export function ExitIntentSettings({
     exclude: toRules(exclude),
   };
 
+  const rulesProblem = pageRulesError({
+    onlySome,
+    include: current.include,
+    exclude: current.exclude,
+  });
+
   function save() {
-    for (const rule of [...current.include, ...current.exclude]) {
-      const problem = ruleError(rule);
-      if (problem) {
-        setError(`${rule}: ${problem}`);
-        return;
-      }
-    }
-    if (onlySome && current.include.length === 0) {
-      setError("Add a page to show it on, or choose All pages.");
+    if (rulesProblem) {
+      setError(rulesProblem);
       return;
     }
     setError(null);
@@ -307,7 +307,9 @@ export function ExitIntentSettings({
           />
           {testUrl.trim() && (
             <span className="text-sm font-semibold" data-testid="exit-test-result">
-              {verdictText(pageVerdict(current, testUrl))}
+              {rulesProblem
+                ? `Fix the rules first. ${rulesProblem}`
+                : verdictText(pageVerdict(current, testUrl))}
             </span>
           )}
         </div>
@@ -366,6 +368,10 @@ function RuleRows({
   onChange: (rows: Row[]) => void;
   disabled: boolean;
 }) {
+  const idBase = `exit-rule-${name.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+  // Said under the row as it's typed, not only on Save (round-two retest).
+  const rowProblem = (row: Row) =>
+    row.value.trim() ? newRuleError(ruleFrom(row.kind, row.value)) : null;
   const update = (i: number, row: Partial<Row>) =>
     onChange(rows.map((r, j) => (j === i ? { ...r, ...row } : r)));
   return (
@@ -392,6 +398,8 @@ function RuleRows({
             value={row.value}
             maxLength={200}
             onChange={(e) => update(i, { value: e.target.value })}
+            aria-invalid={rowProblem(row) ? true : undefined}
+            aria-describedby={rowProblem(row) ? `${idBase}-${i}-error` : undefined}
             className="h-9 max-w-[240px] font-mono text-[13px]"
           />
           <button
@@ -403,6 +411,15 @@ function RuleRows({
           >
             <X className="size-4" />
           </button>
+          {rowProblem(row) && (
+            <p
+              id={`${idBase}-${i}-error`}
+              className="text-destructive basis-full text-xs"
+              role="status"
+            >
+              {rowProblem(row)}
+            </p>
+          )}
         </div>
       ))}
       {rows.length < MAX_PAGE_RULES && (

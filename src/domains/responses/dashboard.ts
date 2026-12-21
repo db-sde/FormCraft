@@ -746,7 +746,9 @@ export async function listResponses(
       previewTimes,
       results,
       progress: { answered, total: ownAnswerable.length },
-      lastQuestionLabel: lastQuestion ? questionColumnLabel(lastQuestion) : null,
+      lastQuestionLabel: lastQuestion
+        ? questionColumnLabel(lastQuestion, latest?.questions ?? [])
+        : null,
       source: describeSource({ utmSource: row.utm_source, referrer: row.referrer }),
       reviewStatus: row.review_status,
       assigneeId: row.assignee_id,
@@ -786,7 +788,7 @@ export async function listResponses(
     previewColumns: previewQuestions.map((q) => ({
       questionId: q.id,
       number: numbers.get(q.id) ?? null,
-      label: questionColumnLabel(q),
+      label: questionColumnLabel(q, latest?.questions ?? []),
       hiddenOnForm: latest ? isHiddenQuestion(latest, q.id) : false,
     })),
     resultColumns,
@@ -973,7 +975,7 @@ export async function getResponseDetail(
       number: latestNumbers.get(q.id) ?? ownNumbers.get(q.id) ?? null,
       questionId: q.id,
       // "(video)" / "(GIF)": no player here (P1 spec 2).
-      label: questionColumnLabel(q) + mediaNote(q),
+      label: questionColumnLabel(q, shown.questions) + mediaNote(q),
       formatted:
         q.type === "phone" && typeof answersByQuestion.get(q.id) === "string"
           ? displayPhone(answersByQuestion.get(q.id) as string)
@@ -1004,7 +1006,7 @@ export async function getResponseDetail(
     })(),
     lastQuestionLabel: (() => {
       const q = schema.questions.find((x) => x.id === response.last_question_id);
-      return q ? questionColumnLabel(q) : null;
+      return q ? questionColumnLabel(q, schema.questions) : null;
     })(),
     referrer: response.referrer,
     utmSource: response.utm_source,
@@ -1706,7 +1708,7 @@ export async function buildResponsesTable(
       row.timed_out_questions = quiz.timedOutQuestions
         .map((id) => {
           const q = schema?.questions.find((x) => x.id === id);
-          return q ? questionColumnLabel(q) : id;
+          return q ? questionColumnLabel(q, schema?.questions ?? []) : id;
         })
         .join("; ");
       row.extra_time = fields.extra_time ?? "";
@@ -1844,7 +1846,7 @@ export async function getDropoff(
     .map((q) => ({
       questionId: q.id,
       number: numbers.get(q.id) ?? null,
-      label: questionColumnLabel(q),
+      label: questionColumnLabel(q, ordered),
       required: q.required,
       stopped: counts.get(q.id) ?? 0,
     }));
@@ -1926,7 +1928,7 @@ export async function getReach(
 
   const steps = questions.map((q) => ({
     questionId: q.id,
-    label: questionColumnLabel(q),
+    label: questionColumnLabel(q, questions),
     // Of those who started: someone who saw the first question and
     // answered nothing isn't one of them.
     reached: Math.min(reachedBy.get(q.id) ?? 0, starts),

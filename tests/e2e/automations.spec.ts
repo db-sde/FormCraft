@@ -144,7 +144,7 @@ test.describe("automations", () => {
       await page.keyboard.press("Escape");
 
       // Turn it on; a new response runs it.
-      await builder.getByRole("switch", { name: "Automation is on" }).click();
+      await builder.getByRole("switch", { name: "Run this automation" }).click();
       await expect(page.getByText("Saved. It's on.", { exact: true })).toBeVisible();
       await submit(request, formId, second);
       await expect
@@ -220,7 +220,7 @@ test.describe("automations", () => {
       await page.getByRole("menuitem", { name: "Duplicate" }).click();
       await expect(builder.getByLabel("Automation name")).toHaveValue(/^Copy of /);
       await expect(
-        builder.getByRole("switch", { name: "Automation is on" }),
+        builder.getByRole("switch", { name: "Run this automation" }),
       ).not.toBeChecked();
       await builder.getByRole("button", { name: "More actions" }).click();
       await page.getByRole("menuitem", { name: "Delete" }).click();

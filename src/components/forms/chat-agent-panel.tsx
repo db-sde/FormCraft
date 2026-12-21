@@ -128,7 +128,7 @@ export function ChatAgentPanel({
       wide
     >
       <div
-        className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]"
+        className="grid gap-6 @3xl:grid-cols-[minmax(0,1fr)_400px]"
         data-testid="chat-agent-settings"
       >
         <div className="flex flex-col gap-5">

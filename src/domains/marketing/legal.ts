@@ -9,6 +9,6 @@ export const LEGAL = {
   governingLaw: "the laws of India",
   courts: "the courts in Pune, Maharashtra, India",
   /** Shown as "Last updated" on both pages. */
-  updated: "28 November 2026",
+  updated: "22 December 2026",
   site: "https://form-craft-ivory.vercel.app",
 } as const;

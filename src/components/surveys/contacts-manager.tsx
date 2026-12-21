@@ -47,7 +47,7 @@ const STATUS: Record<ContactItem["status"], [string, ChipTone]> = {
 /** The Contacts page (P3 spec 40): lists on the left, the chosen list's
  * (or every) contact on the right. */
 export function ContactsManager({
-  lists,
+  lists: allLists,
   listId,
   contacts,
   total,
@@ -75,6 +75,9 @@ export function ContactsManager({
   const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState(q);
   const [busy, start] = useTransition();
+  // A deleted list leaves at once, not after a reload (round-two retest).
+  const [deleted, setDeleted] = useState<ReadonlySet<string>>(new Set());
+  const lists = allLists.filter((l) => !deleted.has(l.id));
   const list = lists.find((l) => l.id === listId) ?? null;
 
   const go = (next: Record<string, string | null>) => {
@@ -269,7 +272,9 @@ export function ContactsManager({
                       const r = await deleteListAction(list.id);
                       if (!r.ok) return void toast.error(r.message);
                       toast.success("List deleted.");
+                      setDeleted((d) => new Set(d).add(list.id));
                       go({ list: null, page: null });
+                      router.refresh();
                     }}
                   >
                     <Trash2 /> Delete list

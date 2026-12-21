@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
+import { workspaceProductBrand } from "@/lib/white-label/workspace-brand";
+import { titleWithWorkspace } from "@/domains/white-label/names";
 import { canAdmin, canEdit } from "@/domains/workspaces";
 import { listTrash } from "@/domains/trash";
 import { TrashView } from "@/components/dashboard/trash-view";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { workspace } = await getCurrentWorkspace();
-  return { title: `Trash · ${workspace.name}` };
+  const [{ workspace }, brand] = await Promise.all([
+    getCurrentWorkspace(),
+    workspaceProductBrand(),
+  ]);
+  return { title: titleWithWorkspace("Trash", workspace.name, brand?.name) };
 }
 
 /** Trash (P1 spec 11): what was deleted in the last 30 days. Admins see

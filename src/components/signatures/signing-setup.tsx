@@ -287,7 +287,7 @@ export function SigningSetupEditor({
             checked={setup.enabled}
             disabled={!allowed || saving}
             onCheckedChange={(on) => save(on)}
-            aria-label="Signing is on"
+            aria-label="Ask for signatures"
           />
           {setup.enabled ? "Signing is on" : "Signing is off"}
         </label>

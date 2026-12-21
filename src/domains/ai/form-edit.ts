@@ -231,12 +231,43 @@ function withOptions(question: QuestionV1, labels: string[]): QuestionV1 {
   return { ...question, settings: { ...question.settings, options } } as QuestionV1;
 }
 
+const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The model's own words with no internal ids (round-two retest: a reply
+ * said "(q2)"): "(q2)" goes, a bare id becomes "question 2", an ending's
+ * id its title. Longest ids first, so "q12" isn't read as "q1".
+ */
+export function withoutIds(text: string, ...schemas: FormSchemaV1[]): string {
+  const names = new Map<string, string>();
+  for (const schema of schemas) {
+    numbered(schema).forEach((q, i) => {
+      if (!names.has(q.id)) names.set(q.id, `question ${i + 1}`);
+    });
+    for (const e of schema.endings ?? []) {
+      if (!names.has(e.id)) names.set(e.id, `“${e.title?.trim() || "Thank you"}”`);
+    }
+  }
+  let out = text;
+  // Only ids that look like ids (a digit, or long): one named "email"
+  // could be an ordinary word in the reply.
+  const ids = [...names.keys()].filter((id) => /\d/.test(id) || id.length >= 10);
+  for (const id of ids.sort((a, b) => b.length - a.length)) {
+    const re = escapeRe(id);
+    out = out
+      .replace(new RegExp(`\\s*\\(${re}\\)`, "g"), "")
+      .replace(new RegExp(`(?<![\\w-])${re}(?![\\w-])`, "g"), names.get(id)!);
+  }
+  return out;
+}
+
 /** Applies a draft to a schema: new schema and what changed, or why not. */
 export function applyEdit(schema: FormSchemaV1, draft: EditDraft): EditResult {
   if (!draft.possible) {
     return {
       ok: false,
-      message: draft.reason || "That can't be done with this builder.",
+      message:
+        withoutIds(draft.reason, schema) || "That can't be done with this builder.",
     };
   }
   if (draft.operations.length === 0)
@@ -376,7 +407,12 @@ export function applyEdit(schema: FormSchemaV1, draft: EditDraft): EditResult {
     const changes = describeChanges(schema, next);
     if (changes.length === 0)
       return { ok: false, message: "That wouldn't change anything." };
-    return { ok: true, schema: next, changes, summary: clip(draft.summary, 300) };
+    return {
+      ok: true,
+      schema: next,
+      changes,
+      summary: clip(withoutIds(draft.summary, schema, next), 300),
+    };
   } catch (error) {
     if (error instanceof EditError) return { ok: false, message: error.message };
     if (error instanceof FormSchemaError) {

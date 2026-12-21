@@ -53,6 +53,35 @@ export function ruleError(rule: string): string | null {
   return null;
 }
 
+/** A rule written like a regular expression: only * is a wildcard here,
+ * so ".*", "+" or "(…)" would quietly match nothing (round-two retest).
+ * Checked when saving, not when reading, so a rule saved before this
+ * keeps working. */
+export function newRuleError(rule: string): string | null {
+  const problem = ruleError(rule);
+  if (problem) return problem;
+  if (/\.\*|\*\*|[+()]/.test(rule))
+    return "Use * as the only wildcard, such as /blog/*. Dots, + and brackets match themselves.";
+  return null;
+}
+
+/** Why the panel's settings can't be saved yet, as Save says it, or
+ * null. "Test a URL" shows the same, so it never passes what Save
+ * refuses (round-two retest). */
+export function pageRulesError(input: {
+  onlySome: boolean;
+  include: string[];
+  exclude: string[];
+}): string | null {
+  for (const rule of [...input.include, ...input.exclude]) {
+    const problem = newRuleError(rule);
+    if (problem) return `${rule}: ${problem}`;
+  }
+  if (input.onlySome && input.include.length === 0)
+    return "Add a page to show it on, or choose All pages.";
+  return null;
+}
+
 const Rule = z
   .string()
   .trim()

@@ -165,7 +165,7 @@ export function EnrichmentPanel({
       wide
     >
       <div
-        className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]"
+        className="grid gap-6 @3xl:grid-cols-[minmax(0,1fr)_340px]"
         data-testid="enrichment-panel"
       >
         <div className="flex flex-col gap-5">
@@ -226,7 +226,7 @@ export function EnrichmentPanel({
               <div
                 role="radiogroup"
                 aria-labelledby="enrich-source-label"
-                className="grid gap-2.5 md:grid-cols-2"
+                className="grid gap-2.5 @lg:grid-cols-2"
               >
                 {SOURCES.map((src) => (
                   <SourceOption

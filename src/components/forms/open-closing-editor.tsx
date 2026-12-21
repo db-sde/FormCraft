@@ -344,6 +344,25 @@ export function OpenClosingEditor({
       } else toast.error(result.message);
     });
 
+  // Reopening applies at once too, like closing (round-two retest:
+  // "Close and reopen differ"). Anything else typed is saved with it.
+  const reopenNow = () =>
+    startClosing(async () => {
+      const result = await updateAvailabilityAction(formId, {
+        ...availabilityInput(),
+        closesAt: null,
+      });
+      if (result.ok) {
+        setReopen(false);
+        setClosesOn(false);
+        setClosesAt(null);
+        toast.success("Form reopened.", {
+          description: "People who open the link can respond again.",
+        });
+        router.refresh();
+      } else toast.error("Couldn't reopen the form.", { description: result.message });
+    });
+
   const disabled = !canManage || saving;
   const left = capNumber === null ? null : Math.max(0, capNumber - initial.accepted);
   const status = initial.archived
@@ -405,7 +424,7 @@ export function OpenClosingEditor({
               <span className={hint}>
                 {accepting
                   ? "Turn off to close the form right away."
-                  : "Closed: people who open the link see the message below. Turn on and save to open it again."}
+                  : "Closed: people who open the link see the message below. Turn on to open it again."}
               </span>
             </span>
             <Switch
@@ -416,6 +435,7 @@ export function OpenClosingEditor({
                 if (on) {
                   setReopen(true);
                   setClosesOn(false);
+                  reopenNow();
                 } else if (reopen) {
                   setReopen(false);
                 } else setConfirmClose(true);

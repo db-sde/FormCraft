@@ -257,7 +257,7 @@ export function CountryRulePanel({
       wide
     >
       <div
-        className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]"
+        className="grid gap-6 @3xl:grid-cols-[minmax(0,1fr)_300px]"
         data-testid="country-rule"
       >
         <div className="flex flex-col gap-5">
@@ -297,7 +297,7 @@ export function CountryRulePanel({
                   ),
                 );
               }}
-              className="grid gap-2 lg:grid-cols-3"
+              className="grid gap-2 @lg:grid-cols-3"
               aria-label="Restrict by country"
             >
               {MODES.map((m) => (
@@ -392,7 +392,7 @@ export function CountryRulePanel({
                   )}
                 </section>
 
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-4 @lg:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="geo-unknown">If we can&apos;t tell the country</Label>
                     <select

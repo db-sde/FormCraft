@@ -15,7 +15,9 @@ describe("Content-Security-Policy", () => {
   it("lets only this response's scripts run, and nothing else in", () => {
     const csp = parse(buildCsp({ ...base, publicForm: false }));
     expect(csp["script-src"]).toEqual(["'self'", "'nonce-abc123'", "'strict-dynamic'"]);
-    expect(csp["object-src"]).toEqual(["'none'"]);
+    // Only the app's own in-browser PDF previews (round-two retest HF-101).
+    expect(csp["object-src"]).toEqual(["blob:"]);
+    expect(csp["frame-src"]).toContain("blob:");
     expect(csp["form-action"]).toEqual(["'self'"]);
     expect(csp["base-uri"]).toEqual(["'self'"]);
     expect(csp["frame-ancestors"]).toEqual(["'none'"]);
@@ -109,5 +111,15 @@ describe("upgrade-insecure-requests", () => {
     expect(buildCsp({ ...opts, https: false })).not.toContain(
       "upgrade-insecure-requests",
     );
+  });
+
+  it("keeps blob frames and objects off form pages and the staff portal", () => {
+    const base = { nonce: "abc123", supabaseUrl: "https://proj.supabase.co" };
+    const form = parse(buildCsp({ ...base, publicForm: true }));
+    expect(form["object-src"]).toEqual(["'none'"]);
+    expect(form["frame-src"]).not.toContain("blob:");
+    const staff = parse(buildCsp({ ...base, publicForm: false, admin: true }));
+    expect(staff["object-src"]).toEqual(["'none'"]);
+    expect(staff["frame-src"]).toEqual(["'none'"]);
   });
 });

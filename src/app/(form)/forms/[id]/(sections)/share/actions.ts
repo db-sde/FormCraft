@@ -4,7 +4,12 @@ import { revalidatePath } from "next/cache";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { canEdit } from "@/domains/workspaces";
 import { parseEmbedOrigins } from "@/domains/forms/embed-origins";
-import { ExitConfig, EXIT_INTENT_LOCKED } from "@/domains/forms/exit-intent";
+import {
+  ExitConfig,
+  EXIT_INTENT_LOCKED,
+  newRuleError,
+  readExitConfig,
+} from "@/domains/forms/exit-intent";
 import { planBlocks } from "@/domains/billing/entitlements";
 import { createExtraTimeLink, revokeExtraTimeLink } from "@/domains/quiz/links";
 import { EXTRA_LINKS_LOCKED } from "@/domains/quiz/timer";
@@ -57,6 +62,15 @@ export async function saveExitIntentAction(
     !Array.isArray(form.embed_config)
       ? form.embed_config
       : {};
+  // A new rule written like a regular expression is refused; one saved
+  // before that check keeps working (round-two retest).
+  const saved = readExitConfig(current);
+  const before = new Set([...saved.include, ...saved.exclude]);
+  for (const rule of [...config.include, ...config.exclude]) {
+    if (before.has(rule)) continue;
+    const problem = newRuleError(rule);
+    if (problem) return { ok: false, message: `${rule}: ${problem}` };
+  }
   const { data, error } = await supabase
     .from("forms")
     .update({ embed_config: { ...current, exit: config } })

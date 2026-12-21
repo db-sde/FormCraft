@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import {
   buildWebhookPayload,
+  lastTestDeliveries,
   listDeliveries,
   listDeliveryLog,
   listWebhookEndpoints,
@@ -403,6 +404,10 @@ export default async function IntegrationsPage({
       endpoints.map(async (e) => [e.id, await listDeliveries(supabase, e.id)] as const),
     ),
   );
+  const lastTests = await lastTestDeliveries(
+    supabase,
+    endpoints.map((e) => e.id),
+  ).catch(() => ({}) as Awaited<ReturnType<typeof lastTestDeliveries>>);
   const sheetsSyncLog = sheetsConnection
     ? await listSyncLog(supabase, sheetsConnection.id)
     : [];
@@ -834,6 +839,7 @@ export default async function IntegrationsPage({
               formId={formId}
               initialEndpoints={endpoints}
               initialDeliveries={deliveriesByEndpoint}
+              lastTests={lastTests}
             />
           </Section>
         );
@@ -1539,6 +1545,7 @@ export default async function IntegrationsPage({
                 enabled: e.enabled,
                 events: e.events,
                 deliveries: deliveriesByEndpoint[e.id] ?? [],
+                lastTest: lastTests[e.id] ?? null,
               }))}
               sheets={
                 sheetsConnection?.spreadsheetId

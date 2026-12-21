@@ -125,7 +125,7 @@ export function AutomationsList({
                   checked={a.enabled && !a.pausedReason}
                   disabled={!allowed || busy === a.id}
                   onCheckedChange={(on) => toggle(a, on)}
-                  aria-label={`${a.name} is on`}
+                  aria-label={`Run ${a.name}`}
                 />
               </label>
               <div className="min-w-0 flex-1">

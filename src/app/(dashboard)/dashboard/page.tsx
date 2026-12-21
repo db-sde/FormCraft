@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { workspaceProductBrand } from "@/lib/white-label/workspace-brand";
+import { titleWithWorkspace } from "@/domains/white-label/names";
 import { WaitingForYou } from "./waiting-for-you";
 import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import Link from "next/link";
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // The layout adds the product name; a white-label product named after
   // the workspace would say it twice (retest N-9).
   return {
-    title: brand?.name === workspace.name ? "Forms" : `Forms · ${workspace.name}`,
+    title: titleWithWorkspace("Forms", workspace.name, brand?.name),
   };
 }
 

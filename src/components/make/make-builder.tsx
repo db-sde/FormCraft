@@ -1,5 +1,6 @@
 "use client";
 
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "cn";
@@ -147,9 +148,12 @@ export function MakeBuilder({
     router.push(claimed.href);
   };
 
+  // The builder's own label style (round-two retest N-1): "[Your name]"
+  // for a pipe, not "…".
   const label = (q: QuestionV1) =>
-    q.label?.replace(/\{\{[^}]*\}\}/g, "…").trim() || "Untitled question";
-  const endingLabel = (e: EndingV1) => e.title?.trim() || "Thank you";
+    readableRecall(q.label?.trim() ?? "", schema.questions) || "Untitled question";
+  const endingLabel = (e: EndingV1) =>
+    readableRecall(e.title?.trim() ?? "", schema.questions) || "Thank you";
   const listItem = (selected: boolean) =>
     cn(
       "fc-focus flex min-h-10 w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[14px]",

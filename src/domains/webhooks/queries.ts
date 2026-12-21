@@ -224,6 +224,38 @@ export type DeliveryLogEntry = {
   updatedAt: string;
 };
 
+/** The latest test send to each endpoint, for the cards' "Last test"
+ * while there's no real delivery yet (round-two retest HF-86). */
+export async function lastTestDeliveries(
+  supabase: Client,
+  endpointIds: string[],
+): Promise<
+  Record<string, { createdAt: string; statusCode: number | null; status: string }>
+> {
+  if (endpointIds.length === 0) return {};
+  const { data, error } = await supabase
+    .from("webhook_deliveries")
+    .select("endpoint_id, status, last_status_code, created_at")
+    .in("endpoint_id", endpointIds)
+    .eq("is_test", true)
+    .order("created_at", { ascending: false })
+    .limit(Math.min(500, endpointIds.length * 20));
+  if (error) throw error;
+  const out: Record<
+    string,
+    { createdAt: string; statusCode: number | null; status: string }
+  > = {};
+  for (const row of data ?? []) {
+    if (out[row.endpoint_id]) continue;
+    out[row.endpoint_id] = {
+      createdAt: row.created_at,
+      statusCode: row.last_status_code,
+      status: row.status,
+    };
+  }
+  return out;
+}
+
 export async function listDeliveries(
   supabase: Client,
   endpointId: string,

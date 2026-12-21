@@ -170,10 +170,15 @@ export function buildCsp({
       // HTML blocks (P2 spec 7) come from this site unless moved.
       ...blocks,
       ...owner,
+      // PDF previews the app makes in the browser (template editor,
+      // round-two retest HF-101): signed-in pages only.
+      ...(publicForm ? [] : ["blob:"]),
     ],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
-    "object-src": ["'none'"],
+    // The browser's PDF viewer counts as an object: the same previews,
+    // and nothing else.
+    "object-src": publicForm ? ["'none'"] : ["blob:"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
     // Published forms are made to be embedded (Share → Embed); nothing
@@ -185,7 +190,10 @@ export function buildCsp({
       : ["'none'"],
   };
 
-  if (admin) directives["frame-src"] = ["'none'"];
+  if (admin) {
+    directives["frame-src"] = ["'none'"];
+    directives["object-src"] = ["'none'"];
+  }
 
   const policy = Object.entries(directives).map(
     ([name, values]) => `${name} ${values.join(" ")}`,

@@ -370,7 +370,7 @@ function SetupTab({
   const gameLocked = !canManage || !!upgrade.game;
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid gap-4 @4xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="flex min-w-0 flex-col gap-4">
         {/* Points and badges */}
         <section className="border-border bg-background flex flex-col gap-3 rounded-[12px] border px-5 py-4">
@@ -391,7 +391,7 @@ function SetupTab({
           {upgrade.points && <PlanLockNote feature="game_points" />}
           <fieldset
             disabled={pointsLocked}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+            className="grid grid-cols-1 gap-3 @md:grid-cols-3"
           >
             {(
               [
@@ -422,7 +422,7 @@ function SetupTab({
               </div>
             ))}
           </fieldset>
-          <fieldset disabled={pointsLocked} className="grid gap-2 md:grid-cols-2">
+          <fieldset disabled={pointsLocked} className="grid gap-2 @2xl:grid-cols-2">
             <legend className="sr-only">Badges</legend>
             {points.badges.map((b) => (
               <div
@@ -1020,9 +1020,9 @@ function PrizesTab({
   }
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid gap-4 @4xl:grid-cols-[minmax(0,1fr)_360px]">
       <section className="border-border bg-background flex min-w-0 flex-col gap-3 rounded-[12px] border px-5 py-4">
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 @xl:grid-cols-4">
           {(
             [
               [totals.plays, "plays"],

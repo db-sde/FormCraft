@@ -59,10 +59,13 @@ export function WebhooksPanel({
   formId,
   initialEndpoints,
   initialDeliveries,
+  lastTests = {},
 }: {
   formId: string;
   initialEndpoints: WebhookEndpoint[];
   initialDeliveries: Record<string, DeliveryLogEntry[]>;
+  /** Each endpoint's latest test send (round-two retest HF-86). */
+  lastTests?: Record<string, { createdAt: string; statusCode: number | null }>;
 }) {
   // A plain webhook, or an n8n workflow's Webhook node (F-49).
   const router = useRouter();
@@ -160,6 +163,8 @@ export function WebhooksPanel({
         toast.error("Test delivery failed:", {
           description: result.error ?? "no response.",
         });
+      // "Last test" on the card, and the log (round-two retest HF-86).
+      router.refresh();
     } finally {
       setTesting(null);
     }
@@ -228,7 +233,7 @@ export function WebhooksPanel({
           In n8n, add a <b>Webhook</b> trigger (POST), copy its <b>Production URL</b> and
           paste it below. Then check each request&apos;s signature with the secret we show
           you. Our{" "}
-          <a href="/n8n/haikuform-sample-workflow.json" download className="underline">
+          <a href="/n8n/form-sample-workflow.json" download className="underline">
             sample workflow
           </a>{" "}
           does it for you: import it, paste the secret into its second step, and switch
@@ -397,6 +402,14 @@ export function WebhooksPanel({
                       {log[0].statusCode ? ` · ${log[0].statusCode}` : ""}
                       {log[0].status === "failed" || log[0].status === "exhausted"
                         ? " · failed"
+                        : ""}
+                    </>
+                  ) : lastTests[endpoint.id] ? (
+                    <>
+                      Last test{" "}
+                      <LocalTime iso={lastTests[endpoint.id].createdAt} variant="day" />
+                      {lastTests[endpoint.id].statusCode
+                        ? ` · ${lastTests[endpoint.id].statusCode}`
                         : ""}
                     </>
                   ) : (

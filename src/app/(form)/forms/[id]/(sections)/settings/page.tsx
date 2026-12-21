@@ -470,7 +470,7 @@ export default async function FormSettingsPage({
         )}
       >
         <SettingsNav formId={formId} current={section} meta={meta} locks={locks} />
-        <div className="min-w-0">
+        <div className="@container min-w-0">
           {(section === "open" || section === "link") && access && (
             <OpenClosingEditor
               key={JSON.stringify([

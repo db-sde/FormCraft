@@ -10,7 +10,7 @@ import { scrollToMediaSettings } from "./media-settings";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Eye, Flag, Palette } from "lucide-react";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
-import { readableRecall } from "@/domains/logic/recall-pattern";
+import { hasRecall, readableRecall } from "@/domains/logic/recall-pattern";
 import { unsetJumps, optionLabel } from "@/domains/forms/answer-jumps";
 import { CanvasOptions, editsOptionsOnCanvas } from "./canvas-options";
 import { describeCondition } from "./logic/logic-ui";
@@ -436,6 +436,7 @@ function QuestionStage({
   // Lead capture is asked one detail per screen; the card shows one of
   // them at a time, and the creator can flip between them.
   const [screenPick, setScreenPick] = useState({ id: question.id, index: 0 });
+  const [labelFocused, setLabelFocused] = useState(false);
   const contactFields =
     question.type === "contact_info" && question.settings.fields.length > 1
       ? question.settings.fields
@@ -468,6 +469,17 @@ function QuestionStage({
     media?.layout === "background" ? { ...theme, backgroundImageUrl: media.url } : theme;
   const wide = isSideLayout(media) ? "fc-wide" : undefined;
 
+  // Pipes read as words while the title isn't being edited (round-two
+  // retest N-1); the text itself, with its {{…}}, shows on focus.
+  const readableLabel =
+    !labelFocused && hasRecall(question.label)
+      ? readableRecall(
+          question.label,
+          recall
+            .filter((c) => c.token.startsWith("{{answer:"))
+            .map((c) => ({ id: c.token.slice(9, -2), label: c.label })),
+        )
+      : null;
   const label = (
     <div className="relative min-w-0 grow">
       <textarea
@@ -477,6 +489,8 @@ function QuestionStage({
         value={question.label}
         placeholder="Question text"
         aria-label="Question text"
+        onFocus={() => setLabelFocused(true)}
+        onBlur={() => setLabelFocused(false)}
         onChange={(e) => {
           onChange({ ...question, label: e.target.value });
           labelRecall.onInput(e.target.value, e.target.selectionStart);
@@ -496,8 +510,24 @@ function QuestionStage({
           next.focus();
           if (next instanceof HTMLInputElement) next.select();
         }}
-        className={cn(EDITABLE, entry ? stageTitleClass : stageLabelClass)}
+        className={cn(
+          EDITABLE,
+          entry ? stageTitleClass : stageLabelClass,
+          readableLabel !== null && "text-transparent",
+        )}
       />
+      {readableLabel !== null && (
+        <div
+          aria-hidden
+          data-testid="canvas-title-readable"
+          className={cn(
+            "pointer-events-none absolute inset-0 overflow-hidden pt-0.5 whitespace-pre-wrap",
+            entry ? stageTitleClass : stageLabelClass,
+          )}
+        >
+          {readableLabel}
+        </div>
+      )}
       {labelRecall.menu}
       {recallWarning && (
         <p role="status" className="mt-1 text-[12.5px] text-(--st-muted)">

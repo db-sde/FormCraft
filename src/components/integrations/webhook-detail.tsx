@@ -623,8 +623,8 @@ function DeliveryLine({
               )}
             </dl>
             <p className="text-muted-foreground text-[12px]">
-              Haikuform doesn&apos;t read or keep what your endpoint sends back, so a
-              webhook can&apos;t be used to fetch pages.
+              We don&apos;t read or keep what your endpoint sends back, so a webhook
+              can&apos;t be used to fetch pages.
             </p>
             <div className="mt-auto flex flex-wrap gap-2 pt-1">
               {canManage && (

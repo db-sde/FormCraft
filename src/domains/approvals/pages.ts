@@ -411,6 +411,8 @@ export type ResponseApprovalPanel = {
   waiting: { step: number; name: string; since: string }[];
   /** What the respondent's status page says now. */
   respondentSees: { label: string; where: string | null } | null;
+  /** Steps whose condition this response doesn't meet (HF-113). */
+  skippedSteps: string[];
 };
 
 /** The response page's approval box (P3 spec 26), or null without one. */
@@ -451,9 +453,15 @@ export async function responseApprovalPanel(
   const approvedHere = rows
     .filter((d) => d.status === "approved")
     .map((d) => d.approver_name ?? d.approver_email);
+  // The steps that apply, as the respondent's page counts them, so the
+  // owner's box says "Step 1 of 1" too (round-two retest HF-113).
+  const ctx = await loadResponseContext(admin, responseId);
+  const { applies, skipped, numberOf } = ctx
+    ? applyingSteps(steps, ctx)
+    : { applies: steps, skipped: new Set<number>(), numberOf: (p: number) => p };
   const where =
     status === "in_review" && current
-      ? `Step ${current.position} of ${steps.length}: ${current.name}`
+      ? `Step ${numberOf(current.position) ?? current.position} of ${applies.length}: ${current.name}`
       : null;
   const detail =
     status === "in_review" && current
@@ -481,11 +489,12 @@ export async function responseApprovalPanel(
         ? rows
             .filter((d) => d.status === "pending")
             .map((d) => ({
-              step: d.step_position,
+              step: numberOf(d.step_position) ?? d.step_position,
               name: d.approver_name ?? d.approver_email,
               since: d.created_at,
             }))
         : [],
     respondentSees: flow?.status_page ? { label: STATUS_LABEL[status], where } : null,
+    skippedSteps: steps.filter((s) => skipped.has(s.position)).map((s) => s.name),
   };
 }

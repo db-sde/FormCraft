@@ -387,7 +387,8 @@ export const TILES: Tile[] = [
   {
     key: "zapier",
     name: "Zapier",
-    blurb: "Use the Haikuform app in Zapier with an API key.",
+    // Neutral, so a white-label shows no Haikuform (HF-21).
+    blurb: "Use our Zapier app with an API key.",
     category: "automation",
     target: { kind: "page", href: "/settings?tab=api" },
     feature: "api_access",

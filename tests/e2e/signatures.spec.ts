@@ -125,7 +125,7 @@ test.describe("e-signatures", () => {
         position: { x: sheet.width * 0.55, y: sheet.height * 0.6 },
       });
       await expect(setup.getByTestId("placed-field")).toHaveCount(2);
-      await setup.getByRole("switch", { name: "Signing is on" }).click();
+      await setup.getByRole("switch", { name: "Ask for signatures" }).click();
       await expect(setup.getByText("Saved.", { exact: true })).toBeVisible();
 
       // A response: the ending links the signing page.

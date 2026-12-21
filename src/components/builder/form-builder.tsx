@@ -2417,7 +2417,9 @@ export function FormBuilder({
                 }
               />
               <header className="shadow-pill relative z-20 mx-3 mt-2.5 grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 rounded-full border border-[rgba(23,24,28,.08)] bg-white/[.86] pr-2 pl-1.5 backdrop-blur-[18px] backdrop-saturate-150 max-xl:gap-2.5 max-lg:mx-2 max-lg:hidden max-lg:h-auto max-lg:grid-cols-1 max-lg:gap-y-2 max-lg:rounded-[22px] max-lg:px-2 max-lg:py-2 dark:border-white/10 dark:bg-[rgba(27,29,34,.86)]">
-                <div className="flex min-w-0 items-center gap-2.5">
+                {/* Clipped, not drawn under the tabs, when the header is
+                    busy (round-two retest: "Builder header at 1280 px"). */}
+                <div className="flex min-w-0 items-center gap-2.5 overflow-clip [overflow-clip-margin:6px]">
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Link
@@ -2555,7 +2557,7 @@ export function FormBuilder({
                       aria-disabled={aiEditPlan ? true : undefined}
                       onClick={openAiEdit}
                     >
-                      <Sparkles /> <span className="max-xl:sr-only">Edit with AI</span>
+                      <Sparkles /> <span className="max-2xl:sr-only">Edit with AI</span>
                       {aiEditPlan && <PlanBadge plan={aiEditPlan} />}
                     </Button>
                   )}
@@ -2587,14 +2589,14 @@ export function FormBuilder({
                     data-testid="open-history"
                     onClick={() => cb.setHistoryOpen(true)}
                   >
-                    <HistoryIcon /> <span className="max-xl:sr-only">History</span>
+                    <HistoryIcon /> <span className="max-2xl:sr-only">History</span>
                   </Button>
                   <MentionsBell className="max-lg:hidden" />
                   {/* Preview, or test the draft for real (P3 spec 55). */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" className="h-9 px-3">
-                        <Eye /> <span className="max-xl:sr-only">Preview</span>
+                        <Eye /> <span className="max-2xl:sr-only">Preview</span>
                         <ChevronDown className="size-3.5 opacity-70" />
                       </Button>
                     </DropdownMenuTrigger>

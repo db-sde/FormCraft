@@ -280,8 +280,23 @@ export function AutomationBuilder(props: Props) {
 
   // What would stop it being turned on, checked again as it changes, so
   // the list clears once a problem is fixed (HF-111).
+  // Also when they come back to the tab: a problem fixed elsewhere (an
+  // account connected, a question added) clears without a reload
+  // (round-two retest HF-111).
+  const [recheck, setRecheck] = useState(0);
   useEffect(() => {
-    if (!dirty || !canEdit) return;
+    const again = () => {
+      if (document.visibilityState === "visible") setRecheck((n) => n + 1);
+    };
+    window.addEventListener("focus", again);
+    document.addEventListener("visibilitychange", again);
+    return () => {
+      window.removeEventListener("focus", again);
+      document.removeEventListener("visibilitychange", again);
+    };
+  }, []);
+  useEffect(() => {
+    if ((!dirty && recheck === 0) || !canEdit) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       fetch(`/api/forms/${formId}/automations`, {
@@ -300,7 +315,7 @@ export function AutomationBuilder(props: Props) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [dirty, canEdit, formId, trigger, definition]);
+  }, [dirty, recheck, canEdit, formId, trigger, definition]);
 
   const numbers = useMemo(() => numbering(definition.steps), [definition.steps]);
   const total = countSteps(definition.steps);
@@ -505,7 +520,7 @@ export function AutomationBuilder(props: Props) {
             checked={enabled}
             disabled={!editable || saving}
             onCheckedChange={(on) => void save(on)}
-            aria-label="Automation is on"
+            aria-label="Run this automation"
           />
           {enabled ? "On" : "Off"}
         </label>

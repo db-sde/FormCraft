@@ -5,6 +5,8 @@ import { editableFormForDocs } from "@/domains/doc-templates/access";
 import { buildSource } from "@/domains/signatures/engine";
 import { SOURCE_KINDS, type SourceKind } from "@/domains/signatures/setup";
 import { renderDocumentPdf } from "@/domains/documents/pdf";
+import { answerQuestions } from "@/domains/doc-templates/keys";
+import { readableRecall } from "@/domains/logic/recall-pattern";
 
 // A template prints in up to 60 seconds.
 export const maxDuration = 90;
@@ -43,10 +45,14 @@ export async function GET(
         issuedAt: new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(
           new Date(),
         ),
-        rows: access.schema.questions
-          .filter((q) => !["statement", "page_break"].includes(q.type as string))
+        // Questions that take an answer, as a real summary lists them:
+        // no welcome screen, statements or page breaks (round-two retest).
+        rows: answerQuestions(access.schema)
           .slice(0, 40)
-          .map((q) => ({ label: q.label || "Question", value: "Their answer" })),
+          .map((q) => ({
+            label: readableRecall(q.label.trim(), access.schema.questions) || "Question",
+            value: "Their answer",
+          })),
       });
     } else {
       if (

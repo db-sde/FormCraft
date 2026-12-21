@@ -462,3 +462,21 @@ describe("the embed script on a phone", () => {
     expect(page.overlays()).toBe(0);
   });
 });
+
+describe("page rules as typed (round-two retest)", () => {
+  it("refuses a rule written like a regular expression", async () => {
+    const { newRuleError } = await import("@/domains/forms/exit-intent");
+    expect(newRuleError("/blog/.*")).toMatch(/only wildcard/);
+    expect(newRuleError("/blog/**")).toMatch(/only wildcard/);
+    expect(newRuleError("/(a|b)")).not.toBeNull();
+    expect(newRuleError("/blog/*/2026")).toBeNull();
+  });
+
+  it("says Save's problem in Test a URL, so an empty rule doesn't pass", async () => {
+    const { pageRulesError } = await import("@/domains/forms/exit-intent");
+    expect(pageRulesError({ onlySome: true, include: [], exclude: [] })).toBe(
+      "Add a page to show it on, or choose All pages.",
+    );
+    expect(pageRulesError({ onlySome: false, include: [], exclude: ["/x"] })).toBeNull();
+  });
+});

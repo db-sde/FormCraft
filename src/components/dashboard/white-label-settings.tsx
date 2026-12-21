@@ -125,8 +125,10 @@ export function WhiteLabelSettings({
             White-label
           </h2>
           <p className="text-muted-foreground text-[14.5px]">
-            Respondents and {workspaceName}&apos;s own team see {v.productName || "your"}
-            &apos;s brand, never Haikuform. Agency plan.
+            {/* No possessive on the product name: "…Forms's brand" (HF-21). */}
+            Respondents and {workspaceName}&apos;s own team see the{" "}
+            {v.productName ? `${v.productName} brand` : "brand you set here"}, never
+            Haikuform. Agency plan.
           </p>
         </div>
         <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold">

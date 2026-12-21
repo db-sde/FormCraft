@@ -156,7 +156,13 @@ export function RequestView({
                     />
                   ) : (
                     <span className="text-muted-foreground text-xs">
-                      {SIGNER_STATUS[s.status] ?? s.status}
+                      {/* A cancelled request's unsigned signers aren't
+                          "Sent" any more (round-two retest). */}
+                      {page.status === "voided" &&
+                      s.status !== "signed" &&
+                      s.status !== "declined"
+                        ? "Cancelled"
+                        : (SIGNER_STATUS[s.status] ?? s.status)}
                     </span>
                   )}
                   {canAct &&

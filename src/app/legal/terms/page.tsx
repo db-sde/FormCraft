@@ -56,8 +56,8 @@ const SECTIONS: LegalSection[] = [
       <>
         <ul>
           <li>
-            Free costs nothing. Paid plans (Starter, Pro, Business) are billed monthly or
-            yearly in advance, at the prices on our{" "}
+            Free costs nothing. Paid plans (Starter, Pro, Business, Agency) are billed
+            monthly or yearly in advance, at the prices on our{" "}
             <Link className="underline" href="/pricing">
               pricing page
             </Link>

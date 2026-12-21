@@ -12,6 +12,7 @@ import { DOCUMENT_FAILED, docxToHtml, printPdf, RenderError } from "./render";
 import {
   ATTACH_MAX_BYTES,
   EMAIL_LINK_SECONDS,
+  DEFAULT_FILE_NAME,
   ENDING_LINK_MS,
   formatsFor,
   OVER_LIMIT_DAYS,
@@ -513,6 +514,37 @@ export async function fillTemplate(
   return { bytes: printed.bytes, fileName, pages: printed.pages };
 }
 
+/**
+ * Two templates on one response made the same "Form name 2.pdf"
+ * (round-two retest). With the default name, or a name another
+ * template's file already has, the template's name is added:
+ * "Form name 2 - Invoice.pdf". Both rows are queued together, so each
+ * sees the other.
+ */
+async function distinctFileName(
+  admin: Client,
+  row: DocumentRow,
+  fileName: string,
+  template: { name: string; pattern: string },
+): Promise<string> {
+  if (!row.response_id || !template.name.trim()) return fileName;
+  const own = templateIdOf(row);
+  const { data: others } = await admin
+    .from("generated_documents")
+    .select("id, file_name, document_template_id, pdf_template_id")
+    .eq("response_id", row.response_id)
+    .neq("id", row.id);
+  const fromOthers = (others ?? []).filter((o) => templateIdOf(o) !== own);
+  if (fromOthers.length === 0) return fileName;
+  const clash =
+    template.pattern.trim() === DEFAULT_FILE_NAME ||
+    fromOthers.some((o) => o.file_name === fileName);
+  if (!clash) return fileName;
+  const dot = fileName.lastIndexOf(".");
+  const ext = fileName.slice(dot + 1) as "pdf" | "docx";
+  return safeFileName(`${fileName.slice(0, dot)} - ${template.name.trim()}`, ext);
+}
+
 async function makeDocument(admin: Client, row: DocumentRow): Promise<void> {
   try {
     const [{ data: template }, { data: pdfTemplate }] = await Promise.all([
@@ -595,6 +627,13 @@ async function makeDocument(admin: Client, row: DocumentRow): Promise<void> {
         row.format as "pdf" | "docx",
       ));
     }
+    fileName = await distinctFileName(admin, row, fileName, {
+      name: (template ?? pdfTemplate)?.name ?? "",
+      pattern: (template
+        ? parseDocSettings(template.settings)
+        : parsePdfSettings(pdfTemplate!.settings)
+      ).fileName,
+    });
     const path = documentPath(row);
     const { error: uploadError } = await admin.storage
       .from(DOCUMENTS_BUCKET)

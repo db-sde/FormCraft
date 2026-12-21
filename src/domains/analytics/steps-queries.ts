@@ -3,6 +3,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import { questionNumbers } from "@/domains/forms/question-numbers";
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import {
   STEP_DEVICES,
   buildStepReport,
@@ -75,7 +76,8 @@ export function stepQuestions(
         return {
           id: q.id,
           number: numbers.get(q.id) ?? 0,
-          label: q.label,
+          // Recall as words, never a raw token (round-two retest N-1).
+          label: readableRecall(q.label.trim(), ordered) || "Untitled question",
           type: q.type,
           required: q.required,
           ...(note ? { branchNote: note } : {}),

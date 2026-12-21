@@ -81,7 +81,11 @@ export function SettingsSection({
           </p>
         )}
       </div>
-      <div className={wide ? "max-w-[640px]" : "max-w-[560px]"}>{children}</div>
+      {/* A container, so a panel's columns follow the room it has here,
+          not the screen (round-two retest: squashed at 1280 px). */}
+      <div className={cn("@container", wide ? "max-w-[640px]" : "max-w-[560px]")}>
+        {children}
+      </div>
     </section>
   );
 }

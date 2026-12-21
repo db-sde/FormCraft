@@ -1,3 +1,4 @@
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { gameOutput, type GameOutput } from "@/domains/gamification/output";
 import {
@@ -263,7 +264,9 @@ export function answerLines(
     .filter((q) => !SCREENS.has(q.type))
     .map((q) => ({
       question: q,
-      label: q.label.trim() || "Untitled question",
+      // Pipes as words: emails, documents and approvals show no raw
+      // {{answer:…}} (round-two retest N-1).
+      label: readableRecall(q.label.trim(), ctx.schema.questions) || "Untitled question",
       value: formatAnswerValue(q, ctx.answers[q.id], { uploadNames }),
     }));
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { readableRecall } from "@/domains/logic/recall-pattern";
+
 import { useProductBrand } from "@/components/app-shell/product-brand";
 import { useRef, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, Mail, Trash2 } from "lucide-react";
@@ -178,7 +180,47 @@ function Editor({
     });
   }
 
+  // What each merge tag in a field fills in, in words (round-two retest
+  // N-1, HF-87): "{{answer:q_x}}" alone says nothing.
+  const tagNames = new Map<string, string>([
+    ...data.questions.map(
+      (q) =>
+        [
+          `answer:${q.id}`,
+          readableRecall(q.label.trim(), data.questions) || "an answer",
+        ] as const,
+    ),
+    ...data.hiddenFields.map((h) => [`hidden:${h}`, h] as const),
+    ...data.mergeTags.map(
+      (m) => [m.tag.replace(/^\{\{\s*|\s*\}\}$/g, ""), m.label] as const,
+    ),
+  ]);
+  const tagsIn = (value: string) => {
+    const seen = new Set<string>();
+    for (const m of value.matchAll(/\{\{\s*([^}|\s]+)\s*(?:\|[^}]*)?\}\}/g)) {
+      seen.add(tagNames.get(m[1]) ?? m[1]);
+    }
+    return [...seen];
+  };
+  const tagLine = (value: string) => {
+    const names = tagsIn(value);
+    return names.length > 0 ? (
+      <span className="text-muted-foreground text-xs">
+        Fills in: {names.map((n) => `[${n}]`).join(", ")}
+      </span>
+    ) : null;
+  };
   const textField = (
+    value: string,
+    onValue: (v: string) => void,
+    props: { id: string; max: number; multiline?: boolean; placeholder?: string },
+  ) => (
+    <div className="flex flex-col gap-1">
+      {field(value, onValue, props)}
+      {tagLine(value)}
+    </div>
+  );
+  const field = (
     value: string,
     onValue: (v: string) => void,
     props: { id: string; max: number; multiline?: boolean; placeholder?: string },
@@ -211,7 +253,8 @@ function Editor({
         <DialogDescription>
           {isCustom
             ? "This email uses your template."
-            : `This email uses ${product}'s standard email.`}{" "}
+            : // No possessive on the product name: "…Forms's" (HF-21).
+              `This email uses the standard ${product} email.`}{" "}
           Every send counts against the workspace&apos;s monthly emails; test sends
           don&apos;t.
         </DialogDescription>
@@ -228,6 +271,14 @@ function Editor({
                 id: "et-subject",
                 max: 150,
               })}
+              {/* One subject in force (round-two retest HF-87): until a
+                  design is saved, the Confirmation email page's is. */}
+              {!isCustom && data.kind === "confirmation" && (
+                <span className="text-muted-foreground text-xs">
+                  Saving this design replaces the subject and message on the Confirmation
+                  email page.
+                </span>
+              )}
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="et-pre">Preheader (preview line)</Label>
@@ -303,7 +354,10 @@ function Editor({
               <optgroup label="Answers">
                 {data.questions.map((q) => (
                   <option key={q.id} value={`{{answer:${q.id}}}`}>
-                    {q.label.slice(0, 50)}
+                    {(
+                      readableRecall(q.label.trim(), data.questions) ||
+                      "Untitled question"
+                    ).slice(0, 50)}
                   </option>
                 ))}
               </optgroup>
@@ -622,7 +676,7 @@ function Editor({
                 run(async () => {
                   const r = await resetTemplateAction(target);
                   if (r.ok) {
-                    toast.success(`Back to ${product}'s standard email.`);
+                    toast.success(`Back to the standard ${product} email.`);
                     onClose();
                   } else toast.error(r.message);
                 })

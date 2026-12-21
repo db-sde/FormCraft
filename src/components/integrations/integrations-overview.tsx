@@ -327,6 +327,8 @@ type WebhookSummary = {
   enabled: boolean;
   events: string[];
   deliveries: { status: string; statusCode: number | null; createdAt: string }[];
+  /** The latest test send, shown while there's no real delivery. */
+  lastTest?: { createdAt: string; statusCode: number | null } | null;
 };
 
 /**
@@ -448,6 +450,12 @@ export function IntegrationsOverview({
                           {" · "}Last delivery{" "}
                           <LocalTime variant="day" iso={last.createdAt} />
                           {last.statusCode ? ` · ${last.statusCode}` : ""}
+                        </>
+                      ) : w.lastTest ? (
+                        <>
+                          {" · "}Last test{" "}
+                          <LocalTime variant="day" iso={w.lastTest.createdAt} />
+                          {w.lastTest.statusCode ? ` · ${w.lastTest.statusCode}` : ""}
                         </>
                       ) : (
                         " · No deliveries yet"

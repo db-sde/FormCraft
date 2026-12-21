@@ -347,7 +347,13 @@ export async function listSnapshots(
     kind: r.kind as SnapshotKind,
     publishedVersion: r.published_version,
     name: r.name,
-    editors: (r.editors ?? []).map((id) => names.get(id) ?? "A teammate"),
+    // Each person once (round-two retest: the author twice on a
+    // "Before restore" entry, whose editors carry the restorer again).
+    editors: [
+      ...new Set(
+        [...new Set(r.editors ?? [])].map((id) => names.get(id) ?? "A teammate"),
+      ),
+    ],
     draftRev: r.draft_rev,
   }));
 }

@@ -1,3 +1,4 @@
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import { MERGE_TAG, type EmailTemplate } from "./schema";
 
 /**
@@ -305,8 +306,9 @@ export function sampleContext(
     ending: "Thank you",
     respondentEmail: "respondent@example.com",
     booking: { type: "Intro call", time: "Mon 2 Dec, 10:00 (UTC)" },
-    answerLines: questions
-      .slice(0, 6)
-      .map((q) => ({ label: q.label, value: "Sample answer" })),
+    answerLines: questions.slice(0, 6).map((q) => ({
+      label: readableRecall(q.label.trim(), questions) || "Untitled question",
+      value: "Sample answer",
+    })),
   };
 }

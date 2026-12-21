@@ -85,17 +85,20 @@ function AgencyLogo({ height, className }: { height: number; className?: string 
         alt={brand.name}
         height={height}
         style={{ height, width: "auto" }}
-        className={cn("shrink-0", className)}
+        className={cn("max-w-full min-w-0 object-contain object-left", className)}
       />
     );
   }
   return (
+    // A long name ends in "…" rather than running under the bell or
+    // making the sidebar scroll sideways (round-two retest).
     <span
-      className={cn("inline-flex shrink-0 items-center gap-2 font-bold", className)}
+      className={cn("inline-flex min-w-0 items-center gap-2 font-bold", className)}
       style={{ fontSize: Math.round(height * 0.62) }}
+      title={brand.name}
     >
       <ProductMark size={height} />
-      {brand.name}
+      <span className="min-w-0 truncate">{brand.name}</span>
     </span>
   );
 }
@@ -160,7 +163,7 @@ export function Brand({
       className={cn(
         // The logo is 22-30px tall; the tap area reaches 44px without moving
         // anything (QA FC24-P04).
-        "fc-focus relative flex items-center rounded-xs leading-none after:absolute after:inset-x-0 after:-inset-y-[11px] after:content-['']",
+        "fc-focus relative flex min-w-0 items-center rounded-xs leading-none after:absolute after:inset-x-0 after:-inset-y-[11px] after:content-['']",
         className,
       )}
     >

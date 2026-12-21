@@ -221,6 +221,12 @@ export function ResponseApproval({
               Step {w.step} · {w.name} · waiting since <LocalTime iso={w.since} />
             </li>
           ))}
+          {/* As the respondent's page lists them (round-two retest HF-113). */}
+          {(panel.skippedSteps ?? []).map((name) => (
+            <li key={`s-${name}`} className="text-muted-foreground text-sm">
+              {name} · skipped: its condition doesn&apos;t apply to this response
+            </li>
+          ))}
         </ol>
       </div>
 

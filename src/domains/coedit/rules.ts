@@ -1,5 +1,7 @@
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { questionNumbers } from "@/domains/forms/question-numbers";
+import { readableRecall } from "@/domains/logic/recall-pattern";
+import { endingTitleFor } from "@/domains/quiz/outcomes";
 import { sameJson } from "./commands";
 
 /** Co-editing rules (P3 spec 50) that don't need a server. */
@@ -340,7 +342,7 @@ export function compareWithDraft(version: FormSchemaV1, draft: FormSchemaV1): Di
       id: q.id,
       kind: "question",
       type: q.type,
-      title: q.label,
+      title: readableRecall(q.label.trim(), version.questions),
       number: oldNumbers.get(q.id) ?? null,
       status: "removed",
       note: null,
@@ -359,7 +361,7 @@ export function compareWithDraft(version: FormSchemaV1, draft: FormSchemaV1): Di
       id: q.id,
       kind: "question",
       type: q.type,
-      title: q.label,
+      title: readableRecall(q.label.trim(), draft.questions),
       number: numbers.get(q.id) ?? null,
       status,
       note:
@@ -385,7 +387,7 @@ export function compareWithDraft(version: FormSchemaV1, draft: FormSchemaV1): Di
       id: e.id,
       kind: "ending",
       type: "ending",
-      title: e.title,
+      title: readableRecall(endingTitleFor(draft, e).trim(), draft.questions),
       number: null,
       status,
       note:
@@ -403,7 +405,7 @@ export function compareWithDraft(version: FormSchemaV1, draft: FormSchemaV1): Di
       id: e.id,
       kind: "ending",
       type: "ending",
-      title: e.title,
+      title: readableRecall(endingTitleFor(version, e).trim(), version.questions),
       number: null,
       status: "removed",
       note: null,
