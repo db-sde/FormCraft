@@ -5,6 +5,8 @@ import { Check, ListChecks, Sparkles } from "lucide-react";
 import { ADD_KIND_META, TypeTile, type AddKind } from "./question-meta";
 import { cn } from "cn";
 import { TapWord } from "@/components/shared/tap-word";
+import { PlanBadge } from "@/components/shared/plan-badge";
+import { minimumPlan } from "@/domains/billing/entitlements";
 
 /** The six types most forms start with (builder fixes §9), on keys 1–6. */
 const COMMON: AddKind[] = [
@@ -35,7 +37,10 @@ function typing(target: EventTarget | null) {
 export function FirstQuestionCard({
   onAdd,
   onDescribe,
+  describeLocked = false,
 }: {
+  /** AI drafting isn't on the plan: badged; the dialog says why. */
+  describeLocked?: boolean;
   onAdd: (type: AddKind) => void;
   /** "Describe your form and let AI draft it", when the form has it. */
   onDescribe?: () => void;
@@ -120,6 +125,9 @@ export function FirstQuestionCard({
               className="fc-focus hover:bg-hover-wash flex h-10 items-center gap-2 rounded-sm px-3 text-sm font-semibold"
             >
               <Sparkles className="size-4" /> Describe your form and let AI draft it
+              {describeLocked && minimumPlan("ai_form_tools") && (
+                <PlanBadge plan={minimumPlan("ai_form_tools")!} />
+              )}
             </button>
           )}
         </div>

@@ -97,8 +97,10 @@ export function PlanCheckout({
       plans.find((p) => p.id !== currentPlanId)?.id ??
       plans[0]?.id) as CheckoutPlan["id"],
   );
-  const saving = savingOf(plans.find((p) => p.id === planId));
-  const yearlyLabel = saving > 0 ? `Yearly · save ${saving}%` : "Yearly";
+  // The best yearly saving of the plans shown, so the toggle doesn't
+  // change with the plan picked (round-two retest).
+  const saving = Math.max(0, ...plans.map((p) => savingOf(p)));
+  const yearlyLabel = saving > 0 ? `Yearly · save up to ${saving}%` : "Yearly";
   const [pending, start] = useTransition();
   const plan = plans.find((p) => p.id === planId);
 

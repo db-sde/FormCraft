@@ -125,7 +125,7 @@ export function FormSettingsPanel({
             <Label htmlFor="retention">Automatically delete unfinished responses</Label>
             <Select
               value={retention === null ? "keep" : String(retention)}
-              disabled={pending}
+              disabled={pending || locked}
               onValueChange={(value) =>
                 saveUnfinished({
                   savePartialResponses: savePartial,

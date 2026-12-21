@@ -224,7 +224,11 @@ export function IntegrationsNav({
           />
         )}
         {label}
-        {TIER[key] && <TierBadge section={key} status={status ?? undefined} />}
+        {/* Every section the plan doesn't include is badged, as in the
+            Settings menu (round-two retest). */}
+        {(TIER[key] || status?.lockedPlan) && (
+          <TierBadge section={key} status={status ?? undefined} />
+        )}
         {status?.active && status.text && (
           <span
             className={cn(

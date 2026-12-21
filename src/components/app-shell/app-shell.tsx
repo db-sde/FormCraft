@@ -328,7 +328,10 @@ function Sidebar({
   userEmail,
   steps,
   showChecklist,
+  aiLocked = false,
 }: {
+  /** AI drafting isn't on the plan: the New form dialog locks it (HF-11). */
+  aiLocked?: boolean;
   nav: NavItem[];
   workspaceName: string;
   workspaceId: string;
@@ -356,7 +359,7 @@ function Sidebar({
         workspaces={workspaces}
         agencies={agencies}
       />
-      {canEdit && <NewFormButton />}
+      {canEdit && <NewFormButton aiLocked={aiLocked} />}
       <nav aria-label="Main" className="flex flex-col gap-1">
         {nav.map((item) => {
           const active = isActive(item.match);
@@ -540,6 +543,7 @@ export function AppShell({
           userEmail={userEmail}
           steps={steps}
           showChecklist={showChecklist}
+          aiLocked={plan?.aiLocked}
         />
       </aside>
 

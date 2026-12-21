@@ -404,7 +404,12 @@ export default async function FormSettingsPage({
     code: codeSection && hasCode(codeSection.code) ? "On" : undefined,
     encryption: encryptionSection?.settings?.enabled ? "On" : undefined,
     ab: tests.some((t) => t.status === "running") || openTest ? "Running" : undefined,
-    rewards: rewardsMeta,
+    // A partial lock (round-two retest): points work, games need Pro.
+    rewards:
+      rewardsMeta ??
+      (plan.entitlements.reward_games
+        ? undefined
+        : `Games: ${minimumPlan("reward_games")}`),
   };
   // A phone opens on the list of sections (P1-9); a section is ?section=.
   const phoneList = !isSettingsSection(sectionParam);

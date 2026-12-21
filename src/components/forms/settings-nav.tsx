@@ -42,7 +42,8 @@ export const SECTION_FEATURES: Partial<Record<SettingsSectionKey, Feature>> = {
   confidential: "advanced_reports",
   prefill: "data_lookups",
   enrichment: "lead_enrichment",
-  rewards: "reward_games",
+  // Rewards isn't here: points and badges are on every plan with it,
+  // only the games need Pro, so its menu line says that instead.
   encryption: "encrypted_forms",
   seo: "custom_seo",
   kiosk: "embed_controls",

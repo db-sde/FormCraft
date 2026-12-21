@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 
 type Proposal = { schema: FormSchemaV1; changes: string[]; summary: string };
 
@@ -26,7 +27,11 @@ export function AiEditDialog({
   onOpenChange,
   propose,
   onApply,
+  locked = false,
 }: {
+  /** Not on the plan (retest HF-11): the plan badge, the reason and
+   * Upgrade, in place of the box. */
+  locked?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   propose: (
@@ -60,7 +65,9 @@ export function AiEditDialog({
             every change before it&apos;s applied, and you can undo it after.
           </DialogDescription>
         </DialogHeader>
-        {!proposal ? (
+        {locked ? (
+          <PlanLockNote feature="ai_form_tools" className="text-[13.5px]" />
+        ) : !proposal ? (
           <form
             className="flex flex-col gap-3"
             onSubmit={(e) => {

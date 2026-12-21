@@ -33,13 +33,8 @@ import {
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { draftPlanWarning } from "@/domains/billing/schema-features";
-import {
-  minimumPlan,
-  notOnPlanMessage,
-  type Entitlements,
-} from "@/domains/billing/entitlements";
+import { minimumPlan, type Entitlements } from "@/domains/billing/entitlements";
 import { PlanBadge } from "@/components/shared/plan-badge";
-import { upgradeHref } from "@/components/shared/plan-gate";
 import { isQuizForm } from "@/domains/quiz/timer";
 import { QuizTimerSettings } from "./quiz-timer-settings";
 import { useArchiveForm } from "@/components/forms/use-archive-form";
@@ -2181,16 +2176,8 @@ export function FormBuilder({
   const aiEditPlan =
     entitlements && !entitlements.ai_form_tools ? minimumPlan("ai_form_tools") : null;
   function openAiEdit() {
-    if (aiEditPlan) {
-      toast.info(notOnPlanMessage("ai_form_tools"), {
-        action: {
-          label: "Upgrade",
-          onClick: () => window.location.assign(upgradeHref("ai_form_tools")),
-        },
-      });
-      return;
-    }
-    if (aiEnabled) setAiEditOpen(true);
+    // Locked: the dialog shows the badge, the reason and Upgrade.
+    if (aiEditPlan || aiEnabled) setAiEditOpen(true);
     else toast.info(notSetUpMessage("Editing with AI"));
   }
   const [placesTaken, setPlacesTaken] = useState<PlacesTaken | null>(null);
@@ -2768,8 +2755,9 @@ export function FormBuilder({
                     </div>
                   ))}
 
-              {aiEnabled && onProposeEdit && (
+              {(aiEnabled || aiEditPlan) && onProposeEdit && (
                 <AiEditDialog
+                  locked={Boolean(aiEditPlan)}
                   open={aiEditOpen}
                   onOpenChange={setAiEditOpen}
                   propose={(instruction) => onProposeEdit(formId, instruction, schema)}
@@ -3492,14 +3480,8 @@ export function FormBuilder({
                   ) : starter ? (
                     <FirstQuestionCard
                       onAdd={handleAdd}
-                      onDescribe={
-                        onProposeEdit
-                          ? () =>
-                              aiEnabled
-                                ? setAiEditOpen(true)
-                                : toast.info(notSetUpMessage("Editing with AI"))
-                          : undefined
-                      }
+                      onDescribe={onProposeEdit ? openAiEdit : undefined}
+                      describeLocked={Boolean(aiEditPlan)}
                     />
                   ) : pageMode ? (
                     <div className="relative min-h-0 overflow-y-auto">

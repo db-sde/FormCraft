@@ -899,7 +899,11 @@ export default async function ResponsesPage({
             icon={Send}
             tint="var(--chip-live-bg)"
             title="You're live. Now share it."
-            description="Responses show up here as soon as someone finishes the form, and partial ones too."
+            description={
+              entitlements.partial_responses
+                ? "Responses show up here as soon as someone finishes the form, and partial ones too."
+                : "Responses show up here as soon as someone finishes the form."
+            }
             actions={
               <div className="flex w-full max-w-[436px] flex-col items-center gap-3">
                 <CopyLinkField slug={form.slug} />

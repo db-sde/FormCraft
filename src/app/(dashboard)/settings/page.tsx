@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ConnectedAccounts } from "@/components/dashboard/connected-accounts";
 import { listOAuthConnections } from "@/domains/connectors/workspace-connections";
@@ -175,8 +176,17 @@ export default async function SettingsPage({
     currency: wantedCurrency,
     stripe_connect: stripeConnectResult,
   } = query;
-  // Older links say "billing" for the Plan tab (retest HF-15).
-  const rawTab = askedTab === "billing" ? "plan" : askedTab;
+  // Older links say "billing" for the Plan tab (retest HF-15): send
+  // them to the Plan tab's own address, so its title and highlighted
+  // tab are right on every plan.
+  if (askedTab === "billing") {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query))
+      if (typeof value === "string") params.set(key, value);
+    params.set("tab", "plan");
+    redirect(`/settings?${params.toString()}`);
+  }
+  const rawTab = askedTab;
   // The plan, billing period and currency picked on Pricing (P0-2, P0-3).
   const wantedInterval = parseBilling(wantedBilling) === "monthly" ? "month" : "year";
   const { supabase, user, workspace, workspaces } = await getCurrentWorkspace();

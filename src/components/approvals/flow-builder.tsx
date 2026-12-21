@@ -678,7 +678,9 @@ function ApproverList({
           </Button>
         </form>
       </div>
-      {limit !== null && (
+      {/* A plan without approvals has a limit of 0: the lock note says
+          so, not "0 of 0" (round-two retest). */}
+      {limit !== null && limit > 0 && (
         <span className="text-muted-foreground text-xs">
           {count} of {limit} approvers
         </span>

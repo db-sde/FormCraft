@@ -153,4 +153,49 @@ test.describe("plan limits", () => {
     await page.goto("/settings/billing");
     await expect(page).toHaveURL(/\/settings\?tab=plan$/);
   });
+
+  test("round two: ?tab=billing becomes the Plan tab's own address, highlighted and titled", async ({
+    page,
+  }) => {
+    await createPublishedForm(user, schema([email({})]));
+    await setPlan(user.userId, "pro");
+    await loginViaUI(page, user.email, user.password);
+    await page.goto("/settings?tab=billing");
+    await expect(page).toHaveURL(/\/settings\?tab=plan$/);
+    await expect(page).not.toHaveTitle(/Account/);
+  });
+
+  test("round two, Free: every AI entry and every paid integration is locked", async ({
+    page,
+  }) => {
+    const { formId } = await createPublishedForm(user, schema([email({})]));
+    await loginViaUI(page, user.email, user.password);
+
+    // The New form dialog's AI option: badged, with the reason and Upgrade.
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: "New form" }).first().click();
+    await page.getByRole("radio", { name: /Describe it with AI/ }).click();
+    await expect(page.getByTestId("plan-lock-ai_form_tools")).toContainText("Upgrade");
+    await expect(page.getByRole("button", { name: "Draft it with AI" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+
+    // Edit with AI in the builder opens the lock, not the box.
+    await page.goto(`/forms/${formId}`);
+    await page
+      .getByRole("button", { name: /Edit with AI/ })
+      .first()
+      .click();
+    const dialog = page.getByRole("dialog", { name: "Edit with AI" });
+    await expect(dialog.getByTestId("plan-lock-ai_form_tools")).toBeVisible();
+    await expect(dialog.getByRole("textbox")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
+    // Integrations: each paid section carries its plan badge.
+    await page.goto(`/forms/${formId}/integrations`);
+    const nav = page.getByRole("navigation", { name: "Integrations" });
+    for (const name of ["Confirmation email", "Automations", "Approvals", "E-signatures"])
+      await expect(nav.getByRole("link", { name: new RegExp(name) })).toContainText(
+        /Starter|Pro|Business/,
+      );
+  });
 });

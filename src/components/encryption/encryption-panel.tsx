@@ -443,59 +443,71 @@ export function EncryptionPanel({
         </div>
       </SettingsSection>
 
-      <SettingsSection
-        title="Your key"
-        description="Your personal key, locked with a passphrase only you know. Teammates compare fingerprints to be sure they share with the right key."
-        wide
-      >
-        <div className="flex flex-col gap-3" data-testid="your-key">
-          {me.key ? (
-            <>
+      {/* Not on the plan and no key yet: nothing to set up here (round-two
+          retest); the lock above says why. */}
+      {(!locked || me.key) && (
+        <SettingsSection
+          title="Your key"
+          description="Your personal key, locked with a passphrase only you know. Teammates compare fingerprints to be sure they share with the right key."
+          wide
+        >
+          <div className="flex flex-col gap-3" data-testid="your-key">
+            {me.key ? (
+              <>
+                <div className="flex flex-wrap items-center gap-3">
+                  <KeyRound aria-hidden className="size-4" />
+                  <span
+                    className="font-mono text-[15px] font-bold"
+                    data-testid="my-fingerprint"
+                  >
+                    {me.key.fingerprint}
+                  </span>
+                  <span className="text-muted-foreground text-[13px]">
+                    Set up <LocalTime variant="day" iso={me.key.createdAt} />
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setDialog("recovery")}
+                  >
+                    Recovery file
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setDialog("change")}>
+                    Change passphrase
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setDialog("restore")}
+                  >
+                    Forgot passphrase
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setDialog("reset")}>
+                    Lost both? Reset key
+                  </Button>
+                </div>
+              </>
+            ) : (
               <div className="flex flex-wrap items-center gap-3">
-                <KeyRound aria-hidden className="size-4" />
-                <span
-                  className="font-mono text-[15px] font-bold"
-                  data-testid="my-fingerprint"
+                <p className="text-[13.5px]">
+                  You haven&apos;t set up a key. You need one to turn encryption on or to
+                  read encrypted answers.
+                </p>
+                <Button
+                  size="sm"
+                  onClick={() => setDialog("setup")}
+                  disabled={locked}
+                  data-testid="set-up-key"
                 >
-                  {me.key.fingerprint}
-                </span>
-                <span className="text-muted-foreground text-[13px]">
-                  Set up <LocalTime variant="day" iso={me.key.createdAt} />
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => setDialog("recovery")}>
-                  Recovery file
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setDialog("change")}>
-                  Change passphrase
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setDialog("restore")}>
-                  Forgot passphrase
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => setDialog("reset")}>
-                  Lost both? Reset key
+                  Set up your key
                 </Button>
               </div>
-            </>
-          ) : (
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="text-[13.5px]">
-                You haven&apos;t set up a key. You need one to turn encryption on or to
-                read encrypted answers.
-              </p>
-              <Button
-                size="sm"
-                onClick={() => setDialog("setup")}
-                disabled={locked}
-                data-testid="set-up-key"
-              >
-                Set up your key
-              </Button>
-            </div>
-          )}
-        </div>
-      </SettingsSection>
+            )}
+          </div>
+        </SettingsSection>
+      )}
 
       {activeKey && (
         <SettingsSection

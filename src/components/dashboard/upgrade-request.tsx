@@ -131,15 +131,16 @@ export function UpgradeRequest({
   }
   if (plans.length === 0) return null;
 
-  // The saving on the yearly side of the toggle, for the plan picked.
-  const saving = !plan
-    ? 0
-    : currency === "INR" && plan.monthlyInr !== undefined
+  // The best yearly saving of the plans offered, so the toggle doesn't
+  // change with the plan picked (round-two retest).
+  const savingOf = (p: PlanOption) =>
+    currency === "INR" && p.monthlyInr !== undefined
       ? yearlySavingPercent({
-          monthly: plan.monthlyInr,
-          annual: plan.annualInr ?? plan.monthlyInr,
+          monthly: p.monthlyInr,
+          annual: p.annualInr ?? p.monthlyInr,
         })
-      : yearlySavingPercent(plan);
+      : yearlySavingPercent(p);
+  const saving = Math.max(0, ...plans.map(savingOf));
   const priceOf = (p: PlanOption) => {
     const inr = currency === "INR" && p.monthlyInr !== undefined;
     const amount = inr
@@ -187,7 +188,7 @@ export function UpgradeRequest({
             )}
           >
             {i === "year" && saving > 0
-              ? `Yearly · save ${saving}%`
+              ? `Yearly · save up to ${saving}%`
               : i === "year"
                 ? "Yearly"
                 : "Monthly"}

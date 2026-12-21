@@ -1267,6 +1267,10 @@ function ContactInfoSettings({
   onChange: (next: QuestionV1) => void;
 }) {
   const { fields, requiredFields } = question.settings;
+  // Unfinished answers are kept from Starter up (HF-10): on Free the
+  // lead is only kept when the form is submitted.
+  const keepsUnfinished =
+    useBuilderCapabilities().entitlements?.partial_responses !== false;
 
   function update(nextFields: ContactField[], nextRequired: ContactField[]) {
     // Keep the canonical field order regardless of click order.
@@ -1284,8 +1288,10 @@ function ContactInfoSettings({
       <SectionHead>Lead details</SectionHead>
       <div className="col-span-full flex flex-col gap-2">
         <p className="text-muted-foreground text-[12.5px]">
-          Each detail is asked on its own screen, in this order. They&apos;re saved as the
-          respondent moves on — you keep the lead even if they don&apos;t finish the form.
+          Each detail is asked on its own screen, in this order.
+          {keepsUnfinished
+            ? " They're saved as the respondent moves on, so you keep the lead even if they don't finish the form."
+            : " They're saved when the form is submitted."}
         </p>
         <div className="divide-border border-border bg-card divide-y overflow-hidden rounded-sm border">
           {CONTACT_FIELDS.map((field) => {
