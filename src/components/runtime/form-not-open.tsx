@@ -38,7 +38,10 @@ export function FormNotOpenScreen({
   serverNow,
   embedded = false,
   madeWith = null,
+  countVisit = true,
 }: {
+  /** Off for the builder's preview: it isn't a visit (round-two retest). */
+  countVisit?: boolean;
   /** Haikuform's badge and, on Free, the card (growth flywheel v1). */
   madeWith?: MadeWith | null;
   formId: string;
@@ -67,6 +70,7 @@ export function FormNotOpenScreen({
 
   useEffect(() => {
     // A view before opening: the server files it apart from views.
+    if (!countVisit) return;
     const body = JSON.stringify({ formId, embedded });
     if (!navigator.sendBeacon?.("/api/responses/view", body)) {
       void fetch("/api/responses/view", {
@@ -76,7 +80,7 @@ export function FormNotOpenScreen({
         keepalive: true,
       }).catch(() => {});
     }
-  }, [formId, embedded]);
+  }, [formId, embedded, countVisit]);
 
   useEffect(() => {
     const tick = window.setInterval(() => setNow(Date.now() + offset), 1000);

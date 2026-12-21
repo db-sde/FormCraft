@@ -1167,6 +1167,8 @@ export async function completeResponse(
   const repeats =
     repeatSettings &&
     !response.is_test &&
+    // A preview is never a respondent, so never a blocked repeat (round-two retest).
+    !response.is_preview &&
     !(await options.isMember?.(versionRow.forms.workspace_id))
       ? repeatSettings
       : null;
@@ -1598,12 +1600,14 @@ export async function checkRepeatAtStart(
   const { data: response, error } = await admin
     .from("responses")
     .select(
-      "form_id, status, visitor_id, hidden_fields, form_versions!inner(schema), forms!inner(workspace_id, duplicate_blocking)",
+      "form_id, status, visitor_id, hidden_fields, is_preview, is_test, form_versions!inner(schema), forms!inner(workspace_id, duplicate_blocking)",
     )
     .eq("id", responseId)
     .maybeSingle();
   if (error) throw error;
   if (!response || response.status === "completed") return { duplicate: false };
+  // Previews and test responses are never blocked or counted (round-two retest).
+  if (response.is_preview || response.is_test) return { duplicate: false };
   const settings = readDuplicateBlocking(response.forms.duplicate_blocking);
   if (settings?.method !== "browser" && settings?.method !== "ip")
     return { duplicate: false };
@@ -1653,12 +1657,13 @@ export async function checkRepeatEarly(
   const { data: response, error } = await admin
     .from("responses")
     .select(
-      "form_id, status, hidden_fields, form_versions!inner(schema), forms!inner(workspace_id, duplicate_blocking)",
+      "form_id, status, hidden_fields, is_preview, is_test, form_versions!inner(schema), forms!inner(workspace_id, duplicate_blocking)",
     )
     .eq("id", responseId)
     .maybeSingle();
   if (error) throw error;
   if (!response || response.status === "completed") return { duplicate: false };
+  if (response.is_preview || response.is_test) return { duplicate: false };
   const settings = readDuplicateBlocking(response.forms.duplicate_blocking);
   if (settings?.method !== "answer" || !settings.questionId) return { duplicate: false };
   const schema = parseFormSchema(response.form_versions.schema);

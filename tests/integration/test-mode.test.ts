@@ -17,6 +17,7 @@ import {
 import { clearTestResponses } from "@/domains/testing/responses";
 import { enqueueWebhookDeliveries, SKIPPED_TEST } from "@/domains/webhooks/queries";
 import { getResponseCounts, listResponses } from "@/domains/responses/dashboard";
+import { listFormsForWorkspace } from "@/domains/forms/queries";
 
 /**
  * Test or staging mode (P3 spec 55) against the real database: test
@@ -252,6 +253,11 @@ describe("test responses", () => {
     const counts = await getResponseCounts(admin, formId);
     expect(counts.completed).toBe(1);
     expect(counts.test).toBe(1);
+    // The dashboard's form card counts live responses only (round-two retest).
+    const card = (await listFormsForWorkspace(admin, workspaceId)).find(
+      (f) => f.id === formId,
+    );
+    expect(card?.responseCount).toBe(counts.completed);
     // Numbers (retest HF-45): the live response has one (an earlier test
     // here deleted one, so it may not be 1), a test gets none.
     const { data: numbered } = await admin

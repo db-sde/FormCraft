@@ -211,12 +211,14 @@ function DropoffCard({ steps, total }: { steps: DropoffStep[]; total: number }) 
         leaving (inactive {ABANDONED_AFTER_MINUTES}+ minutes).
       </p>
       <ol className="flex flex-col gap-2.5">
-        {steps.map((step, i) => (
+        {steps.map((step) => (
           <li
             key={step.questionId}
             className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-3 text-sm"
           >
-            <span className="text-muted-foreground tabular-nums">{i + 1}</span>
+            <span className="text-muted-foreground tabular-nums">
+              {step.number ?? ""}
+            </span>
             <div className="min-w-0">
               <p className="truncate">{step.label}</p>
               <div className="bg-muted mt-1 h-2.5 overflow-hidden rounded-[4px]">
@@ -1495,7 +1497,8 @@ export default async function ResponsesPage({
               state={{
                 range: steps.range.id,
                 device: steps.device,
-                version: steps.version && !steps.version.live ? steps.version.id : null,
+                // No version in the address: every version added up.
+                version: steps.version && !steps.allVersions ? steps.version.id : null,
                 step: steps.detail?.question.id ?? null,
                 compare: !!steps.detail && sp.compare === "1",
               }}
@@ -1503,6 +1506,7 @@ export default async function ResponsesPage({
               ranges={STEP_RANGES}
               versions={steps.versions}
               version={steps.version}
+              allVersions={steps.allVersions}
               report={steps.report}
               classic={steps.classic}
               canTime={entitlements.step_timing}
@@ -1513,7 +1517,9 @@ export default async function ResponsesPage({
               exportHref={`/api/forms/${formId}/steps.csv?${new URLSearchParams({
                 range: steps.range.id,
                 ...(steps.device ? { device: steps.device } : {}),
-                ...(steps.version ? { version: steps.version.id } : {}),
+                ...(steps.version && !steps.allVersions
+                  ? { version: steps.version.id }
+                  : {}),
               }).toString()}`}
             />
           )}
@@ -2056,10 +2062,12 @@ function buildTable(
       );
     }
     const name = (firstQuestion && item.preview[firstQuestion]?.split("\n")[0]) || "";
+    const firstEncrypted = !!firstQuestion && !!encryptedHere?.includes(firstQuestion);
     return {
       id: item.id,
       who: name || "an anonymous respondent",
       linkText: name || (firstQuestion ? "Anonymous" : "Open response"),
+      ...(firstEncrypted ? { linkCell: cells[`q:${firstQuestion}`] } : {}),
       cells,
       titles,
     };

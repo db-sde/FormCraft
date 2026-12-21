@@ -435,7 +435,7 @@ export function MapNodeSheet({
         node?.kind === "question" ? (
           <span className="flex items-center gap-2.5 text-[18px]">
             <TypeTile type={node.type} size={30} />
-            {node.number} · {node.title}
+            {node.number ? `${node.number} · ${node.title}` : node.title}
           </span>
         ) : node?.kind === "ending" ? (
           <span className="flex items-center gap-2.5 text-[18px]">

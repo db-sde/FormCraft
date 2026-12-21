@@ -376,6 +376,8 @@ export async function renderPublicForm(
         serverNow={serverClock()}
         embedded={embedded}
         madeWith={madeWith}
+        // The builder's preview isn't a visit (round-two retest).
+        countVisit={!(embedded && query.preview === "1")}
       />
     );
   }

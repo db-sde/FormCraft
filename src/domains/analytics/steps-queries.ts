@@ -89,25 +89,36 @@ export async function getStepReport(
   supabase: Client,
   params: {
     formId: string;
-    versionId: string;
+    /** One version, or several added up ("All versions", round-two
+     * retest HF-41): a question's rows from each version are summed. */
+    versionId: string | string[];
     from: string;
     to: string;
     device: StepDevice | null;
     questions: StepQuestionInfo[];
   },
 ): Promise<StepReport> {
-  const args = {
-    p_form_id: params.formId,
-    p_version_id: params.versionId,
-    p_from: params.from,
-    p_to: params.to,
-  };
-  const [questionRows, formRows] = await Promise.all([
-    supabase.rpc("step_question_totals", args),
-    supabase.rpc("step_form_totals", args),
-  ]);
-  if (questionRows.error) throw questionRows.error;
-  if (formRows.error) throw formRows.error;
+  const ids = Array.isArray(params.versionId) ? params.versionId : [params.versionId];
+  const results = await Promise.all(
+    ids.map((id) => {
+      const args = {
+        p_form_id: params.formId,
+        p_version_id: id,
+        p_from: params.from,
+        p_to: params.to,
+      };
+      return Promise.all([
+        supabase.rpc("step_question_totals", args),
+        supabase.rpc("step_form_totals", args),
+      ]);
+    }),
+  );
+  for (const [q, f] of results) {
+    if (q.error) throw q.error;
+    if (f.error) throw f.error;
+  }
+  const questionRows = { data: results.flatMap(([q]) => q.data ?? []) };
+  const formRows = { data: results.flatMap(([, f]) => f.data ?? []) };
   return buildStepReport({
     questions: params.questions,
     device: params.device,
@@ -139,21 +150,36 @@ export async function getStepDays(
   supabase: Client,
   params: {
     formId: string;
-    versionId: string;
+    /** One version, or several added up by day. */
+    versionId: string | string[];
     questionId: string;
     from: string;
     to: string;
     device: StepDevice | null;
   },
 ): Promise<{ day: string; saw: number; leftHere: number }[]> {
-  const { data, error } = await supabase.rpc("step_question_days", {
-    p_form_id: params.formId,
-    p_version_id: params.versionId,
-    p_question_id: params.questionId,
-    p_from: params.from,
-    p_to: params.to,
-    p_devices: params.device ? [params.device] : [...STEP_DEVICES],
-  });
-  if (error) throw error;
-  return (data ?? []).map((r) => ({ day: r.day, saw: r.saw, leftHere: r.left_here }));
+  const ids = Array.isArray(params.versionId) ? params.versionId : [params.versionId];
+  const results = await Promise.all(
+    ids.map((id) =>
+      supabase.rpc("step_question_days", {
+        p_form_id: params.formId,
+        p_version_id: id,
+        p_question_id: params.questionId,
+        p_from: params.from,
+        p_to: params.to,
+        p_devices: params.device ? [params.device] : [...STEP_DEVICES],
+      }),
+    ),
+  );
+  const byDay = new Map<string, { day: string; saw: number; leftHere: number }>();
+  for (const { data, error } of results) {
+    if (error) throw error;
+    for (const r of data ?? []) {
+      const row = byDay.get(r.day) ?? { day: r.day, saw: 0, leftHere: 0 };
+      row.saw += r.saw;
+      row.leftHere += r.left_here;
+      byDay.set(r.day, row);
+    }
+  }
+  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day));
 }

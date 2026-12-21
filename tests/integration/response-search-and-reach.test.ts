@@ -173,10 +173,12 @@ describe("searching responses", () => {
 describe("how far respondents got", () => {
   it("counts, per question, everyone who reached it and who stopped there", async () => {
     const reach = await getReach(admin, formId);
-    expect(reach.starts).toBe(6);
+    // A start is the Starts card's (round-two retest): the one still on
+    // the first question with nothing answered isn't one.
+    expect(reach.starts).toBe(5);
     expect(reach.completed).toBe(4);
     expect(reach.steps.map((s) => [s.questionId, s.reached, s.stopped])).toEqual([
-      ["q1", 6, 1],
+      ["q1", 5, 0],
       // Not Bea: logic skipped it for her.
       ["q2", 4, 1],
       ["q3", 4, 0],

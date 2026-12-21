@@ -116,6 +116,7 @@ export function StepsView({
   ranges,
   versions,
   version,
+  allVersions = false,
   report,
   classic,
   canTime,
@@ -136,6 +137,8 @@ export function StepsView({
   ranges: readonly { id: string; label: string }[];
   versions: StepVersion[];
   version: StepVersion | null;
+  /** Every version added up (round-two retest HF-41). */
+  allVersions?: boolean;
   report: StepReport | null;
   classic: boolean;
   /** Pro: time, devices and the question detail (step_timing). */
@@ -153,7 +156,7 @@ export function StepsView({
   exportHref: string;
 }) {
   const href = (patch: Partial<StepsState> = {}) => stepsHref(base, state, patch);
-  const filtered = range.id !== "30d" || !!state.device || (!!version && !version.live);
+  const filtered = range.id !== "30d" || !!state.device || (!!version && !allVersions);
   const filters = (
     <div className="flex flex-wrap items-center gap-2.5">
       <FilterChip
@@ -189,18 +192,29 @@ export function StepsView({
           ]}
         />
       )}
-      {versions.length > 0 && version && (
+      {versions.length > 1 && version && (
         <FilterChip
           icon={<Layers />}
-          label={`Version: ${lowerFirst(versionLabel(version, timeZone))}`}
-          active={!version.live}
+          label={
+            allVersions
+              ? "All versions"
+              : `Version: ${lowerFirst(versionLabel(version, timeZone))}`
+          }
+          active={!allVersions}
           clearHref={href({ version: null, step: null, compare: false })}
-          clearLabel="Back to the live version"
-          options={versions.map((v) => ({
-            label: versionLabel(v, timeZone),
-            href: href({ version: v.live ? null : v.id, step: null, compare: false }),
-            selected: v.id === version.id,
-          }))}
+          clearLabel="Show all versions"
+          options={[
+            {
+              label: "All versions",
+              href: href({ version: null, step: null, compare: false }),
+              selected: allVersions,
+            },
+            ...versions.map((v) => ({
+              label: versionLabel(v, timeZone),
+              href: href({ version: v.id, step: null, compare: false }),
+              selected: !allVersions && v.id === version.id,
+            })),
+          ]}
         />
       )}
       <Definitions />

@@ -32,6 +32,9 @@ export type StepRange = (typeof STEP_RANGES)[number];
  * spec 03, Plan; QA NF26-29). */
 export const STARTER_STEP_ROWS = 2;
 
+/** "All versions" adds up at most the newest this many. */
+const ALL_VERSIONS_MAX = 12;
+
 export type StepsParams = {
   range?: string;
   /** An exact range (YYYY-MM-DD), for the read API; wins over `range`. */
@@ -51,7 +54,12 @@ export type StepsData = {
   /** Null: every device (and always, without Pro). */
   device: StepDevice | null;
   versions: StepVersion[];
+  /** The version whose questions are listed: the live one for "All
+   * versions". */
   version: StepVersion | null;
+  /** Every version added up (round-two retest HF-41): the default once
+   * a form has more than one, so it matches the overview. */
+  allVersions: boolean;
   report: StepReport | null;
   /** The plan limits the rows (Starter: the first two only). */
   locked: boolean;
@@ -137,11 +145,11 @@ export async function loadStepsData(
       : null;
 
   const versions = await listStepVersions(supabase, formId);
-  let version =
-    versions.find((v) => v.id === params.version) ??
-    versions.find((v) => v.live) ??
-    versions[0] ??
-    null;
+  const asked = versions.find((v) => v.id === params.version);
+  const allVersions = !asked && versions.length > 1;
+  let version = asked ?? versions.find((v) => v.live) ?? versions[0] ?? null;
+  // Every version's rows, at most this many (each is two queries).
+  const allIds = versions.slice(0, ALL_VERSIONS_MAX).map((v) => v.id);
   if (!version) {
     return {
       range,
@@ -150,6 +158,7 @@ export async function loadStepsData(
       device,
       versions,
       version,
+      allVersions: false,
       report: null,
       locked: false,
       classic: false,
@@ -166,12 +175,21 @@ export async function loadStepsData(
       device,
       questions: stepQuestions(v.schema, branchNote(v.schema)),
     });
-  let full = await reportFor(version);
-  // Nobody has seen the live version yet in this range, but they did see
+  let full = allVersions
+    ? await getStepReport(supabase, {
+        formId,
+        versionId: allIds,
+        from,
+        to,
+        device,
+        questions: stepQuestions(version.schema, branchNote(version.schema)),
+      })
+    : await reportFor(version);
+  // One version, nobody has seen it yet in this range, but they did see
   // an earlier one: open on the newest version with visits, rather than
   // 0 / 0 / 0 beside the overview's numbers (retest HF-41). A version the
   // address asks for is kept as it is.
-  if (!params.version && full.views === 0) {
+  if (!allVersions && !params.version && full.views === 0) {
     // The three before it at most: each is a query.
     for (const older of versions.filter((v) => v.id !== version!.id).slice(0, 3)) {
       const report = await reportFor(older);
@@ -198,19 +216,23 @@ export async function loadStepsData(
     : full;
 
   let detail: StepsData["detail"] = null;
-  const picked = canTime ? report.questions.find((q) => q.id === params.step) : undefined;
-  if (picked) {
-    const older = versions.filter(
-      (v) =>
-        v.id !== version.id &&
-        (v.publishedAt ?? "") < (version.publishedAt ?? "") &&
-        v.schema.questions.some((q) => q.id === picked.id),
-    );
+  const step = canTime ? report.questions.find((q) => q.id === params.step) : undefined;
+  if (step) {
+    const picked = step;
+    // "All versions" has no version before it to compare with.
+    const older = allVersions
+      ? []
+      : versions.filter(
+          (v) =>
+            v.id !== version.id &&
+            (v.publishedAt ?? "") < (version.publishedAt ?? "") &&
+            v.schema.questions.some((q) => q.id === picked.id),
+        );
     const before = older[0] ?? null;
     const [days, previousReport] = await Promise.all([
       getStepDays(supabase, {
         formId,
-        versionId: version.id,
+        versionId: allVersions ? allIds : version.id,
         questionId: picked.id,
         from,
         to,
@@ -245,6 +267,7 @@ export async function loadStepsData(
     device,
     versions,
     version,
+    allVersions,
     report,
     locked,
     classic: version.schema.meta.layout === "classic",

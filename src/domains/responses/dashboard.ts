@@ -1809,6 +1809,8 @@ const CERTIFICATE_COLUMN = "Consent certificate";
 
 export type DropoffStep = {
   questionId: string;
+  /** The number people see; none for a statement (round-two retest N-2). */
+  number: number | null;
   label: string;
   required: boolean;
   /** Abandoned respondents whose last step was this question. */
@@ -1835,10 +1837,13 @@ export async function getDropoff(
   if (error) throw error;
 
   const counts = new Map((data ?? []).map((row) => [row.question_id, row.stopped]));
-  const steps = (latest?.questions ?? [])
-    .filter((q) => q.type !== "welcome_screen")
+  const ordered = [...(latest?.questions ?? [])].sort((a, b) => a.order - b.order);
+  const numbers = questionNumbers(ordered);
+  const steps = ordered
+    .filter((q) => q.type !== "welcome_screen" && q.type !== "page_break")
     .map((q) => ({
       questionId: q.id,
+      number: numbers.get(q.id) ?? null,
       label: questionColumnLabel(q),
       required: q.required,
       stopped: counts.get(q.id) ?? 0,
@@ -1900,6 +1905,10 @@ export async function getReach(
   let beforeFirst = 0;
   const stoppedAt = new Map<string, number>();
   for (const row of data ?? []) {
+    // A start is the Starts card's: a response with an answer saved. One
+    // that is still in_progress opened the form and answered nothing
+    // (round-two retest: Starts 2 beside "3 people started").
+    if (row.status === "in_progress") continue;
     starts += row.responses;
     if (row.status === "completed") {
       completed += row.responses;
@@ -1918,7 +1927,9 @@ export async function getReach(
   const steps = questions.map((q) => ({
     questionId: q.id,
     label: questionColumnLabel(q),
-    reached: reachedBy.get(q.id) ?? 0,
+    // Of those who started: someone who saw the first question and
+    // answered nothing isn't one of them.
+    reached: Math.min(reachedBy.get(q.id) ?? 0, starts),
     stopped: stoppedAt.get(q.id) ?? 0,
   }));
   // Someone who reached a later question went past this one, unless logic

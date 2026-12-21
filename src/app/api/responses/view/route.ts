@@ -7,6 +7,7 @@ import { recordAnalyticsEvent } from "@/domains/analytics";
 import { checkAvailability } from "@/domains/forms/availability";
 import { hitRateLimit } from "@/domains/abuse";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
 import { isLikelyBot } from "@/lib/http/bots";
 import { VISITOR_COOKIE, VISITOR_ID_PATTERN } from "@/domains/experiments/visitor";
 import {
@@ -89,6 +90,15 @@ export async function POST(request: NextRequest) {
   // once per visitor every 30 minutes, and doesn't use up their view.
   const availability = await checkAvailability(admin, formId);
   if (!availability.open && availability.reason === "scheduled") {
+    // The team checking its own form isn't someone turned away (round-two
+    // retest): only the public's visits are counted.
+    const { data: form } = await admin
+      .from("forms")
+      .select("workspace_id")
+      .eq("id", formId)
+      .maybeSingle();
+    if (form && (await isWorkspaceMemberVisit(admin, form.workspace_id)))
+      return new NextResponse(null, { status: 204 });
     const fresh = await hitRateLimit(
       admin,
       `scheduled-view:${who}:${formId}`,

@@ -49,6 +49,9 @@ export type TableRow = {
   who: string;
   /** The first column's text, as the row's link. */
   linkText: string;
+  /** In place of linkText when the first column is an encrypted answer:
+   * the lock while locked, the answer once unlocked (round-two retest). */
+  linkCell?: React.ReactNode;
   /** Rendered on the server, keyed by column. */
   cells: Record<string, React.ReactNode>;
   /** Full text for cells that may be cut short. */
@@ -502,9 +505,12 @@ export function ResponsesTable({
                         {c.key === first?.key ? (
                           <Link
                             href={href}
+                            aria-label={
+                              row.linkCell ? `Open response from ${row.who}` : undefined
+                            }
                             className="fc-focus rounded-sm font-semibold hover:underline"
                           >
-                            {row.linkText}
+                            {row.linkCell ?? row.linkText}
                           </Link>
                         ) : (
                           row.cells[c.key]

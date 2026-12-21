@@ -144,12 +144,13 @@ const QuestionNode = memo(function QuestionNode({ data }: NodeProps<FlowNode>) {
       <button
         type="button"
         onClick={() => open({ kind: "question", id: node.id })}
-        aria-label={`Question ${node.number}: ${node.title}${badge ? `, ${badge}` : ""}${node.unreachable ? ", can't be reached" : ""}`}
+        // A statement has no number, as in the list (round-two retest N-2).
+        aria-label={`${node.number ? `Question ${node.number}` : "Screen"}: ${node.title}${badge ? `, ${badge}` : ""}${node.unreachable ? ", can't be reached" : ""}`}
         aria-pressed={on}
         className="fc-focus flex size-full items-center gap-2 rounded-[10px] px-2.5 text-left"
       >
         <span className="text-muted-foreground w-4 shrink-0 text-right text-[11.5px] font-bold">
-          {node.number}
+          {node.number || ""}
         </span>
         <TypeTile type={node.type} size={24} />
         <span className="line-clamp-2 min-w-0 flex-1 text-[12.5px] leading-[1.25] font-semibold">

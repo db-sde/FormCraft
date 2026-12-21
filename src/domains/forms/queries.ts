@@ -274,12 +274,17 @@ export async function listFormsForWorkspace(
   const { data, error } = await query
     // These filter the embedded rows, not the forms.
     .eq("draft.status", "draft")
+    // Live responses only, as the Responses page counts them: a test
+    // response isn't one (round-two retest).
     .eq("completed.status", "completed")
+    .eq("completed.is_test", false)
     .eq("incomplete.status", "partial")
+    .eq("incomplete.is_test", false)
     // What a response cap counts: completed, not suspected spam.
     .eq("accepted.status", "completed")
     .eq("accepted.spam_suspected", false)
     .eq("unseen.status", "completed")
+    .eq("unseen.is_test", false)
     .is("unseen.seen_at", null)
     .order("updated_at", { ascending: false });
 
@@ -1069,6 +1074,7 @@ export async function getFormPhoneSummary(
     .eq("id", formId)
     .eq("workspace_id", workspaceId)
     .eq("completed.status", "completed")
+    .eq("completed.is_test", false)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
