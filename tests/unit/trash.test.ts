@@ -67,8 +67,8 @@ describe("what a confirmation names", () => {
     expect(trashSummary([])).toBe("nothing");
   });
 
-  it("writes big numbers the Indian way", () => {
-    expect(trashSummary([item("responses", 120_400)])).toBe("1,20,400 responses");
+  it("groups big numbers as the rest of the app does (round-two retest)", () => {
+    expect(trashSummary([item("responses", 120_400)])).toBe("120,400 responses");
   });
 });
 

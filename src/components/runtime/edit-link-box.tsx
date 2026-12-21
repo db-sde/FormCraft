@@ -2,13 +2,8 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
-
-const DATE = new Intl.DateTimeFormat(undefined, {
-  day: "numeric",
-  month: "short",
-  hour: "numeric",
-  minute: "2-digit",
-});
+import { useViewerZone } from "@/components/local-time";
+import { formatDateTime } from "@/lib/time/format";
 
 /**
  * On the ending (P2 spec 6): the respondent's link to change their
@@ -22,6 +17,8 @@ export function EditLinkBox({
   expiresAt: string | null;
 }) {
   const [copied, setCopied] = useState(false);
+  // The app's one style, "21 Dec 2026, 6:26 AM" (round-two retest HF-38).
+  const zone = useViewerZone();
   return (
     <section
       aria-label="Change your answers later"
@@ -56,7 +53,7 @@ export function EditLinkBox({
       </div>
       <p className="text-[13px] text-(--st-muted)">
         {expiresAt
-          ? `It works until ${DATE.format(new Date(expiresAt))}. `
+          ? `It works until ${formatDateTime(expiresAt, { ...zone, style: "datetime" })}. `
           : "It works while the form is open. "}
         Anyone with it can change your response, so keep it private.
       </p>

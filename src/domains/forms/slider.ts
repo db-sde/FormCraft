@@ -74,7 +74,7 @@ export function sliderProblem(
   const steps = stepCount(shape);
   if (steps === null) return "The step must divide the range into whole steps.";
   if (steps + 1 > SLIDER_MAX_POSITIONS + 1)
-    return `That's more than ${SLIDER_MAX_POSITIONS.toLocaleString("en-IN")} steps. Use a bigger step.`;
+    return `That's more than ${SLIDER_MAX_POSITIONS.toLocaleString("en-US")} steps. Use a bigger step.`;
   return null;
 }
 

@@ -496,8 +496,8 @@ export function AutomationBuilder(props: Props) {
           >
             {isNew ? "Not saved yet" : `Version ${automation.version}`} · {total} of{" "}
             {props.stepLimit ?? "unlimited"} steps ·{" "}
-            {props.runsThisMonth.toLocaleString("en-IN")} runs this month
-            {props.runLimit !== null && ` of ${props.runLimit.toLocaleString("en-IN")}`}
+            {props.runsThisMonth.toLocaleString("en-US")} runs this month
+            {props.runLimit !== null && ` of ${props.runLimit.toLocaleString("en-US")}`}
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm font-medium">

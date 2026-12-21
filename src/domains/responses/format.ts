@@ -101,6 +101,9 @@ export function formatAnswerValue(
   context: {
     /** Upload id → the respondent's original file name. */
     uploadNames?: ReadonlyMap<string, string>;
+    /** For a screen: times as people read them, in this zone. Exports
+     * leave it out and keep ISO 8601 (round-two retest HF-38). */
+    zone?: ZoneOptions;
   } = {},
 ): string {
   if (value === undefined || value === null) return "";
@@ -146,7 +149,10 @@ export function formatAnswerValue(
       return formatDateRange(question, value);
 
     case "consent":
-      return formatConsent(value);
+      return formatConsent(
+        value,
+        context.zone ? (iso) => readableInstant(iso, context.zone) : undefined,
+      );
 
     // "Ticked: I've read the trek safety rules…" (P1 spec 16).
     case "checkbox":

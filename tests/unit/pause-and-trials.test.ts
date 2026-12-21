@@ -56,9 +56,13 @@ describe("a form paused by Haikuform staff", () => {
 describe("trials", () => {
   const now = Date.parse("2026-12-05T12:00:00Z");
 
-  it("counts whole days left, rounding up, never below zero", () => {
+  it("counts calendar days left, never below zero", () => {
     expect(trialDaysLeft("2026-12-19T12:00:00Z", now)).toBe(14);
-    expect(trialDaysLeft("2026-12-05T13:00:00Z", now)).toBe(1);
+    // Later today: it ends today, not "1 day left" (round-two retest).
+    expect(trialDaysLeft("2026-12-05T13:00:00Z", now)).toBe(0);
+    expect(trialDaysLeft("2026-12-06T01:00:00Z", now)).toBe(1);
+    // In India it's already the 6th at 01:00 UTC + 5:30.
+    expect(trialDaysLeft("2026-12-05T20:00:00Z", now, "Asia/Kolkata")).toBe(1);
     expect(trialDaysLeft("2026-12-01T00:00:00Z", now)).toBe(0);
     expect(trialDaysLeft("not a date", now)).toBe(0);
   });

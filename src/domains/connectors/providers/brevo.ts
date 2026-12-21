@@ -55,7 +55,7 @@ export const brevo: ProviderAdapter = {
             id: String(l.id),
             name:
               typeof l.totalSubscribers === "number"
-                ? `${l.name} · ${l.totalSubscribers.toLocaleString("en-IN")} contacts`
+                ? `${l.name} · ${l.totalSubscribers.toLocaleString("en-US")} contacts`
                 : l.name,
           });
         if ((data.lists ?? []).length < 50) break;

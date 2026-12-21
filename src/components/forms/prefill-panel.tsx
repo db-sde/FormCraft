@@ -649,7 +649,7 @@ export function PrefillPanel({
 
       {s && (
         <p className="text-muted-foreground text-[13px]">
-          Last 7 days: <b>{data.stats.lookups.toLocaleString("en-IN")}</b> lookups ·{" "}
+          Last 7 days: <b>{data.stats.lookups.toLocaleString("en-US")}</b> lookups ·{" "}
           {data.stats.noMatch} no match · {data.stats.timeouts} timeouts
         </p>
       )}
@@ -777,7 +777,7 @@ function Tools({ formId, signed }: { formId: string; signed: boolean }) {
                   a.download = "prefilled-links.csv";
                   a.click();
                   URL.revokeObjectURL(url);
-                  toast.success(`${r.rows.toLocaleString("en-IN")} links in the CSV.`);
+                  toast.success(`${r.rows.toLocaleString("en-US")} links in the CSV.`);
                 })
               }
             >

@@ -5,6 +5,7 @@ import { Lock } from "lucide-react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { formatAnswerValue } from "@/domains/responses/format";
 import { UploadNamesContext } from "./upload-names";
+import { useViewerZone } from "@/components/local-time";
 
 /**
  * An answer that can't be changed from an edit link (P2 spec 6): shown
@@ -20,7 +21,8 @@ export function LockedAnswer({
   note?: string;
 }) {
   const uploadNames = useContext(UploadNamesContext) ?? undefined;
-  const text = formatAnswerValue(question, value, { uploadNames });
+  const zone = useViewerZone();
+  const text = formatAnswerValue(question, value, { uploadNames, zone });
   return (
     <div data-locked-answer className="flex flex-col gap-1.5">
       <p className="text-(length:--st-input) leading-[1.45] break-words whitespace-pre-wrap text-(--st-text)">

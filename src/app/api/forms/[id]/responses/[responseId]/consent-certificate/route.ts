@@ -1,3 +1,4 @@
+import { getViewer } from "@/lib/time/viewer-server";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { hasPermission } from "@/domains/workspaces/permissions";
@@ -83,6 +84,7 @@ export async function GET(
       formTitle: form?.title ?? "Form",
       version: await shownVersion(),
       plainText: true,
+      ...(await getViewer()),
     }),
   });
   return new Response(Buffer.from(pdf), {

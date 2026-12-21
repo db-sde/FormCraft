@@ -1099,7 +1099,7 @@ function Dropdown({
           </label>
           {matching.length > visible.length && (
             <p className="border-b border-(--st-line) px-3.5 py-2 text-[13px] text-(--st-muted)">
-              Showing 200 of {matching.length.toLocaleString("en-IN")}. Type to narrow the
+              Showing 200 of {matching.length.toLocaleString("en-US")}. Type to narrow the
               list.
             </p>
           )}

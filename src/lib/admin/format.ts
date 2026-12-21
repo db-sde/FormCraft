@@ -53,10 +53,15 @@ export function planTone(id: string | null | undefined): Tone {
   return "brand";
 }
 
-/** Whole days left on a trial, rounded up; 0 once it's due. */
-export function trialDaysLeft(endsAt: string, now: number): number {
-  const ms = new Date(endsAt).getTime() - now;
-  return Number.isFinite(ms) ? Math.max(0, Math.ceil(ms / 86_400_000)) : 0;
+/** Calendar days left on a trial in a zone: 0 when it ends later today
+ * ("Trial ends today", not "1 day left", round-two retest), never below
+ * zero. */
+export function trialDaysLeft(endsAt: string, now: number, timeZone = "UTC"): number {
+  const end = new Date(endsAt);
+  if (!Number.isFinite(end.getTime())) return 0;
+  const day = (d: Date) =>
+    Date.parse(`${d.toLocaleDateString("en-CA", { timeZone })}T00:00:00Z`);
+  return Math.max(0, Math.round((day(end) - day(new Date(now))) / 86_400_000));
 }
 
 /** "Trial, 12 days left" (admin handoff §5.3). */

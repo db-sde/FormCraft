@@ -9,6 +9,7 @@ import { translateSchema } from "@/domains/forms/i18n";
 import { checkboxText } from "@/domains/forms/toggles";
 import { signingKey } from "@/lib/crypto/keys";
 import { isConsentQuestion } from "./checks";
+import { zonedStamp } from "@/lib/time/format";
 
 type Client = SupabaseClient<Database>;
 
@@ -339,6 +340,8 @@ export function certificateRows(
   options: {
     formTitle: string;
     timeZone?: string;
+    /** Decides 12- or 24-hour time. */
+    locale?: string;
     /** The version as Version history numbers it (publish order), for
      * certificates sealed with the raw number (retest HF-44). */
     version?: number | null;
@@ -346,13 +349,11 @@ export function certificateRows(
     plainText?: boolean;
   },
 ): { label: string; value: string }[] {
+  // The app's one style in the viewer's zone (round-two retest HF-38),
+  // "21 Dec 2026, 6:31 AM GMT+5:30": a certificate keeps the zone's name,
+  // since it records exactly when.
   const when = (iso: string) =>
-    new Intl.DateTimeFormat("en-GB", {
-      dateStyle: "medium",
-      // "long" carries the zone ("09:30:00 UTC").
-      timeStyle: "long",
-      timeZone: options.timeZone ?? "UTC",
-    }).format(new Date(iso));
+    zonedStamp(iso, { timeZone: options.timeZone ?? "UTC", locale: options.locale });
   const rows: { label: string; value: string }[] = [];
   body.consents.forEach((c, i) => {
     const n = body.consents.length > 1 ? ` ${i + 1}` : "";

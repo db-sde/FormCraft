@@ -90,7 +90,7 @@ export default async function AiPage() {
       <PageHead
         crumbs={[{ label: "Platform" }, { label: "AI" }]}
         title="AI"
-        subtitle="Settings, spend and use. Days are in UTC."
+        subtitle="Settings, spend and use."
       />
       <section
         aria-label="AI at a glance"

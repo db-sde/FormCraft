@@ -562,7 +562,7 @@ function TranslateDialog({
                   </span>
                   <span className="text-muted-foreground ms-auto text-[12.5px]">
                     {p.lines
-                      ? `${p.lines} line${p.lines === 1 ? "" : "s"} · ${p.characters.toLocaleString("en-IN")} characters`
+                      ? `${p.lines} line${p.lines === 1 ? "" : "s"} · ${p.characters.toLocaleString("en-US")} characters`
                       : "Nothing to do"}
                   </span>
                   <span className="w-[72px] text-end text-[13px] font-semibold">
@@ -690,7 +690,7 @@ function TranslateDialog({
                   ) : (
                     <>
                       <strong className="text-foreground font-semibold">
-                        {credits.left.toLocaleString("en-IN")} credits
+                        {credits.left.toLocaleString("en-US")} credits
                       </strong>{" "}
                       left this month · refills on {refillLabel(credits.refillsOn)}
                     </>

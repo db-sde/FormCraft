@@ -111,7 +111,7 @@ export function SliderSettingsPanel({
           </span>
         ) : (
           <span className="text-muted-foreground" data-testid="slider-positions">
-            {count?.toLocaleString("en-IN")} positions
+            {count?.toLocaleString("en-US")} positions
             {sample !== null && (
               <>
                 {" "}

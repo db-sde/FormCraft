@@ -53,7 +53,7 @@ const KIND_ICON: Record<TrashKind, typeof FileText> = {
 
 type Filter = "all" | TrashKind;
 
-const n = (count: number) => count.toLocaleString("en-IN");
+const n = (count: number) => count.toLocaleString("en-US");
 const plural = (count: number, noun: string) =>
   `${n(count)} ${noun}${count === 1 ? "" : "s"}`;
 

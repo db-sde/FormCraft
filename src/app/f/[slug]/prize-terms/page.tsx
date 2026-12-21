@@ -1,3 +1,6 @@
+import { getViewer } from "@/lib/time/viewer-server";
+import type { Viewer } from "@/lib/time/viewer";
+import { formatDateTime } from "@/lib/time/format";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicFormBySlug } from "@/domains/forms";
@@ -22,16 +25,9 @@ export async function generateMetadata({
   return respondentMetadata("Prize terms", whiteLabel, { robots: { index: false } });
 }
 
-const date = (iso: string) =>
-  new Date(iso).toLocaleString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-    timeZoneName: "short",
-  });
+// The app's one style in the visitor's zone (round-two retest HF-38).
+const dateIn = (viewer: Viewer) => (iso: string) =>
+  formatDateTime(iso, { ...viewer, style: "datetime" });
 
 /**
  * The generated terms of a form's reward game (P3 spec 58): each prize,
@@ -87,7 +83,8 @@ export default async function PrizeTermsPage({
           checked later. Points earned while answering have no money value.
         </p>
         <p>
-          <b>Ends:</b> {terms.endsAt ? date(terms.endsAt) : "No end date set."}
+          <b>Ends:</b>{" "}
+          {terms.endsAt ? dateIn(await getViewer())(terms.endsAt) : "No end date set."}
         </p>
         <p>
           <b>Promoter:</b> {terms.promoter.name || "Not given"}

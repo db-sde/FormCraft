@@ -128,8 +128,8 @@ export function RunLogView({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-sm font-semibold" data-testid="run-count">
-          {log.monthTotal.toLocaleString("en-IN")} {log.monthTotal === 1 ? "run" : "runs"}
-          {runLimit !== null && ` of ${runLimit.toLocaleString("en-IN")}`} this month
+          {log.monthTotal.toLocaleString("en-US")} {log.monthTotal === 1 ? "run" : "runs"}
+          {runLimit !== null && ` of ${runLimit.toLocaleString("en-US")}`} this month
         </p>
         <div className="text-muted-foreground flex flex-wrap gap-3 text-[13px]">
           {(["done", "waiting", "retrying", "failed", "over_limit"] as const)

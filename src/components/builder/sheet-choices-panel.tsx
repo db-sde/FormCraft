@@ -250,7 +250,7 @@ export function SheetChoicesPanel({
         applyOptions(r.source);
         setEditing(false);
         toast.success(
-          `${r.source.count.toLocaleString("en-IN")} options from the sheet.`,
+          `${r.source.count.toLocaleString("en-US")} options from the sheet.`,
         );
       }
     });
@@ -684,7 +684,7 @@ function SourceSummary({
       )}
       <div className="flex items-center justify-between text-[13px]">
         <span className="font-semibold">
-          Preview · {source.count.toLocaleString("en-IN")} option
+          Preview · {source.count.toLocaleString("en-US")} option
           {source.count === 1 ? "" : "s"}
         </span>
         <span className="text-muted-foreground">
@@ -704,7 +704,7 @@ function SourceSummary({
         ))}
         {source.count > source.preview.length && (
           <li className="text-muted-foreground px-3 py-1.5">
-            {(source.count - source.preview.length).toLocaleString("en-IN")} more
+            {(source.count - source.preview.length).toLocaleString("en-US")} more
           </li>
         )}
       </ul>
@@ -730,7 +730,7 @@ function SourceSummary({
       <p className="text-muted-foreground text-[12.5px]">
         Respondents always get this saved copy, so a slow sheet never slows the form. Over
         300 options turns this into a searchable dropdown. Up to{" "}
-        {source.mapping.limit.toLocaleString("en-IN")} options are used, 5,000 at most.
+        {source.mapping.limit.toLocaleString("en-US")} options are used, 5,000 at most.
       </p>
     </div>
   );

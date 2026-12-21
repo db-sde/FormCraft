@@ -54,7 +54,7 @@ describe("server-rendered times", () => {
     expect(html).not.toMatch(/GMT\+5:30<\/time>/);
   });
 
-  it('use one clock for "Today" and a full date (retest HF-38)', () => {
+  it("use one style for a day's time and a full date (round-two retest HF-38)", () => {
     const now = new Date().toISOString();
     const html = renderToString(
       <ViewerProvider value={kolkata}>
@@ -62,9 +62,9 @@ describe("server-rendered times", () => {
       </ViewerProvider>,
     );
     const [full, today] = [...html.matchAll(/>([^<]+)<\/time>/g)].map((m) => m[1]!);
-    expect(today).toMatch(/^Today, /);
-    // The same time of day in both: "8:41 AM" and "8:41 AM", never "08:41".
-    expect(full!.split(", ").at(-1)).toBe(today!.split(", ").at(-1));
+    // "21 Dec 2026, 8:41 AM" both times, never "Today, 8:41 AM" beside it.
+    expect(today).not.toMatch(/^Today/);
+    expect(today).toBe(full);
   });
 
   it("fall back to UTC when it hasn't, the zone named on hover only", () => {

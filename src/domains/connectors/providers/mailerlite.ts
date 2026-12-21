@@ -66,7 +66,7 @@ export const mailerlite: ProviderAdapter = {
           id: String(g.id),
           name:
             typeof g.active_count === "number"
-              ? `${g.name} · ${g.active_count.toLocaleString("en-IN")} subscribers`
+              ? `${g.name} · ${g.active_count.toLocaleString("en-US")} subscribers`
               : g.name,
         });
       if (page >= (data.meta?.last_page ?? 1)) break;

@@ -170,50 +170,23 @@ export function TimeZoneNote({ className }: { className?: string }) {
   return <span className={className}>{`Times in ${zone} (your time zone)`}</span>;
 }
 
-/** The calendar day a moment falls on in a zone, as YYYY-MM-DD. */
-function dayKey(date: Date, timeZone?: string): string {
-  return date.toLocaleDateString("en-CA", { timeZone });
-}
-
-const clock = (date: Date, locale?: string, timeZone?: string) =>
-  formatDateTime(date, { locale, timeZone, style: "time" });
-
-/** "17 Dec" this year, "17 Dec 2025" before. */
-function shortDay(date: Date, locale?: string, timeZone?: string): string {
-  const sameYear =
-    dayKey(date, timeZone).slice(0, 4) === dayKey(new Date(), timeZone).slice(0, 4);
-  return formatDateTime(date, {
-    locale,
-    timeZone,
-    style: sameYear ? "dayMonth" : "date",
-  });
-}
-
-/** "Today, 14:32" · "Yesterday, 18:48" · "28 Sep, 09:31" (the year only
- * when it isn't this one). */
+/** "Day" times (lists of links, rows of responses) use the app's one
+ * style, "21 Dec 2026, 6:26 AM", not "Today, 6:26 AM" beside it
+ * (round-two retest HF-38). */
 function formatDay(date: Date, locale?: string, timeZone?: string): string {
-  const time = clock(date, locale, timeZone);
-  const now = new Date();
-  const day = dayKey(date, timeZone);
-  if (day === dayKey(now, timeZone)) return `Today, ${time}`;
-  if (day === dayKey(new Date(now.getTime() - 86_400_000), timeZone))
-    return `Yesterday, ${time}`;
-  return `${shortDay(date, locale, timeZone)}, ${time}`;
+  return formatDateTime(date, { locale, timeZone, style: "datetime" });
 }
 
-/** The responses inbox (phone fixes P1-7): "12 min ago" · "3 hr ago" ·
- * "Today, 09:40" · "Yesterday" · "3 Dec" (the year only when it isn't
- * this one). */
+/** The responses inbox (phone fixes P1-7): "12 min ago" · "3 hr ago",
+ * then the full date and time. */
 function formatInbox(date: Date, locale?: string, timeZone?: string): string {
   const minutes = Math.floor((Date.now() - date.getTime()) / 60_000);
   if (minutes < 1) return "Just now";
   if (minutes < 60) return `${minutes} min ago`;
   if (minutes < 6 * 60) return `${Math.floor(minutes / 60)} hr ago`;
-  const now = new Date();
-  const day = dayKey(date, timeZone);
-  if (day === dayKey(now, timeZone)) return `Today, ${clock(date, locale, timeZone)}`;
-  if (day === dayKey(new Date(now.getTime() - 86_400_000), timeZone)) return "Yesterday";
-  return shortDay(date, locale, timeZone);
+  // Then the app's one date style, "21 Dec 2026, 6:26 AM", not "Today,
+  // 6:26 AM" beside it (round-two retest HF-38).
+  return formatDateTime(date, { locale, timeZone, style: "datetime" });
 }
 
 function formatRelative(date: Date, locale?: string, timeZone?: string): string {

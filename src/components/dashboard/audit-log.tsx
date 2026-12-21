@@ -91,11 +91,29 @@ function AuditFilterBar({
   );
 }
 
-function details(record: AuditRecord): string {
-  const parts = Object.entries(record.metadata)
+const ISO_MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
+/** An entry's details; times read the app's way, not as raw ISO
+ * (round-two retest HF-38). */
+function details(record: AuditRecord): [string, string][] {
+  return Object.entries(record.metadata)
     .filter(([, v]) => v !== null && v !== "")
-    .map(([k, v]) => `${k}: ${String(v)}`);
-  return parts.join(" · ");
+    .map(([k, v]) => [k.replaceAll("_", " "), String(v)]);
+}
+
+function Details({ record }: { record: AuditRecord }) {
+  const parts = details(record);
+  if (parts.length === 0) return null;
+  return (
+    <span className="text-muted-foreground block truncate text-[12.5px]">
+      {parts.map(([k, v], i) => (
+        <span key={k}>
+          {i > 0 && " · "}
+          {k}: {ISO_MOMENT.test(v) ? <LocalTime iso={v} /> : v}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /** Settings → Audit log (P3.14): who did what, newest first. */
@@ -148,19 +166,21 @@ export function AuditLog({
               />
               <span className="min-w-0">
                 <b>{auditActor(r)}</b> {auditLabel(r.action).toLowerCase()}
-                {r.outcome !== "succeeded" && (
-                  <span className="ml-1.5 rounded-sm bg-[var(--chip-changes-bg)] px-1.5 py-px text-[11.5px] font-semibold">
-                    {r.outcome}
-                  </span>
-                )}
+                {/* The chip only when the words don't say it already: not
+                    "failed to sign in failed" (round-two retest). */}
+                {r.outcome !== "succeeded" &&
+                  !auditLabel(r.action).toLowerCase().includes(r.outcome) && (
+                    <>
+                      {" "}
+                      <span className="ml-1 rounded-sm bg-[var(--chip-changes-bg)] px-1.5 py-px text-[11.5px] font-semibold">
+                        {r.outcome}
+                      </span>
+                    </>
+                  )}
                 {r.reason && (
                   <span className="block text-[12.5px]">Reason: {r.reason}</span>
                 )}
-                {details(r) && (
-                  <span className="text-muted-foreground block truncate text-[12.5px]">
-                    {details(r)}
-                  </span>
-                )}
+                <Details record={r} />
                 {(r.ip || r.requestId) && (
                   <span className="text-muted-foreground block truncate font-mono text-[11px]">
                     {[r.ip && `from ${r.ip}`, r.requestId && `request ${r.requestId}`]

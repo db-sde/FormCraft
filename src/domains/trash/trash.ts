@@ -175,7 +175,7 @@ export async function trashResponses(
   if (input.responseIds.length > MAX_TRASH_RESPONSES) {
     return {
       ok: false,
-      message: `Up to ${MAX_TRASH_RESPONSES.toLocaleString("en-IN")} responses go to Trash at a time.`,
+      message: `Up to ${MAX_TRASH_RESPONSES.toLocaleString("en-US")} responses go to Trash at a time.`,
     };
   }
   const { data: form } = await admin

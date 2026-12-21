@@ -47,7 +47,7 @@ export function MoveFormDialog({
 }
 
 const plural = (n: number, one: string, many = `${one}s`) =>
-  `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;
+  `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 function MoveBody({
   formId,

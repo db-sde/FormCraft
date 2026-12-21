@@ -66,5 +66,5 @@ export function trashSummary(items: TrashItem[]): string {
 }
 
 function plural(n: number, noun: string) {
-  return `${n.toLocaleString("en-IN")} ${noun}${n === 1 ? "" : "s"}`;
+  return `${n.toLocaleString("en-US")} ${noun}${n === 1 ? "" : "s"}`;
 }

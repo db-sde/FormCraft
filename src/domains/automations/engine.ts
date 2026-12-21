@@ -333,8 +333,8 @@ async function usageAlert(
       : "You've used 80% of this month's automation runs";
   const body =
     level === 100
-      ? `${owner.name} has used all ${limit.toLocaleString("en-IN")} automation runs this month. New runs wait as "Over limit" for up to 7 days and start in order after an upgrade or the monthly reset.`
-      : `${owner.name} has used ${used.toLocaleString("en-IN")} of ${limit.toLocaleString("en-IN")} automation runs this month.`;
+      ? `${owner.name} has used all ${limit.toLocaleString("en-US")} automation runs this month. New runs wait as "Over limit" for up to 7 days and start in order after an upgrade or the monthly reset.`
+      : `${owner.name} has used ${used.toLocaleString("en-US")} of ${limit.toLocaleString("en-US")} automation runs this month.`;
   const { brand, fromName, from } = await workspaceEmailBrand(admin, workspaceId);
   await send({
     to: [to],

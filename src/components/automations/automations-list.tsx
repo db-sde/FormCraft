@@ -81,7 +81,7 @@ export function AutomationsList({
           ) : (
             <>
               {automations.length} of {limit ?? "unlimited"} automations on this form
-              {runLimit !== null && ` · ${runLimit.toLocaleString("en-IN")} runs a month`}
+              {runLimit !== null && ` · ${runLimit.toLocaleString("en-US")} runs a month`}
             </>
           )}
         </p>
@@ -150,7 +150,7 @@ export function AutomationsList({
                 )}
               </div>
               <div className="text-muted-foreground text-[13px] tabular-nums">
-                {a.runsThisMonth.toLocaleString("en-IN")}{" "}
+                {a.runsThisMonth.toLocaleString("en-US")}{" "}
                 {a.runsThisMonth === 1 ? "run" : "runs"} this month
                 {a.failedThisMonth > 0 && (
                   <Link

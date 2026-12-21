@@ -1,3 +1,4 @@
+import { getViewer } from "@/lib/time/viewer-server";
 import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
@@ -221,7 +222,9 @@ export default async function CustomerPage({
   const planText = planName(w.plan_id, profile.plan?.name);
   const trial = trialInfo.ok ? trialInfo.trial : null;
   const paying = trialInfo.ok ? trialInfo.paying : false;
-  const daysLeft = trial ? trialDaysLeft(trial.ends_at, requestNow()) : 0;
+  const daysLeft = trial
+    ? trialDaysLeft(trial.ends_at, requestNow(), (await getViewer()).timeZone)
+    : 0;
 
   const activityList = (limit: number) =>
     events.length === 0 ? (

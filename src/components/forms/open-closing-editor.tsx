@@ -481,7 +481,9 @@ export function OpenClosingEditor({
             <span className="flex flex-col gap-0.5">
               <b className="text-sm">Close on a date</b>
               <span className={hint}>
-                {zone ? `In ${zone.replaceAll("_", " ")} time.` : "In your time zone."}
+                {zone && zone !== browserZone
+                  ? `In ${zone.replaceAll("_", " ")} time.`
+                  : "In your time zone."}
               </span>
             </span>
             <Switch

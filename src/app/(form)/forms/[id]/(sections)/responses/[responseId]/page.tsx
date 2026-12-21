@@ -1174,6 +1174,7 @@ export default async function ResponseDetailPage({
           rows={certificateRows(certificate.body as unknown as CertificateBody, {
             formTitle: form.title,
             version: detail.versionNumber,
+            ...(await getViewer()),
           })}
           contentHash={certificate.content_hash}
           downloadBase={`/api/forms/${formId}/responses/${responseId}/consent-certificate`}

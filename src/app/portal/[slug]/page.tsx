@@ -1,3 +1,6 @@
+import { getViewer } from "@/lib/time/viewer-server";
+import type { Viewer } from "@/lib/time/viewer";
+import { formatDateTime } from "@/lib/time/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -42,20 +45,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const longDate = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "Asia/Kolkata",
-});
-const shortDate = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  timeZone: "Asia/Kolkata",
-});
-const day = (iso: string) => shortDate.format(new Date(iso));
+// The app's one date style in the visitor's own zone (round-two retest
+// HF-38): "21 Dec 2026", "21 Dec 2026, 6:26 AM".
+const dayIn = (viewer: Viewer) => (iso: string) =>
+  formatDateTime(iso, { ...viewer, style: "date" });
+const momentIn = (viewer: Viewer) => (iso: string) =>
+  formatDateTime(iso, { ...viewer, style: "datetime" });
 
 const TONE: Record<string, string> = {
   received: "bg-[#ecebe8]",
@@ -214,12 +209,15 @@ function Row({
   row,
   href,
   open,
+  viewer,
 }: {
   portal: Portal;
   row: SubmissionRow;
   href: string;
   open: boolean;
+  viewer: Viewer;
 }) {
+  const day = dayIn(viewer);
   return (
     <li
       className={cn(
@@ -264,7 +262,16 @@ function Row({
   );
 }
 
-function Detail({ portal, d }: { portal: Portal; d: SubmissionDetail }) {
+function Detail({
+  portal,
+  d,
+  viewer,
+}: {
+  portal: Portal;
+  d: SubmissionDetail;
+  viewer: Viewer;
+}) {
+  const day = dayIn(viewer);
   const stepDate = (position: number) =>
     [...d.history].reverse().find((h) => h.step === position)?.at ?? null;
   return (
@@ -277,7 +284,7 @@ function Detail({ portal, d }: { portal: Portal; d: SubmissionDetail }) {
           <h2 className="text-[18px] leading-tight font-bold">{d.formTitle}</h2>
           <p className="text-muted-foreground text-[13px]">
             {d.number ? `#${String(d.number).padStart(4, "0")} · ` : ""}sent{" "}
-            {longDate.format(new Date(d.sentAt))}
+            {momentIn(viewer)(d.sentAt)}
             {d.editedAt && ` · Edited ${day(d.editedAt)}`}
           </p>
         </div>
@@ -413,6 +420,7 @@ export default async function PortalPage({ params, searchParams }: Props) {
   const found = await portalOf(slug);
   if (!found) notFound();
   const { admin, portal } = found;
+  const viewer = await getViewer();
   if (!portal.open) {
     return (
       <Shell portal={portal}>
@@ -527,6 +535,7 @@ export default async function PortalPage({ params, searchParams }: Props) {
                 <ul className="flex flex-col gap-2">
                   {list.attention.map((r) => (
                     <Row
+                      viewer={viewer}
                       key={r.id}
                       portal={portal}
                       row={r}
@@ -549,6 +558,7 @@ export default async function PortalPage({ params, searchParams }: Props) {
                 <ul className="flex flex-col gap-2">
                   {list.rest.map((r) => (
                     <Row
+                      viewer={viewer}
                       key={r.id}
                       portal={portal}
                       row={r}
@@ -589,7 +599,7 @@ export default async function PortalPage({ params, searchParams }: Props) {
               >
                 ← All submissions
               </Link>
-              <Detail portal={portal} d={detail} />
+              <Detail portal={portal} d={detail} viewer={viewer} />
             </div>
           )}
         </div>

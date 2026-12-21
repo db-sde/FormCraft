@@ -116,7 +116,7 @@ export async function POST(
       return NextResponse.json(
         {
           code: "too_many_for_trash",
-          message: `Up to ${MAX_TRASH_RESPONSES.toLocaleString("en-IN")} responses go to Trash at a time. Export them, then delete them for good.`,
+          message: `Up to ${MAX_TRASH_RESPONSES.toLocaleString("en-US")} responses go to Trash at a time. Export them, then delete them for good.`,
         },
         { status: 422 },
       );

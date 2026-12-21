@@ -180,7 +180,9 @@ export function consentProblem(question: ConsentQuestion, value: unknown): strin
   return null;
 }
 
-export function formatConsent(value: unknown): string {
+/** `when` turns the saved time into readable text for a screen; without
+ * it (exports) the ISO 8601 time is kept (decision D-7). */
+export function formatConsent(value: unknown, when?: (iso: string) => string): string {
   const parts = consentParts(value) as Partial<ConsentAnswer> | null;
   if (!parts || typeof parts.acknowledged !== "boolean") return "";
   const bits = [parts.acknowledged ? "Accepted" : "Not accepted"];
@@ -194,6 +196,7 @@ export function formatConsent(value: unknown): string {
     .filter(Boolean)
     .join(" ");
   if (version) bits.push(`notice ${version}`);
-  if (typeof parts.acceptedAt === "string") bits.push(parts.acceptedAt);
+  if (typeof parts.acceptedAt === "string")
+    bits.push(when ? when(parts.acceptedAt) : parts.acceptedAt);
   return bits.join(" · ");
 }

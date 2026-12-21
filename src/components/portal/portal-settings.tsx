@@ -234,7 +234,7 @@ export function PortalSettings({
                     <span className="block font-semibold">{f.title}</span>
                     <span className="text-muted-foreground block text-[13px]">
                       {f.problem ??
-                        `${f.responses.toLocaleString("en-IN")} responses${f.approvals ? " · approvals on" : ""}${state ? "" : " · not in the portal"}`}
+                        `${f.responses.toLocaleString("en-US")} responses${f.approvals ? " · approvals on" : ""}${state ? "" : " · not in the portal"}`}
                     </span>
                   </span>
                 </label>

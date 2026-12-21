@@ -182,7 +182,7 @@ export default async function UsagePage({
       <PageHead
         crumbs={[{ label: "Platform" }, { label: "Usage" }]}
         title="Usage"
-        subtitle="Counted from the live tables. Days are in UTC, ending today."
+        subtitle="Counted from the live tables, ending today."
       />
       <section aria-label="Totals" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile

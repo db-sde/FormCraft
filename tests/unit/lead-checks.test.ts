@@ -249,10 +249,23 @@ describe("consent certificates", () => {
       expect.arrayContaining([
         { label: "Consent", value: "I agree to be contacted" },
         { label: "Box", value: "Ticked by the respondent" },
-        { label: "Ticked at", value: "14 Dec 2026, 09:29:40 UTC" },
+        { label: "Ticked at", value: "14 Dec 2026, 09:29 UTC" },
         { label: "Form", value: "Site visit · version 3, the one they filled in" },
         { label: "IP address", value: "49.36.112.•••" },
         { label: "Browser", value: "Chrome 131 on Android 15" },
+      ]),
+    );
+  });
+
+  it("writes times the app's way in the viewer's zone (round-two retest HF-38)", () => {
+    const rows = certificateRows(body, {
+      formTitle: "Site visit",
+      timeZone: "Asia/Kolkata",
+      locale: "en-US",
+    });
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        { label: "Ticked at", value: "14 Dec 2026, 2:59 PM GMT+5:30" },
       ]),
     );
   });
