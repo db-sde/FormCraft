@@ -87,9 +87,11 @@ test.describe("dependent dropdowns", () => {
       const search = page.getByLabel("Search city");
       await search.fill("chinch");
       await expect(
-        page.getByRole("option", { name: "Pimpri-Chinchwad", exact: true }),
+        // .first(): a full GeoNames load (the places cron in
+        // api-contract) can hold the same city under another id.
+        page.getByRole("option", { name: "Pimpri-Chinchwad", exact: true }).first(),
       ).toBeVisible();
-      await expect(page.getByText("1 city in Maharashtra")).toBeVisible();
+      await expect(page.getByText(/^\d+ (city|cities) in Maharashtra$/)).toBeVisible();
       await search.fill("pun");
       await page.getByRole("option", { name: "Pune", exact: true }).click();
       await expect(triggers.nth(2)).toContainText("Pune");

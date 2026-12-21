@@ -125,7 +125,8 @@ test("a respondent fills the form by chatting; the owner sees the transcript", a
     await priya.goto(liveLink);
     const chat = priya.getByTestId("chat-runtime");
     await expect(chat).toContainText("I'm an AI assistant. Your answers are read by AI");
-    await expect(chat).toContainText("Your full name");
+    // A short title is asked as a question (round-two retest HF-119).
+    await expect(chat).toContainText("First, what's your full name?");
     const input = priya.getByTestId("chat-input");
     await input.fill("I'm Priya, priya@mail.com");
     await input.press("Enter");

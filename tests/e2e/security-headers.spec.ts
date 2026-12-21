@@ -77,7 +77,9 @@ test("pages carry a nonce-based CSP and hardening headers", async ({ request }) 
   expect(csp["script-src"]).toContain("'strict-dynamic'");
   expect(csp["script-src"].some((s: string) => s.startsWith("'nonce-"))).toBe(true);
   expect(csp["script-src"]).not.toContain("'unsafe-inline'");
-  expect(csp["object-src"]).toEqual(["'none'"]);
+  // App pages preview PDFs made in the browser (round-two retest HF-101);
+  // public forms keep 'none' (checked below).
+  expect(csp["object-src"]).toEqual(["blob:"]);
   expect(csp["form-action"]).toEqual(["'self'"]);
   expect(csp["base-uri"]).toEqual(["'self'"]);
   expect(csp["frame-ancestors"]).toEqual(["'none'"]);
@@ -133,6 +135,7 @@ test("a published form runs, analytics pixels included, without a CSP violation"
     // Forms are made to be embedded on any site.
     expect(csp["frame-ancestors"]).toEqual(["*"]);
     expect(response?.headers()["x-frame-options"]).toBeUndefined();
+    expect(csp["object-src"]).toEqual(["'none'"]);
 
     await page.getByRole("textbox").fill("Ada");
     await page.keyboard.press("Enter");

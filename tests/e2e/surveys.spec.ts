@@ -75,13 +75,14 @@ test("a list gets personal links, answers show up, and unsubscribing works", asy
         `Email,First name\n${ananya},Ananya\nnot-an-email,Bad\n${rahul},Rahul\n`,
       ),
     });
+    // Rows count from 1 under the header (HF-109).
     await expect(dialog.getByTestId("contacts-csv-preview")).toHaveText(
-      "2 to add, 1 skipped: not an email address (row 3).",
+      "2 to add, 1 skipped: not an email address (row 2).",
     );
     await dialog.getByLabel("I have permission to email these people").check();
     await dialog.getByRole("button", { name: "Import" }).click();
     await expect(dialog.getByTestId("contacts-import-report")).toHaveText(
-      "2 added, 1 skipped: not an email address (row 3).",
+      "2 added, 1 skipped: not an email address (row 2).",
     );
     await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
     await expect(page.getByTestId("contacts-table").getByText(ananya)).toBeVisible();

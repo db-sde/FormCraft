@@ -181,10 +181,12 @@ test.describe("plan limits", () => {
 
     // Edit with AI in the builder opens the lock, not the box.
     await page.goto(`/forms/${formId}`);
+    // It reads as locked (aria-disabled), but a click still explains
+    // the lock, so force past Playwright's enabled check.
     await page
       .getByRole("button", { name: /Edit with AI/ })
       .first()
-      .click();
+      .click({ force: true });
     const dialog = page.getByRole("dialog", { name: "Edit with AI" });
     await expect(dialog.getByTestId("plan-lock-ai_form_tools")).toBeVisible();
     await expect(dialog.getByRole("textbox")).toHaveCount(0);

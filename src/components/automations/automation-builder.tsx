@@ -273,6 +273,17 @@ export function AutomationBuilder(props: Props) {
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  // A new automation's first save moves to its own address, which mounts
+  // the builder afresh: the "Saved." it said comes along (round-two run).
+  useEffect(() => {
+    if (automation.id === "new") return;
+    const key = `automation-saved:${automation.id}`;
+    const text = sessionStorage.getItem(key);
+    if (text === null) return;
+    sessionStorage.removeItem(key);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after mounting
+    setMessage({ ok: true, text });
+  }, [automation.id]);
   const [problems, setProblems] = useState<string[]>(props.problems);
   const [testing, setTesting] = useState(false);
   /** "New automation" is a draft until its first Save (HF-111). */
@@ -377,8 +388,17 @@ export function AutomationBuilder(props: Props) {
     setEnabled(nextEnabled);
     setDirty(false);
     setMessage({ ok: true, text: nextEnabled ? "Saved. It's on." : "Saved." });
-    if (isNew && data.id) router.replace(`/forms/${formId}/automations/${data.id}`);
-    else router.refresh();
+    if (isNew && data.id) {
+      try {
+        sessionStorage.setItem(
+          `automation-saved:${data.id}`,
+          nextEnabled ? "Saved. It's on." : "Saved.",
+        );
+      } catch {
+        // Storage off: the message just doesn't follow.
+      }
+      router.replace(`/forms/${formId}/automations/${data.id}`);
+    } else router.refresh();
     return true;
   }
 

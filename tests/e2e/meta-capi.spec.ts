@@ -111,7 +111,9 @@ async function respondent(
   liveLink: string,
   { consent, pixel }: { consent: boolean; pixel: "loads" | "blocked" },
 ) {
-  const context = await browser.newContext();
+  // Priya's browser is in India: the phone box starts on +91 there (it
+  // follows the browser's region), not on +1 once the page hydrates.
+  const context = await browser.newContext({ locale: "en-IN" });
   await context.addCookies([
     {
       name: "_fbp",
