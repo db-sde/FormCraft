@@ -321,6 +321,16 @@ export async function refreshDns(
   return dns;
 }
 
+/**
+ * "Due now" for an email the next run should take at once. The run picks
+ * what is due by the database's clock, which can be a little behind this
+ * server's; a few seconds back means a tiny difference never makes it
+ * wait a minute for the run after.
+ */
+export function dueNow(at: number = Date.now()): string {
+  return new Date(at - 5_000).toISOString();
+}
+
 /** Back to Haikuform's email at once. */
 export async function turnOffSmtp(admin: Client, workspaceId: string, userId: string) {
   const { data } = await admin.rpc("smtp_turn_off", {
@@ -331,7 +341,7 @@ export async function turnOffSmtp(admin: Client, workspaceId: string, userId: st
     // Anything still waiting goes through Haikuform on the next run.
     await admin
       .from("outgoing_emails")
-      .update({ next_attempt_at: new Date().toISOString() })
+      .update({ next_attempt_at: dueNow() })
       .eq("workspace_id", workspaceId)
       .eq("status", "queued");
   }
@@ -349,7 +359,7 @@ export async function resendHeld(
     .update({
       status: "queued",
       attempts: 0,
-      next_attempt_at: new Date().toISOString(),
+      next_attempt_at: dueNow(),
       queued_at: new Date().toISOString(),
     })
     .eq("workspace_id", workspaceId)
