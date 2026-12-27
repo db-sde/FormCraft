@@ -13,13 +13,15 @@ const state = vi.hoisted(() => ({
   entitlements: {} as Record<string, unknown>,
   signedOut: 0,
   tests: 0,
+  blocksSaved: 0,
 }));
 
 const FORM = "22222222-2222-4222-8222-222222222222";
+const BLOCK = "33333333-3333-4333-8333-333333333333";
 
 function chain(result: unknown) {
   const self: Record<string, unknown> = {};
-  for (const name of ["select", "eq", "is", "in", "order", "limit"])
+  for (const name of ["select", "update", "eq", "is", "in", "order", "limit"])
     self[name] = () => self;
   self.maybeSingle = async () => ({ data: result, error: null });
   return self;
@@ -54,10 +56,15 @@ vi.mock("@/domains/abuse/shared-rate-limit", () => ({
 vi.mock("@/domains/billing", () => ({
   getWorkspacePlan: async () => ({ entitlements: state.entitlements }),
 }));
-vi.mock("@/domains/billing/entitlements", async (original) => ({
-  ...(await original<typeof import("@/domains/billing/entitlements")>()),
-  getWorkspacePlan: async () => ({ entitlements: state.entitlements }),
-}));
+vi.mock("@/domains/billing/entitlements", async (original) => {
+  const real = await original<typeof import("@/domains/billing/entitlements")>();
+  return {
+    ...real,
+    getWorkspacePlan: async () => ({ entitlements: state.entitlements }),
+    planBlocks: async (...[, , feature]: Parameters<typeof real.planBlocks>) =>
+      state.entitlements[feature] ? null : real.notOnPlanMessage(feature),
+  };
+});
 vi.mock("@/domains/portal/manage", () => ({
   savePortal: vi.fn(),
   signEveryoneOut: async () => {
@@ -76,6 +83,21 @@ vi.mock("@/domains/recovery/server", () => ({
   },
 }));
 
+vi.mock("@/domains/blocks/content", () => ({ parseBlockQuestions: (q: unknown) => q }));
+vi.mock("@/domains/blocks/queries", () => ({
+  getBlock: async () => ({ id: "b1", archived_at: null }),
+  getBlockVersion: async () => [],
+  createBlock: async () => {
+    state.blocksSaved += 1;
+    return { id: "b1", version: 1 };
+  },
+  publishBlockVersion: async () => {
+    state.blocksSaved += 1;
+    return 2;
+  },
+}));
+
+const blocks = await import("@/app/(dashboard)/blocks/actions");
 const portal = await import("@/app/(dashboard)/settings/portal-actions");
 const recovery =
   await import("@/app/(form)/forms/[id]/(sections)/settings/recovery-actions");
@@ -84,6 +106,7 @@ beforeEach(() => {
   state.entitlements = {};
   state.signedOut = 0;
   state.tests = 0;
+  state.blocksSaved = 0;
 });
 
 describe("P3 plan locks on the server (HF-110)", () => {
@@ -98,6 +121,25 @@ describe("P3 plan locks on the server (HF-110)", () => {
     state.entitlements = { respondent_portal: true };
     expect(await portal.signEveryoneOutAction()).toMatchObject({ ok: true });
     expect(state.signedOut).toBe(1);
+  });
+
+  it("refuses to save a block, however it's sent, without the library (R4-10)", async () => {
+    const message =
+      "The shared question-block library isn't included in your plan. Available on Pro and up.";
+    const block = { name: "Contact", questions: [] };
+    const save = () => [
+      blocks.createBlockAction(block),
+      blocks.publishBlockVersionAction(BLOCK, block),
+      blocks.restoreBlockVersionAction(BLOCK, 1),
+    ];
+    state.entitlements = { block_library: false };
+    expect(await Promise.all(save())).toEqual(
+      Array.from({ length: 3 }, () => ({ ok: false, message })),
+    );
+    expect(state.blocksSaved).toBe(0);
+    state.entitlements = { block_library: true };
+    for (const result of await Promise.all(save())) expect(result.ok).toBe(true);
+    expect(state.blocksSaved).toBe(3);
   });
 
   it("refuses a recovery email test without recovery emails", async () => {

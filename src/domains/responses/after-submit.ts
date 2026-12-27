@@ -32,6 +32,8 @@ export type EndingExtras = {
   approvalStatus?: string;
   /** P3 spec 28: the respondent's signing link (they sign first). */
   signing?: string;
+  /** Nobody signs after them (round-four retest). */
+  signingAlone?: boolean;
   /** P3 spec 58: points and badges the server worked out. */
   game?: EndingGame;
   /** P3 spec 58: the reward game's result, drawn on the server. */

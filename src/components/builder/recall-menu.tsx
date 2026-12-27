@@ -20,11 +20,15 @@ export function useRecallMenu({
   value,
   choices,
   onPick,
+  focusAt,
 }: {
   ref: RefObject<HTMLTextAreaElement | HTMLInputElement | null>;
   value: string;
   choices: RecallChoice[];
   onPick: (next: string) => void;
+  /** Focus with the caret there, for a box that shows other text than
+   * `value` (its codes by name). */
+  focusAt?: (caret: number) => void;
 }) {
   // Where the "@" is, and what's been typed after it.
   const [at, setAt] = useState<number | null>(null);
@@ -54,6 +58,7 @@ export function useRecallMenu({
     onPick(next);
     const caret = at + choice.token.length;
     requestAnimationFrame(() => {
+      if (focusAt) return focusAt(caret);
       ref.current?.focus();
       ref.current?.setSelectionRange(caret, caret);
     });

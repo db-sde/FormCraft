@@ -8,6 +8,7 @@ import {
 } from "@/app/(form)/forms/[id]/(sections)/integrations/actions";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useLiveStatus } from "./live-status";
 import {
   Select,
   SelectContent,
@@ -46,6 +47,7 @@ export function HubspotPanel({
         ],
   );
   const [pending, start] = useTransition();
+  const showStatus = useLiveStatus("hubspot");
   if (!allowed && !initial) {
     return (
       <p className="text-muted-foreground text-sm">{notOnPlanMessage("business_apps")}</p>
@@ -128,8 +130,10 @@ export function HubspotPanel({
           onClick={() =>
             start(async () => {
               const result = await saveHubspotSyncAction(formId, mapping());
-              if (result.ok) toast.success("HubSpot sync saved.");
-              else toast.error(result.message);
+              if (result.ok) {
+                showStatus(true);
+                toast.success("HubSpot sync saved.");
+              } else toast.error(result.message);
             })
           }
         >
@@ -159,8 +163,10 @@ export function HubspotPanel({
             onClick={() =>
               start(async () => {
                 const result = await saveHubspotSyncAction(formId, null);
-                if (result.ok) toast.success("HubSpot sync turned off.");
-                else toast.error(result.message);
+                if (result.ok) {
+                  showStatus(false);
+                  toast.success("HubSpot sync turned off.");
+                } else toast.error(result.message);
               })
             }
           >

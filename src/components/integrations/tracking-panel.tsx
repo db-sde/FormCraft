@@ -5,6 +5,7 @@ import { saveTrackingAction } from "@/app/(form)/forms/[id]/(sections)/integrati
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLiveStatus } from "./live-status";
 import { toast } from "@/lib/toast";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 
@@ -32,6 +33,7 @@ export function TrackingPanel({
   allowed: boolean;
 }) {
   const [values, setValues] = useState(initial);
+  const showStatus = useLiveStatus("analytics");
   const [pending, start] = useTransition();
   const hasAny = Object.entries(initial).some(([k, v]) => k !== "consent" && Boolean(v));
 
@@ -69,8 +71,18 @@ export function TrackingPanel({
         e.preventDefault();
         start(async () => {
           const result = await saveTrackingAction(formId, values);
-          if (result.ok) toast.success("Saved.");
-          else toast.error(result.message);
+          if (result.ok) {
+            showStatus(
+              [
+                values.gaMeasurementId,
+                values.gtmContainerId,
+                values.metaPixelId,
+                values.linkedinPartnerId,
+                values.tiktokPixelId,
+              ].some((id) => id.trim() !== ""),
+            );
+            toast.success("Saved.");
+          } else toast.error(result.message);
         });
       }}
     >

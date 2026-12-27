@@ -117,7 +117,7 @@ export function CompanyCard({
             ) : (
               <span
                 aria-hidden
-                className="bg-ink inline-flex size-12 flex-none items-center justify-center rounded-xl text-[17px] font-bold text-white"
+                className="bg-foreground text-background inline-flex size-12 flex-none items-center justify-center rounded-xl text-[17px] font-bold"
               >
                 {companyInitials(d.name)}
               </span>

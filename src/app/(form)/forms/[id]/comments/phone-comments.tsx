@@ -70,7 +70,7 @@ export function PhoneComments({
         {mention && (
           <div
             role="status"
-            className="bg-ink flex items-center gap-2.5 rounded-[12px] px-3.5 py-2.5 text-[13.5px] text-white"
+            className="bg-foreground text-background flex items-center gap-2.5 rounded-[12px] px-3.5 py-2.5 text-[13.5px]"
           >
             <AtSign className="size-4 shrink-0" />
             <span>

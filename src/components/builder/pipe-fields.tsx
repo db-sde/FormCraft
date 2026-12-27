@@ -10,14 +10,21 @@ import {
 } from "react";
 import { Braces } from "lucide-react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
-import { PIPE_FALLBACK_MAX, RECALL_PATTERN } from "@/domains/logic/recall-pattern";
+import {
+  PIPE_FALLBACK_MAX,
+  RECALL_PATTERN,
+  withFallback,
+} from "@/domains/logic/recall-pattern";
 import {
   pipeSlots,
   pipeWarnings,
   withPipeFallback,
   type PipeSlot,
 } from "@/domains/logic/pipes";
+import { CodeFallback } from "@/components/shared/code-fallback";
+import { useNamedCodes } from "@/components/shared/use-named-codes";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Popover,
   PopoverClose,
@@ -61,10 +68,6 @@ function Chip({ children }: { children: React.ReactNode }) {
   );
 }
 
-function pipeCount(text: string): number {
-  return [...text.matchAll(RECALL_PATTERN)].length;
-}
-
 /** The text with each pipe as a chip, as the box shows it at rest. */
 function chipped(text: string, recall: RecallChoice[]) {
   const parts: React.ReactNode[] = [];
@@ -78,8 +81,16 @@ function chipped(text: string, recall: RecallChoice[]) {
   return parts;
 }
 
+/** What a code reads as in a box that's being edited. Names of answers
+ * are cut, as in the creator's lists. */
+export function pipeName(name: string, recall: RecallChoice[]): string {
+  const label = chipLabel(name, recall);
+  return label.length > 28 ? `${label.slice(0, 27).trimEnd()}…` : label;
+}
+
 /** A text box with the "@" answer menu. At rest each pipe shows as an
- * indigo chip; while it's being edited, the text is plain. */
+ * indigo chip; while it's being edited, as its name, "[Your name]"
+ * (round-four retest N-1): never as the code that's saved. */
 export const RecallInput = forwardRef<HTMLInputElement, RecallInputProps>(
   function RecallInput(
     {
@@ -92,14 +103,32 @@ export const RecallInput = forwardRef<HTMLInputElement, RecallInputProps>(
       onBlur,
       raw,
       style,
+      maxLength,
       ...props
     },
     forwarded,
   ) {
     const ref = useRef<HTMLInputElement | null>(null);
-    const menu = useRecallMenu({ ref, value, choices: recall, onPick: onValueChange });
+    const named = useNamedCodes({
+      ref,
+      value,
+      pattern: RECALL_PATTERN,
+      nameOf: (name) => pipeName(name, recall),
+      max: maxLength,
+      onEdit: (next, caret) => {
+        onValueChange(next);
+        menu.onInput(next, caret);
+      },
+    });
+    const menu = useRecallMenu({
+      ref,
+      value,
+      choices: recall,
+      onPick: onValueChange,
+      focusAt: named.focusAt,
+    });
     const [focused, setFocused] = useState(false);
-    const chips = !focused && value.includes("{{") && pipeCount(value) > 0;
+    const chips = !focused && named.text.codes.length > 0;
     const [box, setBox] = useState<CSSProperties>({});
     useLayoutEffect(() => {
       if (!chips || !ref.current) return;
@@ -116,6 +145,7 @@ export const RecallInput = forwardRef<HTMLInputElement, RecallInputProps>(
       <div className={cn("relative", wrapperClassName)}>
         <Field
           {...props}
+          {...named.field}
           style={chips ? { ...style, color: "transparent" } : style}
           onFocus={(e) => {
             setFocused(true);
@@ -130,17 +160,13 @@ export const RecallInput = forwardRef<HTMLInputElement, RecallInputProps>(
             if (typeof forwarded === "function") forwarded(el);
             else if (forwarded) forwarded.current = el;
           }}
-          value={value}
-          onChange={(e) => {
-            onValueChange(e.target.value);
-            menu.onInput(e.target.value, e.target.selectionStart);
-          }}
           onKeyDown={(e) => {
             if (menu.onKeyDown(e)) return;
+            named.field.onKeyDown(e);
             onKeyDown?.(e);
           }}
         />
-        {chips && (
+        {chips ? (
           <div
             aria-hidden
             style={box}
@@ -148,12 +174,99 @@ export const RecallInput = forwardRef<HTMLInputElement, RecallInputProps>(
           >
             {chipped(value, recall)}
           </div>
+        ) : (
+          named.marks
         )}
         {menu.menu}
       </div>
     );
   },
 );
+
+/** The same for a longer text: names in the box, at rest too. */
+export function RecallTextarea({
+  value,
+  onValueChange,
+  recall,
+  maxLength,
+  onKeyDown,
+  ...props
+}: Omit<ComponentProps<typeof Textarea>, "value" | "onChange" | "ref"> & {
+  value: string;
+  onValueChange: (next: string) => void;
+  recall: RecallChoice[];
+}) {
+  const ref = useRef<HTMLTextAreaElement | null>(null);
+  const named = useNamedCodes({
+    ref,
+    value,
+    pattern: RECALL_PATTERN,
+    nameOf: (name) => pipeName(name, recall),
+    max: maxLength,
+    multiline: true,
+    onEdit: (next, caret) => {
+      onValueChange(next);
+      menu.onInput(next, caret);
+    },
+  });
+  const menu = useRecallMenu({
+    ref,
+    value,
+    choices: recall,
+    onPick: onValueChange,
+    focusAt: named.focusAt,
+  });
+  return (
+    <div className="relative">
+      <Textarea
+        {...props}
+        {...named.field}
+        ref={ref}
+        onKeyDown={(e) => {
+          if (menu.onKeyDown(e)) return;
+          named.field.onKeyDown(e);
+          onKeyDown?.(e);
+        }}
+      />
+      {named.marks}
+      {menu.menu}
+    </div>
+  );
+}
+
+/** Under a box that isn't a question's (those have "Piped answers"):
+ * the answers it uses, each with what shows when it's blank. */
+export function RecallFallbacks({
+  value,
+  recall,
+  onValueChange,
+}: {
+  value: string;
+  recall: RecallChoice[];
+  onValueChange: (next: string) => void;
+}) {
+  const used = [...value.matchAll(RECALL_PATTERN)];
+  if (used.length === 0) return null;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {used.map((m, i) => (
+        <CodeFallback
+          key={`${m[1]}-${i}`}
+          name={chipLabel(m[1], recall)}
+          fallback={(m[2] ?? "").trim()}
+          max={PIPE_FALLBACK_MAX}
+          onFallback={(next) =>
+            onValueChange(
+              value.slice(0, m.index) +
+                withFallback(m[0], next) +
+                value.slice(m.index + m[0].length),
+            )
+          }
+        />
+      ))}
+    </div>
+  );
+}
 
 /** A panel field whose text can carry pipes. */
 export function PipeField({

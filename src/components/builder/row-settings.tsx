@@ -239,7 +239,7 @@ export function RowLayoutPanel({
   return (
     <section aria-label={`Row ${number} layout`} className="grid grid-cols-2 gap-3.5">
       <div className="col-span-full flex items-center gap-2.5">
-        <span className="bg-ink grid size-7 place-items-center rounded-[7px] text-white">
+        <span className="bg-foreground text-background grid size-7 place-items-center rounded-[7px]">
           <Columns3 className="size-4" aria-hidden />
         </span>
         <h2 className="font-heading text-base font-bold">Row {number} · layout</h2>

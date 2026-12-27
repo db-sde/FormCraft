@@ -31,7 +31,7 @@ export function CompanyCell({
       <span className="inline-flex min-w-0 items-center gap-2" data-testid="company-cell">
         <span
           aria-hidden
-          className="bg-ink inline-flex size-6 flex-none items-center justify-center rounded-[6px] text-[10px] font-bold text-white"
+          className="bg-foreground text-background inline-flex size-6 flex-none items-center justify-center rounded-[6px] text-[10px] font-bold"
         >
           {companyInitials(enrichment.data.name)}
         </span>

@@ -31,6 +31,7 @@ import {
   questionText,
   readState,
   resumeWith,
+  messageTitles,
   summaryOf,
   upcoming,
   type ChatContext,
@@ -71,7 +72,13 @@ import {
 
 type Client = SupabaseClient<Database>;
 
-export type ChatMessage = { seq: number; role: "agent" | "respondent"; body: string };
+export type ChatMessage = {
+  seq: number;
+  role: "agent" | "respondent";
+  body: string;
+  /** Hover text: a date and time answer with its zone (HF-38). */
+  title?: string;
+};
 export type ChatStatus = "open" | "classic" | "ended" | "submitted";
 export type ClassicReason =
   | "asked"
@@ -296,10 +303,13 @@ function viewOf(
   const { ctx, session } = loaded;
   const byId = new Map(ctx.compiled.schema.questions.map((q) => [q.id, q]));
   const current = state.current ? byId.get(state.current) : undefined;
+  const titles = messageTitles(ctx, state);
   return {
     status: session.status as ChatStatus,
     classicReason: (session.classic_reason as ClassicReason | null) ?? null,
-    messages: loaded.messages,
+    messages: loaded.messages.map((m) =>
+      titles.has(m.seq) ? { ...m, title: titles.get(m.seq) } : m,
+    ),
     phase: state.phase,
     question:
       current && state.phase === "asking"
@@ -916,10 +926,11 @@ export async function answerChatQuestion(
     )!;
     const seq = (loaded.messages.at(-1)?.seq ?? 0) + 1;
     const chips = chipsFor(question);
+    const answer = formatAnswerValue(question, input.value, { dateWords: true });
     const body =
       chips.length > 0 && chatModeOf(question) === "chips"
-        ? `Tapped: ${formatAnswerValue(question, input.value) || "—"}`
-        : formatAnswerValue(question, input.value) || "(answered)";
+        ? `Tapped: ${answer || "—"}`
+        : answer || "(answered)";
     const next: ChatState = {
       ...applied.state,
       sources: { ...applied.state.sources, [input.questionId]: seq },

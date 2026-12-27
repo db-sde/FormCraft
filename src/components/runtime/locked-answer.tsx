@@ -3,7 +3,7 @@
 import { useContext } from "react";
 import { Lock } from "lucide-react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
-import { formatAnswerValue } from "@/domains/responses/format";
+import { answerZoneTitle, formatAnswerValue } from "@/domains/responses/format";
 import { UploadNamesContext } from "./upload-names";
 import { useViewerZone } from "@/components/local-time";
 
@@ -22,10 +22,13 @@ export function LockedAnswer({
 }) {
   const uploadNames = useContext(UploadNamesContext) ?? undefined;
   const zone = useViewerZone();
-  const text = formatAnswerValue(question, value, { uploadNames, zone });
+  const text = formatAnswerValue(question, value, { uploadNames, zone, dateWords: true });
   return (
     <div data-locked-answer className="flex flex-col gap-1.5">
-      <p className="text-(length:--st-input) leading-[1.45] break-words whitespace-pre-wrap text-(--st-text)">
+      <p
+        title={answerZoneTitle(question, value)}
+        className="text-(length:--st-input) leading-[1.45] break-words whitespace-pre-wrap text-(--st-text)"
+      >
         {text || <span className="text-(--st-muted)">No answer</span>}
       </p>
       <p className="flex items-center gap-1.5 text-[13px] text-(--st-muted)">

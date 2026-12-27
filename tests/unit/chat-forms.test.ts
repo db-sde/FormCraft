@@ -10,6 +10,7 @@ import {
   cleanReply,
   evidenceHolds,
   initialState,
+  messageTitles,
   resumeWith,
   summaryOf,
   type ChatContext,
@@ -27,6 +28,8 @@ import {
   turnLimitReason,
 } from "@/domains/chat-forms/settings";
 import { systemPrompt, userPrompt, type PromptInput } from "@/domains/chat-forms/prompt";
+import { createQuestion } from "@/domains/forms/builder";
+import { formatAnswerValue } from "@/domains/responses/format";
 import { chatForm, priyaAnswers } from "../fixtures/chat-form";
 
 /**
@@ -430,5 +433,43 @@ describe("the counter (round two)", () => {
       state = next.state;
     }
     expect(progressOf(bctx, state)).toEqual({ done: 3, total: all });
+  });
+});
+
+describe("dates in a chat (round-four list HF-38)", () => {
+  const when = { ...createQuestion("datetime", 0), id: "q_when", label: "When?" };
+  const day = { ...createQuestion("date", 1), id: "q_day", label: "Which day?" };
+  const dated: ChatContext = {
+    ...ctx,
+    compiled: compileFormSchema({ ...chatForm, questions: [when, day], logic: [] }),
+  };
+  const answers = { q_when: "2027-01-05T10:30+05:30", q_day: "2027-01-06" };
+  const state: ChatState = {
+    ...advance(dated, initialState()).state,
+    answers,
+    sources: { q_when: 4, q_day: 6 },
+  };
+
+  it("reads back in the app's style, with the zone on hover only", () => {
+    expect(summaryOf(dated, state)).toEqual([
+      {
+        id: "q_when",
+        label: "When?",
+        value: "5 Jan 2027, 10:30 AM",
+        title: "5 Jan 2027, 10:30 AM (UTC+05:30)",
+      },
+      { id: "q_day", label: "Which day?", value: "6 Jan 2027", title: undefined },
+    ]);
+    expect([...messageTitles(dated, state)]).toEqual([
+      [4, "5 Jan 2027, 10:30 AM (UTC+05:30)"],
+    ]);
+  });
+
+  it("keeps ISO dates in exports, which don't ask for words", () => {
+    expect(formatAnswerValue(when, answers.q_when)).toBe("2027-01-05 10:30 (UTC+05:30)");
+    expect(formatAnswerValue(day, answers.q_day)).toBe("2027-01-06");
+    expect(formatAnswerValue(when, answers.q_when, { dateWords: true })).toBe(
+      "5 Jan 2027, 10:30 AM",
+    );
   });
 });

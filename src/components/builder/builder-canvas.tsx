@@ -10,7 +10,7 @@ import { scrollToMediaSettings } from "./media-settings";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Eye, Flag, Palette } from "lucide-react";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
-import { hasRecall, readableRecall } from "@/domains/logic/recall-pattern";
+import { RECALL_PATTERN, readableRecall } from "@/domains/logic/recall-pattern";
 import { unsetJumps, optionLabel } from "@/domains/forms/answer-jumps";
 import { CanvasOptions, editsOptionsOnCanvas } from "./canvas-options";
 import { describeCondition } from "./logic/logic-ui";
@@ -32,6 +32,8 @@ import {
 } from "@/components/runtime/stage";
 import { TypeTile, questionTypeLabel, addKindOf } from "./question-meta";
 import { useRecallMenu, type RecallChoice } from "./recall-menu";
+import { pipeName } from "./pipe-fields";
+import { useNamedCodes } from "@/components/shared/use-named-codes";
 import { cn } from "cn";
 import { TapWord } from "@/components/shared/tap-word";
 import { ContentBlocks } from "@/components/runtime/content-blocks";
@@ -75,6 +77,80 @@ function blurOnEscape(e: React.KeyboardEvent<HTMLTextAreaElement>) {
   e.preventDefault();
   e.currentTarget.blur();
   return true;
+}
+
+const NO_CHOICES: RecallChoice[] = [];
+
+/**
+ * A title or description edited in place, with the "@" answer menu.
+ * Pipes read as their names, "[Your name]", at rest and while it's
+ * edited: never as the code that's saved (round-four list N-1). Goes in
+ * a `relative` wrapper, which places the menu.
+ */
+function CanvasText({
+  ref,
+  value,
+  onValueChange,
+  recall,
+  menu: withMenu = true,
+  onKeyDown,
+  className,
+  ...props
+}: Omit<React.ComponentProps<"textarea">, "value" | "onChange" | "ref"> & {
+  ref: React.RefObject<HTMLTextAreaElement | null>;
+  value: string;
+  onValueChange: (next: string) => void;
+  recall: RecallChoice[];
+  /** False: names only, "@" offers nothing. */
+  menu?: boolean;
+}) {
+  const named = useNamedCodes({
+    ref,
+    value,
+    pattern: RECALL_PATTERN,
+    nameOf: (name) =>
+      // With no names to go by (the try-it page), as it read before.
+      recall.length === 0 && name.startsWith("answer:")
+        ? "an answer"
+        : pipeName(name, recall),
+    multiline: true,
+    onEdit: (next, caret) => {
+      onValueChange(next);
+      menu.onInput(next, caret);
+    },
+  });
+  const menu = useRecallMenu({
+    ref,
+    value,
+    choices: withMenu ? recall : NO_CHOICES,
+    onPick: onValueChange,
+    focusAt: named.focusAt,
+  });
+  useFitHeight(ref, named.text.shown);
+  return (
+    <>
+      <textarea
+        rows={1}
+        {...props}
+        {...named.field}
+        ref={ref}
+        onKeyDown={(e) => {
+          if (menu.onKeyDown(e)) return;
+          named.field.onKeyDown(e);
+          onKeyDown?.(e);
+        }}
+        className={cn(
+          EDITABLE,
+          className,
+          // Balanced lines can break differently in the box and in the
+          // tints behind its names; plain ones never do.
+          named.marks && "text-wrap",
+        )}
+      />
+      {named.marks}
+      {menu.menu}
+    </>
+  );
 }
 
 const SAMPLE_QUESTION = {
@@ -419,24 +495,9 @@ function QuestionStage({
   const entry = question.type === "welcome_screen" || question.type === "statement";
   const labelRef = useRef<HTMLTextAreaElement | null>(null);
   const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
-  const labelRecall = useRecallMenu({
-    ref: labelRef,
-    value: question.label,
-    choices: recall,
-    onPick: (label) => onChange({ ...question, label }),
-  });
-  const descriptionRecall = useRecallMenu({
-    ref: descriptionRef,
-    value: question.description ?? "",
-    choices: recall,
-    onPick: (description) => onChange({ ...question, description }),
-  });
-  useFitHeight(labelRef, question.label);
-  useFitHeight(descriptionRef, question.description ?? "");
   // Lead capture is asked one detail per screen; the card shows one of
   // them at a time, and the creator can flip between them.
   const [screenPick, setScreenPick] = useState({ id: question.id, index: 0 });
-  const [labelFocused, setLabelFocused] = useState(false);
   const contactFields =
     question.type === "contact_info" && question.settings.fields.length > 1
       ? question.settings.fields
@@ -469,34 +530,17 @@ function QuestionStage({
     media?.layout === "background" ? { ...theme, backgroundImageUrl: media.url } : theme;
   const wide = isSideLayout(media) ? "fc-wide" : undefined;
 
-  // Pipes read as words while the title isn't being edited (round-two
-  // retest N-1); the text itself, with its {{…}}, shows on focus.
-  const readableLabel =
-    !labelFocused && hasRecall(question.label)
-      ? readableRecall(
-          question.label,
-          recall
-            .filter((c) => c.token.startsWith("{{answer:"))
-            .map((c) => ({ id: c.token.slice(9, -2), label: c.label })),
-        )
-      : null;
   const label = (
     <div className="relative min-w-0 grow">
-      <textarea
+      <CanvasText
         key={`l-${question.id}`}
         ref={labelRef}
-        rows={1}
         value={question.label}
         placeholder="Question text"
         aria-label="Question text"
-        onFocus={() => setLabelFocused(true)}
-        onBlur={() => setLabelFocused(false)}
-        onChange={(e) => {
-          onChange({ ...question, label: e.target.value });
-          labelRecall.onInput(e.target.value, e.target.selectionStart);
-        }}
+        recall={recall}
+        onValueChange={(label) => onChange({ ...question, label })}
         onKeyDown={(e) => {
-          if (labelRecall.onKeyDown(e)) return;
           if (blurOnEscape(e)) return;
           // Enter moves on (Shift+Enter is a new line): to the first option
           // of a choice question, otherwise to "Add question".
@@ -510,25 +554,8 @@ function QuestionStage({
           next.focus();
           if (next instanceof HTMLInputElement) next.select();
         }}
-        className={cn(
-          EDITABLE,
-          entry ? stageTitleClass : stageLabelClass,
-          readableLabel !== null && "text-transparent",
-        )}
+        className={entry ? stageTitleClass : stageLabelClass}
       />
-      {readableLabel !== null && (
-        <div
-          aria-hidden
-          data-testid="canvas-title-readable"
-          className={cn(
-            "pointer-events-none absolute inset-0 overflow-hidden pt-0.5 whitespace-pre-wrap",
-            entry ? stageTitleClass : stageLabelClass,
-          )}
-        >
-          {readableLabel}
-        </div>
-      )}
-      {labelRecall.menu}
       {recallWarning && (
         <p role="status" className="mt-1 text-[12.5px] text-(--st-muted)">
           {recallWarning}
@@ -538,24 +565,17 @@ function QuestionStage({
   );
   const description = (
     <div className="relative">
-      <textarea
+      <CanvasText
         key={`d-${question.id}`}
         ref={descriptionRef}
-        rows={1}
         value={question.description ?? ""}
         placeholder="Description (optional)"
         aria-label="Description"
-        onChange={(e) => {
-          onChange({ ...question, description: e.target.value });
-          descriptionRecall.onInput(e.target.value, e.target.selectionStart);
-        }}
-        onKeyDown={(e) => {
-          if (descriptionRecall.onKeyDown(e)) return;
-          blurOnEscape(e);
-        }}
-        className={cn(EDITABLE, stageDescClass, "max-w-[520px]")}
+        recall={recall}
+        onValueChange={(description) => onChange({ ...question, description })}
+        onKeyDown={blurOnEscape}
+        className={cn(stageDescClass, "max-w-[520px]")}
       />
-      {descriptionRecall.menu}
       {question.blocks?.length ? (
         // Under the title (P1 spec 13): drawn as respondents see it; a
         // click opens its settings.
@@ -585,17 +605,20 @@ function QuestionStage({
             New page
             <span className="h-px flex-1 border-t-2 border-dashed border-(--st-line)" />
           </div>
-          <textarea
-            key={`l-${question.id}`}
-            ref={labelRef}
-            rows={1}
-            value={question.label}
-            placeholder="Page title (optional)"
-            aria-label="Page title"
-            onChange={(e) => onChange({ ...question, label: e.target.value })}
-            onKeyDown={blurOnEscape}
-            className={cn(EDITABLE, stageTitleClass)}
-          />
+          <div className="relative">
+            <CanvasText
+              key={`l-${question.id}`}
+              ref={labelRef}
+              value={question.label}
+              placeholder="Page title (optional)"
+              aria-label="Page title"
+              recall={recall}
+              menu={false}
+              onValueChange={(label) => onChange({ ...question, label })}
+              onKeyDown={blurOnEscape}
+              className={stageTitleClass}
+            />
+          </div>
           {description}
         </div>
       </Stage>
@@ -757,20 +780,6 @@ function EndingStage({
 }) {
   const titleRef = useRef<HTMLTextAreaElement | null>(null);
   const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
-  const titleRecall = useRecallMenu({
-    ref: titleRef,
-    value: ending.title,
-    choices: recall,
-    onPick: (title) => onChange({ ...ending, title }),
-  });
-  const descriptionRecall = useRecallMenu({
-    ref: descriptionRef,
-    value: ending.description ?? "",
-    choices: recall,
-    onPick: (description) => onChange({ ...ending, description }),
-  });
-  useFitHeight(titleRef, ending.title);
-  useFitHeight(descriptionRef, ending.description ?? "");
   useEffect(() => {
     if (!focusTitle) return;
     titleRef.current?.focus({ preventScroll: true });
@@ -811,44 +820,30 @@ function EndingStage({
             />
           )}
           <div className="relative w-full text-left">
-            <textarea
+            <CanvasText
               key={`l-${ending.id}`}
               ref={titleRef}
-              rows={1}
               value={ending.title}
               placeholder="Thank you!"
               aria-label="Ending title"
-              onChange={(e) => {
-                onChange({ ...ending, title: e.target.value });
-                titleRecall.onInput(e.target.value, e.target.selectionStart);
-              }}
-              onKeyDown={(e) => {
-                if (titleRecall.onKeyDown(e)) return;
-                blurOnEscape(e);
-              }}
-              className={cn(EDITABLE, stageTitleClass, "text-center")}
+              recall={recall}
+              onValueChange={(title) => onChange({ ...ending, title })}
+              onKeyDown={blurOnEscape}
+              className={cn(stageTitleClass, "text-center")}
             />
-            {titleRecall.menu}
           </div>
           <div className="relative w-full max-w-[460px] text-left">
-            <textarea
+            <CanvasText
               key={`d-${ending.id}`}
               ref={descriptionRef}
-              rows={1}
               value={ending.description ?? ""}
               placeholder="Your response has been sent."
               aria-label="Ending description"
-              onChange={(e) => {
-                onChange({ ...ending, description: e.target.value });
-                descriptionRecall.onInput(e.target.value, e.target.selectionStart);
-              }}
-              onKeyDown={(e) => {
-                if (descriptionRecall.onKeyDown(e)) return;
-                blurOnEscape(e);
-              }}
-              className={cn(EDITABLE, stageDescClass, "text-center")}
+              recall={recall}
+              onValueChange={(description) => onChange({ ...ending, description })}
+              onKeyDown={blurOnEscape}
+              className={cn(stageDescClass, "text-center")}
             />
-            {descriptionRecall.menu}
           </div>
           {ending.blocks?.length ? (
             <div

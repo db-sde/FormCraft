@@ -324,7 +324,7 @@ test("calculator fields: the workshop quote, from builder to export", async ({
       .getByRole("listbox", { name: "Insert an answer" })
       .getByRole("option", { name: "total (calculation)", exact: true })
       .click();
-    await expect(endingText).toHaveValue("Your total is {{calc:total}}");
+    await expect(endingText).toHaveValue("Your total is [total]");
   } finally {
     await deleteUser(user.userId);
   }

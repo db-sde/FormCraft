@@ -35,7 +35,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { LocalTime, useViewerZone } from "@/components/local-time";
-import { formatDateTime } from "@/lib/time/format";
+import { formatDateTime, zonedStamp } from "@/lib/time/format";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -137,6 +137,19 @@ export function OpenClosingEditor({
   const { locale } = useViewerZone();
   // The app's one date style (HF-38), in the schedule's zone, picked above.
   const inZone = (date: Date) => formatDateTime(date, { timeZone: zone, locale });
+  // Saved times, in the zone they were saved in: the summary reads as the
+  // times below it do (round-four retest). None saved: the viewer's own.
+  const savedTime = (iso: string) =>
+    initial.scheduleTz ? (
+      <time
+        dateTime={iso}
+        title={zonedStamp(new Date(iso), { timeZone: initial.scheduleTz, locale })}
+      >
+        {formatDateTime(new Date(iso), { timeZone: initial.scheduleTz, locale })}
+      </time>
+    ) : (
+      <LocalTime iso={iso} variant="day" />
+    );
 
   const opensWasOn = initial.opensAt !== null && !isPast(new Date(initial.opensAt));
   const [opensOn, setOpensOn] = useState(opensWasOn);
@@ -385,20 +398,14 @@ export function OpenClosingEditor({
       <dl className="border-ink bg-card grid grid-cols-2 overflow-hidden rounded-lg border sm:grid-cols-5">
         <SummaryCell label="Status">{status}</SummaryCell>
         <SummaryCell label="Opens" unsaved={dirtyOpens}>
-          {initial.opensAt && opensWasOn ? (
-            <LocalTime iso={initial.opensAt} variant="day" />
-          ) : (
-            "Now"
-          )}
+          {initial.opensAt && opensWasOn ? savedTime(initial.opensAt) : "Now"}
         </SummaryCell>
         <SummaryCell label="Closes" unsaved={dirtyCloses}>
-          {initial.closesAt && !initial.closedNow ? (
-            <LocalTime iso={initial.closesAt} variant="day" />
-          ) : initial.closedNow ? (
-            "Closed now"
-          ) : (
-            "Never"
-          )}
+          {initial.closesAt && !initial.closedNow
+            ? savedTime(initial.closesAt)
+            : initial.closedNow
+              ? "Closed now"
+              : "Never"}
         </SummaryCell>
         <SummaryCell label="Response limit" unsaved={dirtyCap}>
           {initial.responseCap === null

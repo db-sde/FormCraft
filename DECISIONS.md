@@ -9077,3 +9077,46 @@ Fixes only; each change's comment names its bug. The choices:
   `readableTitle`, for showing only. Fields where the title is typed keep
   the code, document tag keys are still made from the title as written,
   and a fillable PDF's auto-link still matches on it.
+
+## 2026-12-27 — Round-four retest (27 Dec): choices made while fixing
+
+Fixes only; each change's comment names the retest. The choices:
+
+- **Answer codes while typing (N-1):** panel fields, choices, the repeat
+  message, the confirmation email's subject and message, and the email
+  designer show a code by name, "[Your name]", while they're edited too.
+  The box holds the shown text and edits are mapped back to the saved one
+  (`src/lib/named-codes.ts`), so what's stored hasn't changed. Deleting
+  part of a name takes the whole code out; copying copies the code.
+- **What shows when an answer is blank** can no longer be typed as code
+  in those fields, so it's set by clicking the name under the box.
+- **Titles and descriptions on the canvas**, questions' and endings', and
+  the phone editor's title do the same (the round-four list asks for the
+  title box). An ending's panel has "Piped answers" for the fallbacks. With
+  a name in it, a title there breaks its lines plainly, not balanced, so
+  the tints stay on the names.
+- **One clock per browser (HF-38):** every time on screen follows the
+  browser's date settings, as the Responses page did. The edit link read
+  the browser's language instead, which can count hours differently.
+- **Dates read back to a respondent** in a chat, and locked answers on an
+  edit link, use the app's style ("5 Jan 2027, 10:30 AM") with the zone in
+  the hover text. AM/PM unless the question is set to 24-hour, as on the
+  response page. Exports, integrations, recall and the "check your
+  answers" step keep the ISO form.
+- **The Integrations menu** follows a save at once for every section whose
+  panel keeps its own copy (`live-status.tsx`). The rest draw the panel
+  and the menu from the same redraw.
+- **Restoring an old version of a block** now needs the block library too:
+  it saves a new version.
+- **Version comparison** reads both sides through the schema parser first:
+  defaults that saving fills in aren't a change.
+- **A skipped approval step** is in the history, by name, once the round
+  got to it, and under the skipped steps only until then.
+- **Opens and Closes** on the summary use the schedule's own time zone,
+  as the editor does.
+- **Block library:** the builder's button and the menu say which plan it
+  needs. The server's check was there already and is unchanged.
+- **Text on `bg-ink`:** `--ink` is a hairline colour, so text on it can't
+  be read. Eleven places that used it as a fill now use `bg-foreground`
+  with `text-background` (the audit log's Apply button: `bg-secondary`).
+  `--ink` itself is unchanged; borders use it.

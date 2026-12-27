@@ -421,6 +421,8 @@ export function AppShell({
     name: string;
     free: boolean;
     aiLocked: boolean;
+    /** The plan the block library needs, when it isn't on this one. */
+    blocksNeed?: string | null;
     /** Completed responses this month, and the plan's limit (null: none). */
     responses?: number;
     responseLimit?: number | null;
@@ -503,7 +505,14 @@ export function AppShell({
       icon: LayoutTemplate,
       match: ["/templates"],
     },
-    { href: "/blocks", label: "Blocks", icon: Library, match: ["/blocks"] },
+    {
+      href: "/blocks",
+      label: "Blocks",
+      icon: Library,
+      match: ["/blocks"],
+      // Badged like the page itself says (round-four retest).
+      ...(plan?.blocksNeed && !product.whiteLabel ? { locked: plan.blocksNeed } : {}),
+    },
     // Dependent dropdowns' lists (P3 spec 57).
     { href: "/lists", label: "Lists", icon: ListTree, match: ["/lists"] },
     { href: "/bookings", label: "Bookings", icon: CalendarCheck, match: ["/bookings"] },

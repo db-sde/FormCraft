@@ -9,13 +9,8 @@ import { LeadChecksContext, createLeadChecker } from "@/components/runtime/lead-
 import type { CompleteOutcome } from "@/components/runtime/form-runtime";
 import { OptionLimitsProvider } from "@/components/runtime/option-limits";
 import type { LimitCounts } from "@/domains/forms/option-limits";
-
-const WHEN = new Intl.DateTimeFormat(undefined, {
-  day: "numeric",
-  month: "short",
-  hour: "numeric",
-  minute: "2-digit",
-});
+import { useViewerZone } from "@/components/local-time";
+import { formatDateTime } from "@/lib/time/format";
 
 /**
  * The form on an edit link (P2 spec 6): no session, no autosave, nothing
@@ -51,7 +46,9 @@ export function EditFormRuntime({
 }) {
   const [version] = useState(loadedVersion);
   const lockedSet = useMemo(() => new Set(locked), [locked]);
-  const notice = `You're editing your response from ${WHEN.format(new Date(submittedAt))}. Changes save when you press Update.`;
+  // The app's one style and clock, as in the form below it (HF-38).
+  const viewer = useViewerZone();
+  const notice = `You're editing your response from ${formatDateTime(submittedAt, viewer)}. Changes save when you press Update.`;
 
   const [leadChecker] = useState(() => createLeadChecker({ pro: false }));
 
@@ -123,6 +120,9 @@ export function EditFormRuntime({
           onComplete={update}
           redirectOnEnding={false}
           schedulingAllowed={false}
+          // The whole window, as the live form (round-four list R4-11): the
+          // app's own background, dark in dark mode, showed below it.
+          className="min-h-dvh"
         />
       </OptionLimitsProvider>
     </LeadChecksContext.Provider>

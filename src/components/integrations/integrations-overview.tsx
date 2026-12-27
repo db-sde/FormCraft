@@ -7,7 +7,8 @@ import { LocalTime } from "@/components/local-time";
 import { PlanBadge } from "@/components/shared/plan-badge";
 import { PhoneSectionList } from "@/components/forms/phone-section-list";
 import { cn } from "cn";
-import { DOT, StatusDot, StatusText, type Tone } from "./section-status";
+import { DOT, type Tone } from "./section-status";
+import { SectionNavStatus } from "./live-status";
 import { WebhookNavStatus } from "./webhook-nav-status";
 import { webhookStatus } from "./webhook-status";
 
@@ -190,6 +191,13 @@ export function IntegrationsNav({
   const link = (key: SectionKey, label: string) => {
     const status = key === "overview" ? null : statuses[key];
     const on = key === current;
+    // Changes with the open panel's saves, without a reload.
+    const shown = (part: "dot" | "text") =>
+      !status ? null : key === "webhooks" ? (
+        <WebhookNavStatus part={part} server={status} current={on} />
+      ) : (
+        <SectionNavStatus section={key} part={part} server={status} current={on} />
+      );
     return (
       <Link
         key={key}
@@ -201,24 +209,14 @@ export function IntegrationsNav({
           on ? "bg-secondary text-secondary-foreground" : "hover:bg-accent",
         )}
       >
-        {status &&
-          (key === "webhooks" ? (
-            <WebhookNavStatus part="dot" server={status} current={on} />
-          ) : (
-            <StatusDot status={status} />
-          ))}
+        {shown("dot")}
         {label}
         {/* Every section the plan doesn't include is badged, as in the
             Settings menu (round-two retest). */}
         {(TIER[key] || status?.lockedPlan) && (
           <TierBadge section={key} status={status ?? undefined} />
         )}
-        {status &&
-          (key === "webhooks" ? (
-            <WebhookNavStatus part="text" server={status} current={on} />
-          ) : (
-            <StatusText status={status} current={on} />
-          ))}
+        {shown("text")}
       </Link>
     );
   };

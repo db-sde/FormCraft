@@ -1,3 +1,4 @@
+import { parseFormSchema } from "@/domains/forms/schema/validate";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import { readableRecall, readableTitle } from "@/domains/logic/recall-pattern";
@@ -316,13 +317,30 @@ function changeNote(before: Record<string, unknown>, after: Record<string, unkno
   return "settings changed";
 }
 
+/** A draft as it's stored. The builder's own copy of a question just added
+ * leaves out the defaults that saving fills in ("Other" off, say), which
+ * would read as a change nobody made (round-four retest). */
+function asStored(schema: FormSchemaV1): FormSchemaV1 {
+  try {
+    return parseFormSchema(schema);
+  } catch {
+    // Not ready to save yet: compared as it is.
+    return schema;
+  }
+}
+
 /**
  * A version compared with the current draft: each question and ending
  * in draft order, Added (only in the draft), Changed, or Removed (only
  * in the version; responses to it stay). Question ids are stable, so
  * this is by id, never by position.
  */
-export function compareWithDraft(version: FormSchemaV1, draft: FormSchemaV1): DiffRow[] {
+export function compareWithDraft(
+  versionSchema: FormSchemaV1,
+  draftSchema: FormSchemaV1,
+): DiffRow[] {
+  const version = asStored(versionSchema);
+  const draft = asStored(draftSchema);
   const numbers = questionNumbers(draft.questions);
   const oldNumbers = questionNumbers(version.questions);
   const rows: DiffRow[] = [];

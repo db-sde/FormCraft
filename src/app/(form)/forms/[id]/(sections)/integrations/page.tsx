@@ -1,5 +1,6 @@
 import { ApprovalFlowBuilder } from "@/components/approvals/flow-builder";
 import { PlanLockNote } from "@/components/shared/plan-gate";
+import { recallChoices } from "@/domains/logic/recall";
 import { readableTitle } from "@/domains/logic/recall-pattern";
 import { templateForSend } from "@/domains/email-templates/queries";
 import {
@@ -1131,6 +1132,7 @@ export default async function IntegrationsPage({
                 customDesign={confirmationDesigned}
                 allowed={entitlements.confirmation_emails}
                 emailConfigured={emailAvailable}
+                recall={schema ? recallChoices(schema) : []}
                 emailQuestions={(schema ? emailQuestions(schema) : []).map((q) => ({
                   id: q.id,
                   label: `${numbered.find((x) => x.question.id === q.id)?.number ?? ""} · ${readableTitle(q.label, schema?.questions ?? [])}`,

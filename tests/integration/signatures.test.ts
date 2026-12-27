@@ -310,6 +310,7 @@ describe("e-signature workflows", () => {
     const responseId = await submit(formId);
     const started = await startForResponse(admin, responseId, deps);
     expect(started?.signUrl).toMatch(/\/s\/[A-Za-z0-9_-]{43}$/);
+    expect(started?.alone).toBe(false);
     const id = started!.requestId;
     sealedRequest = id;
     expect((await request(id)).status).toBe("preparing");
@@ -745,6 +746,25 @@ describe("e-signature workflows", () => {
     ).toMatchObject({ ok: true });
     expect((await request(started!.requestId)).status).toBe("sent");
   }, 90_000);
+
+  it("says when the respondent is the only signer (round-four retest)", async () => {
+    const all = setup();
+    const formId = await newForm(
+      setup({
+        signers: all.signers.filter((x) => x.slot === 1),
+        fields: all.fields.filter((x) => x.slot === 1),
+      }),
+    );
+    const responseId = await submit(formId, `alone-${runId}@example.com`);
+    const started = await startForResponse(admin, responseId, deps);
+    expect(started).toMatchObject({ alone: true });
+    expect(started?.signUrl).toBeTruthy();
+    // The same again for a repeated submit, which finds the request made.
+    expect(await startForResponse(admin, responseId, deps)).toMatchObject({
+      requestId: started!.requestId,
+      alone: true,
+    });
+  });
 
   it("reminders every 3 days, up to 3", async () => {
     const formId = await newForm(setup({ respondentOnEnding: false }));

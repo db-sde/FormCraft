@@ -24,7 +24,7 @@ import {
 } from "@/domains/logic/validate-answer";
 import { renderRecall } from "@/domains/logic/recall";
 import { formProgress } from "@/domains/logic/progress";
-import { formatAnswerValue } from "@/domains/responses/format";
+import { answerZoneTitle, formatAnswerValue } from "@/domains/responses/format";
 import type { ChatAgentSettings } from "./settings";
 import { REPLY_MAX } from "./settings";
 
@@ -1068,7 +1068,13 @@ export function resumeWith(
   return advance(ctx, fresh).state;
 }
 
-export type SummaryItem = { id: string; label: string; value: string };
+export type SummaryItem = {
+  id: string;
+  label: string;
+  value: string;
+  /** Hover text: a date and time answer with its zone. */
+  title?: string;
+};
 
 /** The review card: every answered question on the path, in order. */
 export function summaryOf(ctx: ChatContext, state: ChatState): SummaryItem[] {
@@ -1083,10 +1089,24 @@ export function summaryOf(ctx: ChatContext, state: ChatState): SummaryItem[] {
       {
         id,
         label: questionText(ctx, state, q),
-        value: formatAnswerValue(q, value) || "—",
+        value: formatAnswerValue(q, value, { dateWords: true }) || "—",
+        title: answerZoneTitle(q, value),
       },
     ];
   });
+}
+
+/** Hover text for the messages a date and time answer came from, by
+ * their number: the answer with its zone (round-four list HF-38). */
+export function messageTitles(ctx: ChatContext, state: ChatState): Map<number, string> {
+  const byId = questionMap(ctx.compiled);
+  const titles = new Map<number, string>();
+  for (const [id, seq] of Object.entries(state.sources)) {
+    const question = byId.get(id);
+    const title = question && answerZoneTitle(question, state.answers[id]);
+    if (title) titles.set(seq, title);
+  }
+  return titles;
 }
 
 /** "4 of 10": answered questions on the path, of every question asked. */

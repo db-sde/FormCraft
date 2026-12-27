@@ -547,7 +547,9 @@ function EmbedBlockFields({
               key={p}
               className={cn(
                 "rounded-full px-2.5 py-1 text-xs font-semibold",
-                highlight === p ? "bg-ink text-background" : "bg-muted text-foreground",
+                highlight === p
+                  ? "bg-foreground text-background"
+                  : "bg-muted text-foreground",
               )}
             >
               {EMBED_SPECS[p].name}

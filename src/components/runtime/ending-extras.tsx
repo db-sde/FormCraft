@@ -51,8 +51,9 @@ export function EndingExtrasView({
             One more step: sign the document
           </p>
           <p className="text-[13px] text-(--st-muted)">
-            Review it and sign. The others sign after you, and everyone gets the signed
-            copy.
+            {extras.signingAlone
+              ? "Review it and sign. You get the signed copy."
+              : "Review it and sign. The others sign after you, and everyone gets the signed copy."}
           </p>
           <a
             href={extras.signing}

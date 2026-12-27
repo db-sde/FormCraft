@@ -1752,6 +1752,7 @@ export function PublicFormRuntime({
             /^https?:\/\/[^\s]+\/s\/[A-Za-z0-9_-]{43}\?from=ending$/.test(data.signing)
               ? data.signing
               : undefined,
+          signingAlone: data.signingAlone === true ? true : undefined,
           // Their link to change their answers (P2 spec 6).
           editLink:
             data.editLink && /^https?:\/\//.test(data.editLink.url)

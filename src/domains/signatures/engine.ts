@@ -211,7 +211,8 @@ async function audit(
 /**
  * Starts a request for a response: checks the plan, the month's count
  * and the signers, then saves the request (document still to prepare).
- * `signUrl` is the respondent's link when they sign on the ending page.
+ * `signUrl` is the respondent's link when they sign on the ending page;
+ * `alone` when nobody else signs.
  */
 export async function createRequest(
   admin: Client,
@@ -223,7 +224,7 @@ export async function createRequest(
     automationRunId?: string | null;
   },
   deps: SignDeps = {},
-): Promise<Result<{ requestId: string; signUrl: string | null }>> {
+): Promise<Result<{ requestId: string; signUrl: string | null; alone: boolean }>> {
   const form = await formSetup(admin, input.formId);
   if (!form) return fail(404, "That form is gone.");
   const { setup, workspaceId } = form;
@@ -329,6 +330,7 @@ export async function createRequest(
     ok: true,
     requestId,
     signUrl: ending ? await signUrl(admin, workspaceId, ending) : null,
+    alone: rows.length === 1,
   };
 }
 
@@ -355,7 +357,7 @@ export async function startForResponse(
   admin: Client,
   responseId: string,
   deps: SignDeps = {},
-): Promise<{ requestId: string; signUrl: string | null } | null> {
+): Promise<{ requestId: string; signUrl: string | null; alone: boolean } | null> {
   try {
     const { data: response } = await admin
       .from("responses")
@@ -372,18 +374,18 @@ export async function startForResponse(
       .eq("made_by", "trigger")
       .maybeSingle();
     if (existing) {
-      const { data: ending } = await admin
+      const { data: signers } = await admin
         .from("signers")
-        .select("id, token_version, status")
-        .eq("request_id", existing.id)
-        .eq("on_ending", true)
-        .maybeSingle();
+        .select("id, token_version, status, on_ending")
+        .eq("request_id", existing.id);
+      const ending = signers?.find((s) => s.on_ending);
       return {
         requestId: existing.id,
         signUrl:
           ending && ending.status !== "signed"
             ? await signUrl(admin, form.workspaceId, ending)
             : null,
+        alone: signers?.length === 1,
       };
     }
     const made = await createRequest(
@@ -391,7 +393,9 @@ export async function startForResponse(
       { formId: response.form_id, responseId, madeBy: "trigger" },
       deps,
     );
-    return made.ok ? { requestId: made.requestId, signUrl: made.signUrl } : null;
+    return made.ok
+      ? { requestId: made.requestId, signUrl: made.signUrl, alone: made.alone }
+      : null;
   } catch (error) {
     console.error(
       JSON.stringify({

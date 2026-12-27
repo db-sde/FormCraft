@@ -335,7 +335,9 @@ export function ChatRuntime({
               {m.body}
             </AgentBubble>
           ) : (
-            <UserBubble key={m.seq}>{m.body}</UserBubble>
+            <UserBubble key={m.seq} title={m.title}>
+              {m.body}
+            </UserBubble>
           ),
         )}
         {pending && <UserBubble>{pending}</UserBubble>}
@@ -481,7 +483,10 @@ export function ChatRuntime({
                 {(view.reviewBeforeSubmit ? view.summary : []).map((item) => (
                   <div key={item.id} className="flex items-start gap-3 text-sm">
                     <dt className="min-w-0 flex-1 text-(--st-muted)">{item.label}</dt>
-                    <dd className="max-w-[55%] text-right font-semibold break-words">
+                    <dd
+                      title={item.title}
+                      className="max-w-[55%] text-right font-semibold break-words"
+                    >
                       {item.value}
                     </dd>
                     <button
@@ -640,10 +645,11 @@ function AgentBubble({
   );
 }
 
-function UserBubble({ children }: { children: React.ReactNode }) {
+function UserBubble({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
     <div
       data-role="respondent"
+      title={title}
       className="max-w-[80%] self-end rounded-2xl rounded-br-sm bg-(--st-primary) px-3.5 py-2.5 text-[15px] leading-snug whitespace-pre-wrap text-(--st-on-primary)"
     >
       {children}

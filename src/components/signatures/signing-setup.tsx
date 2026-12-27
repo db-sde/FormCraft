@@ -6,9 +6,11 @@ import { Plus, Trash2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLiveStatus } from "@/components/integrations/live-status";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "cn";
 import { readableRecall } from "@/domains/logic/recall-pattern";
+import { countOf } from "@/lib/format/count";
 import {
   FIELD_KINDS,
   FIELD_LABEL,
@@ -55,6 +57,7 @@ export function SigningSetupEditor({
   signerLimit: number;
 }) {
   const router = useRouter();
+  const showStatus = useLiveStatus("signatures");
   // A new setup's respondent takes their name and email from the
   // form's contact or name question and its email question.
   const [setup, setSetup] = useState<Setup>(() => ({
@@ -215,6 +218,8 @@ export function SigningSetupEditor({
     }
     setSetup((s) => ({ ...s, enabled }));
     setMessage({ ok: true, text: "Saved." });
+    // The menu beside this says so at once (R4-2).
+    showStatus(enabled);
     router.refresh();
   }
 
@@ -437,7 +442,7 @@ export function SigningSetupEditor({
                     ? `Click the page to place ${FIELD_LABEL[kind].toLowerCase()}`
                     : "Drag a field onto the page"}
                   {pages
-                    ? ` · ${pages} ${pages === 1 ? "page" : "pages"} · ${setup.fields.length + tagFields.length} fields`
+                    ? ` · ${pages} ${pages === 1 ? "page" : "pages"} · ${countOf(setup.fields.length + tagFields.length, "field")}`
                     : ""}
                 </span>
               </div>
