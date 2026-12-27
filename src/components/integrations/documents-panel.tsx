@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { FileText } from "lucide-react";
 import {
   removeDocumentAction,
@@ -35,6 +35,7 @@ import {
 import { ImageUploadField } from "@/components/builder/image-upload-field";
 import { toast } from "@/lib/toast";
 import { NotSetUpYet } from "@/components/not-set-up-yet";
+import { useLiveStatus } from "./live-status";
 
 export type DocumentRow = {
   kind: DocumentKind;
@@ -406,6 +407,15 @@ export function DocumentsPanel({
 }) {
   const [rows, setRows] = useState(initial);
   const [editing, setEditing] = useState<DocumentKind | null>(null);
+  const showStatus = useLiveStatus("pdf");
+  // Two saves can finish together: each builds on the other's list.
+  const latest = useRef(initial);
+  /** The documents as just saved, here and in the menu. */
+  const keep = (change: (rows: DocumentRow[]) => DocumentRow[]) => {
+    latest.current = change(latest.current);
+    setRows(latest.current);
+    showStatus(latest.current.some((r) => r.enabled));
+  };
   const [pending, start] = useTransition();
 
   return (
@@ -442,7 +452,7 @@ export function DocumentsPanel({
                   onClick={() =>
                     start(async () => {
                       const result = await removeDocumentAction(formId, kind);
-                      if (result.ok) setRows((r) => r.filter((x) => x.kind !== kind));
+                      if (result.ok) keep((r) => r.filter((x) => x.kind !== kind));
                       else toast.error(result.message);
                     })
                   }
@@ -471,8 +481,7 @@ export function DocumentsPanel({
                   variables={variables}
                   members={members}
                   onDone={(saved) => {
-                    if (saved)
-                      setRows((r) => [...r.filter((x) => x.kind !== kind), saved]);
+                    if (saved) keep((r) => [...r.filter((x) => x.kind !== kind), saved]);
                     setEditing(null);
                   }}
                 />

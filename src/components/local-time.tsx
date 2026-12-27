@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 import { VIEWER_COOKIE, viewerCookieValue, type Viewer } from "@/lib/time/viewer";
-import { formatDateTime, zonedStamp } from "@/lib/time/format";
+import { browserZone, formatDateTime, zonedStamp } from "@/lib/time/format";
 
 const subscribe = () => () => {};
 
@@ -35,17 +35,12 @@ export function ViewerProvider({
 /** Keeps the cookie in step with the browser's own zone and locale. */
 function RememberViewer({ known }: { known: Viewer | null }) {
   useEffect(() => {
-    const mine = browserViewer();
+    const mine = browserZone();
     if (known && known.timeZone === mine.timeZone && known.locale === mine.locale) return;
     const secure = window.location.protocol === "https:" ? "; secure" : "";
     document.cookie = `${VIEWER_COOKIE}=${viewerCookieValue(mine)}; path=/; max-age=31536000; samesite=lax${secure}`;
   }, [known]);
   return null;
-}
-
-function browserViewer(): Viewer {
-  const resolved = Intl.DateTimeFormat().resolvedOptions();
-  return { timeZone: resolved.timeZone, locale: resolved.locale };
 }
 
 /** True once the browser has taken over from the server's rendering. */
@@ -89,7 +84,7 @@ export function LocalTime({
       // The full moment with its zone on hover (bug list HF-38).
       title={
         isClient || viewer
-          ? zonedStamp(date, where ?? browserViewer())
+          ? zonedStamp(date, where ?? browserZone())
           : zonedStamp(date, { timeZone: "UTC" })
       }
       className={className}
@@ -106,10 +101,7 @@ export function LocalTime({
 export function useViewerZone(): Viewer {
   const { viewer } = useContext(ViewerContext);
   const isClient = useIsClient();
-  if (isClient) {
-    const options = Intl.DateTimeFormat().resolvedOptions();
-    return { timeZone: options.timeZone, locale: navigator.language || options.locale };
-  }
+  if (isClient) return browserZone();
   return viewer ?? { timeZone: "UTC", locale: "en-US" };
 }
 
@@ -123,7 +115,7 @@ export function useZonedStamp(iso: string | null | undefined): string {
   if (!iso) return "";
   const date = new Date(iso);
   const where = isClient
-    ? browserViewer()
+    ? browserZone()
     : (viewer ?? { locale: "en-GB", timeZone: "UTC" });
   return zonedStamp(date, where);
 }
@@ -140,7 +132,7 @@ function format(date: Date, variant: Variant, viewer?: Viewer): string {
   // Every variant reads the same zone and locale, so "Today, 8:41 AM"
   // and "20 Dec 2026, 8:41 AM" never sit side by side as 08:41 and
   // 8:41 AM (retest HF-38).
-  const { locale, timeZone } = viewer ?? browserViewer();
+  const { locale, timeZone } = viewer ?? browserZone();
   if (variant === "relative") return formatRelative(date, locale, timeZone);
   if (variant === "day") return formatDay(date, locale, timeZone);
   if (variant === "inbox") return formatInbox(date, locale, timeZone);

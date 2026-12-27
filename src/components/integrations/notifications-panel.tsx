@@ -11,6 +11,7 @@ import {
 import { setEmailRecipientsAction } from "@/app/(form)/forms/[id]/(sections)/integrations/notification-actions";
 import { Switch } from "@/components/ui/switch";
 import { NotSetUpYet } from "@/components/not-set-up-yet";
+import { useLiveStatus } from "./live-status";
 import { cn } from "cn";
 
 /**
@@ -43,6 +44,7 @@ export function NotificationsPanel({
   confidential?: boolean;
 }) {
   const [enabled, setEnabled] = useState(initialEnabled);
+  const showStatus = useLiveStatus("email");
   const [pending, startTransition] = useTransition();
   const [recipients, setRecipients] = useState<string[]>(initialRecipientIds);
   const [saving, startSaving] = useTransition();
@@ -65,6 +67,12 @@ export function NotificationsPanel({
     startTransition(async () => {
       const result = await setNotificationsAction(formId, next);
       if (result.ok) {
+        showStatus(
+          next,
+          emailConfigured
+            ? { text: "Sending", tone: "ok", active: true }
+            : { text: "Not sending", tone: "err", active: true },
+        );
         toast.success(next ? "Notifications on." : "Notifications off.");
       } else {
         setEnabled(!next);
@@ -133,7 +141,7 @@ export function NotificationsPanel({
                 className={cn(
                   "flex h-7 items-center gap-1 rounded-full border px-2.5 text-[13px] font-semibold disabled:opacity-60 max-md:h-11 max-md:px-3.5",
                   on
-                    ? "border-ink bg-ink text-background"
+                    ? "border-foreground bg-foreground text-background"
                     : "border-border bg-background text-muted-foreground border-dashed",
                 )}
               >

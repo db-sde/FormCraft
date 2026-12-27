@@ -70,7 +70,8 @@ test("@ picks an earlier answer; unknown placeholders are called out", async ({
     // A later question isn't offered.
     await expect(menu.getByRole("option", { name: "Anything else?" })).toHaveCount(0);
     await text.press("Enter");
-    await expect(text).toHaveValue("Thanks {{answer:q_name}}");
+    // By name in the box, never the code that's saved (round-four list N-1).
+    await expect(text).toHaveValue("Thanks [Your name]");
     await expect(page.getByText(/doesn't match an earlier answer/)).toHaveCount(0);
     await waitForSaved(page);
     await page.getByRole("button", { name: "Publish changes" }).click();

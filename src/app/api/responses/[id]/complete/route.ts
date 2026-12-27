@@ -567,7 +567,9 @@ async function complete(
     const reply = NextResponse.json({
       endingId: result.endingId,
       ...(approval?.statusUrl ? { approvalStatus: approval.statusUrl } : {}),
-      ...(signing?.signUrl ? { signing: `${signing.signUrl}?from=ending` } : {}),
+      ...(signing?.signUrl
+        ? { signing: `${signing.signUrl}?from=ending`, signingAlone: signing.alone }
+        : {}),
       ...extras,
       ...(documents.length ? { documents } : {}),
       ...(editLink?.viaEnding

@@ -76,7 +76,7 @@ function AuditFilterBar({
       </label>
       <button
         type="submit"
-        className="bg-ink h-9 rounded-md px-3.5 text-[13.5px] font-semibold text-white"
+        className="bg-secondary text-secondary-foreground h-9 rounded-md px-3.5 text-[13.5px] font-semibold"
       >
         Apply
       </button>

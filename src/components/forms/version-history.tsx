@@ -52,7 +52,9 @@ export function VersionHistory({
                     Live
                   </span>
                 )}
-                <span className="text-muted-foreground min-w-0 flex-1 text-[12.5px]">
+                {/* Its own full line until there's room beside the buttons
+                    (round-four retest: one word a line at 1280 px). */}
+                <span className="text-muted-foreground order-last min-w-0 grow basis-full text-[12.5px] @[560px]:order-none @[560px]:basis-0">
                   {v.publishedAt ? <LocalTime iso={v.publishedAt} /> : ""}
                   {` · ${v.publishedBy ?? "Unknown"}`} ·{" "}
                   {countOf(v.responseCount, "response")}
@@ -62,34 +64,36 @@ export function VersionHistory({
                     </span>
                   ))}
                 </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={pending}
-                  onClick={async () => {
-                    if (
-                      await confirmDialog({
-                        title: `Replace your draft with version ${number}? Unpublished changes in the draft will be lost.`,
-                        confirmLabel: "Replace draft",
-                        destructive: true,
-                      })
-                    ) {
-                      start(async () => {
-                        const result = await restoreVersionAction(formId, v.id);
-                        if (result.ok) {
-                          toast.success(`Version ${number} is now your draft.`);
-                          // The header's state follows at once (HF-125).
-                          router.refresh();
-                        } else toast.error(result.message);
-                      });
-                    }
-                  }}
-                >
-                  Restore to draft
-                </Button>
-                <Button asChild variant="ghost" size="sm">
-                  <Link href={`/forms/${formId}/settings/versions/${v.id}`}>View</Link>
-                </Button>
+                <span className="ml-auto flex items-center gap-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={pending}
+                    onClick={async () => {
+                      if (
+                        await confirmDialog({
+                          title: `Replace your draft with version ${number}? Unpublished changes in the draft will be lost.`,
+                          confirmLabel: "Replace draft",
+                          destructive: true,
+                        })
+                      ) {
+                        start(async () => {
+                          const result = await restoreVersionAction(formId, v.id);
+                          if (result.ok) {
+                            toast.success(`Version ${number} is now your draft.`);
+                            // The header's state follows at once (HF-125).
+                            router.refresh();
+                          } else toast.error(result.message);
+                        });
+                      }
+                    }}
+                  >
+                    Restore to draft
+                  </Button>
+                  <Button asChild variant="ghost" size="sm">
+                    <Link href={`/forms/${formId}/settings/versions/${v.id}`}>View</Link>
+                  </Button>
+                </span>
               </li>
             );
           })}

@@ -17,7 +17,10 @@ function RadioGroup({
   );
 }
 
-/** Selected: marigold dot inside a thick ink ring. */
+/** Selected: marigold dot inside a thick ink ring.
+ *
+ * Radix's own unnamed radio button for forms is hidden, as beside a
+ * switch (round-four retest). */
 function RadioGroupItem({
   className,
   ...props
@@ -27,6 +30,7 @@ function RadioGroupItem({
       data-slot="radio-group-item"
       className={cn(
         "group/radio-group-item peer border-ink bg-field focus-visible:shadow-focus disabled:border-disabled-border disabled:bg-disabled aria-invalid:border-destructive data-checked:border-secondary data-checked:bg-primary relative flex aspect-square size-[18px] shrink-0 rounded-full border outline-none after:absolute after:-inset-x-3 after:-inset-y-2 disabled:cursor-not-allowed data-checked:border-[5px]",
+        "[&+input[type=radio][tabindex='-1']]:invisible",
         className,
       )}
       {...props}

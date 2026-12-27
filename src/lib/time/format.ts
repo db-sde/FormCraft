@@ -108,11 +108,10 @@ export function zonedStamp(
 /** The browser's own zone and locale. Only for code that runs in the
  * browser after the page has loaded (a toast, a click); a render uses
  * the viewer's zone from LocalTime / useViewerZone, which the server
- * knows too. */
+ * knows too. All of them read it here: `navigator.language` is another
+ * setting, and in one browser it can count 24 hours where this counts
+ * 12 (round-four list HF-38). */
 export function browserZone(): Required<ZoneOptions> {
   const options = Intl.DateTimeFormat().resolvedOptions();
-  return {
-    timeZone: options.timeZone || DEFAULT_ZONE,
-    locale: (typeof navigator !== "undefined" && navigator.language) || options.locale,
-  };
+  return { timeZone: options.timeZone || DEFAULT_ZONE, locale: options.locale };
 }

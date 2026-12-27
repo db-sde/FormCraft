@@ -172,6 +172,8 @@ export async function restoreBlockVersionAction(
 ): Promise<Result<{ version: number }>> {
   const ctx = await editorOrNull();
   if (!ctx) return { ok: false, message: "Only editors can change blocks." };
+  const blocked = await planBlocks(ctx.supabase, ctx.workspace.id, "block_library");
+  if (blocked) return { ok: false, message: blocked };
   const old = await getBlockVersionAction(blockId, version);
   if (!old.ok) return old;
   try {

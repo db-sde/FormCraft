@@ -8,7 +8,12 @@ import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  RecallFallbacks,
+  RecallInput,
+  RecallTextarea,
+} from "@/components/builder/pipe-fields";
+import type { RecallChoice } from "@/components/builder/recall-menu";
 import {
   Select,
   SelectContent,
@@ -18,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "@/lib/toast";
 import { NotSetUpYet } from "@/components/not-set-up-yet";
+import { useLiveStatus } from "./live-status";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 
 /** Confirmation emails to respondents (P2.18): to the address they gave
@@ -29,6 +35,7 @@ export function ConfirmationPanel({
   allowed,
   emailConfigured,
   customDesign = false,
+  recall,
 }: {
   formId: string;
   initial: ConfirmationSettings;
@@ -38,8 +45,11 @@ export function ConfirmationPanel({
   /** A saved design (Starter and up) sets the subject and message, so
    * these fields aren't shown twice (bug list HF-87). */
   customDesign?: boolean;
+  /** What "@" offers in the subject and message. */
+  recall: RecallChoice[];
 }) {
   const [settings, setSettings] = useState(initial);
+  const showStatus = useLiveStatus("confirmation");
   const [pending, start] = useTransition();
   const set = (patch: Partial<ConfirmationSettings>) =>
     setSettings((s) => ({ ...s, ...patch }));
@@ -76,8 +86,10 @@ export function ConfirmationPanel({
         }
         start(async () => {
           const result = await saveConfirmationAction(formId, settings);
-          if (result.ok) toast.success("Saved.");
-          else toast.error(result.message);
+          if (result.ok) {
+            showStatus(settings.enabled);
+            toast.success("Saved.");
+          } else toast.error(result.message);
         });
       }}
     >
@@ -126,25 +138,36 @@ export function ConfirmationPanel({
         <>
           <div className="grid gap-1.5">
             <Label htmlFor="confirm-subject">Subject</Label>
-            <Input
+            <RecallInput
               id="confirm-subject"
               value={settings.subject}
               maxLength={150}
-              onChange={(e) => set({ subject: e.target.value })}
+              recall={recall}
+              onValueChange={(subject) => set({ subject })}
+            />
+            <RecallFallbacks
+              value={settings.subject}
+              recall={recall}
+              onValueChange={(subject) => set({ subject })}
             />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="confirm-body">Message</Label>
-            <Textarea
+            <RecallTextarea
               id="confirm-body"
               rows={5}
               value={settings.body}
               maxLength={4000}
-              onChange={(e) => set({ body: e.target.value })}
+              recall={recall}
+              onValueChange={(body) => set({ body })}
+            />
+            <RecallFallbacks
+              value={settings.body}
+              recall={recall}
+              onValueChange={(body) => set({ body })}
             />
             <span className="text-muted-foreground text-xs">
-              Plain text. Use {"{{answer:question-id}}"} or a variable like {"{{score}}"}{" "}
-              to include answers.
+              Plain text. Type @ to add an answer, here or in the subject.
             </span>
           </div>
         </>

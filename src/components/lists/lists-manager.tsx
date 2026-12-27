@@ -419,7 +419,9 @@ export function ListEditor({
                   onClick={() => setSource(key)}
                   className={cn(
                     "rounded-full border px-3 py-1 text-sm font-semibold disabled:opacity-40",
-                    source === key ? "border-ink bg-ink text-white" : "border-border",
+                    source === key
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border",
                   )}
                 >
                   {label}

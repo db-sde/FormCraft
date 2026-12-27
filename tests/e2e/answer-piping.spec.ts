@@ -184,17 +184,26 @@ test.describe("answer piping", () => {
       0,
     );
     await menu.getByRole("option", { name: "Your name" }).click();
-    await expect(page.getByLabel("Button text")).toHaveValue(
-      "Next for {{answer:q_name}}",
-    );
+    // By name while it's edited too, never the code (round-four retest).
+    await expect(page.getByLabel("Button text")).toHaveValue("Next for [Your name]");
 
     // A fallback from the chip.
     const chips = page.getByTestId("pipe-chips");
     await chips.getByRole("button", { name: /Your name in Button/ }).click();
     await page.getByRole("textbox", { name: "Fallback" }).fill("you");
     await page.getByRole("textbox", { name: "Fallback" }).press("Enter");
-    await expect(page.getByLabel("Button text")).toHaveValue(
-      "Next for {{answer:q_name|you}}",
-    );
+    await expect(page.getByLabel("Button text")).toHaveValue("Next for [Your name]");
+    // The draft keeps the code, fallback and all.
+    await expect
+      .poll(async () => {
+        const { data } = await adminClient()
+          .from("form_versions")
+          .select("schema")
+          .eq("form_id", formId)
+          .eq("status", "draft")
+          .single();
+        return JSON.stringify(data?.schema);
+      })
+      .toContain("Next for {{answer:q_name|you}}");
   });
 });

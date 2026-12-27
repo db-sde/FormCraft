@@ -220,7 +220,8 @@ export function HistoryOverlay({
       <main className="min-h-0 overflow-auto p-6 max-lg:hidden">
         {selected && viewed ? (
           <div className="mx-auto flex max-w-[720px] flex-col gap-3">
-            <div className="bg-ink flex flex-wrap items-center gap-2.5 rounded-[12px] px-3.5 py-2.5 text-[13.5px] text-white dark:bg-black">
+            {/* ink-2, not ink: that's the pale hairline (round-four retest). */}
+            <div className="bg-ink-2 flex flex-wrap items-center gap-2.5 rounded-[12px] px-3.5 py-2.5 text-[13.5px] text-white dark:bg-black">
               <Eye className="size-4" />
               <span className="grow">
                 Viewing {versionTime(selected.createdAt, now)}

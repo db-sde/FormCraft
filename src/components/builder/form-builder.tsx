@@ -2178,6 +2178,8 @@ export function FormBuilder({
   // says so with Upgrade instead of opening.
   const aiEditPlan =
     entitlements && !entitlements.ai_form_tools ? minimumPlan("ai_form_tools") : null;
+  const blocksLocked =
+    entitlements && !entitlements.block_library ? minimumPlan("block_library") : null;
   function openAiEdit() {
     // Locked: the dialog shows the badge, the reason and Upgrade.
     if (aiEditPlan || aiEnabled) setAiEditOpen(true);
@@ -2951,6 +2953,7 @@ export function FormBuilder({
                               return (
                                 <PhoneQuestionEditor
                                   question={question}
+                                  recall={recallChoices(schema, question.id)}
                                   number={number}
                                   problem={selectedProblem}
                                   onChange={updateQuestion}
@@ -3887,7 +3890,23 @@ export function FormBuilder({
                           )}
                           {panelQuestion &&
                             !panelQuestion.block &&
-                            panelQuestion.type !== "welcome_screen" && (
+                            panelQuestion.type !== "welcome_screen" &&
+                            (blocksLocked ? (
+                              // The plan it needs, not a dialog the server
+                              // then refuses (round-four retest).
+                              <PlanLockPopover
+                                feature="block_library"
+                                label="Save to block library"
+                              >
+                                <button
+                                  type="button"
+                                  className="fc-focus text-muted-foreground flex items-center gap-1.5 self-start text-[13px] font-semibold"
+                                >
+                                  Save to block library
+                                  <PlanBadge plan={blocksLocked} />
+                                </button>
+                              </PlanLockPopover>
+                            ) : (
                               <button
                                 type="button"
                                 onClick={() => setSavingBlockFrom(panelQuestion.id)}
@@ -3895,7 +3914,7 @@ export function FormBuilder({
                               >
                                 Save to block library
                               </button>
-                            )}
+                            ))}
                           {savingBlockFrom && (
                             <SaveBlockDialog
                               schema={schema}
@@ -3939,6 +3958,7 @@ export function FormBuilder({
                               key={selectedEnding.id}
                               ending={selectedEnding}
                               onChange={updateEnding}
+                              recall={recallChoices(schema)}
                               meta={schema.meta}
                               onMetaChange={(meta) => setSchema((s) => ({ ...s, meta }))}
                               brandingRemovable={brandingRemovable}

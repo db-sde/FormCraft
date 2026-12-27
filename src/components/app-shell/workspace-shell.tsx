@@ -4,6 +4,7 @@ import { cannotEdit, statusNotice } from "@/domains/workspaces/status";
 import { canEdit, getWorkspaceOverview } from "@/domains/workspaces";
 import { isGoogleOAuthConfigured } from "@/domains/sheets/oauth";
 import { getWorkspacePlan, responsesThisMonth } from "@/domains/billing";
+import { minimumPlan } from "@/domains/billing/entitlements";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { agencySlots, pooledUsageNumbers } from "@/domains/agencies";
 import { AppShell } from "./app-shell";
@@ -75,6 +76,9 @@ export async function WorkspaceShell({
               name: plan.planName,
               free: plan.planId === "free",
               aiLocked: !plan.entitlements.ai_form_tools,
+              blocksNeed: plan.entitlements.block_library
+                ? null
+                : minimumPlan("block_library"),
               // An agency's workspaces share one count.
               responses: pooled?.completedResponses ?? responses,
               responseLimit: plan.entitlements.responses_per_month,

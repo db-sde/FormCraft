@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
@@ -14,6 +15,7 @@ import {
 } from "@/domains/approvals/flow";
 import { ConditionEditor } from "@/components/builder/logic/condition-editor";
 import { Toggle } from "@/components/doc-templates/delivery-settings";
+import { useLiveStatus } from "@/components/integrations/live-status";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PlanLockNote, upgradeHref } from "@/components/shared/plan-gate";
@@ -79,6 +81,8 @@ export function ApprovalFlowBuilder({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const earlier = onEarlierVersion;
+  const router = useRouter();
+  const showStatus = useLiveStatus("approvals");
   const set = (patch: Partial<FlowInput>) => {
     setFlow((f) => ({ ...f, ...patch }));
     setMessage(null);
@@ -122,6 +126,9 @@ export function ApprovalFlowBuilder({
           ? "Saved. Responses already in review keep the steps they started with."
           : "Saved",
       });
+      // The menu beside this says so at once (round-four retest).
+      showStatus(flow.enabled);
+      router.refresh();
     } catch {
       setMessage({ ok: false, text: "That didn't save. Check your connection." });
     } finally {

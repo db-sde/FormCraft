@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { LocalTime } from "@/components/local-time";
 import { DeliveryRow } from "./delivery-row";
+import { useLiveStatus } from "./live-status";
 
 /** Pasting the whole sheet URL works too: keep the id between /d/ and /edit. */
 function spreadsheetIdFrom(input: string): string {
@@ -55,17 +56,19 @@ export function SheetsPanel({
   const [enabled, setEnabled] = useState(connection?.enabled ?? true);
   const [pending, startTransition] = useTransition();
   const [confirmingDisconnect, setConfirmingDisconnect] = useState(false);
+  const showStatus = useLiveStatus("sheets");
 
   function handleSaveSpreadsheetId() {
     const id = spreadsheetIdFrom(spreadsheetId);
     setSpreadsheetIdInput(id);
     startTransition(async () => {
       const result = await setSpreadsheetIdAction(formId, id);
-      if (result.ok)
+      if (result.ok) {
+        showStatus(enabled && id !== "");
         toast.success("Spreadsheet saved.", {
           description: "New responses will be added to it.",
         });
-      else
+      } else
         toast.error("Couldn't save the spreadsheet.", {
           description: result.message ?? "Try again.",
         });
@@ -76,6 +79,7 @@ export function SheetsPanel({
     setEnabled(next);
     startTransition(async () => {
       await setSheetsEnabledAction(formId, next);
+      showStatus(next && !!connection?.spreadsheetId);
     });
   }
 
@@ -83,8 +87,10 @@ export function SheetsPanel({
     startTransition(async () => {
       const result = await disconnectSheetsAction(formId);
       setConfirmingDisconnect(false);
-      if (result.ok) toast.success("Google Sheets disconnected.");
-      else toast.error("Couldn't disconnect.", { description: "Try again." });
+      if (result.ok) {
+        showStatus(false);
+        toast.success("Google Sheets disconnected.");
+      } else toast.error("Couldn't disconnect.", { description: "Try again." });
     });
   }
 

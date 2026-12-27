@@ -851,6 +851,38 @@ describe("approvals", () => {
     expect(panel?.where).toBe("Step 1 of 1: Department head");
     expect(panel?.skippedSteps).toHaveLength(2);
 
+    // Once the flow got past them they're in the history, by name, and
+    // not listed a second time (round-four retest).
+    const done = await submit(formId, answers(1000));
+    await startApproval(admin, done, deps);
+    await decide(
+      admin,
+      {
+        decisionId: (await pendingOf(done, kabir))!.id,
+        decision: "approved",
+        comment: "",
+        shareComment: false,
+        actorId: null,
+      },
+      deps,
+    );
+    const finished = await responseApprovalPanel(admin, done, {
+      userId: ownerId,
+      email: "owner-not-an-approver@example.com",
+    });
+    expect(finished?.status).toBe("approved");
+    expect(finished?.skippedSteps).toEqual([]);
+    expect(
+      finished?.history
+        .filter((h) => h.stepSkipped)
+        .map((h) => h.text)
+        .sort(),
+    ).toEqual(
+      panel!.skippedSteps
+        .map((name) => `${name} · Skipped: its condition wasn't met`)
+        .sort(),
+    );
+
     await decide(
       admin,
       {

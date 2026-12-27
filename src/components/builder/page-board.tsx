@@ -404,7 +404,7 @@ function BoardCard({
       {refusal && (
         <span
           role="status"
-          className="bg-ink absolute -top-3 left-1/2 z-20 -translate-x-1/2 rounded-[6px] px-2 py-1 text-[11.5px] font-bold whitespace-nowrap text-white"
+          className="bg-foreground text-background absolute -top-3 left-1/2 z-20 -translate-x-1/2 rounded-[6px] px-2 py-1 text-[11.5px] font-bold whitespace-nowrap"
         >
           {refusal}
         </span>

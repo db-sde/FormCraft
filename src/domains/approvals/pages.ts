@@ -21,6 +21,8 @@ export type TimelineEntry = {
   round: number;
   text: string;
   comment?: string | null;
+  /** The whole step was passed over: its condition wasn't met. */
+  stepSkipped?: boolean;
 };
 
 export type ReviewPage =
@@ -238,6 +240,7 @@ export async function timeline(
       round: d.round,
       text,
       comment: options.respondent ? (d.comment_shared ? d.comment : null) : d.comment,
+      ...(d.approver_email === "-" ? { stepSkipped: true } : {}),
     });
   }
   for (const e of events ?? []) {
@@ -411,9 +414,35 @@ export type ResponseApprovalPanel = {
   waiting: { step: number; name: string; since: string }[];
   /** What the respondent's status page says now. */
   respondentSees: { label: string; where: string | null } | null;
-  /** Steps whose condition this response doesn't meet (HF-113). */
+  /** Steps whose condition this response doesn't meet (HF-113), and that
+   * the history doesn't have as skipped yet. */
   skippedSteps: string[];
 };
+
+/**
+ * A step passed over, listed once (round-four retest): in the history, by
+ * name, once this round got to it, and among the skipped until then.
+ */
+export function skippedOnce(
+  timeline: TimelineEntry[],
+  steps: { position: number; name: string }[],
+  skipped: ReadonlySet<number>,
+  round: number,
+): { history: TimelineEntry[]; skippedSteps: string[] } {
+  const recorded = new Set<number | null>();
+  const history = timeline.map((h) => {
+    if (!h.stepSkipped) return h;
+    if (h.round === round) recorded.add(h.step);
+    const name = steps.find((s) => s.position === h.step)?.name;
+    return name ? { ...h, text: `${name} · ${h.text}` } : h;
+  });
+  return {
+    history,
+    skippedSteps: steps
+      .filter((s) => skipped.has(s.position) && !recorded.has(s.position))
+      .map((s) => s.name),
+  };
+}
 
 /** The response page's approval box (P3 spec 26), or null without one. */
 export async function responseApprovalPanel(
@@ -476,6 +505,12 @@ export async function responseApprovalPanel(
           .filter(Boolean)
           .join(" ")
       : null;
+  const { history, skippedSteps } = skippedOnce(
+    await timeline(admin, responseId, { names: true }),
+    steps,
+    skipped,
+    r.approval_round,
+  );
   return {
     status,
     statusLabel: STATUS_LABEL[status],
@@ -483,7 +518,7 @@ export async function responseApprovalPanel(
     detail,
     round: r.approval_round,
     mine: mineRow && current ? { stepName: current.name } : null,
-    history: await timeline(admin, responseId, { names: true }),
+    history,
     waiting:
       status === "in_review"
         ? rows
@@ -495,6 +530,6 @@ export async function responseApprovalPanel(
             }))
         : [],
     respondentSees: flow?.status_page ? { label: STATUS_LABEL[status], where } : null,
-    skippedSteps: steps.filter((s) => skipped.has(s.position)).map((s) => s.name),
+    skippedSteps,
   };
 }

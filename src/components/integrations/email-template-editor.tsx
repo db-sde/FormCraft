@@ -3,7 +3,7 @@
 import { readableRecall } from "@/domains/logic/recall-pattern";
 
 import { useProductBrand } from "@/components/app-shell/product-brand";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, Mail, Trash2 } from "lucide-react";
 import {
   loadTemplateEditorAction,
@@ -18,6 +18,8 @@ import type { EmailTemplate, TemplateBlock } from "@/domains/email-templates/sch
 import { KIND_LABEL } from "@/domains/email-templates/schema";
 import type { TemplateTarget } from "@/domains/email-templates/queries";
 import { ImageUploadField } from "@/components/builder/image-upload-field";
+import { CodeFallback } from "@/components/shared/code-fallback";
+import { useNamedCodes } from "@/components/shared/use-named-codes";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,7 +33,6 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast";
-import { cn } from "cn";
 
 const BLOCK_LABEL: Record<TemplateBlock["type"], string> = {
   text: "Text",
@@ -116,20 +117,28 @@ export function EmailTemplateButton({
 }
 
 /** A merge tag, with or without its fallback: "{{name|there}}". */
-const TAG = /\{\{\s*([^}|\s]+)\s*(?:\|[^}]*)?\}\}/g;
+const TAG = /\{\{\s*([^}|\s]+)\s*(?:\|\s*"?([^"}]*)"?\s*)?\}\}/g;
+const TAG_FALLBACK_MAX = 100;
+
+/** A tag with what shows when it's blank, as the email reads it
+ * (MERGE_TAG): {{answer:q1 | "there"}}. Empty takes it off. */
+function withTagFallback(name: string, fallback: string): string {
+  const clean = fallback.replace(/["{}\r\n]/g, "").slice(0, TAG_FALLBACK_MAX);
+  return clean ? `{{${name} | "${clean}"}}` : `{{${name}}}`;
+}
 
 /**
  * A field that can hold merge tags. They show by name, "Hi [Full name]",
- * until someone types in it; then as the tags they are, so they can be
- * edited (retest N-1; as a question's title does on the canvas).
+ * at rest and while someone types in it (round-four retest N-1), never as
+ * the tags they are.
  */
 function TagField({
   id,
   max,
-  multiline,
+  multiline = false,
   placeholder,
   value,
-  readable,
+  nameOf,
   onValue,
   onFocus,
 }: {
@@ -138,42 +147,37 @@ function TagField({
   multiline?: boolean;
   placeholder?: string;
   value: string;
-  readable: string;
+  nameOf: (name: string) => string;
   onValue: (v: string) => void;
-  onFocus: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  /** Focused: where the next merge tag goes. */
+  onFocus: (insert: (tag: string) => void) => void;
 }) {
-  const [typing, setTyping] = useState(false);
-  const named = !typing && readable !== value;
+  const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  const named = useNamedCodes({
+    ref,
+    value,
+    pattern: TAG,
+    nameOf,
+    max,
+    multiline,
+    onEdit: onValue,
+  });
+  // The latest text's, not the one it had on focus.
+  const insert = useRef(named.insert);
+  useEffect(() => {
+    insert.current = named.insert;
+  });
   const props = {
     id,
-    maxLength: max,
     placeholder,
-    value,
-    className: named ? "text-transparent disabled:text-transparent" : undefined,
-    onBlur: () => setTyping(false),
-    onFocus: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setTyping(true);
-      onFocus(e);
-    },
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      onValue(e.target.value),
+    ...named.field,
+    ref,
+    onFocus: () => onFocus((tag) => insert.current(tag)),
   };
   return (
     <div className="relative">
       {multiline ? <Textarea rows={4} {...props} /> : <Input {...props} />}
-      {named && (
-        <div
-          aria-hidden
-          className={cn(
-            "text-foreground pointer-events-none absolute inset-0 overflow-hidden border border-transparent px-3 text-[14.5px]",
-            multiline
-              ? "py-2.5 leading-normal whitespace-pre-wrap"
-              : "flex items-center whitespace-pre",
-          )}
-        >
-          {readable}
-        </div>
-      )}
+      {named.marks}
     </div>
   );
 }
@@ -196,10 +200,7 @@ function Editor({
   const [saveName, setSaveName] = useState("");
   const [pending, start] = useTransition();
   // Where the next merge tag goes: the field last typed in.
-  const focused = useRef<{
-    el: HTMLInputElement | HTMLTextAreaElement;
-    apply: (v: string) => void;
-  } | null>(null);
+  const focused = useRef<((tag: string) => void) | null>(null);
   const disabled = !data.allowed || !data.canManage;
 
   const set = (patch: Partial<EmailTemplate>) => setT((cur) => ({ ...cur, ...patch }));
@@ -214,24 +215,12 @@ function Editor({
       return { ...cur, blocks };
     });
 
-  function track(apply: (v: string) => void) {
-    return {
-      onFocus: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        focused.current = { el: e.currentTarget, apply };
-      },
-    };
-  }
-
   function insertTag(tag: string) {
-    const f = focused.current;
-    if (!f) {
+    if (!focused.current) {
       toast.message("Put your cursor in a field first, then pick a merge tag.");
       return;
     }
-    const el = f.el;
-    const start = el.selectionStart ?? el.value.length;
-    const end = el.selectionEnd ?? start;
-    f.apply(el.value.slice(0, start) + tag + el.value.slice(end));
+    focused.current(tag);
   }
 
   function run(fn: () => Promise<void>) {
@@ -259,18 +248,28 @@ function Editor({
       (m) => [m.tag.replace(/^\{\{\s*|\s*\}\}$/g, ""), m.label] as const,
     ),
   ]);
-  const tagsIn = (value: string) => {
-    const seen = new Set<string>();
-    for (const m of value.matchAll(TAG)) {
-      seen.add(tagNames.get(m[1]) ?? m[1]);
-    }
-    return [...seen];
-  };
-  const tagLine = (value: string) => {
-    const names = tagsIn(value);
-    return names.length > 0 ? (
-      <span className="text-muted-foreground text-xs">
-        Fills in: {names.map((n) => `[${n}]`).join(", ")}
+  const nameOf = (name: string) => tagNames.get(name) ?? name;
+  /** The tags a field uses, each with what shows when it's blank. */
+  const tagLine = (value: string, onValue: (v: string) => void) => {
+    const used = [...value.matchAll(TAG)];
+    return used.length > 0 ? (
+      <span className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
+        Fills in:
+        {used.map((m, i) => (
+          <CodeFallback
+            key={`${m[1]}-${i}`}
+            name={nameOf(m[1])}
+            fallback={(m[2] ?? "").trim()}
+            max={TAG_FALLBACK_MAX}
+            onFallback={(next) =>
+              onValue(
+                value.slice(0, m.index) +
+                  withTagFallback(m[1], next) +
+                  value.slice(m.index + m[0].length),
+              )
+            }
+          />
+        ))}
       </span>
     ) : null;
   };
@@ -280,25 +279,17 @@ function Editor({
     props: { id: string; max: number; multiline?: boolean; placeholder?: string },
   ) => (
     <div className="flex flex-col gap-1">
-      {field(value, onValue, props)}
-      {tagLine(value)}
+      <TagField
+        {...props}
+        value={value}
+        nameOf={nameOf}
+        onValue={onValue}
+        onFocus={(insert) => {
+          focused.current = insert;
+        }}
+      />
+      {tagLine(value, onValue)}
     </div>
-  );
-  // The same names in the box itself while nobody is typing in it.
-  const readable = (value: string) =>
-    value.replace(TAG, (_whole, token: string) => `[${tagNames.get(token) ?? token}]`);
-  const field = (
-    value: string,
-    onValue: (v: string) => void,
-    props: { id: string; max: number; multiline?: boolean; placeholder?: string },
-  ) => (
-    <TagField
-      {...props}
-      value={value}
-      readable={readable(value)}
-      onValue={onValue}
-      onFocus={track(onValue).onFocus}
-    />
   );
 
   return (
@@ -435,8 +426,8 @@ function Editor({
               </optgroup>
             </select>
             <span className="text-muted-foreground text-xs">
-              A blank answer can fall back: {'{{answer:q1 | "there"}}'}. Text: **bold**,
-              *italic*, [link](https://…), “- ” for lists.
+              Click a name under a box to choose what shows when it&apos;s blank. Text:
+              **bold**, *italic*, [link](https://…), “- ” for lists.
             </span>
           </div>
 

@@ -41,7 +41,12 @@ import {
  * and page use this; exports, integrations and recall keep the ISO
  * forms that spreadsheets and other apps expect. Null for anything else.
  */
-function readableDate(question: QuestionV1, value: unknown): string | null {
+function readableDate(
+  question: QuestionV1,
+  value: unknown,
+  /** False: the zone isn't written out (it goes in the hover text). */
+  zoneShown = true,
+): string | null {
   if (question.type === "date") {
     // The app's own style for the team ("24 Dec 2026"), whatever order
     // the respondent typed it in (retest HF-38).
@@ -50,13 +55,25 @@ function readableDate(question: QuestionV1, value: unknown): string | null {
   if (question.type === "datetime") {
     const parts = typeof value === "string" ? parseDateTime(value) : null;
     if (!parts || !isRealDate(parts.date)) return null;
-    const zone = formatDateTime(value as string).match(/\((UTC[^)]*)\)$/)?.[1];
+    const zone =
+      zoneShown && formatDateTime(value as string).match(/\((UTC[^)]*)\)$/)?.[1];
     return `${shortDate(parts.date)}, ${displayTime(parts.time, question.settings.hourCycle ?? "12")}${zone ? ` (${zone})` : ""}`;
   }
   if (question.type === "date_range") {
     return formatDateRange(question, value, (iso) => shortDate(iso)) || null;
   }
   return null;
+}
+
+/** Hover text for a date and time answer shown to its respondent: the
+ * same words with the zone they answered in, "5 Jan 2027, 10:30 AM
+ * (UTC+05:30)" (round-four list HF-38). Undefined for anything else. */
+export function answerZoneTitle(
+  question: QuestionV1,
+  value: unknown,
+): string | undefined {
+  if (question.type !== "datetime" || isEncryptedMarker(value)) return undefined;
+  return readableDate(question, value) ?? undefined;
 }
 
 /** "6 Dec 2026, 9:40 AM" in the viewer's zone when it's known (the zone
@@ -104,11 +121,18 @@ export function formatAnswerValue(
     /** For a screen: times as people read them, in this zone. Exports
      * leave it out and keep ISO 8601 (round-two retest HF-38). */
     zone?: ZoneOptions;
+    /** Read back to the respondent (chat, a locked answer on an edit link):
+     * dates in the app's style, "5 Jan 2027, 10:30 AM", without the zone
+     * (answerZoneTitle has it). Exports leave it out and keep ISO 8601
+     * (round-four list HF-38). */
+    dateWords?: boolean;
   } = {},
 ): string {
   if (value === undefined || value === null) return "";
   // Encrypted forms (P3 spec 38): only that there is an answer.
   if (isEncryptedMarker(value)) return ENCRYPTED_TEXT;
+  const words = context.dateWords ? readableDate(question, value, false) : null;
+  if (words !== null) return words;
 
   switch (question.type) {
     case "welcome_screen":

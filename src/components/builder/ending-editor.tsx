@@ -17,6 +17,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PANEL_INPUT, PanelField, SectionHead, SwitchRow } from "./panel-ui";
+import { hasRecall } from "@/domains/logic/recall-pattern";
+import { RecallFallbacks } from "./pipe-fields";
+import type { RecallChoice } from "./recall-menu";
 import { ContentBlocksSettings } from "./content-blocks-settings";
 import { CelebrationField, EndingButtonFields } from "./ending-touches";
 import { redirectsByItself } from "@/domains/forms/celebration";
@@ -63,7 +66,10 @@ export function EndingSettingsPanel({
   formId,
   endingMediaAllowed = true,
   unavailableEmbeds,
+  recall = [],
 }: {
+  /** The names of answers piped into the title and description. */
+  recall?: RecallChoice[];
   /** Media blocks on endings need Pro (P1 spec 13). */
   endingMediaAllowed?: boolean;
   /** Linked posts the checks found gone, for flags. */
@@ -88,6 +94,28 @@ export function EndingSettingsPanel({
 
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+      {(hasRecall(ending.title) || hasRecall(ending.description)) && (
+        <>
+          {/* As for a question's: the boxes show names, so what shows when
+              an answer is blank is set here (round-four list N-1). */}
+          <SectionHead>Piped answers</SectionHead>
+          <div className="col-span-full flex flex-col gap-1.5">
+            <RecallFallbacks
+              value={ending.title}
+              recall={recall}
+              onValueChange={(title) => onChange({ ...ending, title })}
+            />
+            <RecallFallbacks
+              value={ending.description ?? ""}
+              recall={recall}
+              onValueChange={(description) => onChange({ ...ending, description })}
+            />
+            <span className="text-muted-foreground text-[12.5px]">
+              Click one to set what shows when there&apos;s no answer.
+            </span>
+          </div>
+        </>
+      )}
       <CelebrationField ending={ending} onChange={onChange} />
       <ContentBlocksSettings
         blocks={ending.blocks}

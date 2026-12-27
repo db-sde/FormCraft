@@ -29,6 +29,7 @@ import {
 import { toast } from "@/lib/toast";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import { LocalTime } from "@/components/local-time";
+import { useLiveStatus } from "./live-status";
 
 type Source = "fixed" | "variable" | "order";
 
@@ -329,6 +330,7 @@ export function PaymentPanel({
     ...(stripeConnected ? (["stripe"] as const) : []),
   ];
   const [on, setOn] = useState(!!initial);
+  const showStatus = useLiveStatus("payments");
   const [provider, setProvider] = useState<PaymentProvider>(
     initial?.provider ?? providers[0] ?? "stripe",
   );
@@ -388,8 +390,10 @@ export function PaymentPanel({
                 }
               : null;
             const result = await savePaymentConfigAction(formId, config);
-            if (result.ok) toast.success(on ? "Payment saved." : "Payment turned off.");
-            else toast.error(result.message);
+            if (result.ok) {
+              showStatus(on);
+              toast.success(on ? "Payment saved." : "Payment turned off.");
+            } else toast.error(result.message);
           });
         }}
       >

@@ -31,8 +31,12 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { RECALL_PATTERN } from "@/domains/logic/recall-pattern";
+import { useNamedCodes } from "@/components/shared/use-named-codes";
 import { editsOptionsOnCanvas } from "./canvas-options";
 import { OptionsEditor } from "./options-editor";
+import { pipeName } from "./pipe-fields";
+import type { RecallChoice } from "./recall-menu";
 import {
   ADDABLE_QUESTION_TYPES,
   QUESTION_TYPE_META,
@@ -75,7 +79,10 @@ export function PhoneQuestionEditor({
   onClose,
   focusLabel,
   onLabelFocused,
+  recall,
 }: {
+  /** The names piped answers read as in the title. */
+  recall: RecallChoice[];
   question: QuestionV1;
   number?: number;
   /** Why the draft can't be saved, when it's this question. */
@@ -106,6 +113,15 @@ export function PhoneQuestionEditor({
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const labelRef = useRef<HTMLTextAreaElement>(null);
+  // By name, never as the code that's saved (round-four list N-1).
+  const label = useNamedCodes({
+    ref: labelRef,
+    value: question.label,
+    pattern: RECALL_PATTERN,
+    nameOf: (name) => pipeName(name, recall),
+    multiline: true,
+    onEdit: (next) => onChange({ ...question, label: next }),
+  });
 
   // Opened: brought into view, and a new question's text focused.
   useEffect(() => {
@@ -256,15 +272,19 @@ export function PhoneQuestionEditor({
 
       <label className="text-muted-foreground flex flex-col gap-1 text-[13px]">
         {fieldLabel === "Question text" ? "Question" : fieldLabel}
-        <textarea
-          ref={labelRef}
-          aria-label={fieldLabel}
-          rows={1}
-          value={question.label}
-          placeholder={question.type === "page_break" ? "Optional" : "Type your question"}
-          onChange={(e) => onChange({ ...question, label: e.target.value })}
-          className="border-input text-foreground focus:border-indigo focus:shadow-focus [field-sizing:content] min-h-[46px] resize-none rounded-[12px] border px-3 py-[11px] text-base leading-snug outline-none"
-        />
+        <div className="relative flex flex-col">
+          <textarea
+            {...label.field}
+            ref={labelRef}
+            aria-label={fieldLabel}
+            rows={1}
+            placeholder={
+              question.type === "page_break" ? "Optional" : "Type your question"
+            }
+            className="border-input text-foreground focus:border-indigo focus:shadow-focus [field-sizing:content] min-h-[46px] resize-none rounded-[12px] border px-3 py-[11px] text-base leading-snug outline-none"
+          />
+          {label.marks}
+        </div>
       </label>
 
       {editsOptionsOnCanvas(question) && (

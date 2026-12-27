@@ -15,7 +15,7 @@ import {
   type RepeatWindow,
 } from "@/domains/forms/duplicate-blocking";
 import { SettingsSection } from "@/components/dashboard/account-settings";
-import { RecallInput } from "@/components/builder/pipe-fields";
+import { RecallFallbacks, RecallInput } from "@/components/builder/pipe-fields";
 import type { RecallChoice } from "@/components/builder/recall-menu";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -239,6 +239,11 @@ export function DuplicateBlockingPanel({
                 id="dup-message"
                 maxLength={REPEAT_MESSAGE_MAX}
                 placeholder={DEFAULT_REPEAT_MESSAGE}
+                value={settings.message ?? ""}
+                recall={recall}
+                onValueChange={(message) => setSettings((s) => ({ ...s, message }))}
+              />
+              <RecallFallbacks
                 value={settings.message ?? ""}
                 recall={recall}
                 onValueChange={(message) => setSettings((s) => ({ ...s, message }))}

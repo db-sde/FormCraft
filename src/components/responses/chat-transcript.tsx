@@ -82,7 +82,7 @@ export function ChatTranscript({
             >
               <span
                 aria-hidden
-                className="bg-ink text-background inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                className="bg-foreground text-background inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
               >
                 {initials}
               </span>
@@ -97,7 +97,7 @@ export function ChatTranscript({
             <p
               key={m.seq}
               id={`msg-${m.seq}`}
-              className="bg-ink text-background max-w-[80%] self-end rounded-2xl rounded-br-sm px-3 py-2 text-sm whitespace-pre-wrap target:ring-2 target:ring-[#E2452C]"
+              className="bg-foreground text-background max-w-[80%] self-end rounded-2xl rounded-br-sm px-3 py-2 text-sm whitespace-pre-wrap target:ring-2 target:ring-[#E2452C]"
             >
               <span className="mr-1.5 text-[11px] tabular-nums opacity-70">{m.seq}</span>
               {m.body}

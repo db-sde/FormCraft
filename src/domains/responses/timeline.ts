@@ -362,16 +362,19 @@ export function buildTimeline(sources: TimelineSources): TimelineEntry[] {
       order: position,
     });
   });
-  (sources.approvals ?? []).forEach((a, i) => {
+  (sources.approvals ?? []).forEach((a, i, all) => {
     entries.push({
       key: `approval-${i}`,
       at: a.at,
       title: `Approval: ${a.text}${a.step ? ` · Step ${a.step}` : ""}`,
       outcome: /reject/i.test(a.text)
         ? "failed"
-        : /changes|skipped/i.test(a.text)
-          ? "pending"
-          : "ok",
+        : /skipped/i.test(a.text)
+          ? "skipped"
+          : // Waiting for the changes only until something follows them.
+            /changes/i.test(a.text) && i === all.length - 1
+            ? "pending"
+            : "ok",
       ...(a.comment ? { detail: a.comment } : {}),
       rank: 3,
     });
