@@ -1371,9 +1371,10 @@ function OpinionScale({
 
 /** An example number in the question's default country (QA FC15-32).
  * A short list, so the respondent's page needn't carry every country's
- * numbering rules; elsewhere it just asks for the number. */
-const PHONE_EXAMPLES: Record<string, string> = {
-  IN: "+91 98765 43210",
+ * numbering rules; elsewhere it just asks for the number. None is one the
+ * test-number check refuses, such as 98765 43210 (round-three retest). */
+export const PHONE_EXAMPLES: Record<string, string> = {
+  IN: "+91 98220 12345",
   US: "+1 555 000 0000",
   CA: "+1 555 000 0000",
   GB: "+44 7700 900123",
@@ -1388,14 +1389,14 @@ const PHONE_EXAMPLES: Record<string, string> = {
   AE: "+971 50 123 4567",
   SA: "+966 50 123 4567",
   SG: "+65 8123 4567",
-  MY: "+60 12 345 6789",
+  MY: "+60 12 234 5679",
   PK: "+92 300 1234567",
   BD: "+880 1712 345678",
   NG: "+234 802 123 4567",
   ZA: "+27 71 123 4567",
   BR: "+55 11 91234 5678",
   MX: "+52 55 1234 5678",
-  JP: "+81 90 1234 5678",
+  JP: "+81 90 2345 1678",
   PH: "+63 917 123 4567",
 };
 

@@ -102,30 +102,88 @@ export const AI_NOTICE =
  * first question asked as a question, not the bare title run on after
  * the notice ("…fill in this form. Full name").
  */
-export function greetingText(agentName: string, ask: string, asking: boolean): string {
+export function greetingText(
+  agentName: string,
+  ask: string,
+  asking: boolean,
+  type?: QuestionV1["type"],
+): string {
   const hello = `Hi, I'm ${agentName}. ${AI_NOTICE}`;
   const text = ask.trim();
   if (!text) return hello;
   if (!asking) return `${hello} ${text}`;
-  return `${hello} ${askedAsQuestion(text)}`;
+  return `${hello} ${askedAsQuestion(text, type)}`;
+}
+
+/** Titles that already ask, only without the question mark. */
+const ASKS =
+  /^(who|whose|what|what's|when|where|which|why|how|do|does|did|is|are|was|were|can|could|would|will|have|has|should|any)\s/i;
+/** Titles that say what to do, not what a thing is called. */
+const TELLS =
+  /^(pick|choose|select|enter|tell|upload|attach|describe|rate|rank|share|give|write|provide|explain|sign|schedule|please|leave|add|draw|confirm|let)\s/i;
+/** Titles in the respondent's own voice ("I agree to the terms"). */
+const SAYS = /^(i|i'm|i've|i'd|my|we|we're|our|yes|no|a|an|this)\s/i;
+
+/** "Country" → "country"; "PAN number", "MBA program" keep their case. */
+const lowerFirst = (text: string) =>
+  /^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text;
+
+/** "Hobbies", "Years of experience": more than one thing. */
+function isPlural(noun: string): boolean {
+  const head = noun.split(/\s+(?:of|for|in|on|at|to|with|from)\s+/i)[0] ?? noun;
+  const last = head.split(/\s+/).pop() ?? "";
+  return /[a-z]{2}s$/.test(last) && !/(ss|us|is|news)$/.test(last);
+}
+
+/** "what's your country" for a short title that names a thing. */
+function whatsYour(title: string): string {
+  const noun = title.replace(/^(your|the)\s+/i, "");
+  return `what${isPlural(noun) ? " are" : "'s"} your ${lowerFirst(noun)}`;
 }
 
 /**
  * A title asked in a sentence: "What's your name?" stays as it is, and a
  * short title such as "Country" or "Full name" becomes "First, what's
  * your country?" rather than "Let's start. Country?" (round-two retest
- * HF-119). A longer one that isn't a question is said as it is.
+ * HF-119). One that says what to do keeps its own words: "First, pick a
+ * date and time.", never "what's your pick a date and time?" (round
+ * three). A longer one that isn't a question is said as it is.
  */
-export function askedAsQuestion(text: string): string {
+export function askedAsQuestion(text: string, type?: QuestionV1["type"]): string {
   if (/[?.!:]$/.test(text)) return `Let's start. ${text}`;
   const words = text.split(/\s+/);
   if (words.length <= 5) {
-    const noun = text.replace(/^your\s+/i, "");
-    // "Country" → "country"; "PAN number", "MBA program" keep their case.
-    const lower = /^[A-Z][a-z]/.test(noun) ? noun[0].toLowerCase() + noun.slice(1) : noun;
-    return `First, what's your ${lower}?`;
+    if (ASKS.test(text) || type === "yes_no") return `Let's start. ${text}?`;
+    if (TELLS.test(text)) return `First, ${lowerFirst(text)}.`;
+    if (!SAYS.test(text)) return `First, ${whatsYour(text)}?`;
   }
   return `Let's start: ${text}.`;
+}
+
+/** Words an English title that names a thing usually ends in. */
+const NAMES_A_THING =
+  /\b(name|names|email|e-mail|address|phone|number|mobile|country|city|state|town|region|age|gender|birthday|birth|company|organisation|organization|role|title|job|occupation|course|class|school|college|university|subject|exam|batch|budget|language|website|industry|department|hobbies|availability|timing|code|size|colour|color)$/i;
+
+/**
+ * A later question asked with no words from the model (after a tapped
+ * chip or a card): "Country" is asked as "What's your country?", so the
+ * chat doesn't turn from questions to bare titles (round-three retest).
+ * Anything we can't be sure of is said as the creator wrote it.
+ */
+export function laterAsQuestion(text: string, type?: QuestionV1["type"]): string {
+  if (/[?.!:]$/.test(text)) return text;
+  if (ASKS.test(text) || type === "yes_no") return `${text}?`;
+  if (TELLS.test(text)) return `${text}.`;
+  if (
+    text.split(/\s+/).length <= 5 &&
+    !SAYS.test(text) &&
+    NAMES_A_THING.test(text) &&
+    /^[\x20-\x7e’]+$/.test(text)
+  ) {
+    const asked = whatsYour(text);
+    return `${asked[0].toUpperCase()}${asked.slice(1)}?`;
+  }
+  return text;
 }
 
 /** Text types whose values must be in the respondent's own words. */
@@ -462,6 +520,9 @@ export type ChatContext = {
   compiled: CompiledFormV1;
   options: EngineOptions;
   settings: ChatAgentSettings;
+  /** The language the form is asked in (default English): only English
+   * titles are reworded. */
+  language?: string;
 };
 
 function questionMap(compiled: CompiledFormV1): Map<string, QuestionV1> {
@@ -651,7 +712,21 @@ function askFor(
   ) {
     return output.question.trim();
   }
-  return questionText(ctx, state, question);
+  return askedPlainly(ctx, state, question);
+}
+
+/** The question's own title, asked as a question when the chat may
+ * reword (never in another language, or with rewording off). */
+function askedPlainly(ctx: ChatContext, state: ChatState, question: QuestionV1): string {
+  const text = questionText(ctx, state, question);
+  if (
+    !ctx.settings.rephrase ||
+    !(ctx.language ?? "en").startsWith("en") ||
+    // A card says its title and description together.
+    (chatModeOf(question) === "card" && question.description)
+  )
+    return text;
+  return laterAsQuestion(text, question.type);
 }
 
 /** Moves on after the current question is answered or skipped, with
@@ -944,7 +1019,7 @@ export function applyDirectAnswer(
       phase: "asking",
       inline: null,
     };
-    return { state: next, reply: questionText(ctx, next, byId.get(missing)!) };
+    return { state: next, reply: askedPlainly(ctx, next, byId.get(missing)!) };
   }
   if (!isAnswered(shown, value) && shown.required) return { error: "required" };
   const moved = moveOn(ctx, next);

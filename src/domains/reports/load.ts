@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { parseFormSchema } from "@/domains/forms/schema";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { hiddenQuestionIds } from "@/domains/forms/hidden-ids";
@@ -331,7 +332,7 @@ export function filterChoices(
       return [
         {
           questionId: id,
-          label: question.label,
+          label: readableTitle(question.label, schema.questions, ""),
           choices: question.settings.options.map((o) => ({
             value: o.id,
             label: o.label,
@@ -343,7 +344,7 @@ export function filterChoices(
       return [
         {
           questionId: id,
-          label: question.label,
+          label: readableTitle(question.label, schema.questions, ""),
           choices: [
             { value: "true", label: words.yes },
             { value: "false", label: words.no },

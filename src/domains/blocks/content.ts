@@ -1,5 +1,6 @@
 import { nanoid } from "nanoid";
 import { z } from "zod";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { QuestionV1 } from "@/domains/forms/schema/v1";
 
 /**
@@ -215,12 +216,17 @@ export function diffVersions(from: BlockQuestion[], to: BlockQuestion[]): BlockC
   const next = new Set(to.map((q) => q.id));
   for (const q of to) {
     const was = old.get(q.id);
-    if (!was) changes.push({ kind: "added", label: q.label });
+    if (!was) changes.push({ kind: "added", label: readableTitle(q.label, to, "") });
     else if (!sameContent(was, q))
-      changes.push({ kind: "changed", label: q.label, was: was.label });
+      changes.push({
+        kind: "changed",
+        label: readableTitle(q.label, to, ""),
+        was: readableTitle(was.label, from, ""),
+      });
   }
   for (const q of from) {
-    if (!next.has(q.id)) changes.push({ kind: "removed", label: q.label });
+    if (!next.has(q.id))
+      changes.push({ kind: "removed", label: readableTitle(q.label, from, "") });
   }
   return changes;
 }

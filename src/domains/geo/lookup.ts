@@ -68,6 +68,13 @@ export function forgetCountryRule(formId: string): void {
   cache.delete(`f:${formId}`);
 }
 
+type PhoneCountryError = {
+  questionId: string;
+  message: string;
+  reason: "country";
+  field?: "phone";
+};
+
 /**
  * "Also check phone numbers": each phone answer's country, from its
  * country code (or the question's default country), against the list.
@@ -77,7 +84,7 @@ export async function phoneCountryErrors(
   responseId: string,
   questions: QuestionV1[],
   answers: Record<string, unknown>,
-): Promise<{ questionId: string; message: string; reason: "country" }[]> {
+): Promise<PhoneCountryError[]> {
   // Phone questions, and the phone in a contact-info question (round-two
   // retest: it went through whatever its country).
   const phones = questions.flatMap((q) => {
@@ -97,7 +104,7 @@ export async function phoneCountryErrors(
   const rule = found?.rule;
   // A test is checked like a live response (HF-108).
   if (!found || !rule?.check_phone) return [];
-  const errors: { questionId: string; message: string; reason: "country" }[] = [];
+  const errors: PhoneCountryError[] = [];
   for (const { q, number } of phones) {
     const fallback = (q.settings as { defaultCountry?: string }).defaultCountry;
     const parsed = parsePhoneNumberFromString(
@@ -109,6 +116,8 @@ export async function phoneCountryErrors(
         questionId: q.id,
         message: phoneMessage(rule, found.responseLanguage, found.language),
         reason: "country",
+        // Back to the phone, not to the name (round-three retest).
+        ...(q.type === "contact_info" ? { field: "phone" as const } : {}),
       });
     }
   }

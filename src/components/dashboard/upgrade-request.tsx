@@ -53,8 +53,9 @@ export function UpgradeRequest({
   const [busy, start] = useTransition();
   const [planId, setPlanId] = useState(
     plans.find((p) => p.id === initialPlan)?.id ??
+      // On the biggest plan there's no upgrade: nothing is picked, never
+      // a downgrade (round-three retest).
       plans.find((p) => p.direction === "up")?.id ??
-      plans[0]?.id ??
       "",
   );
   const [interval, setInterval] = useState<"month" | "year">(initialInterval);
@@ -258,13 +259,15 @@ export function UpgradeRequest({
       </div>
       <Button
         type="submit"
-        disabled={busy || !impactReady}
+        disabled={busy || !plan || !impactReady}
         className="self-start max-md:h-12 max-md:w-full"
       >
         {busy && <ButtonSpinner />}
-        {down
-          ? `Request downgrade to ${plan?.name ?? "this plan"}`
-          : `Request ${plan?.name ?? "this plan"}`}
+        {!plan
+          ? "Choose a plan above"
+          : down
+            ? `Request downgrade to ${plan.name}`
+            : `Request ${plan.name}`}
       </Button>
       <p className="text-muted-foreground text-xs">
         Online payment isn&apos;t switched on yet, so we switch your plan and send the

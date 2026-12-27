@@ -20,7 +20,7 @@
         "type": "SHA256",
         "value": "={{ $json.headers['x-haikuform-timestamp'] + '.' + JSON.stringify($json.body) }}",
         "dataPropertyName": "expectedSignature",
-        "secret": "PASTE_THE_SIGNING_SECRET_FROM_HAIKUFORM_HERE",
+        "secret": "PASTE_THE_SIGNING_SECRET_FROM_YOUR_FORM_SETTINGS_HERE",
         "encoding": "hex"
       },
       "name": "Work out the signature",

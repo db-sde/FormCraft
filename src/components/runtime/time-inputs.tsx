@@ -1,5 +1,6 @@
 "use client";
 
+import { canonicalZone } from "@/domains/forms/schedule";
 import { countryOfZone, zoneFromText } from "@/lib/time/zone-search";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -12,6 +13,12 @@ import {
 } from "@/domains/logic/datetime";
 import { cn } from "cn";
 import { DatePartInput } from "./date-input";
+
+/** A zone under today's name, where this browser knows it. */
+function todaysName(zone: string): string {
+  const name = canonicalZone(zone);
+  return name !== zone && isValidTimeZone(name) ? name : zone;
+}
 
 /** Underline select / date field, as the other answer fields (Part 6). */
 const FIELD =
@@ -180,17 +187,19 @@ export function DateTimeInput({
     () => true,
     () => false,
   );
-  const ownZone = isClient ? Intl.DateTimeFormat().resolvedOptions().timeZone : "";
+  const ownZone = isClient
+    ? todaysName(Intl.DateTimeFormat().resolvedOptions().timeZone)
+    : "";
   // No zone set by the creator: the respondent's own, which they can
   // change from the full list (bug list HF-67).
   const [pickedZone, setPickedZone] = useState<string | null>(null);
   const answerZone = zone ?? pickedZone ?? (ownZone || undefined);
   const zones = useMemo(() => {
     if (!isClient || typeof Intl.supportedValuesOf !== "function") return [];
-    const list = Intl.supportedValuesOf("timeZone");
-    // The browser can name its zone by an older alias the list leaves
-    // out (Asia/Calcutta for Asia/Kolkata), which left the first zone in
-    // the list showing (retest HF-67). Keep the browser's own name.
+    // Chrome still lists some zones by their old names (Asia/Calcutta),
+    // which nobody types: today's names in the list and for the browser's
+    // own zone alike (retest HF-67, round three).
+    const list = [...new Set(Intl.supportedValuesOf("timeZone").map(todaysName))].sort();
     return ownZone && !list.includes(ownZone) ? [ownZone, ...list].sort() : list;
   }, [isClient, ownZone]);
   // What's typed in the zone box: the chosen zone until they type.
@@ -263,7 +272,7 @@ export function DateTimeInput({
               setZoneText(e.target.value);
               setZoneMiss(null);
               const match = zoneFromText(zones, e.target.value);
-              if (match) pickZone(match);
+              if (match && isValidTimeZone(match)) pickZone(match);
             }}
             onBlur={(e) => {
               const typed = e.target.value.trim();

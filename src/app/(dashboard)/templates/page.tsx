@@ -13,7 +13,6 @@ import { WorkspaceTemplates } from "@/components/dashboard/workspace-template-ca
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { workspaceManager } from "@/domains/agencies";
 import { getWorkspacePlan } from "@/domains/billing";
-import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import {
   createBlankFormAction,
   createFormAction,
@@ -162,9 +161,7 @@ export default async function TemplatesPage({
       <div id="describe" className="scroll-mt-20 max-md:order-last">
         <GenerateFormCard
           enabled={aiConfigured()}
-          lockedReason={
-            plan.entitlements.ai_form_tools ? null : notOnPlanMessage("ai_form_tools")
-          }
+          locked={!plan.entitlements.ai_form_tools}
         />
       </div>
       <div id="import" className="scroll-mt-20 max-md:order-last">

@@ -13,6 +13,7 @@ import {
 } from "@/components/admin/confirm-dialog";
 import { Card, Diff, Pill, buttonClass, inputClass } from "@/components/admin/ui";
 import {
+  decisionNote,
   requestDiff,
   requestRisk,
   requestTitle,
@@ -223,7 +224,7 @@ export function RequestCards({
               </p>
               {approved && r.decision_note && (
                 <p className="text-sm [overflow-wrap:anywhere]">
-                  <b>Approval note:</b> {r.decision_note}
+                  <b>Approval note:</b> {decisionNote(r.decision_note)}
                 </p>
               )}
               <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#E6E3DD] pt-4 max-[820px]:[&>button]:min-h-12 max-[820px]:[&>button]:basis-full max-[820px]:[&>span]:basis-full">

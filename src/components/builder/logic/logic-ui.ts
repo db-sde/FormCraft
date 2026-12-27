@@ -1,6 +1,6 @@
 import { endingTitleFor } from "@/domains/quiz/outcomes";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
-import { readableRecall } from "@/domains/logic/recall-pattern";
+import { readableRecall, readableTitle } from "@/domains/logic/recall-pattern";
 import {
   STATE_ACTIONS,
   type ActionV1,
@@ -390,7 +390,7 @@ export function describeAction(action: ActionV1, schema: FormSchemaV1): string {
       return `end with “${endingName(schema, action.endingId)}”`;
     case "jump_unset":
       return action.was
-        ? `go to “${action.was}” (deleted: pick a new place)`
+        ? `go to “${readableTitle(action.was, schema.questions)}” (deleted: pick a new place)`
         : "go to… (pick a place)";
     case "go_to_highest":
       return "end with the highest-scoring outcome";
@@ -429,7 +429,11 @@ export function formPages(schema: FormSchemaV1) {
   return [...schema.questions]
     .sort((a, b) => a.order - b.order)
     .filter((q) => q.type === "page_break")
-    .map((q, i) => ({ id: q.id, number: i + 2, title: q.label.trim() }));
+    .map((q, i) => ({
+      id: q.id,
+      number: i + 2,
+      title: readableTitle(q.label, schema.questions, ""),
+    }));
 }
 
 export function pageName(schema: FormSchemaV1, pageId: string): string {

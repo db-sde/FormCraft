@@ -4,7 +4,11 @@ import * as React from "react";
 import { cn } from "cn";
 import { Switch as SwitchPrimitive } from "radix-ui";
 
-/** On: ink track, marigold thumb. Off: muted track with a quiet border. */
+/** On: ink track, marigold thumb. Off: muted track with a quiet border.
+ *
+ * Radix puts a checkbox of its own after the button, for forms, with no
+ * name: hidden here, or a screen reader finds a second, unnamed control
+ * beside every switch (round-three retest). It still submits. */
 function Switch({
   className,
   size = "default",
@@ -18,6 +22,7 @@ function Switch({
       data-size={size}
       className={cn(
         "peer group/switch focus-visible:shadow-focus data-checked:border-primary data-checked:bg-primary data-unchecked:border-input data-unchecked:bg-muted relative inline-flex shrink-0 items-center rounded-full border transition-colors outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-45 data-[size=default]:h-[22px] data-[size=default]:w-10 data-[size=sm]:h-5 data-[size=sm]:w-9",
+        "[&+input[type=checkbox][tabindex='-1']]:invisible",
         className,
       )}
       {...props}

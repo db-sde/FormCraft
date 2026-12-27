@@ -85,6 +85,13 @@ function aiValue(key: string, value: unknown): string {
   return String(value);
 }
 
+/** An approval note as shown. Skipping the second person adds
+ * "EMERGENCY: " to the reason; typed there as well, it's said once
+ * (round-three retest). */
+export function decisionNote(note: string): string {
+  return note.replace(/^(?:EMERGENCY:\s*){2,}/i, "EMERGENCY: ");
+}
+
 /** "Change Northwind Studio to Business", "Change Priya's role to Admin". */
 export function requestTitle(r: RequestLike): string {
   const name = targetName(r);

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/lib/supabase/database.types";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { getPublishedSchema } from "@/domains/forms/queries";
 import { consentParts } from "@/domains/forms/range-consent";
@@ -129,7 +130,11 @@ export function questionChoices(questions: QuestionV1[]) {
   const pick = (types: string[]) =>
     questions
       .filter((q) => types.includes(q.type))
-      .map((q) => ({ id: q.id, label: q.label || "Untitled question", type: q.type }));
+      .map((q) => ({
+        id: q.id,
+        label: readableTitle(q.label, questions, "Untitled question"),
+        type: q.type,
+      }));
   return {
     email: pick(["email", "contact_info"]),
     name: pick(["short_text", "contact_info"]),

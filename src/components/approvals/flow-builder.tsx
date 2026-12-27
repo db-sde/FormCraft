@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import {
@@ -84,7 +85,15 @@ export function ApprovalFlowBuilder({
   };
   const setStep = (i: number, patch: Partial<StepInput>) =>
     set({ steps: flow.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
-  const choices = useMemo(() => choiceQuestions(schema), [schema]);
+  // Recall in a title reads as [Question], not its token (retest N-1).
+  const choices = useMemo(
+    () =>
+      choiceQuestions(schema).map((q) => ({
+        ...q,
+        label: readableRecall(q.label, schema.questions),
+      })),
+    [schema],
+  );
   const answerQuestions = schema.questions.filter(
     (q) => !["statement", "welcome_screen", "section_header", "divider"].includes(q.type),
   );
@@ -458,7 +467,7 @@ export function ApprovalFlowBuilder({
                     }
                     className={`rounded-full border px-2.5 py-0.5 text-xs disabled:opacity-50 ${on ? "bg-foreground text-background" : ""}`}
                   >
-                    {q.label.trim() || "Untitled"}
+                    {readableRecall(q.label, schema.questions).trim() || "Untitled"}
                   </button>
                 );
               })}

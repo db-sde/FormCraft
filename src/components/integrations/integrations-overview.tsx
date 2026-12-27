@@ -7,6 +7,9 @@ import { LocalTime } from "@/components/local-time";
 import { PlanBadge } from "@/components/shared/plan-badge";
 import { PhoneSectionList } from "@/components/forms/phone-section-list";
 import { cn } from "cn";
+import { DOT, StatusDot, StatusText, type Tone } from "./section-status";
+import { WebhookNavStatus } from "./webhook-nav-status";
+import { webhookStatus } from "./webhook-status";
 
 export { EmailHealthPanel } from "./email-health-panel";
 
@@ -68,8 +71,6 @@ const PITCH: Record<Exclude<SectionKey, "overview">, string> = {
   meta: "Leads and payments to Meta from the server too.",
 };
 
-type Tone = "ok" | "warn" | "err" | "off";
-
 export type SectionStatus = {
   /** Shown next to the name: "On", "1 active", "Not sending"… */
   text: string | null;
@@ -117,10 +118,7 @@ export function sectionStatuses(input: {
     active,
     lockedPlan: (key && input.locks[key]) ?? null,
   });
-  const failingHooks = input.endpoints.filter(
-    (e) => e.enabled && (e.last?.status === "failed" || e.last?.status === "exhausted"),
-  ).length;
-  const activeHooks = input.endpoints.filter((e) => e.enabled).length;
+  const hooks = webhookStatus(input.endpoints);
   const email = input.emailHealth.state;
   return {
     email:
@@ -129,14 +127,7 @@ export function sectionStatuses(input: {
         : email === "sending"
           ? s("Sending", "ok", true)
           : s("Not sending", "err", true),
-    webhooks:
-      input.endpoints.length === 0
-        ? s(null, "off", false)
-        : failingHooks > 0
-          ? s(`${failingHooks} failing`, "err", true)
-          : activeHooks > 0
-            ? s(`${activeHooks} active`, "ok", true)
-            : s("Paused", "off", false),
+    webhooks: s(hooks.text, hooks.tone, hooks.active),
     sheets: !input.sheets
       ? s(null, "off", false)
       : input.sheets.failing
@@ -186,13 +177,6 @@ export function sectionStatuses(input: {
   };
 }
 
-const DOT: Record<Tone, string> = {
-  ok: "bg-[var(--chip-live-fg)]",
-  warn: "bg-primary",
-  err: "bg-destructive",
-  off: "bg-border",
-};
-
 /** The section list on the left (a scrolling row on phones). */
 export function IntegrationsNav({
   current,
@@ -217,28 +201,24 @@ export function IntegrationsNav({
           on ? "bg-secondary text-secondary-foreground" : "hover:bg-accent",
         )}
       >
-        {status && status.active && (
-          <span
-            aria-hidden
-            className={cn("size-[7px] shrink-0 rounded-full", DOT[status.tone])}
-          />
-        )}
+        {status &&
+          (key === "webhooks" ? (
+            <WebhookNavStatus part="dot" server={status} current={on} />
+          ) : (
+            <StatusDot status={status} />
+          ))}
         {label}
         {/* Every section the plan doesn't include is badged, as in the
             Settings menu (round-two retest). */}
         {(TIER[key] || status?.lockedPlan) && (
           <TierBadge section={key} status={status ?? undefined} />
         )}
-        {status?.active && status.text && (
-          <span
-            className={cn(
-              "ml-auto pl-2 text-[11px] font-semibold",
-              on ? "text-secondary-foreground/80" : "text-muted-foreground",
-            )}
-          >
-            {status.text}
-          </span>
-        )}
+        {status &&
+          (key === "webhooks" ? (
+            <WebhookNavStatus part="text" server={status} current={on} />
+          ) : (
+            <StatusText status={status} current={on} />
+          ))}
       </Link>
     );
   };

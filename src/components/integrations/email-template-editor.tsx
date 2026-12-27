@@ -31,6 +31,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast";
+import { cn } from "cn";
 
 const BLOCK_LABEL: Record<TemplateBlock["type"], string> = {
   text: "Text",
@@ -111,6 +112,69 @@ export function EmailTemplateButton({
         </Dialog>
       )}
     </>
+  );
+}
+
+/** A merge tag, with or without its fallback: "{{name|there}}". */
+const TAG = /\{\{\s*([^}|\s]+)\s*(?:\|[^}]*)?\}\}/g;
+
+/**
+ * A field that can hold merge tags. They show by name, "Hi [Full name]",
+ * until someone types in it; then as the tags they are, so they can be
+ * edited (retest N-1; as a question's title does on the canvas).
+ */
+function TagField({
+  id,
+  max,
+  multiline,
+  placeholder,
+  value,
+  readable,
+  onValue,
+  onFocus,
+}: {
+  id: string;
+  max: number;
+  multiline?: boolean;
+  placeholder?: string;
+  value: string;
+  readable: string;
+  onValue: (v: string) => void;
+  onFocus: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+}) {
+  const [typing, setTyping] = useState(false);
+  const named = !typing && readable !== value;
+  const props = {
+    id,
+    maxLength: max,
+    placeholder,
+    value,
+    className: named ? "text-transparent disabled:text-transparent" : undefined,
+    onBlur: () => setTyping(false),
+    onFocus: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setTyping(true);
+      onFocus(e);
+    },
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      onValue(e.target.value),
+  };
+  return (
+    <div className="relative">
+      {multiline ? <Textarea rows={4} {...props} /> : <Input {...props} />}
+      {named && (
+        <div
+          aria-hidden
+          className={cn(
+            "text-foreground pointer-events-none absolute inset-0 overflow-hidden border border-transparent px-3 text-[14.5px]",
+            multiline
+              ? "py-2.5 leading-normal whitespace-pre-wrap"
+              : "flex items-center whitespace-pre",
+          )}
+        >
+          {readable}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -197,7 +261,7 @@ function Editor({
   ]);
   const tagsIn = (value: string) => {
     const seen = new Set<string>();
-    for (const m of value.matchAll(/\{\{\s*([^}|\s]+)\s*(?:\|[^}]*)?\}\}/g)) {
+    for (const m of value.matchAll(TAG)) {
       seen.add(tagNames.get(m[1]) ?? m[1]);
     }
     return [...seen];
@@ -220,31 +284,22 @@ function Editor({
       {tagLine(value)}
     </div>
   );
+  // The same names in the box itself while nobody is typing in it.
+  const readable = (value: string) =>
+    value.replace(TAG, (_whole, token: string) => `[${tagNames.get(token) ?? token}]`);
   const field = (
     value: string,
     onValue: (v: string) => void,
     props: { id: string; max: number; multiline?: boolean; placeholder?: string },
-  ) =>
-    props.multiline ? (
-      <Textarea
-        id={props.id}
-        rows={4}
-        maxLength={props.max}
-        placeholder={props.placeholder}
-        value={value}
-        onChange={(e) => onValue(e.target.value)}
-        {...track(onValue)}
-      />
-    ) : (
-      <Input
-        id={props.id}
-        maxLength={props.max}
-        placeholder={props.placeholder}
-        value={value}
-        onChange={(e) => onValue(e.target.value)}
-        {...track(onValue)}
-      />
-    );
+  ) => (
+    <TagField
+      {...props}
+      value={value}
+      readable={readable(value)}
+      onValue={onValue}
+      onFocus={track(onValue).onFocus}
+    />
+  );
 
   return (
     <>
@@ -323,7 +378,8 @@ function Editor({
                     .filter((q) => q.isEmail)
                     .map((q) => (
                       <option key={q.id} value={`answer:${q.id}`}>
-                        The answer to “{q.label.slice(0, 40)}”
+                        The answer to “
+                        {readableRecall(q.label, data.questions).slice(0, 40)}”
                       </option>
                     ))}
                 </select>

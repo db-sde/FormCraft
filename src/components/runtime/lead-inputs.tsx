@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -232,22 +233,54 @@ export function PhoneLeadInput({
   // A number already there (an edit link, a saved partial) starts on its
   // own country, not the default (round-two retest).
   const [initialText] = useState(text);
+  // The countries this box offers. A number from any other (one the form
+  // just refused) never becomes the box's country: it has no code to put
+  // in front, so the next number was saved without one, under the refused
+  // number's flag (round-three retest).
+  const offered = countries?.map((c) => c.code).join(" ") ?? "";
   useEffect(() => {
-    if (!initialText.trim().startsWith("+")) return;
+    if (!offered || !initialText.trim().startsWith("+")) return;
     let live = true;
     void import("libphonenumber-js/max").then(({ parsePhoneNumberFromString }) => {
       const found = parsePhoneNumberFromString(initialText.trim())?.country;
-      if (live && found)
+      if (live && found && offered.split(" ").includes(found))
         setPicked((current) => (current === undefined ? found : current));
     });
     return () => {
       live = false;
     };
-  }, [initialText]);
+  }, [initialText, offered]);
   const country = picked === undefined ? fallback : (picked ?? undefined);
   const setCountry = (next: string | undefined) => setPicked(next ?? null);
   const shownPlaceholder = placeholder ?? placeholderFor?.(country) ?? "Phone number";
   const dial = countries?.find((c) => c.code === country)?.dial;
+
+  // A whole number typed with another country's +code: the box follows it.
+  const otherCode =
+    !!dial && text.trim().startsWith("+") && nationalPart(text.trim(), dial) === null
+      ? text.trim()
+      : null;
+  useEffect(() => {
+    if (!otherCode) return;
+    let live = true;
+    void import("libphonenumber-js/max").then(({ parsePhoneNumberFromString }) => {
+      const parsed = parsePhoneNumberFromString(otherCode);
+      if (live && parsed?.isValid() && parsed.country)
+        if (offered.split(" ").includes(parsed.country)) setPicked(parsed.country);
+    });
+    return () => {
+      live = false;
+    };
+  }, [otherCode, offered]);
+
+  // Typed before the countries loaded: the code goes in front once it's
+  // known, so the number isn't saved without it.
+  const typedEarly = useRef(false);
+  useEffect(() => {
+    if (!typedEarly.current || !dial) return;
+    typedEarly.current = false;
+    if (text.trim() && !text.trim().startsWith("+")) onChange(`+${dial} ${text}`);
+  }, [dial, text, onChange]);
 
   // What's in the box: the number without the chosen country's code.
   const shown = nationalPart(text, dial) ?? text;
@@ -255,6 +288,7 @@ export function PhoneLeadInput({
   function store(typed: string, code = country) {
     const d = countries?.find((c) => c.code === code)?.dial;
     const trimmed = typed.trim();
+    typedEarly.current = !countries;
     // Typed with its own +code: kept as typed. Otherwise the picked
     // country's code goes in front.
     if (!trimmed || trimmed.startsWith("+") || !d) onChange(typed);

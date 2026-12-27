@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { encryptionConflict } from "@/domains/encryption/manage";
 import { resolveEntitlements, minimumPlan } from "@/domains/billing/entitlements";
@@ -123,7 +124,7 @@ export async function portalOverview(workspaceId: string): Promise<PortalOvervie
       emailQuestions: emails,
       questions: answerQuestions(schema).map((q) => ({
         id: q.id,
-        label: q.label || "Question",
+        label: readableTitle(q.label, schema.questions, "Question"),
       })),
       problem: joinProblem(schema),
       joined: row

@@ -19,6 +19,7 @@ import {
   proposeFormEditAction,
 } from "./actions";
 import { ImportReport } from "@/domains/forms/import/report";
+import { workspaceProductBrand } from "@/lib/white-label/workspace-brand";
 import { aiConfigured } from "@/domains/ai/config";
 import { getWorkspacePlan } from "@/domains/billing";
 import { draftPlanWarning } from "@/domains/billing/schema-features";
@@ -50,7 +51,12 @@ export async function generateMetadata({
   // No such form: the tab says so, as the page does (QA FC17-20). Next
   // applies this title after an in-app navigation, over the not-found
   // page's own.
-  return { title: draft ? `${draft.formTitle} · Build` : "Page not found" };
+  const title = draft ? `${draft.formTitle} · Build` : "Page not found";
+  // The layout's own title pattern doesn't reach a page beside it, only
+  // those below, so the workspace's product name goes on here (round-three
+  // retest: publishing turned "· Acme Forms" back to "· Haikuform").
+  const brand = await workspaceProductBrand();
+  return { title: brand ? { absolute: `${title} · ${brand.name}` } : title };
 }
 
 export default async function FormBuilderPage({

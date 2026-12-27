@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { Entitlements } from "@/domains/billing/entitlements";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { tagCatalog, tagKeys, type SavedKeys } from "@/domains/doc-templates/keys";
@@ -84,7 +85,10 @@ export async function checkContext(
     questions: new Map(
       schema.questions.map((q) => [
         q.id,
-        { type: q.type, label: q.label.trim() || "Untitled question" },
+        {
+          type: q.type,
+          label: readableTitle(q.label, schema.questions, "Untitled question"),
+        },
       ]),
     ),
     knownTags: new Set(tags.map((t) => t.tag)),
@@ -127,7 +131,7 @@ export async function checkContext(
         )
         .map((q) => ({
           id: q.id,
-          label: q.label.trim() || "Untitled question",
+          label: readableTitle(q.label, schema.questions, "Untitled question"),
           type: q.type,
         })),
     },

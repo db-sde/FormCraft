@@ -63,7 +63,10 @@ import { cn } from "@/lib/utils";
 export type MapperQuestion = {
   id: string;
   type: QuestionType;
+  /** Its title as shown, with pipes in words. */
   title: string;
+  /** Its title as written: what auto-link matches on. */
+  writtenTitle: string;
   key: string;
   /** A choice question's options (Yes/No for yes/no). */
   options: string[];
@@ -270,7 +273,7 @@ export function PdfMapper({
       questions.map((q) => ({
         id: q.id,
         type: q.type,
-        title: q.title,
+        title: q.writtenTitle,
         key: q.key,
         parts: q.parts,
       })),

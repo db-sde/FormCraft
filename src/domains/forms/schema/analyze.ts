@@ -1,3 +1,4 @@
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { unknownRecallTokens } from "@/domains/logic/recall";
 import { isKnownCurrency } from "@/domains/forms/products";
 import { variantProblems } from "@/domains/forms/variants";
@@ -516,6 +517,9 @@ function checkAction(ctx: Ctx, rule: RuleV1, action: ActionV1, label: string) {
 
 export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
   const ordered = [...schema.questions].sort((a, b) => a.order - b.order);
+  // Titles in messages: pipes as the questions they recall (retest N-1).
+  const titleOf = (title: string, empty = "A question") =>
+    readableTitle(title, schema.questions, empty);
   const ctx: Ctx = {
     schema,
     ordered,
@@ -588,7 +592,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
   for (const question of ordered) {
     const from = optionsFromOf(question);
     if (!from) continue;
-    const label = question.label.trim() || "A question";
+    const label = titleOf(question.label);
     const source = ctx.questions.get(from.questionId);
     if (!source || !CHOICE_TYPES.has(source.type)) {
       push({
@@ -625,7 +629,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
   for (const question of ordered) {
     const key = question.prefillKey;
     if (!key) continue;
-    const label = question.label.trim() || "A question";
+    const label = titleOf(question.label);
     if (!supportsPrefill(question)) {
       push({
         severity: "error",
@@ -665,7 +669,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
       push({
         severity: "error",
         code: "booking_without_type",
-        message: `${question.label.trim() || "A booking question"} needs a booking type. Choose one in its settings.`,
+        message: `${titleOf(question.label, "A booking question")} needs a booking type. Choose one in its settings.`,
         questionId: question.id,
       });
     }
@@ -695,14 +699,14 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
       push({
         severity: "error",
         code: "unknown_currency",
-        message: `${question.label.trim() || "A product block"} uses “${currency}”, which isn't a currency code.`,
+        message: `${titleOf(question.label, "A product block")} uses “${currency}”, which isn't a currency code.`,
         questionId: question.id,
       });
     } else if (currency !== products[0].settings.currency) {
       push({
         severity: "error",
         code: "mixed_currency",
-        message: `Every product block in a form uses one currency. ${question.label.trim() || "A product block"} uses ${currency}; the first uses ${products[0].settings.currency}.`,
+        message: `Every product block in a form uses one currency. ${titleOf(question.label, "A product block")} uses ${currency}; the first uses ${products[0].settings.currency}.`,
         questionId: question.id,
       });
     }
@@ -736,7 +740,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
     push({
       severity: "warning",
       code: "mixed_form_currency",
-      message: `${use.label.trim() || "A question"} is in ${use.currency}, but this form's money is in ${formCurrency}. Use one currency throughout.`,
+      message: `${titleOf(use.label)} is in ${use.currency}, but this form's money is in ${formCurrency}. Use one currency throughout.`,
       ...(use.questionId ? { questionId: use.questionId } : {}),
     });
   }
@@ -749,7 +753,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
         push({
           severity: "warning",
           code: "classic_no_follow_up",
-          message: `${question.label.trim() || "A question"} has an AI follow-up, which only runs in the one-question-at-a-time layout.`,
+          message: `${titleOf(question.label)} has an AI follow-up, which only runs in the one-question-at-a-time layout.`,
           questionId: question.id,
         });
       }
@@ -789,7 +793,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
         push({
           severity: "error",
           code: "pool_overlap",
-          message: `${question.label.trim() || "A question"} is in two random groups.`,
+          message: `${titleOf(question.label)} is in two random groups.`,
           questionId: id,
         });
       }
@@ -805,7 +809,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
           push({
             severity: "warning",
             code: "adaptive_ungraded",
-            message: `${question.label.trim() || "A question"} is in the adaptive group ${name} but has no answer marked correct, so it can't make the next question harder or easier.`,
+            message: `${titleOf(question.label)} is in the adaptive group ${name} but has no answer marked correct, so it can't make the next question harder or easier.`,
             questionId: id,
           });
         }
@@ -813,7 +817,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
           push({
             severity: "warning",
             code: "adaptive_optional",
-            message: `${question.label.trim() || "A question"} is in the adaptive group ${name} but isn't required; skipping it ends the group early.`,
+            message: `${titleOf(question.label)} is in the adaptive group ${name} but isn't required; skipping it ends the group early.`,
             questionId: id,
           });
         }
@@ -821,7 +825,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
           push({
             severity: "warning",
             code: "adaptive_conditional",
-            message: `${question.label.trim() || "A question"} is in the adaptive group ${name} and also has a show condition; if it's hidden when its turn comes, the rest of the group is skipped.`,
+            message: `${titleOf(question.label)} is in the adaptive group ${name} and also has a show condition; if it's hidden when its turn comes, the rest of the group is skipped.`,
             questionId: id,
           });
         }
@@ -1059,7 +1063,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
     where(q.description, label, q.id);
   }
   for (const ending of schema.endings) {
-    const label = `The ending “${ending.title || "Untitled"}”`;
+    const label = `The ending “${titleOf(ending.title, "Untitled")}”`;
     where(ending.title, label);
     where((ending as { description?: string }).description, label);
   }

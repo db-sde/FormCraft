@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, FileText, Globe, Info, Lock, Mail, TriangleAlert } from "lucide-react";
@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ImageUploadField } from "@/components/builder/image-upload-field";
 import { saveWhiteLabelAction } from "@/app/(dashboard)/settings/white-label-actions";
 import { defaultProductName } from "@/domains/white-label/names";
+import { savedProductName } from "./white-label-name";
 
 /** The stored settings, as the page passes them in (P1 spec 3). */
 export type WhiteLabelValue = {
@@ -90,6 +91,8 @@ export function WhiteLabelSettings({
   const ratio = ratioWithWhite(v.colours.primary);
   const passes = ratio !== null && ratio >= 4.5;
 
+  useEffect(() => () => savedProductName.set(null), []);
+
   function save(next: WhiteLabelValue = v) {
     setError(null);
     setSuggestion(null);
@@ -106,6 +109,7 @@ export function WhiteLabelSettings({
           ? "Saved. Respondents see your brand."
           : "Saved. White-label is off.",
       );
+      savedProductName.set(next.productName.trim());
       router.refresh();
     });
   }

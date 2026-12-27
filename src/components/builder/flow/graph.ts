@@ -1,6 +1,6 @@
 import { endingTitleFor, outcomeOfEnding } from "@/domains/quiz/outcomes";
 import type { ActionV1, Condition, RuleV1 } from "@/domains/forms/schema/logic-model";
-import { readableRecall } from "@/domains/logic/recall-pattern";
+import { readableRecall, readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { allRules } from "@/domains/forms/references";
 import { OTHER_PREFIX } from "@/domains/logic/validate-answer";
@@ -477,10 +477,10 @@ export function buildFlowGraph(schema: FormSchemaV1): FlowGraph {
       questionId,
       number: questionId ? (numberOf.get(questionId) ?? null) : null,
       label: shortCondition(rule.when, schema, questionId),
-      was,
+      was: was && readableTitle(was, schema.questions),
       fallsTo: next
         ? String(next.number)
-        : `“${defaultEnding.title.trim() || "the ending"}”`,
+        : `“${readableTitle(defaultEnding.title, schema.questions, "the ending")}”`,
     });
   }
   for (const n of nodes) {

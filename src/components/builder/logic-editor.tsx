@@ -2,7 +2,7 @@
 
 import { endingListName } from "./logic/logic-ui";
 
-import { readableRecall } from "@/domains/logic/recall-pattern";
+import { readableRecall, readableTitle } from "@/domains/logic/recall-pattern";
 import {
   checkLogic,
   freeName,
@@ -741,7 +741,8 @@ function RuleCard({
               <SelectItem value="form_started">When the form starts</SelectItem>
               {answerable.map(({ question: q, number }) => (
                 <SelectItem key={q.id} value={`q:${q.id}`}>
-                  After {number} · {q.label.trim() || "Untitled question"}
+                  After {number} ·{" "}
+                  {readableTitle(q.label, schema.questions, "Untitled question")}
                 </SelectItem>
               ))}
               <SelectItem value="form_completed">When the form is completed</SelectItem>

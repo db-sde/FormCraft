@@ -210,6 +210,13 @@ const BY_HAIKUFORM: Record<string, { who: string; words: Words }> = {
     who: STAFF,
     words: "erased a person's data for a privacy request",
   },
+  // Agency on or off comes with the plan staff set (round-three retest).
+  "agency.started": { who: HAIKUFORM, words: "set up the agency" },
+  "agency.ended": { who: HAIKUFORM, words: "ended the agency" },
+  "agency.client_released": {
+    who: HAIKUFORM,
+    words: "made this client workspace its own, on the Free plan",
+  },
   // Codes the staff side uses, in case one reaches a customer's log.
   "workspace.plan": { who: STAFF, words: "changed the plan" },
   "workspace.status": { who: STAFF, words: "changed the workspace's status" },

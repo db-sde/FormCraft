@@ -15,7 +15,13 @@ import {
 } from "@/lib/admin/format";
 import { megabytes, type Values } from "@/lib/admin/entitlements";
 import { customerSentence, type CustomerEvent } from "@/lib/admin/customer-events";
-import { actionLabel, outcome, requestDiff, requestTitle } from "@/lib/admin/requests";
+import {
+  actionLabel,
+  decisionNote,
+  outcome,
+  requestDiff,
+  requestTitle,
+} from "@/lib/admin/requests";
 import { AdminTime } from "@/components/admin/admin-time";
 import {
   Card,
@@ -516,7 +522,8 @@ export default async function CustomerPage({
                   <Diff rows={requestDiff(req)} className="max-w-xl" />
                   <span className="text-[13px] [overflow-wrap:anywhere] text-[#5E626B]">
                     {actionLabel(r.action)} asked by {r.requested_by_name ?? "a teammate"}
-                    : “{r.reason}”{r.decision_note ? ` · Note: “${r.decision_note}”` : ""}
+                    : “{r.reason}”
+                    {r.decision_note ? ` · Note: “${decisionNote(r.decision_note)}”` : ""}
                   </span>
                 </li>
               );

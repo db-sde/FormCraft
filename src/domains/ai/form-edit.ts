@@ -10,6 +10,8 @@ import {
   schemaErrorMessage,
 } from "@/domains/forms/schema/validate";
 import { analyzeLogic } from "@/domains/forms/schema/analyze";
+import { questionNumbers } from "@/domains/forms/question-numbers";
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import { draftToRule, RuleDraft } from "./rule-draft";
 
 /**
@@ -196,7 +198,8 @@ function ordered(questions: QuestionV1[]) {
   return [...questions].sort((a, b) => a.order - b.order);
 }
 
-/** Questions as the creator numbers them: welcome screen not counted. */
+/** Questions as the draft numbers them: every screen but the welcome one
+ * (`describeFormForAi` says which number the creator sees). */
 function numbered(schema: FormSchemaV1): QuestionV1[] {
   return ordered(schema.questions).filter((q) => q.type !== "welcome_screen");
 }
@@ -236,19 +239,26 @@ const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /**
  * The model's own words with no internal ids (round-two retest: a reply
  * said "(q2)"): "(q2)" goes, a bare id becomes "question 2", an ending's
- * id its title. Longest ids first, so "q12" isn't read as "q1".
+ * id its title. Longest ids first, so "q12" isn't read as "q1". Numbers
+ * are the ones the builder shows: a statement has none, so it's named.
  */
 export function withoutIds(text: string, ...schemas: FormSchemaV1[]): string {
   const names = new Map<string, string>();
   for (const schema of schemas) {
-    numbered(schema).forEach((q, i) => {
-      if (!names.has(q.id)) names.set(q.id, `question ${i + 1}`);
-    });
+    const shown = questionNumbers(numbered(schema));
+    for (const q of numbered(schema)) {
+      const n = shown.get(q.id);
+      if (!names.has(q.id))
+        names.set(q.id, n === undefined ? label(q, schema) : `question ${n}`);
+    }
     for (const e of schema.endings ?? []) {
       if (!names.has(e.id)) names.set(e.id, `“${e.title?.trim() || "Thank you"}”`);
     }
   }
-  let out = text;
+  let out = readableRecall(
+    text,
+    schemas.flatMap((s) => s.questions),
+  );
   // Only ids that look like ids (a digit, or long): one named "email"
   // could be an ordinary word in the reply.
   const ids = [...names.keys()].filter((id) => /\d/.test(id) || id.length >= 10);
@@ -256,8 +266,15 @@ export function withoutIds(text: string, ...schemas: FormSchemaV1[]): string {
     const re = escapeRe(id);
     out = out
       .replace(new RegExp(`\\s*\\(${re}\\)`, "g"), "")
-      .replace(new RegExp(`(?<![\\w-])${re}(?![\\w-])`, "g"), names.get(id)!);
+      .replace(new RegExp(`(?<![\\w-])${re}(?![\\w-])`, "g"), () => names.get(id)!);
   }
+  // The draft's own "q3", as the creator numbers it.
+  const [before] = schemas;
+  if (before)
+    out = out.replace(/(?<![\w-])q(\d+)(?![\w-])/g, (whole, n: string) => {
+      const q = numbered(before)[Number(n) - 1];
+      return (q && names.get(q.id)) || whole;
+    });
   return out;
 }
 
@@ -425,7 +442,10 @@ export function applyEdit(schema: FormSchemaV1, draft: EditDraft): EditResult {
   }
 }
 
-const label = (q: QuestionV1) => `“${q.label.trim() || "Untitled"}”`;
+/** A question's title in quotes, with recall as [Question], never its
+ * token (retest N-1). */
+const label = (q: QuestionV1, schema: Pick<FormSchemaV1, "questions">) =>
+  `“${readableRecall(q.label, schema.questions).trim() || "Untitled"}”`;
 
 /** What changed between two versions of a form, in plain words. */
 export function describeChanges(before: FormSchemaV1, after: FormSchemaV1): string[] {
@@ -435,29 +455,35 @@ export function describeChanges(before: FormSchemaV1, after: FormSchemaV1): stri
   }
   const old = new Map(before.questions.map((q) => [q.id, q]));
   const now = new Map(after.questions.map((q) => [q.id, q]));
-  for (const q of before.questions) if (!now.has(q.id)) out.push(`Removed ${label(q)}`);
+  for (const q of before.questions)
+    if (!now.has(q.id)) out.push(`Removed ${label(q, before)}`);
   const afterOrder = ordered(after.questions)
     .map((q) => q.id)
     .filter((id) => old.has(id));
   const beforeOrder = ordered(before.questions)
     .map((q) => q.id)
     .filter((id) => now.has(id));
-  ordered(after.questions).forEach((q, i) => {
+  const numbers = questionNumbers(ordered(after.questions));
+  for (const q of ordered(after.questions)) {
     const was = old.get(q.id);
     if (!was) {
-      out.push(`Added ${label(q)} (${q.type.replace(/_/g, " ")}) as question ${i}`);
-      return;
+      const n = numbers.get(q.id);
+      out.push(
+        `Added ${label(q, after)} (${q.type.replace(/_/g, " ")})${n === undefined ? "" : ` as question ${n}`}`,
+      );
+      continue;
     }
-    if (was.label !== q.label) out.push(`Reworded ${label(was)} → ${label(q)}`);
+    if (was.label !== q.label)
+      out.push(`Reworded ${label(was, before)} → ${label(q, after)}`);
     if ((was.description ?? "") !== (q.description ?? "")) {
       out.push(
         q.description
-          ? `New help text on ${label(q)}`
-          : `Removed the help text on ${label(q)}`,
+          ? `New help text on ${label(q, after)}`
+          : `Removed the help text on ${label(q, after)}`,
       );
     }
     if (was.required !== q.required)
-      out.push(`${label(q)} is now ${q.required ? "required" : "optional"}`);
+      out.push(`${label(q, after)} is now ${q.required ? "required" : "optional"}`);
     const wasOptions = (
       (was.settings as { options?: { label: string }[] }).options ?? []
     ).map((o) => o.label);
@@ -465,9 +491,9 @@ export function describeChanges(before: FormSchemaV1, after: FormSchemaV1): stri
       (q.settings as { options?: { label: string }[] }).options ?? []
     ).map((o) => o.label);
     if (wasOptions.join("\u0000") !== nowOptions.join("\u0000")) {
-      out.push(`Options of ${label(q)}: ${nowOptions.join(", ") || "none"}`);
+      out.push(`Options of ${label(q, after)}: ${nowOptions.join(", ") || "none"}`);
     }
-  });
+  }
   if (beforeOrder.join() !== afterOrder.join()) out.push("Changed the question order");
   const themeKeys = [
     "primaryColor",

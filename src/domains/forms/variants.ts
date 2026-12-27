@@ -1,3 +1,4 @@
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1, VariantV1 } from "@/domains/forms/schema/v1";
 
 /**
@@ -99,7 +100,7 @@ export function variantProblems(schema: FormSchemaV1): string[] {
         Object.keys(change.options ?? {}).some((id) => !options.some((o) => o.id === id))
       ) {
         problems.push(
-          `${name} rewords an option of “${question.label}” that isn't there.`,
+          `${name} rewords an option of “${readableTitle(question.label, schema.questions)}” that isn't there.`,
         );
       }
     }

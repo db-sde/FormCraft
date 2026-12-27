@@ -2,6 +2,7 @@
 
 import { PlanGate, PlanLockNote } from "@/components/shared/plan-gate";
 import { PlanBadge } from "@/components/shared/plan-badge";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { mediaOf, type ResolvedMedia } from "@/domains/forms/media";
 import { SheetChoicesPanel } from "./sheet-choices-panel";
 import { MediaSettings } from "./media-settings";
@@ -935,9 +936,9 @@ export function SettingsPanel({
             <OptionLimitsSettings
               question={question}
               onChange={onChange}
-              numberQuestions={allQuestions.filter(
-                (q) => q.type === "number" && q.id !== question.id,
-              )}
+              numberQuestions={allQuestions
+                .filter((q) => q.type === "number" && q.id !== question.id)
+                .map((q) => ({ id: q.id, label: readableTitle(q.label, allQuestions) }))}
             />
           )}
           {question.type === "multi_select" && (
@@ -1004,7 +1005,11 @@ export function SettingsPanel({
       )}
 
       {question.type === "yes_no" && (
-        <SwitchSettings question={question} onChange={onChange} />
+        <SwitchSettings
+          question={question}
+          title={readableTitle(question.label, allQuestions, "")}
+          onChange={onChange}
+        />
       )}
 
       {question.type === "checkbox" && (

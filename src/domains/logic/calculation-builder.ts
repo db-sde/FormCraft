@@ -1,3 +1,4 @@
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { CalculationV1 } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { questionNumbers } from "@/domains/forms/question-numbers";
@@ -114,7 +115,7 @@ export function calculationUses(schema: FormSchemaV1, calcId: string): Calculati
       uses.push({
         kind: "summary",
         questionId: q.id,
-        label: q.label || "Untitled",
+        label: readableTitle(q.label, schema.questions),
         number: numbers.get(q.id),
       });
     }
@@ -122,14 +123,18 @@ export function calculationUses(schema: FormSchemaV1, calcId: string): Calculati
       uses.push({
         kind: "text",
         questionId: q.id,
-        label: q.label || "Untitled",
+        label: readableTitle(q.label, schema.questions),
         number: numbers.get(q.id),
       });
     }
   }
   for (const e of schema.endings) {
     if (usesRecall(e.title, calc.name) || usesRecall(e.description, calc.name)) {
-      uses.push({ kind: "text", endingId: e.id, label: e.title || "Ending" });
+      uses.push({
+        kind: "text",
+        endingId: e.id,
+        label: readableTitle(e.title, schema.questions, "Ending"),
+      });
     }
   }
   const logicText = JSON.stringify({

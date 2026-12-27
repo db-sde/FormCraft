@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
-import { outcome, requestTitle } from "@/lib/admin/requests";
+import { decisionNote, outcome, requestTitle } from "@/lib/admin/requests";
 import { AdminTime } from "@/components/admin/admin-time";
 import {
   Card,
@@ -193,7 +193,7 @@ export default async function ApprovalsPage({
                           {requestTitle(r)}
                           {r.decision_note && (
                             <div className="text-[13px] text-[#5E626B]">
-                              Note: “{r.decision_note}”
+                              Note: “{decisionNote(r.decision_note)}”
                             </div>
                           )}
                         </td>

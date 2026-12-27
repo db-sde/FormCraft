@@ -2,6 +2,7 @@
 
 import { Plus, Shuffle, Trash2, TrendingUp } from "lucide-react";
 import { nanoid } from "nanoid";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { QuestionPoolV1 } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { Button } from "@/components/ui/button";
@@ -123,7 +124,8 @@ export function PoolsPanel({
                         elsewhere && "opacity-40",
                       )}
                     >
-                      {number} · {question.label.trim().slice(0, 28) || "Untitled"}
+                      {number} ·{" "}
+                      {readableTitle(question.label, schema.questions).slice(0, 28)}
                     </button>
                   </li>
                 );
@@ -179,7 +181,7 @@ export function PoolsPanel({
                       .map(({ question, number }) => (
                         <li key={question.id} className="flex items-center gap-2 text-sm">
                           <span className="min-w-0 flex-1 truncate">
-                            {number} · {question.label.trim() || "Untitled"}
+                            {number} · {readableTitle(question.label, schema.questions)}
                           </span>
                           <select
                             aria-label={`Difficulty of question ${number}`}

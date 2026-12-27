@@ -49,6 +49,19 @@ export function readableRecall(
 }
 
 /**
+ * A question's or ending's title for the creator's pickers and lists:
+ * its pipes as the questions they recall, or a stand-in when it has no
+ * words (round-three retest N-1). For showing only, never for saving.
+ */
+export function readableTitle(
+  title: string,
+  questions: readonly { id: string; label: string }[],
+  empty = "Untitled",
+): string {
+  return readableRecall(title.trim(), questions) || empty;
+}
+
+/**
  * Text with its pipes taken out, for places that can't know the
  * respondent's answers (the browser tab's title): a pipe's fallback
  * stays, the rest goes. "Hi {{name|there}}" reads "Hi there" (bug list

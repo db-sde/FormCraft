@@ -937,7 +937,8 @@ export default async function ResponseDetailPage({
             envelope={(sealed?.encrypted_payload as Envelope | null) ?? null}
             questions={detail.answers
               .filter((a) => encryptedIds.has(a.questionId))
-              .map((a) => a.question)}
+              // Titles with their pipes in words, as the other answers show.
+              .map((a) => ({ ...a.question, label: a.label }))}
           />
         </div>
       )}

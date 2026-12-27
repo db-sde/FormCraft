@@ -1,3 +1,4 @@
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 
@@ -95,7 +96,7 @@ export function tagCatalog(schema: FormSchemaV1, saved: SavedKeys = {}): TagEntr
   const keys = tagKeys(schema, saved);
   const answers: TagEntry[] = answerQuestions(schema).map((q) => ({
     tag: `answer.${keys.get(q.id)}`,
-    label: q.label.trim() || "Untitled question",
+    label: readableTitle(q.label, schema.questions, "Untitled question"),
     group: "Answers",
   }));
   const hidden: TagEntry[] = (schema.hiddenFields ?? []).map((h) => ({

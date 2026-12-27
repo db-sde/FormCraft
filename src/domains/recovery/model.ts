@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 
 /**
@@ -88,7 +89,7 @@ export function neverSaved(question: QuestionV1): boolean {
 export function emailQuestions(schema: FormSchemaV1): { id: string; label: string }[] {
   return schema.questions
     .filter((q) => q.type === "email" && !q.visibleIf)
-    .map((q) => ({ id: q.id, label: q.label.trim() || "Email" }));
+    .map((q) => ({ id: q.id, label: readableTitle(q.label, schema.questions, "Email") }));
 }
 
 /** The countries that see a tickbox under "Automatic": the EU, the

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Check, Sparkles } from "lucide-react";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import type { CopilotSuggestion } from "@/domains/ai/response-analysis";
 import { Button } from "@/components/ui/button";
@@ -101,7 +102,8 @@ export function CopilotReview({
                       className="fc-focus text-muted-foreground min-w-0 truncate rounded-xs underline underline-offset-2"
                       onClick={() => onSelectQuestion?.(question.id)}
                     >
-                      Question {s.questionNumber}: {question.label || "Untitled"}
+                      Question {s.questionNumber}:{" "}
+                      {readableTitle(question.label, schema.questions)}
                     </button>
                   )}
                 </div>

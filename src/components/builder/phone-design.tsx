@@ -51,11 +51,13 @@ function buttonRadius(theme: ThemeV1): string {
 function LivePreview({
   theme,
   question,
+  title,
   number,
   total,
 }: {
   theme: ThemeV1;
   question: QuestionV1 | null;
+  title: string;
   number: number;
   total: number;
 }) {
@@ -107,7 +109,7 @@ function LivePreview({
             fontWeight: theme.headingWeight ?? 700,
           }}
         >
-          {question?.label.trim() || "What should we call you?"}
+          {title || "What should we call you?"}
         </span>
         {options.length > 0 ? (
           options.map((o, i) => (
@@ -166,6 +168,7 @@ function LivePreview({
 export function PhoneDesign({
   theme,
   question,
+  title,
   number,
   total,
   onChange,
@@ -177,6 +180,8 @@ export function PhoneDesign({
   theme: ThemeV1;
   /** The question being previewed: the open one, else the first. */
   question: QuestionV1 | null;
+  /** Its title, with pipes in words. */
+  title: string;
   number: number;
   total: number;
   onChange: (next: ThemeV1 | ((current: ThemeV1) => ThemeV1)) => void;
@@ -225,7 +230,13 @@ export function PhoneDesign({
         </button>
       </header>
 
-      <LivePreview theme={theme} question={question} number={number} total={total} />
+      <LivePreview
+        theme={theme}
+        question={question}
+        title={title}
+        number={number}
+        total={total}
+      />
 
       <section
         aria-label="Design settings"

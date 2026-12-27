@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { toCsv } from "@/domains/exports/csv";
 import { addDays, clockLabel, localParts, SendEmail, zonedInstant } from "./model";
@@ -269,7 +270,7 @@ export function trendQuestions(schema: FormSchemaV1) {
     .filter((q) => trendKindOf(q) !== null)
     .map((q) => ({
       id: q.id,
-      label: q.label || "Untitled question",
+      label: readableTitle(q.label, schema.questions, "Untitled question"),
       kind: trendKindOf(q)!,
     }));
 }

@@ -426,9 +426,31 @@ function FlowMapInner({
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>([]);
   useEffect(() => setNodes(derivedNodes), [derivedNodes, setNodes]);
 
+  // What a line joins, in words: React Flow's own name for it is "Edge
+  // from {id} to {id}" (round-three retest).
+  const nodeNames = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const n of graph.nodes) {
+      names.set(
+        n.id,
+        n.kind === "start"
+          ? "Start"
+          : n.kind === "ending"
+            ? `ending “${n.title}”`
+            : n.kind === "nowhere"
+              ? "nowhere"
+              : n.number
+                ? `question ${n.number}, “${n.title}”`
+                : `screen “${n.title}”`,
+      );
+    }
+    return names;
+  }, [graph.nodes]);
   const edges = useMemo<FlowEdge[]>(
     () =>
       graph.edges.map((edge) => {
+        const from = nodeNames.get(edge.from) ?? "a question";
+        const to = nodeNames.get(edge.to) ?? "a question";
         const on =
           edge.kind === "rule" &&
           selected?.kind === "rule" &&
@@ -442,6 +464,10 @@ function FlowMapInner({
               : "var(--foreground)";
         return {
           id: edge.id,
+          ariaLabel:
+            edge.kind === "rule"
+              ? `Rule “${edge.label}”: ${from} to ${to}`
+              : `Next: ${from} to ${to}`,
           source: edge.from,
           target: edge.to,
           type: "flow",
@@ -461,7 +487,7 @@ function FlowMapInner({
           focusable: false,
         };
       }),
-    [graph.edges, selected],
+    [graph.edges, nodeNames, selected],
   );
 
   // Fit once the first layout is in, and again on a phone/computer switch.

@@ -7,7 +7,7 @@ import { canAdmin } from "@/domains/workspaces";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parseFormSchema } from "@/domains/forms/schema";
-import { getUsage, resolveEntitlements } from "@/domains/billing";
+import { getUsage, getWorkspacePlan, resolveEntitlements } from "@/domains/billing";
 import {
   PLAN_ENTITLEMENTS,
   PLAN_NAMES,
@@ -15,6 +15,7 @@ import {
 } from "@/domains/billing/catalog";
 import { downgradeImpact } from "@/domains/billing/downgrade";
 import { agencyOf, agencySlots } from "@/domains/agencies";
+import { effectiveWhiteLabel } from "@/domains/white-label";
 
 /** Asks Haikuform staff to move this workspace to another plan, bigger
  * or smaller (owners and admins). The database checks the role and the
@@ -91,7 +92,7 @@ export async function downgradeImpactAction(
   if (!canAdmin(workspace.role))
     return { ok: false, message: "Only the owner and admins can change the plan." };
   const admin = createAdminClient();
-  const [{ data: planRow }, usage, live, agency] = await Promise.all([
+  const [{ data: planRow }, usage, live, agency, now, white, portal] = await Promise.all([
     supabase.from("plans").select("name, entitlements").eq("id", id.data).maybeSingle(),
     getUsage(supabase, workspace.id),
     supabase
@@ -102,6 +103,15 @@ export async function downgradeImpactAction(
       .is("forms.deleted_at", null)
       .limit(500),
     workspace.agencyId ? agencyOf(admin, workspace.id) : null,
+    // The plan in force, trial and overrides included (round-three
+    // retest: an Agency trial was told nothing stops on Starter).
+    getWorkspacePlan(supabase, workspace.id),
+    effectiveWhiteLabel(admin, workspace.id).catch(() => null),
+    admin
+      .from("portal_settings")
+      .select("enabled")
+      .eq("workspace_id", workspace.id)
+      .maybeSingle(),
   ]);
   const clients =
     agency?.kind === "agency_home"
@@ -119,6 +129,9 @@ export async function downgradeImpactAction(
       members: usage.members,
       storageMb: usage.storageMb,
       clientWorkspaces: clients,
+      current: now.entitlements,
+      whiteLabel: white !== null,
+      portal: portal.data?.enabled === true && now.entitlements.respondent_portal,
     },
     resolveEntitlements(planRow?.entitlements ?? PLAN_ENTITLEMENTS[id.data], null),
   );

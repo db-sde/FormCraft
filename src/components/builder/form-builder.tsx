@@ -22,7 +22,7 @@ import {
 } from "@/domains/quiz/outcomes";
 import { addOutcome } from "@/domains/quiz/outcome-builder";
 import { badgeSwitchOn } from "@/domains/flywheel/branding";
-import { readableRecall } from "@/domains/logic/recall-pattern";
+import { readableRecall, readableTitle } from "@/domains/logic/recall-pattern";
 import type { RuleProposal } from "@/domains/ai/rule-draft";
 import {
   useCallback,
@@ -37,6 +37,7 @@ import dynamic from "next/dynamic";
 import { draftPlanWarning } from "@/domains/billing/schema-features";
 import { minimumPlan, type Entitlements } from "@/domains/billing/entitlements";
 import { PlanBadge } from "@/components/shared/plan-badge";
+import { PlanLockPopover } from "@/components/shared/plan-lock-popover";
 import { isQuizForm } from "@/domains/quiz/timer";
 import { QuizTimerSettings } from "./quiz-timer-settings";
 import { useArchiveForm } from "@/components/forms/use-archive-form";
@@ -2121,7 +2122,7 @@ export function FormBuilder({
   // One name field: in the phone header or the desktop one, never both.
   const titleInput = (
     <FormTitleInput
-      className={narrow ? "-ml-2 h-7 w-full px-2 max-xl:w-full" : undefined}
+      className={narrow ? "-ml-2 h-7 w-full px-2 max-xl:w-full" : "xl:min-w-[110px]"}
       // Remounts when the name changes from outside the field (it
       // follows the welcome screen's title until renamed here).
       key={formName}
@@ -2416,10 +2417,13 @@ export function FormBuilder({
                   </>
                 }
               />
-              <header className="shadow-pill relative z-20 mx-3 mt-2.5 grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 rounded-full border border-[rgba(23,24,28,.08)] bg-white/[.86] pr-2 pl-1.5 backdrop-blur-[18px] backdrop-saturate-150 max-xl:gap-2.5 max-lg:mx-2 max-lg:hidden max-lg:h-auto max-lg:grid-cols-1 max-lg:gap-y-2 max-lg:rounded-[22px] max-lg:px-2 max-lg:py-2 dark:border-white/10 dark:bg-[rgba(27,29,34,.86)]">
+              <header className="shadow-pill relative z-20 mx-3 mt-2.5 grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 rounded-full border border-[rgba(23,24,28,.08)] bg-white/[.86] pr-2 pl-1.5 backdrop-blur-[18px] backdrop-saturate-150 max-2xl:gap-2.5 max-lg:mx-2 max-lg:hidden max-lg:h-auto max-lg:grid-cols-1 max-lg:gap-y-2 max-lg:rounded-[22px] max-lg:px-2 max-lg:py-2 dark:border-white/10 dark:bg-[rgba(27,29,34,.86)]">
                 {/* Clipped, not drawn under the tabs, when the header is
-                    busy (round-two retest: "Builder header at 1280 px"). */}
-                <div className="flex min-w-0 items-center gap-2.5 overflow-clip [overflow-clip-margin:6px]">
+                    busy (round-two retest: "Builder header at 1280 px").
+                    The name keeps its room: "Saved" and the changes chip
+                    shorten first, by the space this side really has
+                    (round-three retest). */}
+                <div className="@container/name flex min-w-0 items-center gap-2.5 overflow-clip [overflow-clip-margin:6px] max-2xl:gap-1.5">
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Link
@@ -2478,7 +2482,11 @@ export function FormBuilder({
                       data-testid="changes-to-publish"
                       className="shrink-0 rounded-full bg-[#FDF3D7] px-2.5 py-0.5 text-[12px] font-bold text-[#6B4E00]"
                     >
-                      {changeCount} change{changeCount === 1 ? "" : "s"}
+                      {changeCount}
+                      <span className="@max-[21rem]/name:sr-only">
+                        {" "}
+                        change{changeCount === 1 ? "" : "s"}
+                      </span>
                       <span className="max-2xl:hidden"> to publish</span>
                     </span>
                   )}
@@ -2502,7 +2510,7 @@ export function FormBuilder({
                   />
                 </div>
 
-                <div className="flex min-w-0 items-center justify-end gap-2 max-lg:justify-start">
+                <div className="flex min-w-0 items-center justify-end gap-2 max-2xl:gap-1 max-lg:justify-start">
                   {isLive && opensAt && ready && Date.parse(opensAt) > Date.now() && (
                     <Link
                       href={`/forms/${formId}/settings?section=open`}
@@ -2550,17 +2558,26 @@ export function FormBuilder({
                       />
                     </>
                   )}
-                  {onProposeEdit && (
-                    <Button
-                      variant="outline"
-                      className="h-9 px-3 max-lg:hidden"
-                      aria-disabled={aiEditPlan ? true : undefined}
-                      onClick={openAiEdit}
-                    >
-                      <Sparkles /> <span className="max-2xl:sr-only">Edit with AI</span>
-                      {aiEditPlan && <PlanBadge plan={aiEditPlan} />}
-                    </Button>
-                  )}
+                  {onProposeEdit &&
+                    (aiEditPlan ? (
+                      // Locked: the reason and Upgrade at the button itself
+                      // (round-three retest HF-11).
+                      <PlanLockPopover feature="ai_form_tools" label="Edit with AI">
+                        <Button variant="outline" className="h-9 px-3 max-lg:hidden">
+                          <Sparkles />{" "}
+                          <span className="max-2xl:sr-only">Edit with AI</span>
+                          <PlanBadge plan={aiEditPlan} />
+                        </Button>
+                      </PlanLockPopover>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        className="h-9 px-3 max-lg:hidden"
+                        onClick={openAiEdit}
+                      >
+                        <Sparkles /> <span className="max-2xl:sr-only">Edit with AI</span>
+                      </Button>
+                    ))}
                   {coedit.coEditing && coedit.others.length > 0 && (
                     <Button
                       size="icon"
@@ -2621,21 +2638,34 @@ export function FormBuilder({
                     <Button
                       variant="outline"
                       className="border-destructive text-destructive hover:bg-destructive/8 h-9 px-3 whitespace-nowrap"
+                      title={`${logicCheck.count} logic issue${logicCheck.count === 1 ? "" : "s"}`}
                       onClick={goToMapIssue}
                     >
                       <AlertTriangle />
-                      {logicCheck.count} logic issue{logicCheck.count === 1 ? "" : "s"}
+                      <span>
+                        {logicCheck.count}
+                        <span className="max-2xl:sr-only">
+                          {" "}
+                          logic issue{logicCheck.count === 1 ? "" : "s"}
+                        </span>
+                      </span>
                     </Button>
                   )}
                   {calcIssues.length > 0 && (
                     <Button
                       variant="outline"
                       className="h-9 border-[var(--alert-warning-border,var(--border))] px-3 whitespace-nowrap"
+                      title={`${calcIssues.length} calculation issue${calcIssues.length === 1 ? "" : "s"}`}
                       onClick={goToCalculationIssue}
                     >
                       <Calculator />
-                      {calcIssues.length} calculation issue
-                      {calcIssues.length === 1 ? "" : "s"}
+                      <span>
+                        {calcIssues.length}
+                        <span className="max-2xl:sr-only">
+                          {" "}
+                          calculation issue{calcIssues.length === 1 ? "" : "s"}
+                        </span>
+                      </span>
                     </Button>
                   )}
                   {/* A member who can't publish gets no Publish button,
@@ -2673,7 +2703,16 @@ export function FormBuilder({
                     >
                       {publishing && <ButtonSpinner />}
                       {upToDate && <Check />}
-                      {archived ? "Archived" : publishLabel}
+                      {archived ? (
+                        "Archived"
+                      ) : publishLabel === "Publish changes" ? (
+                        // The chip beside the name says how many.
+                        <span>
+                          Publish<span className="max-2xl:sr-only"> changes</span>
+                        </span>
+                      ) : (
+                        publishLabel
+                      )}
                     </Button>
                   )}
                   <DropdownMenu>
@@ -3026,9 +3065,10 @@ export function FormBuilder({
                             Capture leads
                           </p>
                           <p className="text-muted-foreground text-xs leading-[1.45]">
-                            Ask for name, email and phone before your last question.
-                            Details are saved the moment they&apos;re entered, even if the
-                            person never submits.
+                            Ask for name, email and phone before your last question.{" "}
+                            {entitlements?.partial_responses !== false
+                              ? "Details are saved the moment they're entered, even if the person never submits."
+                              : "Details are saved when the form is submitted."}
                           </p>
                           <Button
                             size="sm"
@@ -3607,6 +3647,11 @@ export function FormBuilder({
                         <PhoneDesign
                           theme={schema.theme}
                           question={previewQuestion}
+                          title={readableTitle(
+                            previewQuestion?.label ?? "",
+                            schema.questions,
+                            "",
+                          )}
                           number={
                             previewQuestion ? (numbers.get(previewQuestion.id) ?? 1) : 1
                           }
@@ -3811,7 +3856,7 @@ export function FormBuilder({
                                   .map(({ question: q, number }) => ({
                                     id: q.id,
                                     number,
-                                    label: q.label.trim() || "Untitled",
+                                    label: readableTitle(q.label, schema.questions),
                                   }))}
                               />
                             </fieldset>

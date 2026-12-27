@@ -274,6 +274,7 @@ export default async function SettingsPage({
             own,
             shared,
             health: own ? await sendingHealth(admin, own.id) : null,
+            ownSender: !!readEmailBranding(branding.data?.email_branding).fromName,
             senderName:
               readEmailBranding(branding.data?.email_branding).fromName ||
               settings?.productName ||
@@ -838,6 +839,7 @@ export default async function SettingsPage({
             shared={whiteLabelData.shared}
             isHome={workspace.kind === "agency_home"}
             senderName={whiteLabelData.senderName}
+            ownSender={whiteLabelData.ownSender}
             agencyName={whiteLabelData.agencyName}
             health={whiteLabelData.health}
             configured={!!process.env.RESEND_API_KEY}

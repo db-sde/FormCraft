@@ -1,6 +1,6 @@
 "use client";
 
-import { readableRecall } from "@/domains/logic/recall-pattern";
+import { readableRecall, readableTitle } from "@/domains/logic/recall-pattern";
 import { useEffect, useRef, useState } from "react";
 import { GripVertical } from "lucide-react";
 import { questionNumbers } from "@/domains/forms/question-numbers";
@@ -228,7 +228,7 @@ export function PhoneQuestionList({
         const pageBreak = question.type === "page_break";
         const label = pageBreak
           ? question.label.trim()
-            ? `Page · ${question.label.trim()}`
+            ? `Page · ${readableTitle(question.label, questions)}`
             : "Page break"
           : readableRecall(question.label.trim(), questions) ||
             questionTypeLabel(question);

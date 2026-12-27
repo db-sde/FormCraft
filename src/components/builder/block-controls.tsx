@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { Library, Lock, Unlink } from "lucide-react";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { parseFormSchema, validateSemantics } from "@/domains/forms/schema/validate";
 import { FormSchemaError, schemaErrorMessage } from "@/domains/forms/schema/validate";
@@ -378,10 +379,13 @@ export function SaveBlockDialog({
                       })
                     }
                   />
-                  {q.label.trim() ||
-                    (NON_ANSWERABLE_TYPES.has(q.type)
+                  {readableTitle(
+                    q.label,
+                    schema.questions,
+                    NON_ANSWERABLE_TYPES.has(q.type)
                       ? "Untitled screen"
-                      : "Untitled question")}
+                      : "Untitled question",
+                  )}
                 </label>
               ))}
             </div>

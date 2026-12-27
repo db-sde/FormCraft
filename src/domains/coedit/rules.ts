@@ -1,6 +1,6 @@
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { questionNumbers } from "@/domains/forms/question-numbers";
-import { readableRecall } from "@/domains/logic/recall-pattern";
+import { readableRecall, readableTitle } from "@/domains/logic/recall-pattern";
 import { endingTitleFor } from "@/domains/quiz/outcomes";
 import { sameJson } from "./commands";
 
@@ -155,7 +155,9 @@ export function targetLabel(target: string, schema: FormSchemaV1 | null): string
   if (target.startsWith("ending:")) {
     const id = target.slice("ending:".length);
     const ending = schema?.endings.find((e) => e.id === id);
-    return ending ? `Ending · ${ending.title}` : "An ending";
+    return ending
+      ? `Ending · ${readableTitle(ending.title, schema?.questions ?? [], "")}`
+      : "An ending";
   }
   if (target.startsWith("q:")) {
     const id = target.slice(2);
@@ -286,7 +288,8 @@ export function snapshotLabel(s: {
   name: string | null;
 }): string | null {
   if (s.name) return `Named: ${s.name}`;
-  if (s.kind === "publish") return `Published · v${s.publishedVersion ?? "?"}`;
+  if (s.kind === "publish")
+    return s.publishedVersion ? `Published · v${s.publishedVersion}` : "Published";
   if (s.kind === "before_restore") return "Before restore";
   return null;
 }

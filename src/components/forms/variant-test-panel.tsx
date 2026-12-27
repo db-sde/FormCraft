@@ -8,6 +8,7 @@ import {
   startVariantTestAction,
   updateVariantTestAction,
 } from "@/app/(form)/forms/[id]/(sections)/settings/actions";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, VariantV1 } from "@/domains/forms/schema/v1";
 import type { VariantResults, VariantTest } from "@/domains/forms/variant-tests";
 import { MIN_STARTS_PER_ARM } from "@/domains/experiments/stats";
@@ -135,8 +136,8 @@ function VariantEditor({
                 className="border-border flex flex-col gap-1.5 border-t pt-2.5"
               >
                 <Input
-                  aria-label={`New wording for “${q.label || "Untitled"}”`}
-                  placeholder={q.label || "Untitled"}
+                  aria-label={`New wording for “${readableTitle(q.label, questions)}”`}
+                  placeholder={readableTitle(q.label, questions)}
                   maxLength={1000}
                   value={change?.label ?? ""}
                   onChange={(e) => reword(q.id, { label: e.target.value || undefined })}
@@ -178,19 +179,22 @@ function VariantEditor({
               const q = questions.find((x) => x.id === id);
               if (!q) return null;
               const locked = q.type === "welcome_screen";
+              const title = readableTitle(
+                q.label,
+                questions,
+                q.type === "page_break" ? "Page break" : "Untitled",
+              );
               return (
                 <li key={id} className="flex items-center gap-2 text-sm">
                   <span className="text-muted-foreground w-5 text-right">
                     {index + 1}
                   </span>
-                  <span className="min-w-0 flex-1 truncate">
-                    {q.label || (q.type === "page_break" ? "Page break" : "Untitled")}
-                  </span>
+                  <span className="min-w-0 flex-1 truncate">{title}</span>
                   <Button
                     type="button"
                     size="icon"
                     variant="ghost"
-                    aria-label={`Move “${q.label}” up`}
+                    aria-label={`Move “${title}” up`}
                     disabled={locked || index <= 1}
                     onClick={() => move(index, -1)}
                   >
@@ -200,7 +204,7 @@ function VariantEditor({
                     type="button"
                     size="icon"
                     variant="ghost"
-                    aria-label={`Move “${q.label}” down`}
+                    aria-label={`Move “${title}” down`}
                     disabled={locked || index === order.length - 1}
                     onClick={() => move(index, 1)}
                   >

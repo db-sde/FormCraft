@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, GripVertical } from "lucide-react";
 import { cn } from "cn";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import {
   besideProblem,
@@ -173,6 +174,7 @@ export function PageBoard({
                       <BoardCard
                         key={id}
                         question={question}
+                        title={readableTitle(question.label, schema.questions, "")}
                         selected={id === selectedId}
                         dragging={dragId === id}
                         dropSide={
@@ -274,6 +276,7 @@ function Gap({
 
 function BoardCard({
   question,
+  title,
   selected,
   dragging,
   dropSide,
@@ -287,6 +290,7 @@ function BoardCard({
   onDrop,
 }: {
   question: QuestionV1;
+  title: string;
   selected: boolean;
   dragging: boolean;
   dropSide: "left" | "right" | null;
@@ -337,7 +341,7 @@ function BoardCard({
       >
         <span className="flex min-w-0 items-center gap-1.5 text-[14px] font-bold">
           {screen && <TypeTile type={addKindOf(question)} size={20} />}
-          <span className="truncate">{question.label.trim() || meta.label}</span>
+          <span className="truncate">{title || meta.label}</span>
           {question.required && !screen && (
             <span aria-hidden className="text-[#D92D20]">
               *

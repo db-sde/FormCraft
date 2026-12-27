@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import {
   ADDRESS_FIELDS,
@@ -160,7 +161,7 @@ export function sourceOptions(
       continue;
     n += 1;
     if (PRIVATE.has(q.type)) continue;
-    const label = `${n} · ${q.label.trim() || "Untitled"}`;
+    const label = `${n} · ${readableTitle(q.label, schema.questions)}`;
     if (q.type === "contact_info") {
       for (const f of CONTACT_FIELDS) {
         if (q.settings.fields.includes(f))

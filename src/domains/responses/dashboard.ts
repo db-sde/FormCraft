@@ -1855,6 +1855,8 @@ export async function getDropoff(
 
 export type ReachStep = {
   questionId: string;
+  /** The form's own number; none for a statement (retest N-2). */
+  number: number | null;
   label: string;
   /** Respondents who got as far as this question. */
   reached: number;
@@ -1926,8 +1928,10 @@ export async function getReach(
     }
   }
 
+  const numbers = questionNumbers([...questions].sort((a, b) => a.order - b.order));
   const steps = questions.map((q) => ({
     questionId: q.id,
+    number: numbers.get(q.id) ?? null,
     label: questionColumnLabel(q, questions),
     // Of those who started: someone who saw the first question and
     // answered nothing isn't one of them.

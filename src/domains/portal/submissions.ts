@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { answerDetailValue } from "@/domains/responses/format";
 import { portalEditState, type PortalEdit } from "@/domains/responses/edits";
@@ -310,7 +311,7 @@ export async function submissionDetail(
       return [
         {
           questionId: q.id,
-          label: q.label || "Question",
+          label: readableTitle(q.label, schema.questions, "Question"),
           value,
           ...(upload ? { file: { id: upload.id, size: upload.size_bytes ?? 0 } } : {}),
         },
