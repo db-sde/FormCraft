@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { inmailQuestion } from "@/domains/surveys/inmail";
 import { submitEncryption } from "@/domains/encryption/state";
 import Link from "next/link";
@@ -105,10 +106,19 @@ export default async function SendPage({
               ? // Each part of a contact question on its own (HF-109).
                 q.settings.fields.map((part) => ({
                   id: `${q.id}#${part}`,
-                  label: `${q.label || "Untitled question"} · ${CONTACT_FIELD_LABELS[part]}`,
+                  label: `${readableTitle(q.label, schema?.questions ?? [], "Untitled question")} · ${CONTACT_FIELD_LABELS[part]}`,
                 }))
               : prefillable(q)
-                ? [{ id: q.id, label: q.label || "Untitled question" }]
+                ? [
+                    {
+                      id: q.id,
+                      label: readableTitle(
+                        q.label,
+                        schema?.questions ?? [],
+                        "Untitled question",
+                      ),
+                    },
+                  ]
                 : [],
           )}
           workspaceTimeZone={ctx.timeZone}

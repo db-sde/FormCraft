@@ -9045,3 +9045,35 @@ the owner approves it).
   but no certificate was issued for it, so it doesn't open over HTTPS.
   Needs the Vercel settings checked (VERCEL_API_TOKEN and
   VERCEL_PROJECT_ID, or the domain added to the project by hand).
+
+## 2026-12-27 — Round-three retest (22 Dec): choices made while fixing
+
+Fixes only; each change's comment names its bug. The choices:
+
+- **Closed forms** have their own tab on the desktop dashboard, as on the
+  phone. They no longer count under Live.
+- **A downgrade** lists what the workspace has in force (a trial and
+  custom limits included) and the smaller plan lacks: white-label and the
+  portal with what happens to them, then up to eight other features by
+  name and "N more features". No smaller plan is picked for the owner.
+- **Edit with AI:** formulas and rule drafts still count statements (q1,
+  q2 …). The model is also given the number the creator sees, and replies
+  and change lists use only that one.
+- **Chat:** with rewording on and in English, a short title that names a
+  thing is asked as a question ("What's your country?"). One that says
+  what to do keeps its words. Any other title is said as written.
+- **Changes shown at once:** the webhook count in the Integrations menu
+  and the product name on the White-label page's other cards follow the
+  change in the browser (`src/lib/live-value.ts`) and refresh too, because
+  a refresh alone often doesn't show on production.
+- **Version history:** the first publish is v1, as elsewhere. A version
+  nobody edited names who published it, or who made the form; "Unknown"
+  only when neither is known.
+- **Signing audit:** a cancelled request names the teammate from the
+  event's own text. Stored rows are hash-chained, so none were changed.
+- **Staff notes:** a doubled "EMERGENCY:" is shown once; the stored note
+  stays as written.
+- **Recall codes (N-1):** pickers and lists show a title through
+  `readableTitle`, for showing only. Fields where the title is typed keep
+  the code, document tag keys are still made from the title as written,
+  and a fillable PDF's auto-link still matches on it.

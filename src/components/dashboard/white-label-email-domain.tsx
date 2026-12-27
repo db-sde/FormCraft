@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLiveValue } from "@/lib/live-value";
+import { savedProductName } from "./white-label-name";
 import {
   addEmailDomainAction,
   checkEmailDomainAction,
@@ -55,7 +57,8 @@ export function WhiteLabelEmailDomain({
   own,
   shared,
   isHome,
-  senderName,
+  senderName: serverSender,
+  ownSender,
   agencyName,
   health,
   configured,
@@ -66,6 +69,9 @@ export function WhiteLabelEmailDomain({
   shared: EmailDomainView | null;
   isHome: boolean;
   senderName: string;
+  /** Emails have a sender name of their own (Settings → Email), so a new
+   * product name doesn't change it. */
+  ownSender: boolean;
   agencyName: string;
   health: { sent: number; bounced: number; complained: number } | null;
   /** The server can send email (the provider's key is set). */
@@ -73,6 +79,8 @@ export function WhiteLabelEmailDomain({
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const renamed = useLiveValue(savedProductName);
+  const senderName = (!ownSender && renamed) || serverSender;
   const [domain, setDomain] = useState("");
   const [fromLocal, setFromLocal] = useState("forms");
   const [error, setError] = useState<string | null>(null);

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 
 /**
@@ -102,9 +103,10 @@ export function matchCandidates(
 ): Record<MapRole, { id: string; label: string }[]> {
   const questions = [...schema.questions].sort((a, b) => a.order - b.order);
   const pick = (test: (q: Question) => boolean) =>
-    questions
-      .filter(test)
-      .map((q) => ({ id: q.id, label: q.label.trim() || "Untitled question" }));
+    questions.filter(test).map((q) => ({
+      id: q.id,
+      label: readableTitle(q.label, questions, "Untitled question"),
+    }));
   return {
     em: pick((q) => q.type === "email" || contactHas(q, "email")),
     ph: pick((q) => q.type === "phone" || contactHas(q, "phone")),

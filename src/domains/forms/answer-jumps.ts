@@ -1,3 +1,4 @@
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { endingTitleFor } from "@/domains/quiz/outcomes";
 import { nanoid } from "nanoid";
 import type { ActionV1, Condition, RuleV1 } from "./schema/logic-model";
@@ -218,7 +219,11 @@ export function numbered(schema: FormSchemaV1) {
 export function questionTitle(schema: FormSchemaV1, id: string, max = 40): string {
   const entry = numbered(schema).find((e) => e.question.id === id);
   if (!entry) return "a deleted question";
-  const label = entry.question.label.trim() || "Untitled question";
+  const label = readableTitle(
+    entry.question.label,
+    schema.questions,
+    "Untitled question",
+  );
   const short = label.length > max ? `${label.slice(0, max - 1)}…` : label;
   return entry.number ? `${entry.number} · ${short}` : short;
 }
@@ -238,7 +243,11 @@ export function optionLabel(schema: FormSchemaV1, questionId: string, optionId: 
 
 export function endingTitle(schema: FormSchemaV1, endingId: string): string {
   const ending = schema.endings.find((e) => e.id === endingId);
-  return (ending && endingTitleFor(schema, ending).trim()) || "an ending";
+  return readableTitle(
+    ending ? endingTitleFor(schema, ending) : "",
+    schema.questions,
+    "an ending",
+  );
 }
 
 /** What the jump does, in a few words: "go to 5 · Rate us", "end with
@@ -248,7 +257,9 @@ export function describeTarget(schema: FormSchemaV1, target: JumpTarget): string
     return `go to ${questionTitle(schema, target.questionId)}`;
   if (target.kind === "ending")
     return `end with “${endingTitle(schema, target.endingId)}”`;
-  return target.was ? `go to “${target.was}”, which was deleted` : "go nowhere yet";
+  return target.was
+    ? `go to “${readableTitle(target.was, schema.questions)}”, which was deleted`
+    : "go nowhere yet";
 }
 
 /** The rule read back as a sentence: "After 3, if 3 is “Sales”, go to

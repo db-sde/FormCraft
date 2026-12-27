@@ -1,5 +1,10 @@
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
-import type { Entitlements } from "./entitlements";
+import {
+  ENTITLEMENT_DEFAULTS,
+  featureName,
+  type Entitlements,
+  type Feature,
+} from "./entitlements";
 import { planIssues } from "./schema-features";
 
 /**
@@ -17,7 +22,17 @@ export type DowngradeInput = {
   members: number;
   storageMb: number;
   clientWorkspaces: number;
+  /** What the workspace has now, overrides and trials included: anything
+   * in it the smaller plan lacks is named (round-three retest). */
+  current?: Entitlements;
+  /** White-label is switched on. */
+  whiteLabel?: boolean;
+  /** The respondent portal is switched on. */
+  portal?: boolean;
 };
+
+/** Named one by one before "and 12 more". */
+const FEATURES_NAMED = 8;
 
 function list(names: string[]): string {
   return names.length <= 1
@@ -32,6 +47,19 @@ function issuesOf(schema: FormSchemaV1, target: Entitlements) {
   } catch {
     return [];
   }
+}
+
+/** Features the workspace has now and the smaller plan doesn't, the
+ * biggest plan's first. */
+function featuresLost(current: Entitlements, target: Entitlements): Feature[] {
+  return (Object.keys(ENTITLEMENT_DEFAULTS) as (keyof Entitlements)[])
+    .filter(
+      (key): key is Feature =>
+        typeof ENTITLEMENT_DEFAULTS[key] === "boolean" &&
+        current[key] === true &&
+        target[key] === false,
+    )
+    .reverse();
 }
 
 /** One plain sentence for each thing that stops working; empty when
@@ -74,12 +102,39 @@ export function downgradeImpact(input: DowngradeInput, target: Entitlements): st
       );
     }
   }
+  if (input.whiteLabel && !target.white_label) {
+    lines.push(
+      `${plan} doesn't include white-label. Your forms, emails and sign-in page show Haikuform's name again.`,
+    );
+  }
+  if (input.portal && !target.respondent_portal) {
+    lines.push(
+      `${plan} doesn't include the respondent portal. Yours closes after a short grace period.`,
+    );
+  }
   if (target.storage_mb !== null && input.storageMb > target.storage_mb) {
     const gb = (mb: number) =>
       mb >= 1000 ? `${Math.round(mb / 100) / 10} GB` : `${Math.round(mb)} MB`;
     lines.push(
       `Your files take ${gb(input.storageMb)}; ${plan} includes ${gb(target.storage_mb)}. Nothing is deleted, but new uploads stop until you're under that.`,
     );
+  }
+  if (input.current) {
+    // Said above already, with what happens to it.
+    const said = new Set<Feature>([
+      ...(input.clientWorkspaces > 0 ? (["client_workspaces"] as const) : []),
+      ...(input.whiteLabel ? (["white_label"] as const) : []),
+      ...(input.portal ? (["respondent_portal"] as const) : []),
+    ]);
+    const lost = featuresLost(input.current, target).filter((f) => !said.has(f));
+    if (lost.length > 0) {
+      const names = lost.slice(0, FEATURES_NAMED).map(featureName);
+      if (lost.length > FEATURES_NAMED)
+        names.push(`${lost.length - FEATURES_NAMED} more features`);
+      lines.push(
+        `${said.size > 0 ? "Also not" : "Not"} included on ${plan}: ${list(names)}.`,
+      );
+    }
   }
   return lines;
 }

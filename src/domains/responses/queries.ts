@@ -755,7 +755,13 @@ export type CheckedAnswers =
 
 /** An answer the server refused. `reason` names a lead check that
  * refused it (P2 spec 5): "disposable", "free", "landline" … */
-export type AnswerError = { questionId: string; message: string; reason?: string };
+export type AnswerError = {
+  questionId: string;
+  message: string;
+  reason?: string;
+  /** Contact details are asked one at a time: which one it's about. */
+  field?: "phone";
+};
 
 /** Whether the response's workspace has the Pro lead checks. */
 async function leadChecksAllowed(admin: Client, responseId: string): Promise<boolean> {

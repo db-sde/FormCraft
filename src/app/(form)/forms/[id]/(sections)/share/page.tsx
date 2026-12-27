@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { loadFormForPage } from "../../load-form";
 import { CopyLinkRow, ShareNow } from "@/components/forms/share-now";
 import { PhoneReveal } from "@/components/shared/phone-reveal";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { ShareWordPress } from "@/components/forms/share-wordpress";
 import { customDomainOf } from "@/domains/domains/custom-domains";
 import { effectiveWhiteLabel } from "@/domains/white-label";
@@ -81,6 +82,7 @@ export default async function SharePage({
     isLive,
     savesUnfinished:
       (settings?.savePartialResponses ?? true) && entitlements.partial_responses,
+    planSavesUnfinished: entitlements.partial_responses,
   });
 
   // A timed quiz (P3 spec 49): its extra-time links (Pro).
@@ -386,6 +388,9 @@ export default async function SharePage({
           <Button asChild size="sm">
             <Link href={`/forms/${formId}?leadCapture=1`}>Add lead capture</Link>
           </Button>
+        ) : leadCapture.state === "paused" && !entitlements.partial_responses ? (
+          // No setting turns it on: the plan does.
+          <PlanLockNote feature="partial_responses" />
         ) : leadCapture.state === "paused" ? (
           <Button asChild variant="outline" size="sm">
             <Link href={`/forms/${formId}/settings`}>Open settings</Link>

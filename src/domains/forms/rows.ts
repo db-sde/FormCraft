@@ -1,3 +1,4 @@
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1, RowV1 } from "./schema/v1";
 
 /**
@@ -410,7 +411,7 @@ export function builderPages(
     if (question.type === "page_break") {
       pages.push({
         breakId: question.id,
-        title: question.label.trim() || null,
+        title: readableTitle(question.label, schema.questions, "") || null,
         rows: [],
       });
       continue;

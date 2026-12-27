@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { loadFormForPage } from "../../../../load-form";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { hasPermission } from "@/domains/workspaces/permissions";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import { appBaseUrlFor } from "@/domains/white-label/app-host";
@@ -95,7 +96,7 @@ export default async function ReportBuilderPage({
     return [
       {
         id: q.id,
-        label: q.label || "Untitled question",
+        label: readableTitle(q.label, schema?.questions ?? [], "Untitled question"),
         type: questionTypeLabel(q),
         kind,
         filterable: FILTER_TYPES.has(q.type),

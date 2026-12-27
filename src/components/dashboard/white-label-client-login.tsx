@@ -7,6 +7,8 @@ import { toast } from "@/lib/toast";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLiveValue } from "@/lib/live-value";
+import { savedProductName } from "./white-label-name";
 import {
   addAppHostAction,
   checkAppHostAction,
@@ -37,7 +39,7 @@ type CheckedHost = {
 export function WhiteLabelClientLogin({
   login: loaded,
   isHome,
-  productName,
+  productName: serverName,
   agencyName,
   enabled,
 }: {
@@ -50,6 +52,7 @@ export function WhiteLabelClientLogin({
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const productName = useLiveValue(savedProductName) || serverName;
   const [host, setHost] = useState("");
   const [error, setError] = useState<string | null>(null);
   // What "Check records" just found, shown at once rather than after the

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "cn";
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import {
   FIELD_KINDS,
   FIELD_LABEL,
@@ -271,7 +272,7 @@ export function SigningSetupEditor({
           <option value="">Pick a question</option>
           {(what === "email" ? emailQuestions : questions).map((q) => (
             <option key={q.id} value={q.id}>
-              {q.label || "Untitled question"}
+              {readableRecall(q.label, questions) || "Untitled question"}
             </option>
           ))}
         </select>

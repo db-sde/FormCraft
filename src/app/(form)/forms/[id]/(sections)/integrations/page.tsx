@@ -1,5 +1,6 @@
 import { ApprovalFlowBuilder } from "@/components/approvals/flow-builder";
 import { PlanLockNote } from "@/components/shared/plan-gate";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { templateForSend } from "@/domains/email-templates/queries";
 import {
   COMPANY_SOURCES,
@@ -914,7 +915,7 @@ export default async function IntegrationsPage({
                 .map(({ question: q, number }) => ({
                   id: q.id,
                   number,
-                  label: q.label.trim() || "Untitled",
+                  label: readableTitle(q.label, schema?.questions ?? []),
                 }))}
             />
           </Section>
@@ -937,7 +938,7 @@ export default async function IntegrationsPage({
                 .map(({ question: q, number }) => ({
                   id: q.id,
                   number,
-                  label: q.label.trim() || "Untitled",
+                  label: readableTitle(q.label, schema?.questions ?? []),
                 }))}
             />
           </Section>
@@ -994,7 +995,7 @@ export default async function IntegrationsPage({
               }
               sources={numbered
                 .flatMap(({ question: q, number }) => {
-                  const label = `${number} · ${q.label.trim() || "Untitled"}`;
+                  const label = `${number} · ${readableTitle(q.label, schema?.questions ?? [])}`;
                   if (q.type === "contact_info") {
                     return ((q.settings as { fields?: string[] }).fields ?? []).map(
                       (field) => ({
@@ -1048,7 +1049,7 @@ export default async function IntegrationsPage({
               questions={numbered.map(({ question: q, number }) => ({
                 id: q.id,
                 type: q.type,
-                label: `${number} · ${q.label.trim() || "Untitled"}`,
+                label: `${number} · ${readableTitle(q.label, schema?.questions ?? [])}`,
               }))}
             />
           );
@@ -1105,7 +1106,7 @@ export default async function IntegrationsPage({
                 .map(({ question: q, number }) => ({
                   id: q.id,
                   number,
-                  label: q.label.trim() || "Untitled",
+                  label: readableTitle(q.label, schema?.questions ?? []),
                 }))}
               fields={(schema?.hiddenFields ?? []).map((f) => f.name)}
             />
@@ -1132,7 +1133,7 @@ export default async function IntegrationsPage({
                 emailConfigured={emailAvailable}
                 emailQuestions={(schema ? emailQuestions(schema) : []).map((q) => ({
                   id: q.id,
-                  label: `${numbered.find((x) => x.question.id === q.id)?.number ?? ""} · ${q.label.trim() || "Untitled"}`,
+                  label: `${numbered.find((x) => x.question.id === q.id)?.number ?? ""} · ${readableTitle(q.label, schema?.questions ?? [])}`,
                 }))}
               />
             )}
@@ -1159,7 +1160,7 @@ export default async function IntegrationsPage({
               }))}
               emailQuestions={(schema ? emailQuestions(schema) : []).map((q) => ({
                 id: q.id,
-                label: `${numbered.find((x) => x.question.id === q.id)?.number ?? ""} · ${q.label.trim() || "Untitled"}`,
+                label: `${numbered.find((x) => x.question.id === q.id)?.number ?? ""} · ${readableTitle(q.label, schema?.questions ?? [])}`,
               }))}
               nameQuestions={numbered
                 .filter(
@@ -1169,11 +1170,11 @@ export default async function IntegrationsPage({
                 )
                 .map(({ question: q, number }) => ({
                   id: q.id,
-                  label: `${number} · ${q.label.trim() || "Untitled"}`,
+                  label: `${number} · ${readableTitle(q.label, schema?.questions ?? [])}`,
                 }))}
               endings={(schema?.endings ?? []).map((e) => ({
                 id: e.id,
-                label: e.title.trim() || "Untitled ending",
+                label: readableTitle(e.title, schema?.questions ?? [], "Untitled ending"),
               }))}
               variables={(schema?.variables ?? [])
                 .filter((v) => v.type === "number")

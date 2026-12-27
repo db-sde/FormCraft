@@ -1,3 +1,4 @@
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { CalculationV1, Expr } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import {
@@ -189,7 +190,7 @@ function issuesOf(
             severity: "error",
             title: "Wrong type",
             questionId: q.id,
-            message: `Question ${ctx.number.get(q.id)} (“${q.label || "Untitled"}”) doesn't give a number, so it counts as 0. Change it back to a number or choice question, or remove it from the formula.`,
+            message: `Question ${ctx.number.get(q.id)} (“${readableTitle(q.label, [...ctx.questions.values()])}”) doesn't give a number, so it counts as 0. Change it back to a number or choice question, or remove it from the formula.`,
           });
         } else if (
           CALC_CHOICE_TYPES.has(q.type) &&
@@ -233,8 +234,8 @@ function issuesOf(
                 risk === "zero"
                   ? "It divides by 0, so the result is always 0. Change the number it divides by."
                   : !risk.required || risk.visibleIf
-                    ? `“${risk.label || "Untitled"}” can be empty or 0, so the division can give 0. Wrap it: MAX(…, 1), or make it required with a minimum above 0.`
-                    : `“${risk.label || "Untitled"}” can be 0, so the division can give 0. Wrap it: MAX(…, 1), or give it a minimum above 0.`,
+                    ? `“${readableTitle(risk.label, [...ctx.questions.values()])}” can be empty or 0, so the division can give 0. Wrap it: MAX(…, 1), or make it required with a minimum above 0.`
+                    : `“${readableTitle(risk.label, [...ctx.questions.values()])}” can be 0, so the division can give 0. Wrap it: MAX(…, 1), or give it a minimum above 0.`,
             });
           }
         }

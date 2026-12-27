@@ -18,16 +18,21 @@ export function leadCaptureStatus(input: {
   publishedHasContactStep: boolean;
   isLive: boolean;
   savesUnfinished: boolean;
+  /** False when the plan can't keep unfinished responses (Free): details
+   * then arrive with the submission, and no setting changes that. */
+  planSavesUnfinished?: boolean;
 }): LeadCaptureStatus {
   const { draftHasContactStep, publishedHasContactStep, isLive, savesUnfinished } = input;
+  const planSaves = input.planSavesUnfinished ?? true;
 
   if (publishedHasContactStep && isLive) {
     if (!savesUnfinished) {
       return {
         state: "paused",
         title: "Lead capture is limited",
-        description:
-          "This form has a contact step, but it isn't saving unfinished responses — so you only get contact details from people who submit. Turn on “Save unfinished responses” in Settings to keep the rest.",
+        description: !planSaves
+          ? "Contact details are saved when the form is submitted. Your plan doesn't keep the details of people who don't finish."
+          : "This form has a contact step, but it isn't saving unfinished responses — so you only get contact details from people who submit. Turn on “Save unfinished responses” in Settings to keep the rest.",
       };
     }
     return {
@@ -52,7 +57,8 @@ export function leadCaptureStatus(input: {
   return {
     state: "off",
     title: "Lead capture is off",
-    description:
-      "Add a Contact info step before your last question to keep the details of people who don't finish.",
+    description: planSaves
+      ? "Add a Contact info step before your last question to keep the details of people who don't finish."
+      : "Add a Contact info step to ask for name, email and phone. Details are saved when the form is submitted.",
   };
 }

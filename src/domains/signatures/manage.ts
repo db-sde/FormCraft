@@ -229,7 +229,7 @@ export async function requestPage(admin: Client, formId: string, requestId: stri
     events: (events ?? []).map((e) => ({
       id: e.id,
       at: e.at,
-      who: e.signer_id ? (names.get(e.signer_id) ?? "Signer") : "System",
+      who: auditWho(e, names),
       event: e.event,
       detail: e.detail ?? e.event,
       ip: (e.ip as string | null) ?? null,
@@ -257,6 +257,19 @@ export async function responseSignatures(admin: Client, responseId: string) {
       total: list.length,
     };
   });
+}
+
+/** Who an audit row names. Cancelling is a teammate's doing and has no
+ * signer, but the event says who: "Ana cancelled it: wrong price"
+ * (round-three retest: it read "System"). */
+export function auditWho(
+  e: { signer_id: string | null; event: string; detail: string | null },
+  names: ReadonlyMap<string, string>,
+): string {
+  if (e.signer_id) return names.get(e.signer_id) ?? "Signer";
+  if (e.event === "voided" && e.detail && !e.detail.startsWith("Cancelled: "))
+    return /^(.+?) cancelled it: /.exec(e.detail)?.[1] ?? "System";
+  return "System";
 }
 
 /** The audit trail as CSV (the request page's "Export CSV"). */

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 
 /**
@@ -62,7 +63,7 @@ export function emailQuestions(schema: FormSchemaV1): { id: string; label: strin
   return [...schema.questions]
     .sort((a, b) => a.order - b.order)
     .filter((q) => q.type === "email")
-    .map((q) => ({ id: q.id, label: q.label || "Email" }));
+    .map((q) => ({ id: q.id, label: readableTitle(q.label, schema.questions, "Email") }));
 }
 
 /**

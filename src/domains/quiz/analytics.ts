@@ -1,3 +1,4 @@
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { canBeTimed } from "./timer";
 
@@ -61,7 +62,7 @@ export function summarizeQuizTimes(
     if (!t) continue;
     questions.push({
       questionId: q.id,
-      label: q.label.trim() || "Untitled",
+      label: readableTitle(q.label, schema.questions),
       count: t.count,
       averageMs: t.count > 0 ? Math.round(t.sum / t.count) : null,
       ranOut: t.ranOut,

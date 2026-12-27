@@ -1,7 +1,8 @@
 import { ChatTag } from "@/components/responses/chat-transcript";
-import { TabLink } from "@/components/shared/tab-link";
+import { TabLink, TabList } from "@/components/shared/tab-link";
 import { getViewer } from "@/lib/time/viewer-server";
 import { countOf } from "@/lib/format/count";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { shortDate } from "@/domains/surveys/schedule-rules";
 import { companyFilterChoices } from "@/domains/enrichment/list";
 import { CompanyCell } from "@/components/enrichment/company-cell";
@@ -259,12 +260,14 @@ function ReachCard({ reach }: { reach: Reach }) {
         . Everyone who stopped is counted, including anyone still answering.
       </p>
       <ol className="flex flex-col gap-2.5">
-        {reach.steps.map((step, i) => (
+        {reach.steps.map((step) => (
           <li
             key={step.questionId}
             className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-3 text-sm"
           >
-            <span className="text-muted-foreground tabular-nums">{i + 1}</span>
+            <span className="text-muted-foreground tabular-nums">
+              {step.number ?? ""}
+            </span>
             <div className="min-w-0">
               <p className="truncate">{step.label}</p>
               <div
@@ -346,7 +349,7 @@ function placesSummary(
       lines.push({
         key: `${q.id}:${o.id}`,
         label: o.label || "Untitled option",
-        question: q.label || "Untitled question",
+        question: readableTitle(q.label, questions, "Untitled question"),
         max: row.max_count,
         taken: row.taken,
         held: row.held,
@@ -772,7 +775,7 @@ export default async function ResponsesPage({
   const memberName = new Map(members.map((m) => [m.id, m.name]));
 
   const answerGroups: FilterGroup[] = choiceQuestions.map(({ question, choices }) => ({
-    label: question.label || "Untitled question",
+    label: readableTitle(question.label, latest?.questions ?? [], "Untitled question"),
     options: choices.map((c) => ({
       label: c.label,
       href: href({ q: question.id, a: String(c.value), page: undefined }),
@@ -954,9 +957,9 @@ export default async function ResponsesPage({
                 />
               )}
             </div>
-            <div
-              role="tablist"
-              aria-label="Show"
+            <TabList
+              label="Show"
+              selected={tab}
               className="bg-accent grid grid-cols-4 gap-1 rounded-[12px] p-1"
             >
               {(
@@ -969,20 +972,17 @@ export default async function ResponsesPage({
               ).map(([id, label, to]) => (
                 <TabLink
                   key={id}
-                  selected={tab === id}
+                  id={id}
                   href={to}
                   scroll={false}
-                  className={cn(
-                    "fc-focus relative grid h-11 place-items-center rounded-[9px] text-[14px]",
-                    tab === id
-                      ? "bg-card font-bold shadow-[0_1px_2px_rgba(23,24,28,.1)]"
-                      : "text-muted-foreground",
-                  )}
+                  className="fc-focus relative grid h-11 place-items-center rounded-[9px] text-[14px]"
+                  selectedClassName="bg-card font-bold shadow-[0_1px_2px_rgba(23,24,28,.1)]"
+                  idleClassName="text-muted-foreground"
                 >
                   {label}
                 </TabLink>
               ))}
-            </div>
+            </TabList>
             {tab === "table" && (
               <nav aria-label="Which responses" className="flex flex-wrap gap-2">
                 {(
@@ -1172,9 +1172,9 @@ export default async function ResponsesPage({
 
           <div className="flex flex-wrap items-center gap-2.5 max-md:hidden">
             {completed && (
-              <div
-                role="tablist"
-                aria-label="Show as"
+              <TabList
+                label="Show as"
+                selected={tab}
                 className="border-ink bg-card flex gap-0.5 rounded-[8px] border p-[3px] text-[13.5px] font-semibold"
               >
                 {(
@@ -1187,7 +1187,7 @@ export default async function ResponsesPage({
                 ).map(([id, label, Icon]) => (
                   <TabLink
                     key={id}
-                    selected={tab === id}
+                    id={id}
                     href={href({
                       tab: id === "table" ? undefined : id,
                       page: undefined,
@@ -1195,28 +1195,26 @@ export default async function ResponsesPage({
                       y: undefined,
                     })}
                     scroll={false}
-                    className={cn(
-                      "fc-focus relative flex items-center gap-1.5 rounded-[5px] px-3 py-[5px]",
-                      tab === id
-                        ? "bg-secondary text-secondary-foreground"
-                        : "text-muted-foreground hover:bg-hover-wash hover:text-foreground",
-                    )}
+                    className="fc-focus relative flex items-center gap-1.5 rounded-[5px] px-3 py-[5px]"
+                    selectedClassName="bg-secondary text-secondary-foreground"
+                    idleClassName="text-muted-foreground hover:bg-hover-wash hover:text-foreground"
                   >
                     <Icon className="size-3.5" />
                     {label}
                   </TabLink>
                 ))}
                 {/* Shareable results reports (P2 spec 9): their own page. */}
-                <Link
-                  role="tab"
-                  aria-selected={false}
+                <TabLink
+                  id="reports"
                   href={`${base}/reports`}
-                  className="fc-focus text-muted-foreground hover:bg-hover-wash hover:text-foreground flex items-center gap-1.5 rounded-[5px] px-3 py-[5px]"
+                  className="fc-focus relative flex items-center gap-1.5 rounded-[5px] px-3 py-[5px]"
+                  selectedClassName="bg-secondary text-secondary-foreground"
+                  idleClassName="text-muted-foreground hover:bg-hover-wash hover:text-foreground"
                 >
                   <Share2 className="size-3.5" />
                   Reports
-                </Link>
-              </div>
+                </TabLink>
+              </TabList>
             )}
             {tab !== "steps" && (
               <>
@@ -1306,12 +1304,24 @@ export default async function ResponsesPage({
                 {completed && endings.length > 1 && (
                   <FilterChip
                     icon={<Flag />}
-                    label={ending ? ending.title || "Untitled ending" : "Ending"}
+                    label={
+                      ending
+                        ? readableTitle(
+                            ending.title,
+                            latest?.questions ?? [],
+                            "Untitled ending",
+                          )
+                        : "Ending"
+                    }
                     active={!!ending}
                     clearHref={href({ ending: undefined, page: undefined })}
                     clearLabel="Clear the ending filter"
                     options={endings.map((e) => ({
-                      label: e.title || "Untitled ending",
+                      label: readableTitle(
+                        e.title,
+                        latest?.questions ?? [],
+                        "Untitled ending",
+                      ),
                       href: href({ ending: e.id, page: undefined }),
                       selected: e.id === ending?.id,
                     }))}
@@ -1364,7 +1374,7 @@ export default async function ResponsesPage({
                     icon={<Plus />}
                     label={
                       answer && answerQuestion && answerChoice
-                        ? `${answerQuestion.question.label || "Untitled question"}: ${answerChoice.label}`
+                        ? `${readableTitle(answerQuestion.question.label, latest?.questions ?? [], "Untitled question")}: ${answerChoice.label}`
                         : "Filter by answer"
                     }
                     active={!!answer}
@@ -1549,7 +1559,7 @@ export default async function ResponsesPage({
               )}
               questions={crossable.map((q) => ({
                 id: q.id,
-                label: q.label.trim() || "Untitled",
+                label: readableTitle(q.label, latest?.questions ?? []),
               }))}
               rowId={crossRow}
               columnId={crossColumn}
@@ -1804,7 +1814,17 @@ function buildTable(
 ): { columns: TableColumn[]; rows: TableRow[] } {
   const { completed, workflow, approvals, questionTypes, memberName, outcomePoints } =
     options;
+  const firstQuestion = responses.previewColumns[0]?.questionId;
+  // The first question's answers are encrypted: a lock says nothing about
+  // which response it is, so the row's link has a column of its own
+  // (round-three retest).
+  const ownLink =
+    !!firstQuestion &&
+    responses.items.some((item) =>
+      options.encrypted.get(item.id)?.includes(firstQuestion),
+    );
   const columns: TableColumn[] = [
+    ...(ownLink ? [{ key: "response", label: "Response", width: 150 }] : []),
     ...responses.previewColumns.map((c, i) => ({
       key: `q:${c.questionId}`,
       label: c.label,
@@ -1875,7 +1895,6 @@ function buildTable(
       : []),
   ];
 
-  const firstQuestion = responses.previewColumns[0]?.questionId;
   const rows: TableRow[] = responses.items.map((item) => {
     const cells: Record<string, React.ReactNode> = {};
     const titles: Record<string, string | undefined> = {};
@@ -2062,12 +2081,12 @@ function buildTable(
       );
     }
     const name = (firstQuestion && item.preview[firstQuestion]?.split("\n")[0]) || "";
-    const firstEncrypted = !!firstQuestion && !!encryptedHere?.includes(firstQuestion);
     return {
       id: item.id,
       who: name || "an anonymous respondent",
-      linkText: name || (firstQuestion ? "Anonymous" : "Open response"),
-      ...(firstEncrypted ? { linkCell: cells[`q:${firstQuestion}`] } : {}),
+      linkText: ownLink
+        ? "Open response"
+        : name || (firstQuestion ? "Anonymous" : "Open response"),
       cells,
       titles,
     };

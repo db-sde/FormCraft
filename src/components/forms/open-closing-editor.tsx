@@ -34,7 +34,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { LocalTime } from "@/components/local-time";
+import { LocalTime, useViewerZone } from "@/components/local-time";
+import { formatDateTime } from "@/lib/time/format";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -132,6 +133,10 @@ export function OpenClosingEditor({
     : "";
   const [zoneEdit, setZone] = useState<string | null>(null);
   const zone = zoneEdit ?? initial.scheduleTz ?? browserZone;
+
+  const { locale } = useViewerZone();
+  // The app's one date style (HF-38), in the schedule's zone, picked above.
+  const inZone = (date: Date) => formatDateTime(date, { timeZone: zone, locale });
 
   const opensWasOn = initial.opensAt !== null && !isPast(new Date(initial.opensAt));
   const [opensOn, setOpensOn] = useState(opensWasOn);
@@ -533,12 +538,8 @@ export function OpenClosingEditor({
           )}
           {zone && (opensTime || closesTime) && !opensProblem && (
             <p className="text-sm" data-testid="schedule-sentence">
-              {opensTime
-                ? `Opens ${describeInZone(opensTime.toISOString(), zone)}`
-                : "Open now"}
-              {closesTime
-                ? ` and closes ${describeInZone(closesTime.toISOString(), zone)}.`
-                : "."}
+              {opensTime ? `Opens ${inZone(opensTime)}` : "Open now"}
+              {closesTime ? ` and closes ${inZone(closesTime)}.` : "."}
               {opensTime && closesTime && (
                 <b>
                   {" "}

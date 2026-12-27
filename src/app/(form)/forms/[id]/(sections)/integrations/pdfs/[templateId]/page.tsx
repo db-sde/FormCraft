@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { loadFormForPage } from "../../../../load-form";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { getWorkspacePlan } from "@/domains/billing";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { getConfirmationSettings } from "@/domains/notifications/confirmation";
@@ -90,7 +91,8 @@ export default async function FillablePdfPage({
   const questions: MapperQuestion[] = answerQuestions(schema).map((q) => ({
     id: q.id,
     type: q.type,
-    title: q.label || "Untitled question",
+    title: readableTitle(q.label, schema.questions, "Untitled question"),
+    writtenTitle: q.label || "Untitled question",
     key: keys.get(q.id) ?? "",
     options: optionsOf(q),
     // Each part of a contact question can fill its own field (HF-104).

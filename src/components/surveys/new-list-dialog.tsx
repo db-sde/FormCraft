@@ -45,15 +45,22 @@ const select = "border-border bg-background h-9 rounded-md border px-2 text-sm";
  */
 export function NewListDialog({
   onClose,
+  onCreated,
   listId,
   listName,
 }: {
   onClose: (id: string | null) => void;
+  /** A new list was made, before the page has it. */
+  onCreated?: (id: string) => void;
   listId?: string;
   listName?: string;
 }) {
   const [source, setSource] = useState<Source>("csv");
   const [name, setName] = useState("");
+  const done = (id: string | null) => {
+    if (id) onCreated?.(id);
+    onClose(id);
+  };
   return (
     <Dialog open onOpenChange={(open) => !open && onClose(null)}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[640px]">
@@ -103,9 +110,11 @@ export function NewListDialog({
             </div>
           </>
         )}
-        {source === "csv" && <CsvSource name={name} listId={listId} onDone={onClose} />}
-        {source === "responses" && <ResponsesSource name={name} onDone={onClose} />}
-        {source === "sheet" && <SheetSourcePicker name={name} onDone={onClose} />}
+        {source === "csv" && (
+          <CsvSource name={name} listId={listId} onDone={onClose} onCreated={onCreated} />
+        )}
+        {source === "responses" && <ResponsesSource name={name} onDone={done} />}
+        {source === "sheet" && <SheetSourcePicker name={name} onDone={done} />}
       </DialogContent>
     </Dialog>
   );
@@ -115,10 +124,12 @@ function CsvSource({
   name,
   listId,
   onDone,
+  onCreated,
 }: {
   name: string;
   listId?: string;
   onDone: (id: string | null) => void;
+  onCreated?: (id: string) => void;
 }) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
@@ -307,7 +318,10 @@ function CsvSource({
                 setReport(r.report);
                 toast.success(r.report);
                 router.refresh();
-                if (!listId) router.push(`/contacts?list=${r.id}`);
+                if (!listId) {
+                  onCreated?.(r.id);
+                  router.push(`/contacts?list=${r.id}`);
+                }
               })
             }
           >

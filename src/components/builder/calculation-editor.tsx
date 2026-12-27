@@ -13,6 +13,7 @@ import {
   type CalculationV1,
   type Expr,
 } from "@/domains/forms/schema/logic-model";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import {
@@ -176,7 +177,7 @@ export function CalculationEditor({
   const formulaRefs: FormulaRef[] = [
     ...usable.map((q) => ({
       token: `q${numbers.get(q.id)}`,
-      label: `${numbers.get(q.id)} · ${q.label || "Untitled"}`,
+      label: `${numbers.get(q.id)} · ${readableTitle(q.label, schema.questions)}`,
       kind: "question" as const,
     })),
     ...others.map((c) => ({
@@ -440,7 +441,9 @@ export function CalculationEditor({
                     <span className="text-muted-foreground font-mono">
                       q{numbers.get(q.id)}
                     </span>
-                    <span className="truncate">{q.label || "Untitled"}</span>
+                    <span className="truncate">
+                      {readableTitle(q.label, schema.questions)}
+                    </span>
                   </button>
                 ))}
                 {others.map((c) => (
@@ -527,6 +530,7 @@ export function CalculationEditor({
             {editingTests && tested.length > 0 && (
               <TestAnswersForm
                 questions={tested}
+                allQuestions={schema.questions}
                 numbers={numbers}
                 tests={tests}
                 edited={tested.some((q) => q.id in editedTests)}
@@ -667,6 +671,7 @@ export function CalculationEditor({
  */
 function TestAnswersForm({
   questions,
+  allQuestions,
   numbers,
   tests,
   edited,
@@ -674,6 +679,8 @@ function TestAnswersForm({
   onReset,
 }: {
   questions: QuestionV1[];
+  /** The whole form's, so a title's pipes can be named. */
+  allQuestions: QuestionV1[];
   numbers: Map<string, number>;
   tests: Record<string, unknown>;
   edited: boolean;
@@ -686,7 +693,7 @@ function TestAnswersForm({
       <legend className="px-1 text-[13px] font-semibold">Test answers</legend>
       {questions.map((q) => {
         const id = `${formId}-${q.id}`;
-        const label = `${numbers.get(q.id)} · ${q.label || "Untitled"}`;
+        const label = `${numbers.get(q.id)} · ${readableTitle(q.label, allQuestions)}`;
         const answer = tests[q.id];
         return (
           <div

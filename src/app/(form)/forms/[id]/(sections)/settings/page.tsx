@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { workspaceLiveBase } from "@/lib/white-label/workspace-brand";
 import { PrefillPanel } from "@/components/forms/prefill-panel";
 import { EnrichmentPanel } from "@/components/enrichment/enrichment-panel";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { emailQuestions, readSettings } from "@/domains/enrichment/settings";
 import { keyStates, usageOverview } from "@/domains/enrichment/manage";
 import { canAdmin } from "@/domains/workspaces/team";
@@ -240,13 +241,13 @@ export default async function FormSettingsPage({
             questions: shown.questions
               .filter((q) => !neverSaved(q) && !SKIP.has(q.type) && q.type !== "email")
               .filter((q) => !q.type.startsWith("jump_to"))
-              .map((q) => ({ id: q.id, label: q.label.trim() || "Untitled" })),
+              .map((q) => ({ id: q.id, label: readableTitle(q.label, shown.questions) })),
             neverSaved: shown.questions
               .filter(neverSaved)
               .map((q) =>
                 q.type === "products"
-                  ? `Payment: ${q.label.trim() || "Products"}`
-                  : q.label.trim() || "Signature",
+                  ? `Payment: ${readableTitle(q.label, shown.questions, "Products")}`
+                  : readableTitle(q.label, shown.questions, "Signature"),
               ),
             smtpHost: smtp?.enabled ? smtp.host : null,
             formTitle: shown.meta.title,
@@ -601,7 +602,9 @@ export default async function FormSettingsPage({
               initial={access.keep_consent_certificates}
               consentQuestions={((draftForm ?? liveForm)?.questions ?? [])
                 .filter(isConsentQuestion)
-                .map((q) => q.label)}
+                .map((q) =>
+                  readableTitle(q.label, (draftForm ?? liveForm)?.questions ?? [], ""),
+                )}
               upgrade={
                 plan.entitlements.consent_certificates
                   ? null
@@ -636,7 +639,10 @@ export default async function FormSettingsPage({
               hasResponses={accepted > 0}
               groupQuestions={draftForm.questions
                 .filter((q) => q.type === "single_select" || q.type === "dropdown")
-                .map((q) => ({ id: q.id, label: q.label.trim() || "Untitled" }))}
+                .map((q) => ({
+                  id: q.id,
+                  label: readableTitle(q.label, draftForm.questions),
+                }))}
               canManage={canPublish}
               allowed={plan.entitlements.advanced_reports}
             />
@@ -870,12 +876,16 @@ async function editsSectionData(
         const lock = auto.get(q.id);
         return {
           id: q.id,
-          label: q.label.trim() || "Untitled",
+          label: readableTitle(q.label, draft.questions),
           lock: lock && lock !== "owner" ? lock : null,
         };
       }),
     recipient: recipientId
-      ? (draft.questions.find((q) => q.id === recipientId)?.label.trim() ?? "Email")
+      ? readableTitle(
+          draft.questions.find((q) => q.id === recipientId)?.label ?? "Email",
+          draft.questions,
+          "",
+        )
       : null,
     unavailable:
       editsUnavailableReason(draft) ??

@@ -144,7 +144,7 @@ test.describe("open on a set date", () => {
     await page.getByRole("switch", { name: "Open on a date" }).click();
     await page.getByLabel("Opens at").fill("2030-01-14T10:00");
     await expect(page.getByTestId("schedule-sentence")).toContainText(
-      "Opens Monday 14 January 2030, 10:00 AM IST",
+      "Opens 14 Jan 2030, 10:00 AM",
     );
     await page.getByRole("switch", { name: "Close on a date" }).click();
     await page.getByLabel("Closes at").fill("2030-01-12T10:00");

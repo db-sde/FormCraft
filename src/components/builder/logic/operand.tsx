@@ -2,6 +2,7 @@
 
 import { ArrowLeftRight, X } from "lucide-react";
 import { createContext, useContext } from "react";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { CompareOperator, Expr, Value } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import {
@@ -91,7 +92,7 @@ export function OperandSelect({
           <SelectGroup>
             <SelectLabel>Questions</SelectLabel>
             {questions.flatMap(({ question: q, number }) => {
-              const name = `${number} · ${q.label.trim() || "Untitled question"}`;
+              const name = `${number} · ${readableTitle(q.label, schema.questions, "Untitled question")}`;
               if (q.type === "contact_info") {
                 return q.settings.fields.map((f) => (
                   <SelectItem key={`${q.id}:${f}`} value={`a:${q.id}:${f}`}>

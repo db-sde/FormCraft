@@ -2,7 +2,7 @@
 
 import { checkCount, isConsentQuestion } from "@/domains/leads/checks";
 import { defaultTagText } from "@/domains/forms/defaults";
-import { readableRecall } from "@/domains/logic/recall-pattern";
+import { readableRecall, readableTitle } from "@/domains/logic/recall-pattern";
 import { useState } from "react";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import {
@@ -192,7 +192,7 @@ export function QuestionList({
         const ownHidden = question.hiddenFromRespondents === true;
         const label = pageBreak
           ? question.label.trim()
-            ? `Page · ${question.label.trim()}`
+            ? `Page · ${readableTitle(question.label, questions)}`
             : "Page break"
           : readableRecall(question.label, questions) || meta.label;
 

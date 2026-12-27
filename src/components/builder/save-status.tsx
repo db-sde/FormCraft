@@ -65,7 +65,9 @@ export function SaveStatus({
           data-save-state={state}
           className={cn(PILL, "text-muted-foreground border-transparent")}
         >
-          <Check className="size-[13px]" /> Saved
+          <Check className="size-[13px]" />{" "}
+          {/* Just the tick when the builder's header is tight. */}
+          <span className="@max-[25rem]/name:sr-only">Saved</span>
         </span>
       );
     case "error":

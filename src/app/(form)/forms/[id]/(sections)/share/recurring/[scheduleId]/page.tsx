@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { loadFormForPage } from "../../../../load-form";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { getPublishedSchema } from "@/domains/forms/queries";
 import { prefillable } from "@/domains/sources/prefill";
 import { listSummaries } from "@/domains/surveys/contacts";
@@ -131,7 +132,10 @@ export default async function SchedulePage({
           hidden={(schema?.hiddenFields ?? []).map((h) => h.name)}
           questions={(schema?.questions ?? [])
             .filter((q) => prefillable(q))
-            .map((q) => ({ id: q.id, label: q.label || "Untitled question" }))}
+            .map((q) => ({
+              id: q.id,
+              label: readableTitle(q.label, schema?.questions ?? [], "Untitled question"),
+            }))}
           trendQuestions={schema ? trendQuestions(schema) : []}
           firstQuestion={
             schema

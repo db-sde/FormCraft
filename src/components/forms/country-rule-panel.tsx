@@ -25,6 +25,7 @@ import {
   type GeoMode,
   type GeoRule,
 } from "@/domains/geo/rule";
+import { LocalTime } from "@/components/local-time";
 import { toast } from "@/lib/toast";
 
 type Mode = "off" | GeoMode;
@@ -59,16 +60,6 @@ function languageName(code: string): string {
   } catch {
     return code;
   }
-}
-
-function when(iso: string): string {
-  return new Date(iso).toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  });
 }
 
 /** A message for each of the form's languages: the form's own is
@@ -554,7 +545,7 @@ export function CountryRulePanel({
                   {log.recent.map((r, i) => (
                     <tr key={i} className="border-border border-t">
                       <td className="py-1.5 pr-2 whitespace-nowrap">
-                        {when(r.createdAt)}
+                        <LocalTime iso={r.createdAt} />
                       </td>
                       <td className="py-1.5 pr-2" title={countryName(r.country)}>
                         {r.country === "XX" ? "?" : r.country}

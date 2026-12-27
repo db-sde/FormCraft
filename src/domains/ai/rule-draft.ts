@@ -14,6 +14,7 @@ import {
 } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { CONTACT_FIELDS } from "@/domains/forms/schema/question-types";
+import { questionNumbers } from "@/domains/forms/question-numbers";
 import { analyzeLogic } from "@/domains/forms/schema/analyze";
 import { parseFormula } from "@/domains/logic/formula";
 
@@ -129,11 +130,25 @@ function options(q: QuestionV1): { id: string; label: string }[] {
 
 /** The form, as the model reads it: numbered questions with their
  * options, variables, URL fields and endings. Ids only where the draft
- * uses them (endings). */
+ * uses them (endings). The q numbers count every screen, as formulas do;
+ * the builder numbers only what takes an answer, so with a statement in
+ * the form the creator's "question 2" can be q3, and both are given
+ * (round-three retest: "question 2" changed the statement). */
 export function describeFormForAi(schema: FormSchemaV1): string {
   const lines: string[] = [`Form: ${schema.meta.title}`, "", "Questions:"];
-  ordered(schema).forEach((q, i) => {
+  const questions = ordered(schema);
+  const shown = questionNumbers(questions);
+  const differ = questions.some((q, i) => shown.get(q.id) !== i + 1);
+  if (differ)
+    lines.push(
+      "(The creator sees different numbers: screens that take no answer have none. When they say “question 2”, they mean the one marked question 2 below. Use the q numbers in the draft, and the creator's numbers in anything they will read.)",
+    );
+  questions.forEach((q, i) => {
     let line = `q${i + 1} [${q.type}] ${q.label.trim() || "Untitled"}`;
+    if (differ) {
+      const n = shown.get(q.id);
+      line += n === undefined ? " (no number for the creator)" : ` (question ${n})`;
+    }
     if (q.visibleIf) line += " (shown only sometimes)";
     lines.push(line);
     for (const o of options(q)) lines.push(`    option: ${o.label}`);

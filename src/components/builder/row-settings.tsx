@@ -2,6 +2,7 @@
 
 import { Columns3, Rows3 } from "lucide-react";
 import { cn } from "cn";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1, RowV1 } from "@/domains/forms/schema/v1";
 import {
   builderPages,
@@ -307,7 +308,10 @@ export function QuestionRowSection({
   const above = questionAbove(schema, question.id);
   const shares = canShareRow(question);
   const label = (id: string) =>
-    schema.questions.find((q) => q.id === id)?.label.trim() || "Untitled";
+    readableTitle(
+      schema.questions.find((q) => q.id === id)?.label ?? "",
+      schema.questions,
+    );
   return (
     <div className="grid grid-cols-2 gap-3.5" data-testid="row-section">
       <SectionHead>Side by side</SectionHead>

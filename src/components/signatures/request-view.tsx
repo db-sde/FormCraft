@@ -364,7 +364,7 @@ export function RequestView({
           <table className="w-full text-left text-sm" data-testid="audit-table">
             <thead className="text-muted-foreground text-xs">
               <tr>
-                <th className="py-2 pr-3 font-medium">Time (IST)</th>
+                <th className="py-2 pr-3 font-medium">Time</th>
                 <th className="py-2 pr-3 font-medium">Who</th>
                 <th className="py-2 pr-3 font-medium">Event</th>
                 <th className="py-2 pr-3 font-medium">IP address</th>

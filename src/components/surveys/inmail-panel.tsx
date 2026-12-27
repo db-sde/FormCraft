@@ -17,6 +17,7 @@ import {
   type InmailQuestion,
   type InmailSettings,
 } from "@/domains/surveys/inmail";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { fillTemplate, type ContactValues } from "@/domains/surveys/model";
 
 const select = "border-border bg-background h-9 rounded-md border px-2 text-sm";
@@ -66,7 +67,7 @@ export function InmailSection({
           </span>
           {ok ? (
             <span className="text-muted-foreground block text-xs">
-              1 · {question.label} · {kindLabel(question)}
+              1 · {readableTitle(question.label, [], "")} · {kindLabel(question)}
             </span>
           ) : (
             <span

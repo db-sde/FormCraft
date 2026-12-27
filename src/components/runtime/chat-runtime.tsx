@@ -5,16 +5,21 @@ import { ArrowUp, Loader2 } from "lucide-react";
 import { cn } from "cn";
 import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
-import type { AnswerMap } from "@/domains/logic/engine";
+import type { AnswerMap, EngineOptions } from "@/domains/logic/engine";
 import { EndingDocuments } from "./ending-documents";
 import type { EndingDocumentLink } from "@/domains/responses/after-submit";
 import {
+  advance,
   chatModeOf,
   chipsFor,
   greetingText,
+  initialState,
+  progressOf,
+  questionText,
+  type ChatContext,
   type Chip,
 } from "@/domains/chat-forms/engine";
-import { MESSAGE_MAX } from "@/domains/chat-forms/settings";
+import { DEFAULT_CHAT_AGENT, MESSAGE_MAX } from "@/domains/chat-forms/settings";
 import type { ChatMessage, ChatView } from "@/domains/chat-forms/service";
 import { RuntimeQuestionInput } from "./runtime-question-input";
 import { LimitAnswersContext } from "./option-limits";
@@ -67,10 +72,13 @@ export function ChatRuntime({
   onSubmit,
   test = false,
   getResponseId,
+  engineOptions,
   className,
 }: {
   /** The live form's response, for a card's file upload. */
   getResponseId?: () => Promise<string>;
+  /** This visit's hidden fields and seed, which the logic may read. */
+  engineOptions?: EngineOptions;
   compiled: CompiledFormV1;
   agentName: string;
   initials: string;
@@ -112,16 +120,30 @@ export function ChatRuntime({
   const resumedRef = useRef(false);
 
   // Before the chat starts (nothing is created until they answer): the
-  // greeting and the first question, worded as the server will.
-  const first = compiled.orderedQuestionIds
-    .map((id) => byId.get(id))
-    .find((q): q is QuestionV1 => !!q && chatModeOf(q) !== "skip");
+  // greeting, the first question and how many there are, worked out by
+  // the same rules as the server's, so "0 of 4" doesn't become "1 of 3"
+  // on the first answer (round-three retest).
+  const start = useMemo(() => {
+    const ctx: ChatContext = {
+      compiled,
+      settings: DEFAULT_CHAT_AGENT,
+      options: engineOptions ?? {},
+    };
+    const { state } = advance(ctx, initialState());
+    const first = state.current ? byId.get(state.current) : undefined;
+    return {
+      first,
+      ask: first ? questionText(ctx, state, first) : "",
+      progress: progressOf(ctx, state),
+    };
+  }, [compiled, byId, engineOptions]);
+  const first = start.first;
   const opening: ChatMessage[] = first
     ? [
         {
           seq: 1,
           role: "agent",
-          body: greetingText(agentName, first.label, true),
+          body: greetingText(agentName, start.ask, true, first.type),
         },
       ]
     : [];
@@ -265,13 +287,7 @@ export function ChatRuntime({
         : undefined;
   const canType =
     status === "open" && phase === "asking" && !cardQuestion && !busy && !ending;
-  const shownProgress = view?.progress ?? {
-    done: 0,
-    total: compiled.orderedQuestionIds.filter((id) => {
-      const q = byId.get(id);
-      return q && chatModeOf(q) !== "skip";
-    }).length,
-  };
+  const shownProgress = view?.progress ?? start.progress;
   // Submitted: complete (HF-119).
   const progress = ending
     ? { done: shownProgress.total, total: shownProgress.total }

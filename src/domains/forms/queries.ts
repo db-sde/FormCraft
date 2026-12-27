@@ -1,3 +1,4 @@
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { upgradeDefaultTheme } from "@/domains/themes/presets";
 import { withChoiceSnapshots } from "@/domains/sources/serve";
 import { withDependentChoices } from "@/domains/choice-lists/queries";
@@ -187,7 +188,7 @@ export function previewFromSchema(raw: unknown): FormPreview {
   }
   return {
     theme,
-    question: first.label || "Untitled question",
+    question: readableTitle(first.label ?? "", questions, "Untitled question"),
     chips: chips.slice(0, 4),
   };
 }

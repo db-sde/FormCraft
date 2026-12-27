@@ -6,16 +6,18 @@ import { generateFormAction } from "@/app/(dashboard)/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { NotSetUpYet } from "@/components/not-set-up-yet";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 
 /** "Describe your form" on the new-form page. The result opens in the
  * builder as an ordinary draft, to review and edit before publishing. */
 export function GenerateFormCard({
   enabled,
-  lockedReason = null,
+  locked = false,
 }: {
   enabled: boolean;
-  /** Not on the plan: said before anything's typed (QA FC15-26). */
-  lockedReason?: string | null;
+  /** Not on the plan: said before anything's typed, with Upgrade (QA
+   * FC15-26; round-three retest). */
+  locked?: boolean;
 }) {
   const [state, action] = useActionState(generateFormAction, null);
   // Kept when generating fails, so it can be edited and tried again.
@@ -47,7 +49,7 @@ export function GenerateFormCard({
           </span>
         </span>
       </label>
-      {lockedReason && <p className="text-muted-foreground text-sm">{lockedReason}</p>}
+      {locked && <PlanLockNote feature="ai_form_tools" />}
       <Textarea
         id="generate-prompt"
         name="prompt"
@@ -55,7 +57,7 @@ export function GenerateFormCard({
         maxLength={2000}
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
-        disabled={!!lockedReason}
+        disabled={locked}
         placeholder="A 10-question JavaScript quiz that shows a different ending for beginners, intermediates and experts"
       />
       {state?.message && (
@@ -64,7 +66,7 @@ export function GenerateFormCard({
         </p>
       )}
       <SubmitButton
-        disabled={!!lockedReason}
+        disabled={locked}
         className="self-start"
         icon={<Sparkles />}
         pendingLabel="Drafting your form…"

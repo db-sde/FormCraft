@@ -107,7 +107,16 @@ export type CompleteOutcome =
       /** A poll's results, a quiz's answer review (from the server). */
       extras?: EndingExtras;
     }
-  | { ok: false; message: string; errors?: { questionId: string; message: string }[] };
+  | {
+      ok: false;
+      message: string;
+      errors?: {
+        questionId: string;
+        message: string;
+        /** The contact detail it's about. */
+        field?: string;
+      }[];
+    };
 
 /**
  * What the ending shows below its text when there's no server (the
@@ -579,6 +588,13 @@ export function FormRuntime({
     const count = q?.type === "contact_info" ? q.settings.fields.length : 1;
     setContactStep(way === "back" ? count - 1 : 0);
   }
+  /** The contact detail an error is about, not the first one. */
+  function landOnField(at: { questionId: string; field?: string }) {
+    const q = compiled.schema.questions.find((x) => x.id === at.questionId);
+    if (q?.type !== "contact_info" || !at.field) return;
+    const step = q.settings.fields.findIndex((f) => f === at.field);
+    if (step >= 0) setContactStep(step);
+  }
   const currentIndex = compiled.orderedQuestionIds.indexOf(currentId);
   // Where the respondent goes from here, given the questions they have
   // already been shown (so a form with a legacy backward jump can't
@@ -729,9 +745,11 @@ export function FormRuntime({
       if (index >= 0) setHistory((h) => h.slice(0, index));
       setCurrentId(firstError.questionId);
       landOn(firstError.questionId, "forward");
+      landOnField(firstError);
       setError(firstError.message);
       return;
     }
+    if (firstError) landOnField(firstError);
     setError(firstError?.message ?? outcome.message);
   }
 

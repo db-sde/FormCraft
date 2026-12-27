@@ -26,7 +26,7 @@ import {
   setOutcomesOn,
   updateOutcome,
 } from "@/domains/quiz/outcome-builder";
-import { readableRecall } from "@/domains/logic/recall-pattern";
+import { readableRecall, readableTitle } from "@/domains/logic/recall-pattern";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,8 @@ const TIES: { value: OutcomesV1["tie"]; label: string; hint: string }[] = [
  * one that was deleted or never existed (round-two retest HF-117). */
 export function tiedHint(list: readonly { label: string; hidden?: boolean }[]): string {
   const named = list.filter((o) => !o.hidden && o.label.trim());
-  const other = (named[1] ?? named[0])?.label.trim();
+  // One outcome can't tie with itself (round-three retest).
+  const other = named[1]?.label.trim();
   return other
     ? `“You're also ${other}.” The first one is saved`
     : "Each tied outcome is shown. The first one is saved";
@@ -137,7 +138,9 @@ export function OutcomesEditor({
               setOutcomesOn(schema, value === "outcomes"),
               value === "outcomes"
                 ? "Outcome scoring on. Set the points on each question."
-                : `Outcomes kept for ${OUTCOMES_KEPT_DAYS} days in case you switch back. Their endings were removed.`,
+                : outcomes?.list.length === 1
+                  ? `Outcome kept for ${OUTCOMES_KEPT_DAYS} days in case you switch back. Its ending was removed.`
+                  : `Outcomes kept for ${OUTCOMES_KEPT_DAYS} days in case you switch back. Their endings were removed.`,
             )
           }
         />
@@ -403,7 +406,8 @@ export function OutcomesEditor({
                   <option value="">None: list order</option>
                   {singleChoice.map(({ question: q, number }) => (
                     <option key={q.id} value={q.id}>
-                      {number} · {q.label.trim() || "Untitled question"}
+                      {number} ·{" "}
+                      {readableTitle(q.label, schema.questions, "Untitled question")}
                     </option>
                   ))}
                 </select>
@@ -568,6 +572,7 @@ function TestScoring({ schema }: { schema: FormSchemaV1 }) {
               <TestAnswer
                 key={q.id}
                 question={q}
+                title={readableTitle(q.label, schema.questions, "Untitled question")}
                 number={number}
                 value={answers[q.id]}
                 onChange={(value) =>
@@ -615,17 +620,19 @@ function TestScoring({ schema }: { schema: FormSchemaV1 }) {
 
 function TestAnswer({
   question,
+  title,
   number,
   value,
   onChange,
 }: {
   question: QuestionV1;
+  title: string;
   number: number;
   value: unknown;
   onChange: (value: unknown) => void;
 }) {
   const choices = pointAnswers(question);
-  const name = `${number} · ${question.label.trim() || "Untitled question"}`;
+  const name = `${number} · ${title}`;
   if (question.type === "multi_select") {
     const chosen = Array.isArray(value) ? (value as string[]) : [];
     return (

@@ -897,6 +897,11 @@ export function PublicFormRuntime({
     () => ({ ...(resumed?.hidden ?? urlHidden), ...lookupValues }),
     [resumed, urlHidden, lookupValues],
   );
+  // What a chat's first question and count are worked out from.
+  const chatOptions = useMemo(
+    () => ({ hidden: shownHidden, seed: resumed?.seed ?? freshSeed }),
+    [shownHidden, resumed, freshSeed],
+  );
   const scores = useMemo(() => {
     if (!serverScores) return undefined;
     return async (answers: AnswerMap, path: string[]) => {
@@ -1816,7 +1821,7 @@ export function PublicFormRuntime({
           code?: string;
           message?: string;
           endingId?: string;
-          errors?: { questionId: string; message: string }[];
+          errors?: { questionId: string; message: string; field?: string }[];
         };
       } | null;
       // Already submitted (another tab, or a resume link opened after the
@@ -2195,6 +2200,7 @@ export function PublicFormRuntime({
                               <ChatRuntime
                                 key={`chat-${classicKey}`}
                                 compiled={shown}
+                                engineOptions={chatOptions}
                                 agentName={chat.agentName}
                                 initials={chat.initials}
                                 transport={chatTransport}

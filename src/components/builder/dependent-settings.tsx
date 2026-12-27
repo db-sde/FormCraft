@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { builderListsAction, levelLabelsAction } from "@/app/(dashboard)/lists/actions";
 import { cn } from "@/lib/utils";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { ListSummary } from "@/domains/choice-lists/manage";
 import {
   parentCandidates,
@@ -238,7 +239,7 @@ export function DependentSettings({
                 <option value="">Choose a question</option>
                 {parents.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.label.trim() || "Untitled"}
+                    {readableTitle(p.label, questions)}
                   </option>
                 ))}
               </select>

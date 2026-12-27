@@ -26,9 +26,12 @@ type Multi = Extract<QuestionV1, { type: "multi_select" }>;
  * starts off or on (its default, spec 15). */
 export function SwitchSettings({
   question,
+  title,
   onChange,
 }: {
   question: YesNo;
+  /** The question's title, with pipes in words. */
+  title: string;
   onChange: (next: QuestionV1) => void;
 }) {
   const s = question.settings;
@@ -57,7 +60,7 @@ export function SwitchSettings({
               className={PANEL_INPUT}
               aria-label="Label next to the switch"
               value={s.switchLabel ?? ""}
-              placeholder={question.label || "Yes, ₹149 per person"}
+              placeholder={title || "Yes, ₹149 per person"}
               maxLength={80}
               onChange={(e) =>
                 onChange({

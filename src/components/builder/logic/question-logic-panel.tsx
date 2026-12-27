@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, CornerDownRight, Eye, Plus, ShieldCheck, Trophy } from "lucide-react";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { answerJumps, describeTarget, optionLabel } from "@/domains/forms/answer-jumps";
 import { nanoid } from "nanoid";
 import { freeName } from "./check-logic";
@@ -351,7 +352,9 @@ function AnswerJumpList({
           {j.target.kind === "unset" ? (
             <>
               <b>pick a new place</b>
-              {j.target.was ? ` (it went to “${j.target.was}”, which was deleted)` : ""}
+              {j.target.was
+                ? ` (it went to “${readableTitle(j.target.was, schema.questions)}”, which was deleted)`
+                : ""}
             </>
           ) : (
             <b>{describeTarget(schema, j.target)}</b>

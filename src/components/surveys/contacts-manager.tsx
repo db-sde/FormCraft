@@ -77,6 +77,10 @@ export function ContactsManager({
   const [busy, start] = useTransition();
   // A deleted list leaves at once, not after a reload (round-two retest).
   const [deleted, setDeleted] = useState<ReadonlySet<string>>(new Set());
+  // A list just made, until the page has it: "No contacts yet" isn't true
+  // any more (round-three retest).
+  const [made, setMade] = useState<string | null>(null);
+  if (made && allLists.some((l) => l.id === made)) setMade(null);
   const lists = allLists.filter((l) => !deleted.has(l.id));
   const list = lists.find((l) => l.id === listId) ?? null;
 
@@ -105,7 +109,9 @@ export function ContactsManager({
   // the list view, so an import's report isn't lost.
   const dialogs = (
     <>
-      {dialog === "new" && <NewListDialog key="new" onClose={() => setDialog(null)} />}
+      {dialog === "new" && (
+        <NewListDialog key="new" onCreated={setMade} onClose={() => setDialog(null)} />
+      )}
       {dialog === "add" && list && (
         <NewListDialog
           key="add"
@@ -123,18 +129,24 @@ export function ContactsManager({
   if (empty)
     return (
       <>
-        <EmptyState
-          icon={Contact}
-          title="No contacts yet"
-          description="Upload a CSV, use people who answered a form before, or read a Google Sheet."
-          actions={
-            canEdit ? (
-              <Button onClick={() => setDialog("new")}>
-                <Plus /> New list
-              </Button>
-            ) : null
-          }
-        />
+        {made ? (
+          <p role="status" className="text-muted-foreground py-16 text-center text-sm">
+            Opening your new list…
+          </p>
+        ) : (
+          <EmptyState
+            icon={Contact}
+            title="No contacts yet"
+            description="Upload a CSV, use people who answered a form before, or read a Google Sheet."
+            actions={
+              canEdit ? (
+                <Button onClick={() => setDialog("new")}>
+                  <Plus /> New list
+                </Button>
+              ) : null
+            }
+          />
+        )}
         {dialogs}
       </>
     );

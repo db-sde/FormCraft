@@ -21,6 +21,7 @@ import type {
   RuleV1,
   VariableOperation,
 } from "@/domains/forms/schema/logic-model";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { parseFormula, printFormula } from "@/domains/logic/formula";
 import { questionsAfter } from "@/domains/forms/builder";
@@ -459,7 +460,8 @@ function ActionFields({
           <SelectContent position="popper">
             {targets.map((q) => (
               <SelectItem key={q.id} value={q.id}>
-                {numbers.get(q.id)} · {q.label.trim() || "Untitled question"}
+                {numbers.get(q.id)} ·{" "}
+                {readableTitle(q.label, schema.questions, "Untitled question")}
               </SelectItem>
             ))}
           </SelectContent>
@@ -467,7 +469,7 @@ function ActionFields({
         {action.type === "jump_unset" && (
           <span className="text-destructive text-xs font-medium">
             {action.was
-              ? `It used to go to “${action.was}”, which was deleted. Until you pick a place, people carry on to the next question.`
+              ? `It used to go to “${readableTitle(action.was, schema.questions)}”, which was deleted. Until you pick a place, people carry on to the next question.`
               : "Pick where this jump goes. Until then, people carry on to the next question."}
           </span>
         )}
@@ -491,7 +493,7 @@ function ActionFields({
         <SelectContent position="popper" className="max-h-80">
           {list.map(({ question: q, number }) => (
             <SelectItem key={q.id} value={q.id}>
-              {number} · {q.label.trim() || "Untitled question"}
+              {number} · {readableTitle(q.label, schema.questions, "Untitled question")}
             </SelectItem>
           ))}
         </SelectContent>

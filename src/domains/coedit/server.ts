@@ -324,6 +324,9 @@ export type SnapshotItem = {
   draftRev: number;
 };
 
+/** A version this soon after the form was made is the form as made. */
+const NEW_FORM_MS = 10 * 60_000;
+
 export async function listSnapshots(
   supabase: Client,
   admin: Client,
@@ -337,22 +340,53 @@ export async function listSnapshots(
     .limit(200);
   if (error) throw error;
   const rows = data ?? [];
-  const names = await namesFor(
-    admin,
-    rows.flatMap((r) => r.editors ?? []),
+  const [{ data: published }, { data: form }] = await Promise.all([
+    supabase
+      .from("form_versions")
+      .select("version_number, published_by")
+      .eq("form_id", formId)
+      .in("status", ["published", "archived"])
+      .not("published_at", "is", null)
+      .order("version_number", { ascending: true }),
+    supabase
+      .from("forms")
+      .select("created_by, created_at")
+      .eq("id", formId)
+      .maybeSingle(),
+  ]);
+  // The first publish is v1, as everywhere else: the stored number also
+  // counts the draft's row (QA FC15-24; round-three retest).
+  const publishes = new Map(
+    (published ?? []).map((v, i) => [
+      v.version_number,
+      { place: i + 1, by: v.published_by },
+    ]),
   );
+  // Nobody's edits in it (a new form, or one published as it came): who
+  // published it, or who made the form. Otherwise it stays unknown.
+  const madeAt = form ? Date.parse(form.created_at) : NaN;
+  const editorsOf = (r: (typeof rows)[number]): string[] => {
+    if (r.editors?.length) return r.editors;
+    const by = r.published_version
+      ? publishes.get(r.published_version)?.by
+      : Date.parse(r.created_at) - madeAt < NEW_FORM_MS
+        ? form?.created_by
+        : null;
+    return by ? [by] : [];
+  };
+  const names = await namesFor(admin, rows.flatMap(editorsOf));
   return rows.map((r) => ({
     id: r.id,
     createdAt: r.created_at,
     kind: r.kind as SnapshotKind,
-    publishedVersion: r.published_version,
+    publishedVersion: r.published_version
+      ? (publishes.get(r.published_version)?.place ?? null)
+      : null,
     name: r.name,
     // Each person once (round-two retest: the author twice on a
     // "Before restore" entry, whose editors carry the restorer again).
     editors: [
-      ...new Set(
-        [...new Set(r.editors ?? [])].map((id) => names.get(id) ?? "A teammate"),
-      ),
+      ...new Set([...new Set(editorsOf(r))].map((id) => names.get(id) ?? "A teammate")),
     ],
     draftRev: r.draft_rev,
   }));

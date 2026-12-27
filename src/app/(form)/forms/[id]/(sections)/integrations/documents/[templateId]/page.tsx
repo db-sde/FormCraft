@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { loadFormForPage } from "../../../../load-form";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import { getWorkspacePlan } from "@/domains/billing";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { getConfirmationSettings } from "@/domains/notifications/confirmation";
@@ -188,7 +189,7 @@ export default async function DocumentTemplatePage({
         answerKeys={answers.map((q) => ({
           questionId: q.id,
           key: keys.get(q.id) ?? "",
-          label: q.label,
+          label: readableTitle(q.label, schema.questions, ""),
         }))}
         schema={schema}
         responses={responses}

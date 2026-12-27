@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
+import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { hasAnswer } from "@/domains/logic/validate-answer";
@@ -153,7 +154,7 @@ export function buildFeedbackReport(
       const overallValues = answers.map(value).filter((v): v is number => v !== null);
       return {
         questionId: q.id,
-        label: q.label.trim() || "Untitled",
+        label: readableTitle(q.label, schema.questions),
         scale: scaleOf(q),
         overall: overallValues.length >= threshold ? mean(overallValues) : null,
         byGroup: groupLabels.map((g) => {
@@ -183,7 +184,7 @@ export function buildFeedbackReport(
       const answered = answers.filter((a) => hasAnswer(q, a.get(q.id)));
       return {
         questionId: q.id,
-        label: q.label.trim() || "Untitled",
+        label: readableTitle(q.label, schema.questions),
         bars:
           answered.length >= threshold
             ? q.settings.options.map((o) => ({
@@ -210,7 +211,7 @@ export function buildFeedbackReport(
         .map((v) => v.trim());
       return {
         questionId: q.id,
-        label: q.label.trim() || "Untitled",
+        label: readableTitle(q.label, schema.questions),
         texts: texts.length >= threshold ? scramble(texts) : [],
       };
     });

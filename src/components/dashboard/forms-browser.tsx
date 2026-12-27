@@ -58,7 +58,7 @@ import {
 } from "./form-actions-menu";
 import { FolderBar, type FolderFilter } from "./folder-bar";
 
-type Filter = "all" | "live" | "draft";
+type Filter = "all" | "live" | "draft" | "closed";
 type Sort = "edited" | "created" | "name" | "responses";
 type View = "grid" | "list";
 
@@ -291,9 +291,9 @@ function PhoneCard({ form }: { form: FormListItem }) {
   );
 }
 
-type PhoneFilter = "all" | "live" | "draft" | "closed";
-
-function phoneMatches(form: FormListItem, filter: PhoneFilter): boolean {
+/** A form that's closed (not one still to open) is Closed, never Live, on
+ * the phone's chips and the desktop's tabs alike (round-three retest). */
+function matchesFilter(form: FormListItem, filter: Filter): boolean {
   if (filter === "all") return true;
   const shut = !!form.closed && form.closed !== "scheduled";
   if (filter === "closed") return form.publishState === "live" && shut;
@@ -340,12 +340,19 @@ function UsageCard({
 }
 
 /**
- * The forms dashboard (Part 3 §5.1): search, All / Live / Draft filter,
- * sort, and a grid of themed form cards or a compact list.
+ * The forms dashboard (Part 3 §5.1): search, All / Live / Draft / Closed
+ * filter, sort, and a grid of themed form cards or a compact list.
  */
-/** "5 forms", "2 live forms", "1 draft". */
+/** "5 forms", "2 live forms", "1 draft", "1 closed form". */
 function shownLabel(count: number, filter: Filter) {
-  const noun = filter === "draft" ? "draft" : filter === "live" ? "live form" : "form";
+  const noun =
+    filter === "draft"
+      ? "draft"
+      : filter === "live"
+        ? "live form"
+        : filter === "closed"
+          ? "closed form"
+          : "form";
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
@@ -441,7 +448,7 @@ export function FormsBrowser({
   const [folder, setFolder] = useState<FolderFilter>("all");
   const narrow = useMediaQuery("(max-width: 767px)");
   const phoneSearchRef = useRef<HTMLInputElement>(null);
-  const [phoneFilter, setPhoneFilter] = useState<PhoneFilter>("all");
+  const [phoneFilter, setPhoneFilter] = useState<Filter>("all");
   const [phoneSheet, setPhoneSheet] = useState(false);
   const [mine, setMine] = useState(false);
   const router = useRouter();
@@ -634,17 +641,12 @@ export function FormsBrowser({
   );
   const counts = {
     all: searched.length,
-    live: searched.filter((f) => f.publishState === "live").length,
-    draft: searched.filter((f) => f.publishState !== "live").length,
+    live: searched.filter((f) => matchesFilter(f, "live")).length,
+    draft: searched.filter((f) => matchesFilter(f, "draft")).length,
+    closed: searched.filter((f) => matchesFilter(f, "closed")).length,
   };
   const visible = useMemo(() => {
-    const filtered = searched.filter((f) =>
-      filter === "all"
-        ? true
-        : filter === "live"
-          ? f.publishState === "live"
-          : f.publishState !== "live",
-    );
+    const filtered = searched.filter((f) => matchesFilter(f, filter));
     const by: Record<Sort, (a: FormListItem, b: FormListItem) => number> = {
       edited: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
       created: (a, b) => b.createdAt.localeCompare(a.createdAt),
@@ -653,13 +655,6 @@ export function FormsBrowser({
     };
     return [...filtered].sort(by[sort]);
   }, [searched, filter, sort]);
-  // The phone's chips (P1-1): closed forms have a chip of their own.
-  const phoneCounts: Record<PhoneFilter, number> = {
-    all: searched.length,
-    live: searched.filter((f) => phoneMatches(f, "live")).length,
-    draft: searched.filter((f) => phoneMatches(f, "draft")).length,
-    closed: searched.filter((f) => phoneMatches(f, "closed")).length,
-  };
   const phoneVisible = useMemo(() => {
     const by: Record<Sort, (a: FormListItem, b: FormListItem) => number> = {
       edited: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
@@ -667,7 +662,7 @@ export function FormsBrowser({
       name: (a, b) => a.title.localeCompare(b.title),
       responses: (a, b) => b.responseCount - a.responseCount,
     };
-    return searched.filter((f) => phoneMatches(f, phoneFilter)).sort(by[sort]);
+    return searched.filter((f) => matchesFilter(f, phoneFilter)).sort(by[sort]);
   }, [searched, phoneFilter, sort]);
   const newTotal = forms.reduce((sum, f) => sum + f.newCount, 0);
 
@@ -743,7 +738,7 @@ export function FormsBrowser({
                         )}
                       >
                         {label}
-                        <span className="tabular-nums">{phoneCounts[key]}</span>
+                        <span className="tabular-nums">{counts[key]}</span>
                       </button>
                     ))}
                   </div>
@@ -922,7 +917,7 @@ export function FormsBrowser({
                   aria-label="Filter forms"
                   className="border-border bg-card flex gap-0.5 rounded-full border p-[3px] text-[13.5px] font-semibold"
                 >
-                  {(["all", "live", "draft"] as Filter[]).map((key) => (
+                  {(["all", "live", "draft", "closed"] as Filter[]).map((key) => (
                     <button
                       key={key}
                       type="button"
@@ -936,7 +931,13 @@ export function FormsBrowser({
                           : "text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      {key === "all" ? "All" : key === "live" ? "Live" : "Draft"}{" "}
+                      {key === "all"
+                        ? "All"
+                        : key === "live"
+                          ? "Live"
+                          : key === "draft"
+                            ? "Draft"
+                            : "Closed"}{" "}
                       {counts[key]}
                     </button>
                   ))}
@@ -1172,7 +1173,9 @@ export function FormsBrowser({
                     <span>
                       {filter === "all"
                         ? "No forms yet."
-                        : `No ${filter === "live" ? "live" : "draft"} forms here yet.`}
+                        : filter === "closed"
+                          ? "No closed forms here."
+                          : `No ${filter} forms here yet.`}
                     </span>
                   )}
                 </div>

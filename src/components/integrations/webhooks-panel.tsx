@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import { Check, Copy, KeyRound, RotateCw, Trash2, Webhook } from "lucide-react";
@@ -17,6 +17,7 @@ import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { LocalTime } from "@/components/local-time";
+import { liveWebhooks } from "./webhook-nav-status";
 import Link from "next/link";
 import {
   AlertDialog,
@@ -72,6 +73,14 @@ export function WebhooksPanel({
   const [kind, setKind] = useState<"webhook" | "n8n">("webhook");
   const [endpoints, setEndpoints] = useState(initialEndpoints);
   const deliveries = initialDeliveries;
+  // The menu beside this counts what's here now, not what the server
+  // last sent (round-three retest HF-123).
+  useEffect(() => {
+    liveWebhooks.set(
+      endpoints.map((e) => ({ enabled: e.enabled, last: deliveries[e.id]?.[0] })),
+    );
+  }, [endpoints, deliveries]);
+  useEffect(() => () => liveWebhooks.set(null), []);
   const [url, setUrl] = useState("");
   const [revealedSecret, setRevealedSecret] = useState<{
     endpointId: string;
@@ -110,6 +119,7 @@ export function WebhooksPanel({
         toast.success(kind === "n8n" ? "n8n workflow connected." : "Webhook added.", {
           description: "Save the signing secret below.",
         });
+        router.refresh();
       } else {
         // One message at a time: a new attempt replaces the last one's
         // (QA FC17-28).
@@ -127,6 +137,7 @@ export function WebhooksPanel({
     startTransition(async () => {
       try {
         await setWebhookEnabledAction(formId, endpointId, enabled);
+        router.refresh();
       } catch {
         setEnabled(!enabled);
         toast.error("Couldn't update the webhook.", { description: "Try again." });

@@ -265,6 +265,7 @@ async function loadSession(admin: Client, session: SessionRow): Promise<Loaded |
       seed:
         response?.random_seed ?? (typeof raw.seed === "string" ? raw.seed : undefined),
     },
+    language: response?.language ?? formLanguages(schema)[0],
   };
   const languages = (
     settings.language === "main"
@@ -556,7 +557,10 @@ export async function chatForVisit(
 function greeting(loaded: Pick<Loaded, "ctx">, state: ChatState): string {
   const name = loaded.ctx.settings.agentName;
   const ask = askNow(loaded, state);
-  return greetingText(name, ask, state.phase === "asking" && !!state.current);
+  const type = loaded.ctx.compiled.schema.questions.find(
+    (q) => q.id === state.current,
+  )?.type;
+  return greetingText(name, ask, state.phase === "asking" && !!state.current, type);
 }
 
 function askNow(loaded: Pick<Loaded, "ctx">, state: ChatState): string {
