@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, GripVertical } from "lucide-react";
 import { cn } from "cn";
+import { labelTemplate, withPipesAs } from "@/domains/logic/pipes";
 import { readableTitle } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import {
@@ -173,7 +174,10 @@ export function PageBoard({
                     return (
                       <BoardCard
                         key={id}
-                        question={question}
+                        // Its placeholder with pipes named too (N-1).
+                        question={withPipesAs(question, (text) =>
+                          labelTemplate(text, schema),
+                        )}
                         title={readableTitle(question.label, schema.questions, "")}
                         selected={id === selectedId}
                         dragging={dragId === id}

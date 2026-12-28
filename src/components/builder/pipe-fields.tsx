@@ -88,6 +88,23 @@ export function pipeName(name: string, recall: RecallChoice[]): string {
   return label.length > 28 ? `${label.slice(0, 27).trimEnd()}…` : label;
 }
 
+/** The same for the preview of the form, "an answer" where there are no
+ * names to go by (the try-it page). */
+export function canvasPipeName(name: string, recall: RecallChoice[]): string {
+  return recall.length === 0 && name.startsWith("answer:")
+    ? "an answer"
+    : pipeName(name, recall);
+}
+
+/** A text as the builder's preview shows it: its codes as their names,
+ * "Go on [Your name]", never the code that's saved (N-1). */
+export function namedText(text: string, recall: RecallChoice[]): string {
+  return text.replace(
+    RECALL_PATTERN,
+    (_code, name: string) => `[${canvasPipeName(name, recall)}]`,
+  );
+}
+
 /** A text box with the "@" answer menu. At rest each pipe shows as an
  * indigo chip; while it's being edited, as its name, "[Your name]"
  * (round-four retest N-1): never as the code that's saved. */

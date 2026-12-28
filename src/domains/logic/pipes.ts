@@ -47,23 +47,32 @@ export function hasPipes(question: QuestionV1): boolean {
 /** The question as this respondent sees it: its choices, "Other",
  * placeholders and button label filled in. Ids never change. */
 export function pipeQuestion(question: QuestionV1, source: RecallSource): QuestionV1 {
+  return withPipesAs(question, (text) =>
+    renderRecall(text, source, { maxPipe: PIPE_LABEL_MAX }),
+  );
+}
+
+/** The question with each of those texts that has a pipe put through
+ * `fill`: the answers for a respondent, their names for the builder. */
+export function withPipesAs(
+  question: QuestionV1,
+  fill: (text: string) => string,
+): QuestionV1 {
   if (!hasPipes(question)) return question;
-  const short = { maxPipe: PIPE_LABEL_MAX };
   const settings = { ...settingsOf(question) };
   for (const key of SETTING_TEXT_KEYS) {
     const text = settings[key];
-    if (typeof text === "string" && hasRecall(text))
-      settings[key] = renderRecall(text, source, short);
+    if (typeof text === "string" && hasRecall(text)) settings[key] = fill(text);
   }
   if (CHOICE_TYPES.has(question.type) && Array.isArray(settings.options)) {
     settings.options = (settings.options as { id: string; label: string }[]).map((o) =>
-      hasRecall(o.label) ? { ...o, label: renderRecall(o.label, source, short) } : o,
+      hasRecall(o.label) ? { ...o, label: fill(o.label) } : o,
     );
   }
   return {
     ...question,
-    ...(hasRecall(question.buttonLabel)
-      ? { buttonLabel: renderRecall(question.buttonLabel, source, short) }
+    ...(question.buttonLabel && hasRecall(question.buttonLabel)
+      ? { buttonLabel: fill(question.buttonLabel) }
       : {}),
     settings,
   } as QuestionV1;
