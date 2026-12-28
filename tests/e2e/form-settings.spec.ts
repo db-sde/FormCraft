@@ -163,12 +163,9 @@ test("closing now asks first, shows the closed screen with its button, and leavi
     );
     await visitor.close();
 
-    // Back on: saved with the save bar.
+    // Back on: saved at once too, like closing, with no save bar to press.
     await page.getByRole("switch", { name: "Accept responses" }).click();
-    await page
-      .getByRole("region", { name: "Unsaved changes" })
-      .getByRole("button", { name: "Save changes" })
-      .click();
+    await expect(page.getByText("Form reopened.")).toBeVisible();
     await expect(page.getByRole("switch", { name: "Accept responses" })).toBeChecked();
     await expect(page.getByRole("region", { name: "Unsaved changes" })).toBeHidden();
     await expect
