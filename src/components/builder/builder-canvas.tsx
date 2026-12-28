@@ -10,7 +10,8 @@ import { scrollToMediaSettings } from "./media-settings";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Eye, Flag, Palette } from "lucide-react";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
-import { RECALL_PATTERN, readableRecall } from "@/domains/logic/recall-pattern";
+import { withPipesAs } from "@/domains/logic/pipes";
+import { RECALL_PATTERN } from "@/domains/logic/recall-pattern";
 import { unsetJumps, optionLabel } from "@/domains/forms/answer-jumps";
 import { CanvasOptions, editsOptionsOnCanvas } from "./canvas-options";
 import { describeCondition } from "./logic/logic-ui";
@@ -32,7 +33,7 @@ import {
 } from "@/components/runtime/stage";
 import { TypeTile, questionTypeLabel, addKindOf } from "./question-meta";
 import { useRecallMenu, type RecallChoice } from "./recall-menu";
-import { pipeName } from "./pipe-fields";
+import { canvasPipeName, namedText } from "./pipe-fields";
 import { useNamedCodes } from "@/components/shared/use-named-codes";
 import { cn } from "cn";
 import { TapWord } from "@/components/shared/tap-word";
@@ -108,11 +109,7 @@ function CanvasText({
     ref,
     value,
     pattern: RECALL_PATTERN,
-    nameOf: (name) =>
-      // With no names to go by (the try-it page), as it read before.
-      recall.length === 0 && name.startsWith("answer:")
-        ? "an answer"
-        : pipeName(name, recall),
+    nameOf: (name) => canvasPipeName(name, recall),
     multiline: true,
     onEdit: (next, caret) => {
       onValueChange(next);
@@ -393,7 +390,11 @@ export function BuilderCanvas({
               schema &&
               item.question.type === "statement" &&
               item.question.settings.summary ? (
-                <CanvasSummary schema={schema} summary={item.question.settings.summary} />
+                <CanvasSummary
+                  schema={schema}
+                  summary={item.question.settings.summary}
+                  recall={recall}
+                />
               ) : null
             }
             answers={
@@ -587,7 +588,11 @@ function QuestionStage({
               ?.scrollIntoView({ block: "start", behavior: "smooth" })
           }
         >
-          <ContentBlocks blocks={question.blocks} preview />
+          <ContentBlocks
+            blocks={question.blocks}
+            recall={(text) => namedText(text, recall)}
+            preview
+          />
         </div>
       ) : null}
     </div>
@@ -627,7 +632,7 @@ function QuestionStage({
 
   if (entry) {
     const buttonLabel =
-      question.settings.buttonLabel ||
+      namedText(question.settings.buttonLabel ?? "", recall) ||
       (isLast ? "Submit" : question.type === "statement" ? "Continue" : "Start");
     return (
       <Stage
@@ -724,7 +729,8 @@ function QuestionStage({
         {answers ?? (
           <RuntimeQuestionInput
             key={`${question.id}:${contactFields ? contactFields[screen] : ""}`}
-            question={question}
+            // Its placeholder and choices with their pipes named (N-1).
+            question={withPipesAs(question, (text) => namedText(text, recall))}
             contactField={contactFields ? contactFields[screen] : undefined}
             // A saved default shows as the answer (P1 spec 15); a suggested
             // one shows with its tag.
@@ -739,14 +745,7 @@ function QuestionStage({
           showBack={false}
           // Its own text, pipes named (P1 spec 14).
           label={
-            (question.buttonLabel &&
-              readableRecall(
-                question.buttonLabel,
-                recall
-                  .filter((c) => c.token.startsWith("{{answer:"))
-                  .map((c) => ({ id: c.token.slice(9, -2), label: c.label })),
-              )) ||
-            (isLast ? "Submit" : "OK")
+            namedText(question.buttonLabel ?? "", recall) || (isLast ? "Submit" : "OK")
           }
           showCheck={!isLast && !question.buttonLabel}
           inert
@@ -854,7 +853,12 @@ function EndingStage({
                   ?.scrollIntoView({ block: "start", behavior: "smooth" })
               }
             >
-              <ContentBlocks blocks={ending.blocks} preview centered />
+              <ContentBlocks
+                blocks={ending.blocks}
+                recall={(text) => namedText(text, recall)}
+                preview
+                centered
+              />
             </div>
           ) : null}
           {ending.redirectUrl && (
@@ -863,7 +867,7 @@ function EndingStage({
               aria-hidden
               className="pointer-events-none mt-2 px-[26px]"
             >
-              {ending.buttonLabel || "Continue"}
+              {namedText(ending.buttonLabel ?? "", recall) || "Continue"}
             </StageButton>
           )}
         </MediaShell>
@@ -879,8 +883,10 @@ function EndingStage({
 function CanvasSummary({
   schema,
   summary,
+  recall,
 }: {
   schema: FormSchemaV1;
+  recall: RecallChoice[];
   summary: NonNullable<Extract<QuestionV1, { type: "statement" }>["settings"]["summary"]>;
 }) {
   const values = useMemo(
@@ -889,7 +895,12 @@ function CanvasSummary({
   );
   return (
     <div className="flex flex-col gap-1.5">
-      <SummaryCard summary={summary} schema={schema} values={values} recall={(t) => t} />
+      <SummaryCard
+        summary={summary}
+        schema={schema}
+        values={values}
+        recall={(text) => namedText(text, recall)}
+      />
       <span className="text-[12px] text-(--st-muted)">Shown with test answers.</span>
     </div>
   );

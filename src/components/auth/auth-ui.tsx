@@ -25,7 +25,7 @@ export function AuthCard({
     <div className="sm:border-ink sm:bg-card sm:shadow-card flex w-full flex-1 flex-col gap-[22px] sm:flex-none sm:gap-[18px] sm:rounded-xl sm:border sm:p-7">
       {icon && (
         <div
-          className="border-ink shadow-card grid size-[52px] place-items-center rounded-[12px] border text-[#17181c] [&_svg]:size-6 [&_svg]:stroke-[1.75]"
+          className="border-ink shadow-card text-foreground grid size-[52px] place-items-center rounded-[12px] border [&_svg]:size-6 [&_svg]:stroke-[1.75]"
           style={{ background: icon.tint ?? "var(--accent)" }}
         >
           {icon.node}

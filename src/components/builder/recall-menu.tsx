@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, type KeyboardEvent, type RefObject } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 
 export type RecallChoice = {
   token: string;
@@ -101,19 +107,35 @@ export function useRecallMenu({
     return false;
   }
 
+  // Long names wrap, so the list can be taller than its box: the keys
+  // keep the highlighted row in sight, moving nothing but the list.
+  const list = useRef<HTMLUListElement | null>(null);
+  useLayoutEffect(() => {
+    const box = list.current;
+    const row = box?.children[current];
+    if (!box || !(row instanceof HTMLElement)) return;
+    const below = row.offsetTop + row.offsetHeight - box.clientHeight;
+    if (row.offsetTop < box.scrollTop) box.scrollTop = row.offsetTop;
+    else if (below > box.scrollTop) box.scrollTop = below;
+  }, [current, query]);
+
   const menu =
     at !== null && shown.length > 0 ? (
       <ul
+        ref={list}
         role="listbox"
         aria-label="Insert an answer"
-        className="border-ink bg-card text-foreground absolute z-30 mt-1 max-h-64 w-72 overflow-y-auto rounded-md border p-1 text-[13px] shadow-md"
+        // Never wider than its box, so the side panel doesn't cut it off
+        // or scroll sideways (round-five retest R5-1).
+        className="border-ink bg-card text-foreground absolute left-0 z-30 mt-1 max-h-64 w-72 max-w-full overflow-y-auto rounded-md border p-1 text-[13px] shadow-md"
       >
         {shown.map((choice, i) => (
           <li
             key={choice.token}
             role="option"
             aria-selected={i === current}
-            className={`cursor-pointer truncate rounded-sm px-2 py-1.5 ${
+            title={choice.label}
+            className={`cursor-pointer rounded-sm px-2 py-1.5 ${
               i === current ? "bg-accent" : ""
             }`}
             onMouseDown={(e) => {
@@ -122,7 +144,7 @@ export function useRecallMenu({
             }}
             onMouseEnter={() => setActive(i)}
           >
-            {choice.label}
+            <span className="line-clamp-3 break-words">{choice.label}</span>
           </li>
         ))}
       </ul>

@@ -9120,3 +9120,17 @@ Fixes only; each change's comment names the retest. The choices:
   be read. Eleven places that used it as a fill now use `bg-foreground`
   with `text-background` (the audit log's Apply button: `bg-secondary`).
   `--ink` itself is unchanged; borders use it.
+
+## 2026-12-28 — Round-five retest (28 Dec): choices made while fixing
+
+- **The builder's preview (N-1)** shows a picked answer as "[Your name]"
+  in plain text on every button, and in the other texts that printed the
+  code: placeholders, "Other", choices, summary lines and the text under
+  a title. One helper does it (`namedText`). What's saved, and what
+  respondents see, is unchanged.
+- **The "@" list (R5-1)** is never wider than its box. Long names wrap to
+  three lines, with the whole name on hover.
+- **Empty pages (R5-2):** the icon takes the page's text colour, the same
+  as before in light mode. The sign-in pages' icon tile had the same fault
+  and has the same fix. A tile's `tint` must be a colour that turns dark
+  in dark mode.

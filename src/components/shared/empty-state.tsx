@@ -15,7 +15,8 @@ export function EmptyState({
   description?: React.ReactNode;
   actions?: React.ReactNode;
   className?: string;
-  /** Background of the icon tile. */
+  /** Background of the icon tile: one that turns dark in dark mode, as
+   * the icon turns light (round-five retest R5-2). */
   tint?: string;
 }) {
   return (
@@ -26,7 +27,7 @@ export function EmptyState({
       )}
     >
       <span
-        className="border-ink shadow-card mb-1 grid size-[52px] place-items-center rounded-[12px] border text-[#17181c]"
+        className="border-ink shadow-card text-foreground mb-1 grid size-[52px] place-items-center rounded-[12px] border"
         style={{ background: tint }}
       >
         <Icon className="size-6 stroke-[1.75]" />
